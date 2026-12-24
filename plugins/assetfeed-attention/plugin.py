@@ -6,12 +6,12 @@ Provider data stays outside Rikdom's portfolio model.
 from __future__ import annotations
 
 import json
-import math
 import os
 import re
 import sys
 from datetime import date, datetime, timedelta, timezone
 from html import escape
+from http.client import HTTPException
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
@@ -34,6 +34,8 @@ KINDS = ("mentions", "index")
 # whose newest day is older than this is treated as stale.
 STALE_AFTER_DAYS = 9
 MAX_BODY_BYTES = 1_000_000
+# Far above any daily count, and still exact for every JSON reader.
+MAX_DAILY_MENTIONS = 2**53
 HTML_NAME = "assetfeed-attention.html"
 JSON_NAME = "assetfeed-attention.json"
 
@@ -129,7 +131,7 @@ def _http_failure(error: HTTPError, key: str) -> AssetfeedError:
     status = error.code
     try:
         body = json.loads(error.read(65536))
-    except (OSError, ValueError, UnicodeError):
+    except (HTTPException, OSError, ValueError, UnicodeError):
         body = None
     finally:
         error.close()
@@ -181,7 +183,7 @@ def _chart(key: str, asset_class: str, identifier: str, kind: str) -> dict:
         payload = json.loads(body)
     except HTTPError as error:
         raise _http_failure(error, key) from None
-    except (URLError, OSError, ValueError, UnicodeError):
+    except (URLError, HTTPException, OSError, ValueError, UnicodeError):
         raise AssetfeedError(
             "AssetFeed request failed; check connectivity and try again"
         ) from None
@@ -232,11 +234,10 @@ def _observations(series: object, kind: str, reference: date) -> list[tuple[str,
             continue
         if isinstance(value, bool) or not isinstance(value, (int, float)):
             raise AssetfeedError(f"the value for {text} is not a number", fatal=False)
-        valid = math.isfinite(value) and value >= 0
-        if kind == "mentions":
-            valid = valid and float(value).is_integer()
-        else:
-            valid = valid and value <= 100
+        # A range check also rejects NaN, infinity and integers too large for a float.
+        valid = 0 <= value <= (MAX_DAILY_MENTIONS if kind == "mentions" else 100)
+        if valid and kind == "mentions":
+            valid = float(value).is_integer()
         if not valid:
             raise AssetfeedError(f"the value for {text} is out of range", fatal=False)
         found.append((day, value))

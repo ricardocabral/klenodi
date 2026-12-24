@@ -8,6 +8,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from datetime import datetime, timedelta, timezone
+from http.client import IncompleteRead
 from pathlib import Path
 from unittest.mock import patch
 from urllib.error import HTTPError, URLError
@@ -93,6 +94,13 @@ def http_error(status, message=None):
     return HTTPError(_module.ENDPOINT, status, "failed", {}, io.BytesIO(raw))
 
 
+class CutOff(io.BytesIO):
+    """A connection that drops while the body is being read."""
+
+    def read(self, *args):
+        raise IncompleteRead(b'{"succ')
+
+
 class FakeApi:
     """Stands in for the HTTP boundary; keyed by (class, identifier, kind)."""
 
@@ -106,6 +114,8 @@ class FakeApi:
         outcome = self.responses[(query["class"], query["identifier"], query["kind"])]
         if isinstance(outcome, BaseException):
             raise outcome
+        if isinstance(outcome, CutOff):
+            return outcome
         if isinstance(outcome, bytes):
             return io.BytesIO(outcome)
         return io.BytesIO(json.dumps(outcome).encode("utf-8"))
@@ -327,6 +337,29 @@ class ConnectorTests(Base):
                 _plugin.connector_query(CTX, "attention", {"portfolio": str(self.portfolio)})
             self.assertNotIn(KEY, str(e.exception))
 
+    def test_cut_off_answer_keeps_what_already_arrived(self) -> None:
+        cut_error_body = HTTPError(_module.ENDPOINT, 429, "failed", {}, CutOff())
+        for outcome, message in ((CutOff(), "request failed"), (cut_error_body, "HTTP 429")):
+            responses = {**answers(), ("stock", "AAPL", "index"): outcome}
+            data, _ = self.fetch(make_portfolio({"h1": AAPL}), responses)
+            self.assertEqual(data["status"], "degraded")
+            self.assertEqual(len(data["assets"][0]["mentions"]["series"]), 7)
+            self.assertIn(message, data["assets"][0]["index"]["gap"])
+
+    def test_numbers_too_large_to_use_reject_the_series(self) -> None:
+        for kind, value in (
+            ("mentions", 10**400),
+            ("mentions", -(10**400)),
+            ("mentions", 1e300),
+            ("mentions", 2**53 + 1),
+            ("index", 10**400),
+        ):
+            responses = answers(**{kind: series([value])})
+            data, _ = self.fetch(make_portfolio({"h1": AAPL}), responses)
+            metric = data["assets"][0][kind]
+            self.assertEqual(metric["series"], [], value)
+            self.assertIn("out of range", metric["gap"])
+
     def test_redirects_are_refused(self) -> None:
         with self.assertRaisesRegex(AssetfeedError, "redirect"):
             _module._NoRedirect().redirect_request(None, None, 302, "", {}, "https://example.com")
@@ -366,6 +399,14 @@ class OutputTests(Base):
         row = self.report()["holdings"][0]
         self.assertIsNone(row["mentions_total"])
         self.assertIn("repeats", row["message"])
+
+    def test_too_large_number_in_saved_evidence_is_dropped(self) -> None:
+        self.data["assets"][0]["mentions"]["series"][0]["value"] = 10**400
+        self.save(self.data)
+        self.render()
+        row = self.report()["holdings"][0]
+        self.assertEqual((row["status"], row["mentions_total"]), ("partial", None))
+        self.assertIn("out of range", row["message"])
 
     def test_unusable_evidence_keeps_the_previous_report(self) -> None:
         self.render()
@@ -426,6 +467,12 @@ class CliTests(Base):
         code, stdout, err = self.query({("stock", "AAPL", "mentions"): http_error(401)})
         self.assertEqual((code, stdout), (1, ""))
         self.assertIn("HTTP 401", err)
+
+    def test_cut_off_answer_exits_with_an_error_not_a_traceback(self) -> None:
+        self.write_portfolio(make_portfolio({"h1": AAPL}))
+        code, stdout, err = self.query({("stock", "AAPL", "mentions"): CutOff()})
+        self.assertEqual((code, stdout), (1, ""))
+        self.assertIn("request failed", err)
 
     def test_out_cannot_replace_an_input_or_the_json_report(self) -> None:
         data, _ = self.fetch(make_portfolio({"h1": AAPL}), answers())
