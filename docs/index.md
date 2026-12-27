@@ -16,14 +16,18 @@ Goal-oriented recipes for users who already know the basics.
 
 - [Import a broker statement](how-to/import-a-statement.md)
 - [Como baixar e importar o extrato da B3](how-to/importar-extrato-b3.md)
+- [Consolidar duas corretoras com o Excel da B3](how-to/consolidar-carteira-b3.md)
 - [Como importar notas de corretagem da Clear](how-to/import-clear-brokerage-notes.md) — confira os negócios e totais informados na nota.
+- [Import Interactive Brokers Flex Query XML](how-to/import-ibkr-flex-xml.md)
 - [Import Robinhood account activity CSV into Klenodi](how-to/import-robinhood-activity.md) — preview a U.S. export locally.
 - [Migrate Ghostfolio, Wealthfolio, or Portfolio Performance to Klenodi](how-to/migrate-a-portfolio.md) — choose the export and check what it preserves.
+- [Migrate trades from Sharesight](how-to/migrate-from-sharesight.md)
 - [Conferir extratos do Tesouro Direto e da B3](how-to/compare-tesouro-direto-statements.md)
 - [Enter and correct activities](how-to/enter-and-correct-activities.md)
 - [Query external data through a connector](how-to/query-external-data.md)
 - [Render a portfolio report](how-to/render-a-report.md)
 - [Montar um calendário de proventos da carteira](how-to/calendario-de-proventos.md)
+- [Conferir dividendos recebidos por corretora](how-to/conferir-dividendos-recebidos.md)
 - [Run a schema migration](how-to/run-a-migration.md)
 - [Author a new migration](how-to/author-a-migration.md)
 - [Back up before a migration](how-to/back-up-before-migration.md)

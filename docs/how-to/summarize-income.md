@@ -1,8 +1,10 @@
 # Summarize received dividends and interest
 
-Generate monthly and yearly income reports from your imported local activity
-ledger. Import a statement first using the [statement guide](import-a-statement.md).
-This calculation runs offline and requires no provider account or API key.
+Track dividends and interest received across brokerages with Klenodi's free,
+open-source income report. It groups posted payments by month and currency
+and records which gross or net amounts your evidence supports. Import a statement
+first using the [statement guide](import-a-statement.md). The calculation runs
+offline and requires no provider account or API key.
 
 ## Generate reports
 
@@ -24,6 +26,32 @@ using today's exchange rate. Dates use the calendar day in each event's
 `effective_at` timestamp, including its stated offset; the filter endpoints are
 inclusive. This date is the imported accounting/effective date, not proof that
 cash became available that day.
+
+## Reconcile dividends from two brokerages
+
+Use the [synthetic portfolio](../../data-sample/received-dividends/portfolio.json)
+and [income plan](../../data-sample/received-dividends/income-plan.json) from the
+repository root after setup. The files contain two posted dividends, a separate
+withholding entry, and an announcement without a reviewed payment link.
+
+```sh
+scratch=$(mktemp -d)
+sample=data-sample/received-dividends
+
+uv run --offline --no-sync klenodi income \
+  --portfolio "$sample/portfolio.json" \
+  --income-plan "$sample/income-plan.json" \
+  --start 2026-02-01 --end 2026-02-28 \
+  --out-dir "$scratch/income"
+```
+
+Open `income.md` in the output directory. The USD row shows 47.60 gross and
+47.60 net because the source states zero withholding. The BRL row shows 86.40
+gross and an unavailable net amount. The standalone BRL 12.96 withholding is
+retained in the ledger, and the report leaves its linkage unresolved. See
+`events` in `income.json` for the activity and account IDs to trace back to the
+portfolio and statement. The BRL 32.15 announcement appears separately under
+**Announced income**. [Read the guide in Portuguese](conferir-dividendos-recebidos.md).
 
 ## Check incomplete amounts
 

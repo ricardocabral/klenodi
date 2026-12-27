@@ -60,3 +60,6 @@ O painel inclui dividendos em dinheiro, JCP e rendimentos com data de pagamento
 marcada como verificada pela BrAPI. Datas de referência estimadas ou eventos
 sem data verificada ficam fora. Confira direito ao provento, valores e
 pagamentos efetivos no seu extrato. [Dividendos da BrAPI](https://brapi.dev/blog/api-dividendos-acoes-fiis-brasil-como-consultar-2026)
+
+Veja também como [conferir os dividendos recebidos em duas corretoras](conferir-dividendos-recebidos.md),
+com exemplos de retenção separada e pagamentos em moedas diferentes.

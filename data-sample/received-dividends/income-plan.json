@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "announcements": [
+    {
+      "id": "beta-announcement-406",
+      "revision": 1,
+      "status": "announced",
+      "source": {
+        "kind": "manual",
+        "reference": "Synthetic issuer notice for the example",
+        "as_of": "2026-02-15"
+      },
+      "scope": {"account_id": "demo-beta-9364"},
+      "income_type": "dividend",
+      "payment_date": "2026-02-25",
+      "money": {"amount": 32.15, "currency": "BRL"},
+      "amount_basis": "gross",
+      "amount_kind": "total"
+    }
+  ]
+}
