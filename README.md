@@ -80,35 +80,15 @@ Practical difference:
 
 ## Information Flow
 
-```mermaid
-flowchart TD
-  U["User input"] --> C["CLI commands"]
-  S["Provider statements"] --> P["Plugins"]
-  P --> C
+<img src="docs/assets/information-flow.png" width="444" alt="The Klenodi CLI validates imported statements and user input to build the event ledger, portfolio projections, and dashboard. Explicit connector queries return separate JSON results.">
 
-  D["External data services"] --> DC["Connector plugins"]
-  C -->|Explicit connector query| DC
-  DC --> Q["JSON with acquisition provenance"]
+[Mermaid source](docs/assets/information-flow.mmd) · [Full-size diagram](docs/assets/information-flow.png)
 
-  C --> V["Schema validation"]
-  V --> E["Event ledger activities"]
-  E --> T["Current state portfolio"]
-  E --> R["Projections"]
-  T --> R
+Connector results include the plugin identity and retrieval time. Klenodi does
+not automatically use those results in portfolio calculations.
 
-  R --> Z["Visualization dashboard"]
-  E --> L["LLM reasoning"]
-  R --> L
-  T --> L
-  Q -->|User or agent supplies external context| L
-
-  L --> A["Insights planning and next actions"]
-```
-
-Connector JSON gives users, scripts, and coding agents external evidence with
-the connector plugin identity and retrieval time. The LLM reasoning step represents
-analysis performed by an external agent; Klenodi does not invoke an LLM or feed
-query results into portfolio calculations automatically.
+Dotted arrows show data a user or agent can choose to share with an external
+LLM for analysis. Klenodi does not call an LLM itself.
 
 ## Repository Structure
 

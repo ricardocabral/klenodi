@@ -1,0 +1,46 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: 'Arial, sans-serif'
+    fontSize: 18px
+    lineColor: '#526574'
+    primaryColor: '#f2f6f8'
+    primaryTextColor: '#18354a'
+    primaryBorderColor: '#859ba8'
+    edgeLabelBackground: '#ffffff'
+  flowchart:
+    htmlLabels: false
+    curve: rounded
+    nodeSpacing: 20
+    rankSpacing: 30
+    padding: 10
+    diagramPadding: 12
+---
+flowchart TD
+    S("Statements") --> P("Import plugins")
+    P --> C("Klenodi CLI")
+    U("User input") --> C
+
+    C --> V("Validate schema")
+    V --> E("Event ledger")
+    E --> T("Portfolio state")
+    T --> R("Projections")
+    E --> R
+    R --> Z("Dashboard")
+
+    C --> X("Explicit query")
+    X --> D("Connector queries<br/>data provider")
+    D --> Q("JSON with source<br/>and retrieval time")
+
+    R -.-> L("External LLM")
+    T -.-> L
+    E -.-> L
+    Q -.-> L
+    L --> A("Proposed actions")
+
+    linkStyle default stroke-width:1.7px
+    classDef core fill:#244963,color:#fff,stroke:#244963
+    classDef outside fill:#fcf1e6,color:#6d351b,stroke:#bf744d
+    class C,Z core
+    class L,A outside
