@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from html import escape
 from pathlib import Path
 
-from localization import language
+from localization import NOTE_ISSUERS, language
 
 
 CATEGORIES = {
@@ -19,11 +19,9 @@ CATEGORIES = {
 }
 
 # These summaries and format labels describe the inputs and outputs in the READMEs.
-NOTE_ISSUERS = {"xp": "XP", "inter": "Inter", "nubank": "Nubank", "rico": "Rico"}
-
 CATALOG_COPY = {
     **{
-        f"{slug}-brokerage-notes": (
+        slug: (
             f"{issuer} Brokerage Notes",
             f"Reads spot trades and totals from supported single-page {issuer} Sinacor notes.",
             "PDF · Text",
@@ -159,8 +157,8 @@ CATALOG_COPY = {
 
 SEARCH_TERMS = {
     **{
-        f"{slug}-brokerage-notes": "nota de corretagem notas de negociação Bovespa à vista "
-        + ("NuInvest" if slug == "nubank" else "")
+        slug: "nota de corretagem notas de negociação Bovespa à vista "
+        + ("NuInvest" if slug == "nubank-brokerage-notes" else "")
         for slug in NOTE_ISSUERS
     },
     "allocation-drift-report": "rebalanceamento de carteira portfolio rebalancing target allocation",
@@ -179,7 +177,7 @@ SEARCH_TERMS = {
 
 ARTICLE_TITLES = {
     **{
-        f"{slug}-brokerage-notes": f"Notas de corretagem em PDF · {issuer}"
+        slug: f"Notas de corretagem em PDF · {issuer}"
         for slug, issuer in NOTE_ISSUERS.items()
     },
     "allocation-drift-report": "Compare portfolio allocation with policy targets",

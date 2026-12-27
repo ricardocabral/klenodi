@@ -1,5 +1,12 @@
 """Languages for authored pages that differ from the English handbook."""
 
+NOTE_ISSUERS = {
+    "xp-brokerage-notes": "XP",
+    "inter-brokerage-notes": "Inter",
+    "nubank-brokerage-notes": "Nubank",
+    "rico-brokerage-notes": "Rico",
+}
+
 PORTUGUESE_PAGES = {
     "/docs/how-to/calendario-de-proventos/",
     "/docs/how-to/compare-tesouro-direto-statements/",
@@ -10,10 +17,7 @@ PORTUGUESE_PAGES = {
     "/docs/how-to/import-notas-de-corretagem/",
     "/docs/how-to/desdobramento-e-grupamento-de-acoes/",
     "/docs/how-to/rebalanceamento-de-carteira/",
-    "/plugins/inter-brokerage-notes/",
-    "/plugins/nubank-brokerage-notes/",
-    "/plugins/rico-brokerage-notes/",
-    "/plugins/xp-brokerage-notes/",
+    *(f"/plugins/{name}/" for name in NOTE_ISSUERS),
     "/plugins/b3-consolidado-mensal/",
     "/plugins/clear-brokerage-notes/",
 }
