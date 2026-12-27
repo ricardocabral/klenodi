@@ -280,7 +280,6 @@ def _overview(root: Path) -> str:
     </section>
   </section>
   <div class="kb-doors">{"".join(cards)}</div>
-  <p class="kb-framework">Organized by the <a href="https://diataxis.fr/">Diátaxis documentation framework</a>.</p>
 </div>
 """
 
