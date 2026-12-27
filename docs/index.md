@@ -1,6 +1,5 @@
 # Klenodi Documentation
 
-Documentation is organized along the [Diataxis](https://diataxis.fr/) framework.
 Pick the section that matches what you are trying to do right now.
 
 ## [Tutorials](tutorials/) — learn by doing

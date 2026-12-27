@@ -31,21 +31,10 @@ It solves:
 
 - **CLI** — the primary interface. Current commands include `klenodi workspace init`, `klenodi import-statement`, `klenodi snapshot`, and `klenodi viz`; see the [CLI reference](../../docs/reference/cli.md).
 - **Static reports** — `klenodi viz` generates a quickview dashboard and deep-dive report through an output plugin.
-- **Marketing / docs site** — a proposed surface for introducing the toolkit and hosting the handbook.
+- **[Website](https://klenodi.com/)** — introduces the toolkit and hosts the handbook.
 
 The UI kits are design prototypes. Their illustrative `init`, `add`, and
 `dashboard` commands and simulated output are not the implemented CLI contract.
-
----
-
-## Sources
-
-No codebase, Figma, or other design resources were provided when this system was created. The system is derived from:
-
-- The written product description (paste prompt, April 2026).
-- The brief: *"warm, stable tone that reminds of Nordic or Norwegian minimalism and stability"*.
-
-If a codebase or Figma eventually exists, reattach them and we'll tighten everything against real source of truth (icons, actual component states, real copy from the CLI).
 
 ---
 

@@ -144,7 +144,7 @@ for the boundary between acquisition and planned normalized enrichment.
 
 ## Documentation
 
-Full documentation is organized along the [Diataxis](https://diataxis.fr/) framework at [`docs/index.md`](docs/index.md):
+Browse the [Klenodi documentation](docs/index.md).
 
 - **Tutorials** — [your first portfolio](docs/tutorials/first-portfolio.md), [author your first plugin](docs/tutorials/first-plugin.md).
 - **How-to guides** — [import a statement](docs/how-to/import-a-statement.md), [query external data](docs/how-to/query-external-data.md), [run a migration](docs/how-to/run-a-migration.md), [compute performance](docs/how-to/compute-performance.md), and more.
