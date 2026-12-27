@@ -28,7 +28,7 @@ SECTIONS = {
         "Tutorials",
         "Walk through a sample portfolio or build a working plugin from a scaffold.",
         ("first-plugin",),
-        (("Guided lessons", ("first-portfolio", "first-plugin")),),
+        (("", ("first-portfolio", "first-plugin")),),
     ),
     "how-to": Section(
         "How-to guides",
@@ -271,7 +271,6 @@ def _overview(root: Path) -> str:
   <section class="kb-landing">
     <div class="kb-landing-copy">
       <h1>Klenodi documentation</h1>
-      <p>Learn to manage a portfolio, solve a specific task, or look up how Klenodi works.</p>
     </div>
     <section class="kb-start">
       <h2>New to Klenodi?</h2>
@@ -280,7 +279,6 @@ def _overview(root: Path) -> str:
     </section>
   </section>
   <div class="kb-doors">{"".join(cards)}</div>
-  <p class="kb-framework">Organized by the <a href="https://diataxis.fr/">Diátaxis documentation framework</a>.</p>
 </div>
 """
 
@@ -290,7 +288,10 @@ def _section_index(section: str, groups: list[tuple[str, list[Article]]]) -> str
     listings = []
     for label, articles in groups:
         rows = "".join(f"<li>{_article_link(article, row=True)}</li>" for article in articles)
-        listings.append(f'<section class="kb-topic"><h2>{escape(label)}</h2><ul>{rows}</ul></section>')
+        if label:
+            listings.append(f'<section class="kb-topic"><h2>{escape(label)}</h2><ul>{rows}</ul></section>')
+        else:
+            listings.append(f'<div class="kb-topic"><ul>{rows}</ul></div>')
     return f"""
 <div class="kb-page kb-category">
   <div class="kb-category-head">
@@ -327,7 +328,7 @@ def sidebar(root: Path, url: str) -> str:
         topics = []
         for label, articles in groups:
             listing = "<ul>" + "".join(f"<li>{_article_link(article, current=url)}</li>" for article in articles) + "</ul>"
-            if len(groups) > 1:
+            if label and len(groups) > 1:
                 expanded = " open" if any(article.url == url for article in articles) else ""
                 listing = f"<details{expanded}><summary>{escape(label)}</summary>{listing}</details>"
             topics.append(listing)

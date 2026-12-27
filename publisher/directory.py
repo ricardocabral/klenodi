@@ -235,7 +235,7 @@ def page(root: Path) -> str:
   <div class="kd-directory-heading">
     <div>
       <h1 id="kd-directory-title">Plugin directory</h1>
-      <p>Find a plugin for your statement format, data provider, or portfolio workflow.</p>
+      <p>Find importers, market data connectors, and report plugins.</p>
     </div>
     <a class="kd-directory-guide" href="/plugins/guide/">Plugin quickstart <span aria-hidden="true">→</span></a>
   </div>

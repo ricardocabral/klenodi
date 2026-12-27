@@ -83,8 +83,11 @@ def layout(url, title, body):
     active = "plugins" if url.startswith("/plugins/") else "docs"
     header = HEADER.replace(f'data-doc="{active}"', f'data-doc="{active}" aria-current="true"')
     script = '<script defer src="/assets/directory.js"></script>' if url == "/plugins/" else ""
-    desc = re.search(r"<p>(.+?)</p>", body, re.S)
-    description = shorten(plain(desc[1]), width=180, placeholder="…") if desc else title
+    if url == "/docs/":
+        description = "Tutorials, how-to guides, and reference for managing a local portfolio with Klenodi."
+    else:
+        desc = re.search(r"<p>(.+?)</p>", body, re.S)
+        description = shorten(plain(desc[1]), width=180, placeholder="…") if desc else title
     if "klenodi" not in title.lower():
         title += " · Klenodi"
     lang = language(url)
