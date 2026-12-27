@@ -133,24 +133,31 @@ def _check_identities(portfolio: dict[str, Any], imported: dict[str, Any]) -> No
                 raise ValueError(f"Ambiguous {collection} ID and idempotency key match different stored rows")
 
 
-def _reject_reviewed_collapses(portfolio: dict[str, Any], imported: dict[str, Any], state: dict[str, Any]) -> None:
-    # Reuse the actual matcher and merge sequence, including same-batch changes.
-    # A canonical match alone does not authorize migrating a reviewed entity ID.
-    from .plugins import _canonical_position_match, merge_holdings
+def _check_reviewed_holding_merge(
+    portfolio: dict[str, Any],
+    imported: dict[str, Any],
+    state: dict[str, Any],
+    *,
+    collapse_canonical: bool,
+) -> None:
+    from .plugins import plan_holding_merge
 
-    reviewed_ids = {d["entity_id"] for d in state["decisions"] if d.get("status") == "active" and d.get("collection") == "holdings"}
+    reviewed_ids = {
+        str(d["entity_id"]).strip()
+        for d in state["decisions"]
+        if d.get("status") == "active" and d.get("collection") == "holdings"
+    }
     if not reviewed_ids:
         return
-    candidate = {"holdings": reviewed_merge_base(portfolio, state).get("holdings") or []}
-    for row in imported.get("holdings", []) or []:
-        if not isinstance(row, dict):
-            continue
-        holdings = candidate["holdings"]
-        if not any(old.get("id") == row.get("id") for old in holdings):
-            match = _canonical_position_match(holdings, row)
-            if match is not None and (holdings[match].get("id") in reviewed_ids or row.get("id") in reviewed_ids):
-                raise ValueError("Canonical collapse changes a reviewed identity; explicit identity migration is required")
-        merge_holdings(candidate, {"holdings": [row]}, collapse_canonical=True)
+    base = reviewed_merge_base({"holdings": portfolio.get("holdings") or []}, state)
+    plan = plan_holding_merge(
+        base["holdings"], imported.get("holdings"), collapse_canonical=collapse_canonical
+    )
+    for collapse in plan.counts.collapses:
+        if collapse["into_id"].strip() in reviewed_ids or collapse["from_id"] in reviewed_ids:
+            raise ValueError("Canonical collapse changes a reviewed identity; explicit identity migration is required")
+    if plan.normalized_id_matches & reviewed_ids:
+        raise ValueError("Changed ID bypasses a reviewed identity; explicit identity migration is required")
 
 
 def prepare_reviewed_import(portfolio: dict[str, Any], imported: dict[str, Any], review: dict[str, Any] | None = None, *, collapse_canonical: bool = False) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
@@ -288,8 +295,7 @@ def prepare_reviewed_import(portfolio: dict[str, Any], imported: dict[str, Any],
         applied.append(entry["id"])
     if ("diagnostics", "statement") in targets and any(d.get("collection") == "diagnostics" and d.get("provider") == provider for d in state["decisions"]):
         effective.setdefault("metadata", {})["rikdom_import_diagnostics"] = diagnostics
-    if collapse_canonical:
-        _reject_reviewed_collapses(portfolio, effective, state)
+    _check_reviewed_holding_merge(portfolio, effective, state, collapse_canonical=collapse_canonical)
     return effective, {"version": 1, "ok": not conflicts, "source_revision": revision, "applied_decision_ids": applied, "conflicts": conflicts}, state
 
 

@@ -39,7 +39,7 @@ def _holding_provenance(entry: dict[str, Any]) -> dict[str, Any]:
     return prov if isinstance(prov, dict) else {}
 
 
-def _holding_content_hash(entry: dict[str, Any]) -> str:
+def _stable_holding_fields(entry: dict[str, Any]) -> dict[str, Any]:
     shallow = dict(entry)
     prov = _holding_provenance(entry)
     stable_prov = {k: v for k, v in prov.items() if k not in _RUN_SCOPED_FIELDS}
@@ -47,7 +47,11 @@ def _holding_content_hash(entry: dict[str, Any]) -> str:
         shallow["provenance"] = stable_prov
     else:
         shallow.pop("provenance", None)
-    return json.dumps(shallow, sort_keys=True, ensure_ascii=False)
+    return shallow
+
+
+def _holding_content_hash(entry: dict[str, Any]) -> str:
+    return json.dumps(_stable_holding_fields(entry), sort_keys=True, ensure_ascii=False)
 
 
 def _activity_content_hash(entry: dict[str, Any]) -> str:
@@ -154,7 +158,7 @@ def _merge_asserted_fields(existing: dict[str, Any], entry: dict[str, Any]) -> d
 def _merged_holding(existing: dict[str, Any], entry: dict[str, Any]) -> dict[str, Any]:
     """Refresh asserted fields without losing enrichments or regressing a dated position."""
     old_date, new_date = existing.get("as_of"), entry.get("as_of")
-    if old_date and new_date:
+    if isinstance(old_date, str) and isinstance(new_date, str) and old_date and new_date:
         try:
             previous = datetime.fromisoformat(old_date.replace("Z", "+00:00"))
             incoming = datetime.fromisoformat(new_date.replace("Z", "+00:00"))
@@ -162,23 +166,166 @@ def _merged_holding(existing: dict[str, Any], entry: dict[str, Any]) -> dict[str
             incoming = incoming.replace(tzinfo=timezone.utc) if incoming.tzinfo is None else incoming
             if incoming < previous:
                 return copy.deepcopy(existing)
-        except (ValueError, TypeError):
+        except ValueError:
             # Validation reports invalid dates; an undated import keeps its existing semantics.
             pass
     return _merge_asserted_fields(existing, entry)
 
 
-def _canonical_position_match(holdings: list[dict[str, Any]], entry: dict[str, Any]) -> int | None:
+def _as_text(value: Any) -> str:
+    if value is None:
+        return ""
+    return str(value).strip()
+
+
+def _holding_position_key(holding: dict[str, Any]) -> tuple[str, str] | None:
     """An instrument key identifies a position only inside an explicit account."""
-    key = holding_canonical_key(entry)
-    account = entry.get("account_id")
-    if not key or not isinstance(account, str) or not account.strip():
-        return None
-    matches = [i for i, holding in enumerate(holdings)
-               if isinstance(holding, dict)
-               and holding_canonical_key(holding) == key
-               and holding.get("account_id") == account]
-    return matches[0] if len(matches) == 1 else None
+    key = holding_canonical_key(holding)
+    account = holding.get("account_id")
+    if key and isinstance(account, str) and account.strip():
+        return key, account
+    return None
+
+
+@dataclass(slots=True)
+class HoldingMergePlan:
+    holdings: list[Any]
+    counts: MergeCounts = field(default_factory=MergeCounts)
+    diff_counts: DiffCounts = field(default_factory=DiffCounts)
+    rows: list[dict[str, Any]] = field(default_factory=list)
+    position_observations: list[tuple[dict[str, Any], dict[str, Any] | None]] = field(
+        default_factory=list
+    )
+    normalized_id_matches: set[str] = field(default_factory=set)
+
+
+def plan_holding_merge(
+    holdings: Any,
+    incoming: Any,
+    *,
+    collapse_canonical: bool = False,
+    include_diff: bool = False,
+) -> HoldingMergePlan:
+    """Evaluate one ordered batch without editing either input.
+
+    Copy the list and replace rows as needed so original slots remain available
+    for position evidence. Construct preview details only when requested.
+    """
+    original = holdings if isinstance(holdings, list) else []
+    candidate = original.copy()
+    plan = HoldingMergePlan(candidate)
+    id_index: dict[str, int] = {}
+    positions: dict[tuple[str, str], set[int]] = {}
+    for slot, item in enumerate(candidate):
+        if not isinstance(item, dict):
+            continue
+        holding_id = _as_text(item.get("id"))
+        if holding_id:
+            # Keep the write path's last-slot precedence on duplicate stored IDs.
+            id_index[holding_id] = slot
+        position_key = _holding_position_key(item) if collapse_canonical else None
+        if position_key is not None:
+            positions.setdefault(position_key, set()).add(slot)
+
+    entries = incoming if isinstance(incoming, list) else []
+    for entry in entries:
+        incoming_id = _as_text(entry.get("id")) if isinstance(entry, dict) else ""
+        if not incoming_id:
+            plan.counts.skipped += 1
+            continue
+
+        target_slot = id_index.get(incoming_id)
+        position_key = _holding_position_key(entry) if collapse_canonical else None
+        collapsed_key = None
+        if target_slot is None and position_key is not None:
+            matches = positions.get(position_key)
+            if matches and len(matches) == 1:
+                slot = next(iter(matches))
+                if _as_text(candidate[slot].get("id")):
+                    target_slot = slot
+                    collapsed_key = position_key[0]
+
+        if include_diff:
+            prior = None
+            if target_slot is not None and target_slot < len(original):
+                prior = original[target_slot]
+            plan.position_observations.append((entry, prior))
+
+        changes: list[dict[str, Any]] = []
+        if target_slot is None:
+            id_index[incoming_id] = len(candidate)
+            if position_key is not None:
+                positions.setdefault(position_key, set()).add(len(candidate))
+            candidate.append(copy.deepcopy(entry))
+            plan.counts.inserted += 1
+            operation = "create"
+        else:
+            existing = candidate[target_slot]
+            merged = _merged_holding(existing, entry)
+            # The lookup ID is normalized, but references use the stored ID.
+            merged["id"] = existing["id"]
+            if collapsed_key is not None:
+                _record_holding_collapse(merged, incoming_id, collapsed_key, plan.counts)
+            elif entry["id"] != existing["id"]:
+                plan.normalized_id_matches.add(incoming_id)
+
+            changed = _holding_content_hash(existing) != _holding_content_hash(merged)
+            operation = "update" if changed else "noop"
+            if collapsed_key is not None or changed:
+                candidate[target_slot] = merged
+                if collapse_canonical:
+                    before_key = _holding_position_key(existing)
+                    after_key = _holding_position_key(merged)
+                    if before_key != after_key:
+                        if before_key is not None:
+                            positions[before_key].remove(target_slot)
+                        if after_key is not None:
+                            positions.setdefault(after_key, set()).add(target_slot)
+            if collapsed_key is None:
+                if changed:
+                    plan.counts.updated += 1
+                else:
+                    plan.counts.skipped += 1
+            if include_diff and changed:
+                changes = _field_changes(
+                    _stable_holding_fields(existing), _stable_holding_fields(merged)
+                )
+
+        if include_diff:
+            row = {
+                "entity_type": "holding",
+                "id": incoming_id,
+                "operation": operation,
+                "changes": changes,
+            }
+            if collapsed_key is not None and operation == "update":
+                row["collapsed_canonical_key"] = collapsed_key
+                row["collapsed_into_id"] = _as_text(merged["id"])
+            plan.rows.append(row)
+            setattr(plan.diff_counts, operation, getattr(plan.diff_counts, operation) + 1)
+
+    return plan
+
+
+def _record_holding_collapse(
+    merged: dict[str, Any], incoming_id: str, canonical_key: str, counts: MergeCounts
+) -> None:
+    metadata = dict(merged.get("metadata") or {})
+    previous_aliases = metadata.get("collapsed_from")
+    aliases = list(previous_aliases) if isinstance(previous_aliases, list) else []
+    if incoming_id not in aliases:
+        aliases.append(incoming_id)
+    metadata["collapsed_from"] = aliases
+    metadata["canonical_key"] = canonical_key
+    merged["metadata"] = metadata
+    counts.collapsed += 1
+    counts.collapses.append(
+        {
+            "canonical_key": canonical_key,
+            "from_id": incoming_id,
+            "into_id": str(merged["id"]),
+        }
+    )
 
 
 def merge_holdings(
@@ -188,101 +335,14 @@ def merge_holdings(
     collapse_canonical: bool = False,
 ) -> tuple[dict[str, Any], MergeCounts]:
     holdings = portfolio.get("holdings")
-    if not isinstance(holdings, list):
-        holdings = []
-        portfolio["holdings"] = holdings
-
-    current_index: dict[str, int] = {}
-    canonical_index: dict[str, int] = {}
-    for i, item in enumerate(holdings):
-        if not isinstance(item, dict):
-            continue
-        if item.get("id"):
-            current_index[str(item["id"])] = i
-        ckey = holding_canonical_key(item)
-        if ckey:
-            canonical_index.setdefault(ckey, i)
-
-    counts = MergeCounts()
-    for entry in imported.get("holdings", []) or []:
-        if not isinstance(entry, dict):
-            counts.skipped += 1
-            continue
-        hid = str(entry.get("id", "")).strip()
-        if not hid:
-            counts.skipped += 1
-            continue
-
-        target_pos = current_index.get(hid)
-        collapsed_via_key: str | None = None
-        if target_pos is None and collapse_canonical:
-            ckey = holding_canonical_key(entry)
-            match = _canonical_position_match(holdings, entry)
-            if ckey and match is not None:
-                target_pos = match
-                collapsed_via_key = ckey
-
-        if target_pos is not None:
-            existing = holdings[target_pos]
-            if isinstance(existing, dict) and _holding_content_hash(
-                existing
-            ) == _holding_content_hash(entry):
-                counts.skipped += 1
-                continue
-            merged = _merged_holding(existing, entry)
-            if (
-                isinstance(existing, dict)
-                and not collapsed_via_key
-                and _holding_content_hash(existing) == _holding_content_hash(merged)
-            ):
-                counts.skipped += 1
-                continue
-            if collapsed_via_key:
-                # Preserve the existing slot's id so downstream references
-                # don't break, and record the collapse in metadata.
-                old_id = (
-                    str(existing.get("id") or "") if isinstance(existing, dict) else ""
-                )
-                merged["id"] = old_id or hid
-                meta = dict(merged.get("metadata") or {})
-                collapsed_from = list(meta.get("collapsed_from") or [])
-                if hid and hid != merged["id"] and hid not in collapsed_from:
-                    collapsed_from.append(hid)
-                if collapsed_from:
-                    meta["collapsed_from"] = collapsed_from
-                meta["canonical_key"] = collapsed_via_key
-                merged["metadata"] = meta
-                counts.collapsed += 1
-                counts.collapses.append(
-                    {
-                        "canonical_key": collapsed_via_key,
-                        "from_id": hid,
-                        "into_id": merged["id"],
-                    }
-                )
-            holdings[target_pos] = merged
-            current_index[str(merged.get("id") or hid)] = target_pos
-            ckey_after = holding_canonical_key(merged)
-            if ckey_after:
-                canonical_index[ckey_after] = target_pos
-            if not collapsed_via_key:
-                counts.updated += 1
-        else:
-            holdings.append(entry)
-            new_pos = len(holdings) - 1
-            current_index[hid] = new_pos
-            ckey_after = holding_canonical_key(entry)
-            if ckey_after:
-                canonical_index.setdefault(ckey_after, new_pos)
-            counts.inserted += 1
-
-    return portfolio, counts
-
-
-def _as_text(value: Any) -> str:
-    if value is None:
-        return ""
-    return str(value).strip()
+    plan = plan_holding_merge(
+        holdings, imported.get("holdings"), collapse_canonical=collapse_canonical
+    )
+    if isinstance(holdings, list):
+        holdings[:] = plan.holdings
+    else:
+        portfolio["holdings"] = plan.holdings
+    return portfolio, plan.counts
 
 
 def _activity_keys(entry: dict[str, Any]) -> list[str]:
@@ -362,99 +422,15 @@ def build_import_diff(
 ) -> dict[str, Any]:
     from .position_continuity import build_position_continuity
 
-    rows: list[dict[str, Any]] = []
-    position_observations: list[tuple[dict[str, Any], dict[str, Any] | None]] = []
-    holdings_counts = DiffCounts()
-    activities_counts = DiffCounts()
-
     holdings = portfolio.get("holdings")
-    existing_holdings: list[dict[str, Any]] = (
-        copy.deepcopy(holdings) if isinstance(holdings, list) else []
+    holding_plan = plan_holding_merge(
+        holdings,
+        imported.get("holdings"),
+        collapse_canonical=collapse_canonical,
+        include_diff=True,
     )
-    holding_index: dict[str, int] = {}
-    for i, item in enumerate(existing_holdings):
-        if not isinstance(item, dict):
-            continue
-        hid = _as_text(item.get("id"))
-        if hid and hid not in holding_index:
-            holding_index[hid] = i
-
-    original_slots = existing_holdings.copy()
-    for entry in imported.get("holdings", []) or []:
-        if not isinstance(entry, dict):
-            continue
-        hid = _as_text(entry.get("id"))
-        if not hid:
-            continue
-        target_pos = holding_index.get(hid)
-        collapsed_via_key: str | None = None
-        if target_pos is None and collapse_canonical:
-            ckey = holding_canonical_key(entry)
-            match = _canonical_position_match(existing_holdings, entry)
-            if ckey and match is not None:
-                target_pos = match
-                collapsed_via_key = ckey
-        original = original_slots[target_pos] if target_pos is not None and target_pos < len(original_slots) else None
-        position_observations.append((entry, original))
-        if target_pos is None:
-            rows.append(
-                {
-                    "entity_type": "holding",
-                    "id": hid,
-                    "operation": "create",
-                    "changes": [],
-                }
-            )
-            holdings_counts.create += 1
-            holding_index[hid] = len(existing_holdings)
-            existing_holdings.append(copy.deepcopy(entry))
-            continue
-
-        existing = existing_holdings[target_pos]
-        incoming_for_changes = _merged_holding(existing, entry)
-        if collapsed_via_key:
-            # Mirror merge_holdings collapse semantics in the dry-run diff:
-            # the existing slot id is preserved and collapsed_from is recorded.
-            incoming_for_changes["id"] = _as_text(existing.get("id")) or hid
-            meta = dict(incoming_for_changes.get("metadata") or {})
-            collapsed_from = list(meta.get("collapsed_from") or [])
-            if hid and hid != incoming_for_changes["id"] and hid not in collapsed_from:
-                collapsed_from.append(hid)
-            if collapsed_from:
-                meta["collapsed_from"] = collapsed_from
-            meta["canonical_key"] = collapsed_via_key
-            incoming_for_changes["metadata"] = meta
-
-        existing_norm = _strip_run_scoped_fields(existing)
-        incoming_norm = _strip_run_scoped_fields(incoming_for_changes)
-        if _holding_content_hash(existing) == _holding_content_hash(
-            incoming_for_changes
-        ):
-            rows.append(
-                {
-                    "entity_type": "holding",
-                    "id": hid,
-                    "operation": "noop",
-                    "changes": [],
-                }
-            )
-            holdings_counts.noop += 1
-            continue
-
-        row: dict[str, Any] = {
-            "entity_type": "holding",
-            "id": hid,
-            "operation": "update",
-            "changes": _field_changes(existing_norm, incoming_norm),
-        }
-        if collapsed_via_key:
-            row["collapsed_canonical_key"] = collapsed_via_key
-            row["collapsed_into_id"] = _as_text(existing.get("id"))
-        rows.append(row)
-        holdings_counts.update += 1
-        # Later rows see earlier refreshes and collapses, just as in merge_holdings.
-        existing_holdings[target_pos] = incoming_for_changes
-        holding_index[_as_text(incoming_for_changes.get("id")) or hid] = target_pos
+    rows = holding_plan.rows
+    activities_counts = DiffCounts()
 
     activities = portfolio.get("activities")
     existing_activities: list[dict[str, Any]] = (
@@ -568,7 +544,7 @@ def build_import_diff(
             lots[pos] = merged
 
     summary = {
-        "holdings": _counts_diff_dict(holdings_counts),
+        "holdings": _counts_diff_dict(holding_plan.diff_counts),
         "activities": _counts_diff_dict(activities_counts),
     }
     if "tax_lots" in imported:
@@ -589,8 +565,8 @@ def build_import_diff(
         "summary": summary,
         "rows": rows,
         "position_continuity": build_position_continuity(
-            [row for row in original_slots if isinstance(row, dict)],
-            position_observations, provider=imported.get("provider"),
+            [row for row in holdings if isinstance(row, dict)] if isinstance(holdings, list) else [],
+            holding_plan.position_observations, provider=imported.get("provider"),
         ),
     }
 
