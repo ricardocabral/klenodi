@@ -6,6 +6,8 @@ from dataclasses import dataclass
 from html import escape
 from pathlib import Path
 
+from localization import language
+
 
 CATEGORIES = {
     "source/input": ("Statement importers", "Statement importer"),
@@ -50,7 +52,7 @@ CATALOG_COPY = {
     ),
     "clear-brokerage-notes": (
         "Clear Brokerage Notes",
-        "Preserves spot-market executions and note-level costs from Clear Bovespa notas de corretagem for review.",
+        "Reads the trades and financial summary from supported Clear Bovespa brokerage notes.",
         "PDF · Text",
     ),
     "csv-generic": (
@@ -114,8 +116,8 @@ CATALOG_COPY = {
         "HTML",
     ),
     "robinhood-csv": (
-        "Robinhood U.S. Activity CSV",
-        "Imports buys, sells, cash dividends, and interest from a Robinhood U.S. brokerage activity report.",
+        "Robinhood U.S. Activity",
+        "Imports supported trades and cash income from a U.S. Robinhood individual brokerage activity CSV.",
         "CSV",
     ),
     "vanguard": (
@@ -125,19 +127,27 @@ CATALOG_COPY = {
     ),
     "wealthfolio_activity_csv": (
         "Wealthfolio Activity CSV",
-        "Imports Wealthfolio activities when a full JSON export is unavailable.",
+        "Imports Wealthfolio activities, including the status in a current Activities CSV export.",
         "CSV",
     ),
     "wealthfolio_export_json": (
         "Wealthfolio JSON",
-        "Imports holdings and activities from a Wealthfolio JSON export.",
+        "Imports holdings and activities from supported older Wealthfolio JSON layouts.",
         "JSON",
     ),
 }
 
-SEARCH_ALIASES = {
-    "b3-consolidado-mensal": ("extrato B3", "Área do Investidor", "movimentação", "relatório consolidado mensal"),
-    "quarto-portfolio-report": ("calendário de proventos", "calendário de dividendos"),
+SEARCH_TERMS = {
+    "b3-consolidado-mensal": "extrato de movimentação B3 área do investidor relatório consolidado mensal posição Excel",
+    "clear-brokerage-notes": "nota de corretagem Clear nota de negociação notas Bovespa",
+    "quarto-portfolio-report": "calendário de proventos calendário de dividendos",
+    "robinhood-csv": "Robinhood CSV export transaction history account activity",
+}
+
+ARTICLE_TITLES = {
+    "b3-consolidado-mensal": "Importar extrato da B3 em Excel",
+    "clear-brokerage-notes": "Importar notas de corretagem da Clear",
+    "robinhood-csv": "Import Robinhood account activity CSV",
 }
 
 
@@ -193,12 +203,13 @@ def _card(plugin: Plugin) -> str:
     badges = "".join(f"<li>{escape(label)}</li>" for label in labels)
     search_fields = " ".join(
         (plugin.name, plugin.title, plugin.description, plugin.formats, *plugin.categories, *labels,
-         *SEARCH_ALIASES.get(plugin.name, ()))
-    )
+         SEARCH_TERMS.get(plugin.name, ""))
+    ).rstrip()
+    lang = ' hreflang="pt-BR"' if language(plugin.url) == "pt-BR" else ""
     return f"""
       <li class="kd-plugin-card" data-kd-category="{categories}" data-kd-search="{escape(search_fields)}">
         <ul class="kd-plugin-tags" aria-label="Capabilities" role="list">{badges}</ul>
-        <h2><a href="{url}">{title}<span aria-hidden="true">→</span></a></h2>
+        <h2><a href="{url}"{lang}>{title}<span aria-hidden="true">→</span></a></h2>
         <p>{description}</p>
         <div class="kd-plugin-card-meta"><code>{escape(plugin.name)}</code><span>{formats}</span></div>
       </li>"""
@@ -256,7 +267,7 @@ def titles(root: Path) -> dict[str, str]:
     return {
         "/plugins/": "Plugin directory",
         "/plugins/guide/": "Plugin System Quickstart",
-        **{plugin.url: f"{plugin.title} plugin" for plugin in _plugins(root)},
+        **{plugin.url: ARTICLE_TITLES.get(plugin.name, f"{plugin.title} plugin") for plugin in _plugins(root)},
     }
 
 
@@ -283,8 +294,9 @@ def sidebar(root: Path, url: str) -> str:
   <dt>API version</dt><dd><code>{escape(plugin.api_version)}</code></dd>
   <dt>Capabilities</dt><dd>{keys}</dd>
 </dl>"""
+    lang = ' lang="en"' if language(url) == "pt-BR" else ""
     return f"""
-<div class="kd-plugin-sidebar">
+<div class="kd-plugin-sidebar"{lang}>
 {facts}
   <nav aria-label="Plugin documentation">
     <p class="kd-plugin-sidebar-heading">Plugin documentation</p>

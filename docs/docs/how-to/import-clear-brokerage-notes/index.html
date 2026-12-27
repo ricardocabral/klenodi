@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Como importar uma nota de corretagem da Clear no Klenodi</title>
+<meta name="description" content="Use o plugin clear-brokerage-notes para conferir compras, vendas e custos de uma nota Bovespa da Clear no seu computador. Ele lê um PDF de uma página com texto selecionável,…">
+<link rel="canonical" href="https://klenodi.com/docs/how-to/import-clear-brokerage-notes/">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+<link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="/favicon.ico">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<meta property="og:site_name" content="Klenodi">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://klenodi.com/docs/how-to/import-clear-brokerage-notes/">
+<meta property="og:title" content="Como importar uma nota de corretagem da Clear no Klenodi">
+<meta property="og:description" content="Use o plugin clear-brokerage-notes para conferir compras, vendas e custos de uma nota Bovespa da Clear no seu computador. Ele lê um PDF de uma página com texto selecionável,…">
+<meta property="og:image" content="https://klenodi.com/assets/social.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Klenodi — Your portfolio in plain files. A sailboat crosses a fjord at sunset.">
+<meta property="og:image" content="https://klenodi.com/assets/klenodi-512.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="Klenodi's faceted K logo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Como importar uma nota de corretagem da Clear no Klenodi">
+<meta name="twitter:description" content="Use o plugin clear-brokerage-notes para conferir compras, vendas e custos de uma nota Bovespa da Clear no seu computador. Ele lê um PDF de uma página com texto selecionável,…">
+<meta name="twitter:image" content="https://klenodi.com/assets/social.png">
+<meta name="twitter:image:alt" content="Klenodi — Your portfolio in plain files. A sailboat crosses a fjord at sunset.">
+
+<link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Pular para o conteúdo</a><header lang="en">
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" aria-current="true" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read"><aside class="kb-aside" lang="en"><div class="kb-aside-desktop"><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li class="kb-aside-section"><a href="/docs/how-to/">How-to guides</a><details open><summary>Import and maintain your portfolio</summary><ul><li><a href="/docs/how-to/import-a-statement/">Import a broker statement</a></li><li><a href="/docs/how-to/importar-extrato-b3/" lang="pt-BR">Como baixar e importar o extrato da B3</a></li><li><a href="/docs/how-to/compare-tesouro-direto-statements/" lang="pt-BR">Conferir extratos do Tesouro Direto e da B3</a></li><li><a href="/docs/how-to/import-clear-brokerage-notes/" aria-current="page" lang="pt-BR">Como importar notas de corretagem da Clear</a></li><li><a href="/docs/how-to/import-robinhood-activity/">Import Robinhood account activity CSV into Klenodi</a></li><li><a href="/docs/how-to/enter-and-correct-activities/">Enter and correct activities</a></li><li><a href="/docs/how-to/work-with-multi-currency/">Work with multi-currency holdings</a></li><li><a href="/docs/how-to/summarize-income/">Summarize received dividends and interest</a></li><li><a href="/docs/how-to/review-personal-workflows/">Review recurring personal portfolio questions</a></li></ul></details><details><summary>Analyze performance</summary><ul><li><a href="/docs/how-to/compute-performance/">Compute portfolio TWR / MWR</a></li><li><a href="/docs/how-to/compare-twr-and-mwr/">Compare time-weighted and money-weighted returns</a></li><li><a href="/docs/how-to/replay-performance-data/">Reproduce historical valuations and profit offline</a></li><li><a href="/docs/how-to/capture-and-replay-analysis/">Capture, export and replay a saved analysis</a></li><li><a href="/docs/how-to/reconcile-profit-fx-and-split-revisions/">Reconcile profit, currency effects and revised splits</a></li><li><a href="/docs/how-to/historical-workflow/">Run the reviewed historical reference workflow</a></li></ul></details><details><summary>Render and check reports</summary><ul><li><a href="/docs/how-to/render-a-report/">Render a portfolio report</a></li><li><a href="/docs/how-to/calendario-de-proventos/" lang="pt-BR">Montar um calendário de proventos da carteira</a></li><li><a href="/docs/how-to/report-browser-qa/">Check reports offline in a browser</a></li></ul></details><details><summary>Connect other tools</summary><ul><li><a href="/docs/how-to/query-external-data/">Query external data through a connector</a></li><li><a href="/docs/how-to/analyze-portfolio-with-ai/">Analyze a portfolio with an AI assistant using local files</a></li><li><a href="/docs/how-to/use-portfolio-context/">Use portfolio context with an external agent</a></li><li><a href="/docs/how-to/read-portfolio-context-example/">Run the read-only portfolio context example</a></li><li><a href="/docs/how-to/measure-core-workflow/">Measure independent completion of the core workflow</a></li></ul></details><details><summary>Migrate and recover data</summary><ul><li><a href="/docs/how-to/migrate-a-portfolio/">Migrate Ghostfolio, Wealthfolio, or Portfolio Performance to Klenodi</a></li><li><a href="/docs/how-to/back-up-before-migration/">Back up before a migration</a></li><li><a href="/docs/how-to/run-a-migration/">Run a schema migration</a></li><li><a href="/docs/how-to/author-a-migration/">Author a new migration</a></li><li><a href="/docs/how-to/recover-from-crash/">Recover from a crash or torn write</a></li></ul></details></li><li><a href="/docs/reference/">Reference</a></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></div><details class="kb-aside-mobile"><summary>Browse documentation</summary><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li class="kb-aside-section"><a href="/docs/how-to/">How-to guides</a><details open><summary>Import and maintain your portfolio</summary><ul><li><a href="/docs/how-to/import-a-statement/">Import a broker statement</a></li><li><a href="/docs/how-to/importar-extrato-b3/" lang="pt-BR">Como baixar e importar o extrato da B3</a></li><li><a href="/docs/how-to/compare-tesouro-direto-statements/" lang="pt-BR">Conferir extratos do Tesouro Direto e da B3</a></li><li><a href="/docs/how-to/import-clear-brokerage-notes/" aria-current="page" lang="pt-BR">Como importar notas de corretagem da Clear</a></li><li><a href="/docs/how-to/import-robinhood-activity/">Import Robinhood account activity CSV into Klenodi</a></li><li><a href="/docs/how-to/enter-and-correct-activities/">Enter and correct activities</a></li><li><a href="/docs/how-to/work-with-multi-currency/">Work with multi-currency holdings</a></li><li><a href="/docs/how-to/summarize-income/">Summarize received dividends and interest</a></li><li><a href="/docs/how-to/review-personal-workflows/">Review recurring personal portfolio questions</a></li></ul></details><details><summary>Analyze performance</summary><ul><li><a href="/docs/how-to/compute-performance/">Compute portfolio TWR / MWR</a></li><li><a href="/docs/how-to/compare-twr-and-mwr/">Compare time-weighted and money-weighted returns</a></li><li><a href="/docs/how-to/replay-performance-data/">Reproduce historical valuations and profit offline</a></li><li><a href="/docs/how-to/capture-and-replay-analysis/">Capture, export and replay a saved analysis</a></li><li><a href="/docs/how-to/reconcile-profit-fx-and-split-revisions/">Reconcile profit, currency effects and revised splits</a></li><li><a href="/docs/how-to/historical-workflow/">Run the reviewed historical reference workflow</a></li></ul></details><details><summary>Render and check reports</summary><ul><li><a href="/docs/how-to/render-a-report/">Render a portfolio report</a></li><li><a href="/docs/how-to/calendario-de-proventos/" lang="pt-BR">Montar um calendário de proventos da carteira</a></li><li><a href="/docs/how-to/report-browser-qa/">Check reports offline in a browser</a></li></ul></details><details><summary>Connect other tools</summary><ul><li><a href="/docs/how-to/query-external-data/">Query external data through a connector</a></li><li><a href="/docs/how-to/analyze-portfolio-with-ai/">Analyze a portfolio with an AI assistant using local files</a></li><li><a href="/docs/how-to/use-portfolio-context/">Use portfolio context with an external agent</a></li><li><a href="/docs/how-to/read-portfolio-context-example/">Run the read-only portfolio context example</a></li><li><a href="/docs/how-to/measure-core-workflow/">Measure independent completion of the core workflow</a></li></ul></details><details><summary>Migrate and recover data</summary><ul><li><a href="/docs/how-to/migrate-a-portfolio/">Migrate Ghostfolio, Wealthfolio, or Portfolio Performance to Klenodi</a></li><li><a href="/docs/how-to/back-up-before-migration/">Back up before a migration</a></li><li><a href="/docs/how-to/run-a-migration/">Run a schema migration</a></li><li><a href="/docs/how-to/author-a-migration/">Author a new migration</a></li><li><a href="/docs/how-to/recover-from-crash/">Recover from a crash or torn write</a></li></ul></details></li><li><a href="/docs/reference/">Reference</a></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></details></aside><article class="prose"><h1 id="como-importar-uma-nota-de-corretagem-da-clear-no-klenodi">Como importar uma nota de corretagem da Clear no Klenodi</h1><details class="toc"><summary>Nesta página</summary><ol><li><a href="#1-obtenha-a-nota-bovespa">1. Obtenha a nota Bovespa</a></li><li><a href="#2-simule-a-importação">2. Simule a importação</a></li><li><a href="#3-confira-os-negócios-e-o-resumo-financeiro">3. Confira os negócios e o resumo financeiro</a></li><li><a href="#4-salve-a-observação-revisada">4. Salve a observação revisada</a></li></ol></details>
+<p>Use o plugin <code>clear-brokerage-notes</code> para conferir compras, vendas e custos de uma nota Bovespa da Clear no seu computador. Ele lê um PDF de uma página com texto selecionável, registra as linhas da nota como evidência da origem e mantém as posições e movimentações da carteira como estão.</p>
+<h2 id="1-obtenha-a-nota-bovespa">1. Obtenha a nota Bovespa</h2>
+<p>No app da Clear, procure <strong>Explorar → Serviços → Notas de corretagem</strong> e selecione o período. Consulte o <a href="https://portal-rs.xpi.com.br/arquivos/Manual_APP_Clear.pdf#page=68">manual do app Clear</a> para localizar a opção. Use uma nota Bovespa de uma página com negócios à vista, cabeçalho da Clear e as seções <strong>Negócios realizados</strong> e <strong>Resumo Financeiro</strong>. PDFs digitalizados, protegidos por senha, notas BM&amp;F e notas de mais de uma página ficam fora deste perfil.</p>
+<p>Para praticar sem usar uma conta ou arquivo pessoal, use a <a href="https://raw.githubusercontent.com/ricardocabral/klenodi/main/plugins/clear-brokerage-notes/fixtures/spot-note/synthetic-note.pdf">nota de corretagem fictícia em PDF</a> incluída no repositório. Instale o Klenodi conforme o <a href="/docs/tutorials/first-portfolio/">tutorial da primeira carteira</a> e verifique se o comando <code>pdftotext -v</code>, do Poppler, está disponível.</p>
+<h2 id="2-simule-a-importação">2. Simule a importação</h2>
+<p>Na raiz do repositório, prepare uma cópia temporária da carteira fictícia e execute a prévia:</p>
+<pre class="sh"><code>workspace=$(mktemp -d)
+cp data-sample/portfolio.json &quot;$workspace/portfolio.json&quot;
+note=plugins/clear-brokerage-notes/fixtures/spot-note/synthetic-note.pdf
+
+uv run --offline --no-sync klenodi import-statement \
+  --data-dir &quot;$workspace&quot; \
+  --plugins-dir plugins \
+  --plugin clear-brokerage-notes \
+  --input &quot;$note&quot; \
+  --dry-run</code></pre>
+<p>Na prévia, <code>preflight.ok</code> deve ser <code>true</code> e <code>dry_run_diff.summary.statement_observations</code> deve mostrar <code>create: 1</code>, <code>update: 0</code> e <code>noop: 0</code>. A prévia deixa a carteira e o log intactos. Ela mostra o plano de importação, enquanto o próximo passo mostra os valores extraídos.</p>
+<h2 id="3-confira-os-negócios-e-o-resumo-financeiro">3. Confira os negócios e o resumo financeiro</h2>
+<p>Leia as observações do plugin antes de gravar na carteira:</p>
+<pre class="sh"><code>uv run --offline --no-sync python - &quot;$note&quot; &lt;&lt;&#39;PY&#39;
+import json
+import sys
+
+from klenodi.plugin_engine.pipeline import run_import_pipeline
+
+result = run_import_pipeline(&quot;clear-brokerage-notes&quot;, &quot;plugins&quot;, sys.argv[1])
+print(json.dumps(result[&quot;statement_observations&quot;], ensure_ascii=False, indent=2))
+PY</code></pre>
+<p>Use a referência <code>source_ref</code> para localizar cada linha na extração local <code>pdftotext -layout -enc UTF-8 "$note" -</code>. O exemplo fictício tem o seguinte resultado:</p>
+<table>
+<thead>
+<tr>
+<th>Campo na nota</th>
+<th style="text-align: right;">Valor reportado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Compras à vista</td>
+<td style="text-align: right;">R$ 366,10 em duas execuções de R$ 183,05</td>
+</tr>
+<tr>
+<td>Vendas à vista</td>
+<td style="text-align: right;">R$ 168,72 em uma execução</td>
+</tr>
+<tr>
+<td>Valor líquido das operações</td>
+<td style="text-align: right;">R$ 197,38 de débito</td>
+</tr>
+<tr>
+<td>Líquido para 13/05/2026</td>
+<td style="text-align: right;">R$ 198,19 de débito</td>
+</tr>
+</tbody>
+</table>
+<p>O plugin bloqueia divergências entre os totais de compra e venda e as linhas quando todas as execuções são reconhecidas. Uma nota com outros mercados pode ser parcialmente lida. Nesse caso, veja <code>import_diagnostics.unsupported_events</code> na prévia e confira os totais diretamente no PDF. Custos e líquido são observações da nota inteira. Para vinculá-los a uma execução é preciso ter evidência adicional.</p>
+<h2 id="4-salve-a-observação-revisada">4. Salve a observação revisada</h2>
+<p>Depois da conferência, repita o comando do passo 2 com <code>--write</code> no lugar de <code>--dry-run</code>. Encontre as linhas em <code>statement_observations</code> no <code>portfolio.json</code>. Se você usar sua nota, indique sua própria carteira e um nome de arquivo sem dados pessoais. O log local registra o caminho de entrada. Guarde o PDF original para poder conferir a referência e o SHA-256 da fonte.</p>
+<p>Reimportar o mesmo arquivo mantém uma única observação. Se outra versão da mesma nota entrar em conflito, a gravação é bloqueada para revisão. Use a nota como evidência do negócio individual e o <a href="/plugins/b3-consolidado-mensal/">extrato de movimentação da B3</a> como fonte dos movimentos reportados pela depositária. Datas, contas e valores de cada fonte precisam ser conferidos antes de vinculá-los.</p>
+<p>Consulte os <a href="/plugins/clear-brokerage-notes/">formatos e limites do plugin</a>.</p>
+</article></div></main><footer lang="en"><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

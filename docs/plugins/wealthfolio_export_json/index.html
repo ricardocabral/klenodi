@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 
 <title>Wealthfolio JSON plugin · Klenodi</title>
-<meta name="description" content="Pluggy source/input plugin that imports holdings and activities from a Wealthfolio JSON export.">
+<meta name="description" content="Pluggy source/input plugin that imports holdings and activities from supported older Wealthfolio JSON layouts.">
 <link rel="canonical" href="https://klenodi.com/plugins/wealthfolio_export_json/">
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
 <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="/favicon.ico">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://klenodi.com/plugins/wealthfolio_export_json/">
 <meta property="og:title" content="Wealthfolio JSON plugin · Klenodi">
-<meta property="og:description" content="Pluggy source/input plugin that imports holdings and activities from a Wealthfolio JSON export.">
+<meta property="og:description" content="Pluggy source/input plugin that imports holdings and activities from supported older Wealthfolio JSON layouts.">
 <meta property="og:image" content="https://klenodi.com/assets/social.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
@@ -25,7 +25,7 @@
 <meta property="og:image:alt" content="Klenodi's faceted K logo">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Wealthfolio JSON plugin · Klenodi">
-<meta name="twitter:description" content="Pluggy source/input plugin that imports holdings and activities from a Wealthfolio JSON export.">
+<meta name="twitter:description" content="Pluggy source/input plugin that imports holdings and activities from supported older Wealthfolio JSON layouts.">
 <meta name="twitter:image" content="https://klenodi.com/assets/social.png">
 <meta name="twitter:image:alt" content="Klenodi — Your portfolio in plain files. A sailboat crosses a fjord at sunset.">
 
@@ -53,9 +53,10 @@
   </nav>
 </div>
 <article class="prose"><h1 id="wealthfolio_export_json">wealthfolio_export_json</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#expected-input">Expected Input</a></li><li><a href="#activity-type-mapping">Activity Type Mapping</a></li><li><a href="#cli-example">CLI Example</a></li><li><a href="#received-income-semantics">Received income semantics</a></li></ol></details>
-<p>Pluggy <code>source/input</code> plugin that imports holdings and activities from a Wealthfolio JSON export.</p>
+<p>Pluggy <code>source/input</code> plugin that imports holdings and activities from supported older Wealthfolio JSON layouts.</p>
 <h2 id="expected-input">Expected Input</h2>
-<p>JSON exported from Wealthfolio (<code>Settings → Export Data</code>). The plugin recognizes:</p>
+<p>The current combined Wealthfolio JSON archive with a <code>datasets</code> envelope is outside this plugin's format. Use the <a href="/plugins/wealthfolio_activity_csv/">Activities CSV importer</a> for a current export and keep the holdings export separately. The <a href="/docs/how-to/migrate-a-portfolio/">migration guide</a> walks through both formats.</p>
+<p>For supported older JSON exports, the plugin recognizes:</p>
 <ul>
 <li><code>activities</code> (or <code>transactions</code>) — typed events with <code>activity_type</code>, <code>activity_date</code>, <code>quantity</code>, <code>unit_price</code>, <code>currency</code>, <code>fee</code>, <code>is_draft</code>, <code>account_id</code>, <code>asset_id</code>.</li>
 <li><code>holdings</code> (or <code>positions</code>) — current snapshot rows with <code>asset_id</code>, <code>quantity</code>, <code>market_value</code>, and <code>currency</code>.</li>

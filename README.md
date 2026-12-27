@@ -23,3 +23,6 @@ The initial design polish used [unslop](https://heydamir.design/unslop) by [Dami
 The publisher sets titles, canonical URLs, icons and social tags in `publisher/build.py`. For a new share image, open `publisher/social.html` at 1200 × 630 CSS pixels with a device scale factor of 1. Wait for the local fonts to load and save the viewport as `docs/assets/social.png`.
 
 The Facets mark in `docs/favicon.svg` supplies the browser icon, the 96 px PNG for search and the 512 px square share image. The ICO contains 16, 32 and 48 px variants. The 180 px Apple touch icon uses the same design with square corners so the device can apply its mask.
+
+See the [search measurement plan](publisher/SEO.md) for target queries, the
+fixed set of AI searches, and public release checks.

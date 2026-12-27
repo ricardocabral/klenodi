@@ -5,6 +5,8 @@ from dataclasses import dataclass
 from html import escape
 from pathlib import Path
 
+from localization import language
+
 
 @dataclass(frozen=True)
 class Article:
@@ -31,14 +33,16 @@ SECTIONS = {
     "how-to": Section(
         "How-to guides",
         "Import records, answer portfolio questions, and keep your data recoverable.",
-        ("import-a-statement", "compute-performance", "render-a-report"),
+        ("import-a-statement", "importar-extrato-b3", "compare-twr-and-mwr", "analyze-portfolio-with-ai"),
         (
             (
-                "Maintain your portfolio",
+                "Import and maintain your portfolio",
                 (
                     "import-a-statement",
                     "importar-extrato-b3",
                     "compare-tesouro-direto-statements",
+                    "import-clear-brokerage-notes",
+                    "import-robinhood-activity",
                     "enter-and-correct-activities",
                     "work-with-multi-currency",
                     "summarize-income",
@@ -49,6 +53,7 @@ SECTIONS = {
                 "Analyze performance",
                 (
                     "compute-performance",
+                    "compare-twr-and-mwr",
                     "replay-performance-data",
                     "capture-and-replay-analysis",
                     "reconcile-profit-fx-and-split-revisions",
@@ -60,6 +65,7 @@ SECTIONS = {
                 "Connect other tools",
                 (
                     "query-external-data",
+                    "analyze-portfolio-with-ai",
                     "use-portfolio-context",
                     "read-portfolio-context-example",
                     "measure-core-workflow",
@@ -67,7 +73,7 @@ SECTIONS = {
             ),
             (
                 "Migrate and recover data",
-                ("back-up-before-migration", "run-a-migration", "author-a-migration", "recover-from-crash"),
+                ("migrate-a-portfolio", "back-up-before-migration", "run-a-migration", "author-a-migration", "recover-from-crash"),
             ),
         ),
     ),
@@ -224,12 +230,13 @@ def _arrow(direction: str = "right") -> str:
 
 def _article_link(article: Article, *, row: bool = False, current: str = "") -> str:
     selected = ' aria-current="page"' if article.url == current else ""
+    lang = ' lang="pt-BR"' if language(article.url) == "pt-BR" else ""
     arrow = _arrow("up" if article.url.startswith("https://") else "right") if row else ""
     description = (
         f'<span class="kb-row-detail">{escape(article.description)}</span>' if row and article.description else ""
     )
     label = f'<span>{escape(article.title)}{description}</span>' if row else escape(article.title)
-    return f'<a href="{escape(article.url)}"{selected}>{label}{arrow}</a>'
+    return f'<a href="{escape(article.url)}"{selected}{lang}>{label}{arrow}</a>'
 
 
 def _section_links(current: str) -> str:
@@ -333,8 +340,9 @@ def sidebar(root: Path, url: str) -> str:
         f'<ul class="kb-aside-sections">{"".join(items)}</ul>'
         "</nav>"
     )
+    lang = ' lang="en"' if language(url) == "pt-BR" else ""
     return (
-        '<aside class="kb-aside">'
+        f'<aside class="kb-aside"{lang}>'
         f'<div class="kb-aside-desktop">{panel}</div>'
         f'<details class="kb-aside-mobile"><summary>Browse documentation</summary>{panel}</details>'
         "</aside>"

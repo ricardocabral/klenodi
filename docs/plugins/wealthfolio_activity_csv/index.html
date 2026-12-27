@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 
 <title>Wealthfolio Activity CSV plugin · Klenodi</title>
-<meta name="description" content="Pluggy source/input plugin that imports Wealthfolio activities from the activity CSV format. This is the fallback path when a JSON export is unavailable; prefer…">
+<meta name="description" content="Pluggy source/input plugin that imports Wealthfolio activities from the activity CSV format. Use this plugin for the standalone Activities CSV. Use wealthfolio_export_json for the…">
 <link rel="canonical" href="https://klenodi.com/plugins/wealthfolio_activity_csv/">
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
 <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="/favicon.ico">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://klenodi.com/plugins/wealthfolio_activity_csv/">
 <meta property="og:title" content="Wealthfolio Activity CSV plugin · Klenodi">
-<meta property="og:description" content="Pluggy source/input plugin that imports Wealthfolio activities from the activity CSV format. This is the fallback path when a JSON export is unavailable; prefer…">
+<meta property="og:description" content="Pluggy source/input plugin that imports Wealthfolio activities from the activity CSV format. Use this plugin for the standalone Activities CSV. Use wealthfolio_export_json for the…">
 <meta property="og:image" content="https://klenodi.com/assets/social.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
@@ -25,7 +25,7 @@
 <meta property="og:image:alt" content="Klenodi's faceted K logo">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Wealthfolio Activity CSV plugin · Klenodi">
-<meta name="twitter:description" content="Pluggy source/input plugin that imports Wealthfolio activities from the activity CSV format. This is the fallback path when a JSON export is unavailable; prefer…">
+<meta name="twitter:description" content="Pluggy source/input plugin that imports Wealthfolio activities from the activity CSV format. Use this plugin for the standalone Activities CSV. Use wealthfolio_export_json for the…">
 <meta name="twitter:image" content="https://klenodi.com/assets/social.png">
 <meta name="twitter:image:alt" content="Klenodi — Your portfolio in plain files. A sailboat crosses a fjord at sunset.">
 
@@ -53,9 +53,9 @@
   </nav>
 </div>
 <article class="prose"><h1 id="wealthfolio_activity_csv">wealthfolio_activity_csv</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#expected-input">Expected Input</a></li><li><a href="#cli-example">CLI Example</a></li><li><a href="#received-income-semantics">Received income semantics</a></li></ol></details>
-<p>Pluggy <code>source/input</code> plugin that imports Wealthfolio activities from the activity CSV format. This is the fallback path when a JSON export is unavailable; prefer <a href="/plugins/wealthfolio_export_json/"><code>wealthfolio_export_json</code></a> when possible.</p>
+<p>Pluggy <code>source/input</code> plugin that imports Wealthfolio activities from the activity CSV format. Use this plugin for the standalone Activities CSV. Use <a href="/plugins/wealthfolio_export_json/"><code>wealthfolio_export_json</code></a> for the JSON export shape described there.</p>
 <h2 id="expected-input">Expected Input</h2>
-<p>CSV exported by Wealthfolio (<code>Activities → Export CSV</code>) with header columns such as:</p>
+<p>The CSV accepts the legacy export columns below.</p>
 <ul>
 <li><code>date</code> (ISO 8601 or <code>YYYY-MM-DD</code>)</li>
 <li><code>symbol</code> (or <code>ticker</code>)</li>
@@ -65,15 +65,41 @@
 <li><code>fee</code></li>
 <li><code>account_id</code>, <code>comment</code>, <code>is_draft</code>, <code>id</code></li>
 </ul>
-<p>The delimiter is detected from the header. The semicolon dialect uses comma decimals and dot grouping; the comma, tab and pipe dialects use dot decimals and comma grouping. Numeric values never select their own locale. Dates use ISO 8601; dates without a timezone use UTC.</p>
+<p>The delimiter is detected from the header. The semicolon dialect uses comma decimals and dot grouping; the comma, tab and pipe dialects use dot decimals and comma grouping. Numeric values never select their own locale. Dates use ISO 8601. Dates without a timezone use UTC.</p>
+<p>The current native Activities CSV includes <code>accountId</code>, <code>activityType</code>, and <code>assetSymbol</code>. The importer requires each row's exported <code>id</code> and <code>status</code>, uses <code>assetSymbol</code> as the ticker, and uses <code>id</code> to recognize the same activity on reimport. The native <code>symbol</code> is an internal asset identifier.</p>
+<table>
+<thead>
+<tr>
+<th>Wealthfolio status</th>
+<th>Klenodi status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POSTED</code></td>
+<td><code>posted</code></td>
+</tr>
+<tr>
+<td><code>DRAFT</code>, <code>PENDING</code></td>
+<td><code>pending</code></td>
+</tr>
+<tr>
+<td><code>VOID</code></td>
+<td><code>cancelled</code></td>
+</tr>
+</tbody>
+</table>
+<p>Blank or unknown native statuses and missing native amounts stop the import before writing. Legacy files use <code>is_draft</code> where present and retain their signed amounts. For supported native trades, Klenodi checks the reported cash total against the quantity, unit price, and charges. It records the consideration separately from fees and retains the reported total in <code>metadata.wealthfolio_reported_amount</code>. A buy with a total of 42 and a fee of 2 records consideration of 40 and a fee of 2. Cash transfers keep reported charges separate from the principal. Standalone taxes are recorded as charges. A native <code>TAX_REFUND</code> is recorded as a reimbursement.</p>
+<p>For a derivative, an asset-linked transfer, or a trade whose cash total cannot be reconciled from the CSV values, verify the cash movement against the original statement and prepare a <a href="/plugins/normalized-statement-json/">reviewed normalized input</a>. <a href="https://github.com/afadil/wealthfolio/blob/9de018c185a27e31bad5def2b023323004baf166/crates/core/src/exports/service/accounts.rs#L115-L131">Wealthfolio export source</a> · <a href="https://wealthfolio.app/docs/concepts/activity-fields/">Wealthfolio activity fields</a></p>
 <h2 id="cli-example">CLI Example</h2>
 <pre class="bash"><code>uv run klenodi import-statement \
   --plugin wealthfolio_activity_csv \
   --plugins-dir plugins \
-  --input tests/fixtures/wealthfolio_activities_sample.csv \
-  --portfolio tests/fixtures/portfolio.json</code></pre>
+  --input plugins/wealthfolio_activity_csv/fixtures/native-activities/input.csv \
+  --portfolio tests/fixtures/portfolio.json --dry-run</code></pre>
+<p>The <a href="https://github.com/ricardocabral/klenodi/blob/main/plugins/wealthfolio_activity_csv/fixtures/native-activities/input.csv">synthetic native CSV</a> contains eight activities. The received-income report includes the posted example dividend of USD 85 net and excludes the draft, pending and void dividends.</p>
 <h2 id="received-income-semantics">Received income semantics</h2>
-<p><code>INCOME</code> maps to generic <code>income</code>, separately from known <code>DIVIDEND</code> and <code>INTEREST</code>. Source tax and tax-refund events map to <code>tax_withheld</code>; signed amounts and IDs are preserved without linking standalone taxes to income rows.</p>
+<p><code>INCOME</code> maps to generic <code>income</code>, separately from known <code>DIVIDEND</code> and <code>INTEREST</code>. Source tax and tax-refund events map to <code>tax_withheld</code>. IDs are preserved, and standalone taxes remain separate from income rows.</p>
 <p>An explicit income amount is marked <code>metadata.rikdom_income = {"version": 1, "amount_basis": "net"}</code>. Wealthfolio's <a href="https://wealthfolio.app/docs/concepts/activity-fields/">official Activity Fields documentation</a> defines Amount as the final cash received, with fees and taxes already included. The source <code>tax</code> field becomes <code>withholding_tax</code>; fees/taxes retain signs and explicit zeros in the activity currency. Missing withholding remains unknown. Legacy quantity/price-derived income remains supported with basis <code>unknown</code>: those fields alone do not establish a final cash amount. Invalid supplied money fails visibly instead of falling back to a derived amount.</p>
 <p>Existing unmarked canonical activities need reimport or explicit correction to acquire basis evidence. The importer does not migrate stored portfolios or claim all historical Wealthfolio export versions have identical semantics.</p>
 <p>For anonymous CSV rows, the newly supported <code>tax</code> column is excluded from the legacy ID hash so reimport enriches the existing row. Rows that differ only in tax retain the legacy identity collision; supply stable source IDs to distinguish them.</p>
