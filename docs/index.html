@@ -38,7 +38,7 @@ a,button{font:500 15px/20px Manrope,sans-serif;display:inline-flex;align-items:c
 button{border:0;background:transparent;cursor:pointer;padding:0}
 svg{display:block}
 .icon{width:16px;height:16px;stroke-width:1.5;flex:none}
-header,nav,footer,.brand,.actions,.title,figcaption{display:flex;align-items:center}
+header,nav,footer,.brand,.actions,.title{display:flex;align-items:center}
 header{height:84px;border-bottom:var(--fine);gap:32px;position:relative}
 nav{gap:32px}
 .brand,.brand:hover{text-decoration:none;gap:8px;font:500 32px/1 var(--title);letter-spacing:-.04em;margin-right:auto}
@@ -59,9 +59,7 @@ p{color:var(--text);text-wrap:pretty}
 .primary{background:var(--blue);color:white;border-radius:8px;padding:0 20px}
 figure{width:100%}
 .fjord{display:block;height:auto;width:100%;aspect-ratio:552/480}
-figcaption,.meta,.title,button#copy,pre,code{font:400 13px/20px var(--mono);color:var(--quiet)}
-figcaption{margin-top:12px;gap:16px;font-size:12px;line-height:16px}
-figcaption:after{content:"";height:1px;background:var(--rule);flex:1}
+.meta,.title,button#copy,pre,code{font:400 13px/20px var(--mono);color:var(--quiet)}
 .process,#start,footer{border-top:var(--fine)}
 .process,#start{padding:56px 0}
 h2{font-size:clamp(30px,3.2vw,40px);line-height:1.16;letter-spacing:-.02em;text-wrap:balance}
@@ -132,7 +130,7 @@ header>a:not(.brand):hover,button:hover{background:#1f2d320c;text-decoration:non
         <a class="link" data-doc="tutorial" href="/docs/tutorials/first-portfolio/">Try the sample <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></a>
       </div>
     </div>
-    <figure><img src="/assets/fjord.svg" width="552" height="480" class="fjord" alt="Woodcut of a sailboat on a fjord below pine trees and mountains at sunset" fetchpriority="high"><figcaption>Fig. 01 &nbsp; The long view</figcaption></figure>
+    <figure><img src="/assets/fjord.svg" width="552" height="480" class="fjord" alt="Woodcut of a sailboat on a fjord below pine trees and mountains at sunset" fetchpriority="high"></figure>
   </section>
   <section class="process">
     <h2>From broker statement to offline report</h2>
