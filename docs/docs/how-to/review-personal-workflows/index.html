@@ -47,6 +47,41 @@
 <li><p><strong>Name the unresolved uncertainty.</strong> Separate missing source evidence, documented limits, unclear instructions, and suspected defects. If existing behavior answers the question, say so; do not invent a bug to fill the roadmap. For a suspected defect, create a small synthetic reproduction with expected behavior grounded in the supported contract before changing code. Keep its cause unproven until a check isolates it. Apply <a href="/docs/explanation/product-scope/#keeping-the-boundary-stable">product scope</a> when deciding whether a bounded fix belongs in core or an extension.</p></li>
 <li><p><strong>Repeat after a statement update.</strong> Follow the existing <a href="/docs/how-to/import-a-statement/">import and review workflow</a>, then ask the same question using the updated records and reviewed decisions. Check whether the answer and its evidence update, what manual work recurs, and what remains unknown. Reimporting an unchanged statement only checks idempotency. If no new statement is available, leave the repeat check pending; do not infer success or failure.</p></li>
 </ol>
+<h2 id="what-to-check-after-a-new-statement">What to check after a new statement</h2>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Evidence to inspect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Did a position disappear?</td>
+<td>Check <a href="/docs/how-to/import-a-statement/">the import preview</a> for a missing position in the same source and account. Confirm the statement covers it before inferring a sale.</td>
+</tr>
+<tr>
+<td>Did both brokers pay the dividend?</td>
+<td>Match <a href="/docs/how-to/summarize-income/">linked receipts</a> on the announcement's gross or net basis. Review corrections and unknown withholding.</td>
+</tr>
+<tr>
+<td>Did the portfolio cross a target band?</td>
+<td>Check <a href="/docs/how-to/portfolio-rebalancing-example/">observation dates and excluded holdings</a> before interpreting drift.</td>
+</tr>
+<tr>
+<td>Did the portfolio beat its index?</td>
+<td>Check <a href="/docs/how-to/portfolio-benchmark/">index and FX evidence</a> at both endpoints and confirm the return conventions agree.</td>
+</tr>
+<tr>
+<td>Why did a saved answer change?</td>
+<td>Compare <a href="/docs/reference/analysis-comparison/">two performance runs</a> for a reviewed cash flow, a source change or multiple unresolved changes.</td>
+</tr>
+<tr>
+<td>Which positions contributed to an archived total?</td>
+<td><a href="/docs/how-to/use-portfolio-context/">Replay the aggregate bundle</a> with <code>--include-trust</code>. Inspect the recalculated exclusions and the rates used.</td>
+</tr>
+</tbody>
+</table>
 <p>Use the sequence <strong>question → existing answer/evidence → manual work → unresolved uncertainty → statement-update repeat</strong> for any optional private note. Select the next change from the unresolved question, not the number of features delivered. A retrospective can suggest workflows to inspect; it cannot prove outcomes or replace this future-use check. Synthetic reproductions verify behavior, not personal usefulness or independent adoption.</p>
 <p>Keep portfolio details, figures, broker/instrument/account identities, statements, source paths, raw logs, and transcript quotes out of git and GitHub. If describing a fix publicly, use only synthetic inputs and a sanitized description. For optional independent onboarding, timing, baseline, or repeat-adoption research, use the <a href="/docs/how-to/measure-core-workflow/">measurement protocol</a> and retain its limits.</p>
 </article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>

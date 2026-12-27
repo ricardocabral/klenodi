@@ -30,7 +30,7 @@ CATALOG_COPY = {
     },
     "allocation-drift-report": (
         "Allocation Drift Report",
-        "Compares current portfolio weights with the targets and ranges in a local policy.",
+        "Checks allocation against policy targets and bands using dated exchange rates. Flags gaps in coverage.",
         "HTML · JSON",
     ),
     "asset-types-br-catalog": (
@@ -110,7 +110,7 @@ CATALOG_COPY = {
     ),
     "normalized-statement-json": (
         "Normalized JSON Statements",
-        "Imports schema-validated holdings, activities, and tax lots from reviewed Klenodi statement data.",
+        "Imports holdings, activities and tax lots. Preview missing positions and possible overlaps by account.",
         "JSON",
     ),
     "pluggy": (
@@ -125,7 +125,7 @@ CATALOG_COPY = {
     ),
     "quarto-portfolio-report": (
         "Quarto Portfolio Report",
-        "Renders a portfolio report and dashboard with an HTML fallback and an optional dividend calendar from saved BrAPI data.",
+        "Shows portfolio performance, linked payments and income differences in an offline dashboard with an optional BrAPI dividend calendar.",
         "HTML",
     ),
     "robinhood-csv": (
@@ -161,7 +161,8 @@ SEARCH_TERMS = {
         + ("NuInvest" if slug == "nubank-brokerage-notes" else "")
         for slug in NOTE_ISSUERS
     },
-    "allocation-drift-report": "rebalanceamento de carteira portfolio rebalancing target allocation",
+    "allocation-drift-report": "rebalanceamento de carteira portfolio rebalancing target allocation weights ranges FX coverage câmbio faixas",
+    "normalized-statement-json": "position continuity statement reconciliation import preview schema validated reviewed conciliação de posições",
     "fidelity": "Fidelity CSV export transaction activity history offline dividend",
     "vanguard": "Vanguard investment statement offline transactions",
     "b3-consolidado-mensal": (
@@ -170,7 +171,7 @@ SEARCH_TERMS = {
     ),
     "clear-brokerage-notes": "nota de corretagem Clear nota de negociação notas Bovespa",
     "ibkr_flex_xml": "IBKR Flex Query XML Interactive Brokers download offline",
-    "quarto-portfolio-report": "calendário de proventos calendário de dividendos dividend calendar",
+    "quarto-portfolio-report": "calendário de proventos calendário de dividendos dividend calendar proventos recebidos payment reconciliation HTML fallback",
     "robinhood-csv": "Robinhood CSV export transaction history account activity Excel",
     "sharesight-trades-csv": "Sharesight alternative migrate export trading history spreadsheet CSV",
 }

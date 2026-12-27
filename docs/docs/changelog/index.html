@@ -42,12 +42,23 @@
 <p>All notable changes to this project will be documented in this file.</p>
 <p>The format is based on <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>, and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
 <h2 id="unreleased"><a href="https://github.com/ricardocabral/klenodi/compare/v0.1.0...HEAD">Unreleased</a></h2>
+<h3 id="added">Added</h3>
+<ul>
+<li>Statement previews flag possible position overlaps and holdings missing from an observed account. Income reports show linked receipts, known subtotals and the difference from the announced amount.</li>
+<li>Saved performance comparisons identify changes to reviewed import decisions and isolate a single qualifying contribution or withdrawal adjustment.</li>
+<li><code>replay-export --include-trust</code> explains holding exclusions and FX selection from a verified aggregate bundle.</li>
+</ul>
+<h3 id="fixed">Fixed</h3>
+<ul>
+<li>Allocation reports select FX by observation date and withhold band comparisons when holdings span dates or lack dates.</li>
+<li>Historical composite benchmarks require matching endpoints. Calendar rows can use complete historical endpoints even when another date lacks a usable quote.</li>
+</ul>
 <h3 id="changed">Changed</h3>
 <ul>
 <li>Renamed rikdom to klenodi across the Python package, CLI, reports and documentation. The previous CLI command remains available. Existing portfolios and export formats require no migration.</li>
 </ul>
 <h2 id="010---2026-04-21"><a href="https://github.com/ricardocabral/klenodi/releases/tag/v0.1.0">0.1.0</a> - 2026-04-21</h2>
-<h3 id="added">Added</h3>
+<h3 id="added-1">Added</h3>
 <ul>
 <li>Initial release of <code>rikdom</code> as a local-first portfolio schema and CLI toolkit.</li>
 <li>JSON schema and storage model for durable <code>portfolio.json</code> and append-only snapshot/event history.</li>
@@ -58,7 +69,7 @@
 <ul>
 <li>Snapshot generation now captures FX locks for deterministic historical valuation.</li>
 </ul>
-<h3 id="fixed">Fixed</h3>
+<h3 id="fixed-1">Fixed</h3>
 <ul>
 <li>Hardened CSV statement import and activity deduplication paths.</li>
 <li>Strengthened aggregation quality guardrails and merge validation behavior.</li>

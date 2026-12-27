@@ -144,7 +144,7 @@
 <pre class="sh"><code>klenodi aggregate --portfolio portfolio.json --fx-history fx_rates.jsonl --include-trust</code></pre>
 <p><code>trust.holdings</code> uses the existing <code>HoldingTrustRecord.to_dict()</code> shape: holding and asset-type IDs, asset class, native <code>source_amount</code>/<code>source_currency</code>, <code>base_currency</code>, available <code>base_amount</code>/<code>fx_rate</code>/<code>fx_source</code>/<code>fx_timestamp</code>, <code>excluded_reason</code> when excluded, and finding codes when present. For example, an excluded EUR holding retains its EUR amount and <code>fx_missing</code> reason with <code>RECON_FX_MISSING</code>; its unavailable base amount and FX rate are omitted, never replaced with zero. Optional fields with no value are omitted; known zero amounts remain numeric zero. <code>trust.findings</code> contains existing structured findings with codes, severity and available references/details, using <code>Finding.to_dict()</code>.</p>
 <p><code>trust.fx_context</code> is the selected FX lock: <code>base_currency</code>, <code>snapshot_timestamp</code>, <code>rates_to_base</code>, <code>rate_dates</code> and <code>sources</code>. The timestamp is the selection cutoff, not a quote date. Inspect each holding's <code>fx_source</code>: identity conversion needs no cached rate; the metadata fallback can have an unknown effective date and need not appear in the cache lock. This option exposes existing evidence, adds no calculation or completeness check, and writes no additional artifacts or source changes. See <a href="/docs/reference/agent-read-contract/#completeness-and-uncertainty">agent read contract</a>.</p>
-<p>With <code>--include-trust --bundle &lt;zip&gt;</code>, capture first saves the supported compact result under <code>analysis/result.json</code>; stdout then includes the optional <code>trust</code> object. The evidence is <strong>stdout-only</strong>, so save stdout separately if needed. <code>replay-export</code> reproduces the compact result and does not emit that object. Bundle v3, method <code>aggregate/1.0.0</code>, recorded parameters and equality rules are unchanged. Replay still requires the recorded matching environment.</p>
+<p>With <code>--include-trust --bundle &lt;zip&gt;</code>, capture saves the compact result in <code>analysis/result.json</code> and prints the additional <code>trust</code> object to stdout. To investigate exclusions later, use <code>replay-export --include-trust</code> on the v3 bundle. Its response keeps <code>result</code> compact and adds <code>recomputed_trust</code> with the same fields. Save the original stdout if you need the exact record of what was printed at capture time. Bundle v3, method <code>aggregate/1.0.0</code>, recorded parameters and equality rules are unchanged. Replay still requires the recorded matching environment.</p>
 <p><code>snapshot</code> flags:</p>
 <ul>
 <li><code>--fx-provider &lt;plugin&gt;</code> — explicitly enable the selected connector for missing FX (<code>daily-rates</code> operation). Without it, snapshot uses local history only.</li>
@@ -461,9 +461,9 @@
 <td>Capture the aggregate calculation as a v3 aggregate analysis bundle.</td>
 </tr>
 <tr>
-<td><code>klenodi replay-export --bundle &lt;zip&gt; --restore-dir &lt;new-dir&gt;</code></td>
+<td><code>klenodi replay-export --bundle &lt;zip&gt; --restore-dir &lt;new-dir&gt; [--include-trust]</code></td>
 <td>—</td>
-<td>Reproduce offline and restore captured inputs/results.</td>
+<td>Reproduce offline and restore captured inputs/results. Only v3 aggregate bundles accept the optional flag.</td>
 </tr>
 </tbody>
 </table>
@@ -478,8 +478,8 @@
 </thead>
 <tbody>
 <tr>
-<td><code>klenodi capture-analysis [performance options] --output &lt;new-run&gt;</code></td>
-<td>Copy the selected calculation inputs and record the financial result. Required CLI inputs must already exist.</td>
+<td><code>klenodi capture-analysis [performance options] [--analysis-as-of &lt;timestamp&gt;] --output &lt;new-run&gt;</code></td>
+<td>Copy the selected calculation inputs and record the financial result. Inputs must already exist. Use the same RFC 3339 timestamp with a timezone to hold legacy FX selection fixed across captures.</td>
 </tr>
 <tr>
 <td><code>klenodi export-analysis --run &lt;run&gt; --output &lt;zip&gt; [--dry-run]</code></td>
