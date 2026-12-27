@@ -88,6 +88,23 @@ class RobinhoodCSVPluginTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "one account type"):
                 _parse(path)
 
+    def test_same_day_trades_keep_distinct_occurrences_when_reordered(self) -> None:
+        with _FIXTURE.open(encoding="utf-8", newline="") as stream:
+            columns, sale, *_ = list(csv.reader(stream))
+        another_sale = sale.copy()
+        another_sale[columns.index("Quantity")] = "2"
+        another_sale[columns.index("Amount")] = "$74.80"
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "same-day.csv"
+            _write_csv(path, [columns, sale, another_sale])
+            payload = _parse(path)
+            trades = payload["activities"]
+            self.assertEqual(len({trade["id"] for trade in trades}), 2)
+            self.assertEqual({trade["quantity"] for trade in trades}, {1.25, 2.0})
+
+            _write_csv(path, [columns, another_sale, sale])
+            self.assertEqual(_parse(path), payload)
+
     def test_cli_preview_reimports_and_blocks_overlap(self) -> None:
         with _FIXTURE.open(encoding="utf-8", newline="") as stream:
             columns, *rows, footer = list(csv.reader(stream))
@@ -141,15 +158,25 @@ class RobinhoodCSVPluginTests(unittest.TestCase):
             )
             self.assertEqual(portfolio.read_bytes(), written)
 
-            overlap = root / "overlap.csv"
-            _write_csv(overlap, [columns, *rows[:2], footer])
-            code, blocked = run(overlap, "--write")
-            self.assertEqual(code, 1)
-            self.assertIn(
-                "AMBIGUOUS_IMPORT_IDENTITY",
-                {issue["code"] for issue in blocked["preflight"]["issues"]},
-            )
-            self.assertEqual(portfolio.read_bytes(), written)
+            amended_amount = rows[0].copy()
+            amended_amount[columns.index("Amount")] = "$46.71"
+            amended_quantity = rows[0].copy()
+            amended_quantity[columns.index("Quantity")] = "1.26"
+            for name, overlap in (
+                ("overlap", rows[:2]),
+                ("amended-amount", [amended_amount]),
+                ("amended-quantity", [amended_quantity]),
+            ):
+                with self.subTest(name=name):
+                    path = root / f"{name}.csv"
+                    _write_csv(path, [columns, *overlap, footer])
+                    code, blocked = run(path, "--write")
+                    self.assertEqual(code, 1)
+                    self.assertIn(
+                        "AMBIGUOUS_IMPORT_IDENTITY",
+                        {issue["code"] for issue in blocked["preflight"]["issues"]},
+                    )
+                    self.assertEqual(portfolio.read_bytes(), written)
 
 
 if __name__ == "__main__":

@@ -22,7 +22,7 @@
           "version": 1,
           "scope": "robinhood-csv:unverified-account",
           "document_fingerprint": "9f2eef2e7b4dcc0fba9aaf4724c22a7f1cdba202f04abc7f11aba14d30f96dc4",
-          "signature": "84b2fa47208122288d646a14a4265569599afa68bfc6cbb37730d0bf0e5a4bcc",
+          "signature": "08db831bb722d282a1652b0c2df5f32bd6431e4c98c52a73d45b059bd878cf7a",
           "occurrence": 0,
           "kind": "anonymous"
         }
@@ -31,9 +31,9 @@
         "ticker": "ZZXT"
       },
       "quantity": 1.25,
-      "source_ref": "robinhood-csv:84b2fa47208122288d646a14:0",
-      "id": "robinhood-csv:84b2fa47208122288d646a14:0",
-      "idempotency_key": "robinhood-csv:84b2fa47208122288d646a14:0"
+      "source_ref": "robinhood-csv:08db831bb722d282a1652b0c:0",
+      "id": "robinhood-csv:08db831bb722d282a1652b0c:0",
+      "idempotency_key": "robinhood-csv:08db831bb722d282a1652b0c:0"
     },
     {
       "event_type": "buy",
@@ -54,7 +54,7 @@
           "version": 1,
           "scope": "robinhood-csv:unverified-account",
           "document_fingerprint": "9f2eef2e7b4dcc0fba9aaf4724c22a7f1cdba202f04abc7f11aba14d30f96dc4",
-          "signature": "84b2fa47208122288d646a14a4265569599afa68bfc6cbb37730d0bf0e5a4bcc",
+          "signature": "08db831bb722d282a1652b0c2df5f32bd6431e4c98c52a73d45b059bd878cf7a",
           "occurrence": 1,
           "kind": "anonymous"
         }
@@ -63,9 +63,9 @@
         "ticker": "ZZXT"
       },
       "quantity": 1.25,
-      "source_ref": "robinhood-csv:84b2fa47208122288d646a14:1",
-      "id": "robinhood-csv:84b2fa47208122288d646a14:1",
-      "idempotency_key": "robinhood-csv:84b2fa47208122288d646a14:1"
+      "source_ref": "robinhood-csv:08db831bb722d282a1652b0c:1",
+      "id": "robinhood-csv:08db831bb722d282a1652b0c:1",
+      "idempotency_key": "robinhood-csv:08db831bb722d282a1652b0c:1"
     },
     {
       "event_type": "dividend",
@@ -89,7 +89,7 @@
           "version": 1,
           "scope": "robinhood-csv:unverified-account",
           "document_fingerprint": "9f2eef2e7b4dcc0fba9aaf4724c22a7f1cdba202f04abc7f11aba14d30f96dc4",
-          "signature": "cd4ee9080c1ca1b071b16df69b1a2d1d36ccf429a3b9cd633f45d076b54b530a",
+          "signature": "fe206c74a7a00cd8bbcc27888bb92c09190700ecd0480b9575b0be93c5443bf9",
           "occurrence": 0,
           "kind": "anonymous"
         }
@@ -97,9 +97,9 @@
       "instrument": {
         "ticker": "ZZXT"
       },
-      "source_ref": "robinhood-csv:cd4ee9080c1ca1b071b16df6:0",
-      "id": "robinhood-csv:cd4ee9080c1ca1b071b16df6:0",
-      "idempotency_key": "robinhood-csv:cd4ee9080c1ca1b071b16df6:0"
+      "source_ref": "robinhood-csv:fe206c74a7a00cd8bbcc2788:0",
+      "id": "robinhood-csv:fe206c74a7a00cd8bbcc2788:0",
+      "idempotency_key": "robinhood-csv:fe206c74a7a00cd8bbcc2788:0"
     },
     {
       "event_type": "interest",
@@ -123,14 +123,14 @@
           "version": 1,
           "scope": "robinhood-csv:unverified-account",
           "document_fingerprint": "9f2eef2e7b4dcc0fba9aaf4724c22a7f1cdba202f04abc7f11aba14d30f96dc4",
-          "signature": "485dbac141324c0fe1ed9bbba056ac4718321d7d90b9450558e11eefac4170cc",
+          "signature": "042687704d2266af76b8ceb572f4ceec5bd2902c0a69b4c4017358c2f7a98404",
           "occurrence": 0,
           "kind": "anonymous"
         }
       },
-      "source_ref": "robinhood-csv:485dbac141324c0fe1ed9bbb:0",
-      "id": "robinhood-csv:485dbac141324c0fe1ed9bbb:0",
-      "idempotency_key": "robinhood-csv:485dbac141324c0fe1ed9bbb:0"
+      "source_ref": "robinhood-csv:042687704d2266af76b8ceb5:0",
+      "id": "robinhood-csv:042687704d2266af76b8ceb5:0",
+      "idempotency_key": "robinhood-csv:042687704d2266af76b8ceb5:0"
     },
     {
       "event_type": "sell",
@@ -151,7 +151,7 @@
           "version": 1,
           "scope": "robinhood-csv:unverified-account",
           "document_fingerprint": "9f2eef2e7b4dcc0fba9aaf4724c22a7f1cdba202f04abc7f11aba14d30f96dc4",
-          "signature": "19152f5bfdad76b795b3361bbb403dace03c538117cfa506ceae0555242aa818",
+          "signature": "c27aa59037f244ce2a3d574815ce32fcbdc2bed1f02c109562c892eb355a5c58",
           "occurrence": 0,
           "kind": "anonymous"
         }
@@ -160,9 +160,9 @@
         "ticker": "ZZXT"
       },
       "quantity": 1.25,
-      "source_ref": "robinhood-csv:19152f5bfdad76b795b3361b:0",
-      "id": "robinhood-csv:19152f5bfdad76b795b3361b:0",
-      "idempotency_key": "robinhood-csv:19152f5bfdad76b795b3361b:0"
+      "source_ref": "robinhood-csv:c27aa59037f244ce2a3d5748:0",
+      "id": "robinhood-csv:c27aa59037f244ce2a3d5748:0",
+      "idempotency_key": "robinhood-csv:c27aa59037f244ce2a3d5748:0"
     }
   ],
   "metadata": {

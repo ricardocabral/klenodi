@@ -219,8 +219,9 @@ def _record(line: int, row: dict[str, str]) -> _Record:
             )
         activity["quantity"] = quantity
 
-    # Extra date and price evidence cannot give the same economic row a new identity.
-    signature = _digest(_encode([day, code, ticker, amount, activity.get("quantity")]))
+    # Separate same-day executions by occurrence. Corrected amounts or quantities
+    # change the document evidence while keeping the anonymous overlap signature.
+    signature = _digest(_encode([day, code, ticker]))
     return _Record(day, signature, _encode(activity), activity, True)
 
 

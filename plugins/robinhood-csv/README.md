@@ -55,5 +55,6 @@ before rerunning with `--write` in place of `--dry-run`.
   no source event ID or verified account ID. Identical source rows within one
   file remain separate occurrences. Reimporting the same report, even reordered,
   skips those occurrences. Export nonoverlapping periods for subsequent imports.
-  A different export with overlapping anonymous transactions requires
-  [reviewed recovery](../../docs/reference/import-diagnostics.md#reviewed-recovery).
+  An overlapping export with the same activity date, code and ticker requires
+  [reviewed recovery](../../docs/reference/import-diagnostics.md#reviewed-recovery),
+  including when the report changes the amount or quantity.
