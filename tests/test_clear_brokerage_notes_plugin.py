@@ -52,6 +52,22 @@ class ClearBrokerageNotesTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "do not match the note totals"):
                 run_import_pipeline(PLUGIN, str(PLUGINS), str(mixed_note))
 
+    def test_reads_a_trade_header_with_the_remarks_marker_on_a_second_line(self):
+        with TemporaryDirectory() as workdir:
+            note = Path(workdir) / "wrapped-header.txt"
+            original = (FIXTURE / "input.txt").read_text(encoding="utf-8")
+            note.write_text(original.replace("Obs. (*)", "Obs.\n    (*)", 1), encoding="utf-8")
+
+            payload = run_import_pipeline(PLUGIN, str(PLUGINS), str(note))
+
+            observation, = payload["statement_observations"]
+            trades, costs = [section["rows"] for section in observation["sections"]]
+            self.assertEqual([trade["source_ref"] for trade in trades], [
+                "page:1:line:12", "page:1:line:13", "page:1:line:14",
+            ])
+            self.assertEqual(trades[-1]["remarks"], "D#")
+            self.assertEqual(costs[-1]["source_ref"], "page:1:line:21")
+
     def test_rejects_an_additional_pdf_page_in_layout_text(self):
         with TemporaryDirectory() as workdir:
             note = Path(workdir) / "multi-page.txt"
