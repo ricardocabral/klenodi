@@ -106,6 +106,61 @@ class RobinhoodCSVPluginTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "individual brokerage"):
                         _parse(path)
 
+    def test_buy_and_sell_option_markers_require_review(self) -> None:
+        with _FIXTURE.open(encoding="utf-8", newline="") as stream:
+            columns = next(csv.reader(stream))
+        dates = ["11/25/2026", "11/25/2026", "11/27/2026"]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "trades.csv"
+            _write_csv(
+                path,
+                [
+                    columns,
+                    dates
+                    + ["ZZXT", "ZZXT 1/9/2027 Call $30.00", "Sell", "1", "$1", "$100"],
+                    dates
+                    + [
+                        "ZZXT",
+                        "ZZXT 11/26/2026 Put $31.00",
+                        "Buy",
+                        "1",
+                        "$1",
+                        "($100)",
+                    ],
+                    dates + ["ZZXT270109C00030000", "", "Sell", "1", "$1", "$100"],
+                    dates
+                    + [
+                        "ZZXT",
+                        "Synthetic Covered Call ETF",
+                        "Buy",
+                        "1",
+                        "$30",
+                        "($30)",
+                    ],
+                    dates
+                    + ["ZZXT", "Synthetic PutWrite ETF", "Sell", "1", "$31", "$31"],
+                ],
+            )
+            payload = _parse(path)
+
+        self.assertCountEqual(
+            [
+                (row["event_type"], row["money"]["amount"])
+                for row in payload["activities"]
+            ],
+            [("buy", -30), ("sell", 31)],
+        )
+        diagnostics = payload["metadata"]["rikdom_import_diagnostics"]
+        self.assertEqual(diagnostics["history_coverage"][0]["status"], "partial")
+        self.assertCountEqual(
+            [row["source_event"] for row in diagnostics["unsupported_events"]],
+            ["SELL", "BUY", "SELL"],
+        )
+        for event in diagnostics["unsupported_events"]:
+            self.assertTrue(event["affects_cash"])
+            self.assertTrue(event["affects_quantity"])
+        self.assertNotIn("ZZXT 1/9/2027 Call $30.00", json.dumps(payload))
+
     def test_same_day_trades_keep_distinct_occurrences_when_reordered(self) -> None:
         with _FIXTURE.open(encoding="utf-8", newline="") as stream:
             columns, sale, *_ = list(csv.reader(stream))

@@ -29,6 +29,11 @@ _REQUIRED_COLUMNS = {
 _OPTIONAL_COLUMNS = {"account type", "suppressed"}
 _FOOTER_PREFIX = "the data provided is for informational purposes only"
 _EVENT_TYPES = {"BUY": "buy", "SELL": "sell", "CDIV": "dividend", "INT": "interest"}
+_OPTION_SYMBOL = re.compile(r"[A-Z0-9]{1,6} *[0-9]{6}[CP][0-9]{8}")
+_OPTION_DESCRIPTION = re.compile(
+    r"\b[0-9]{1,2}/[0-9]{1,2}/(?:[0-9]{4}|[0-9]{2})\s+(?:call|put)\s+\$?\s*[0-9]",
+    re.IGNORECASE,
+)
 
 
 @dataclass(frozen=True)
@@ -167,6 +172,13 @@ def _record(line: int, row: dict[str, str]) -> _Record:
 
     ticker = row["instrument"].upper()
     trade = event_type in {"buy", "sell"}
+    if trade and (
+        _OPTION_SYMBOL.fullmatch(ticker)
+        or _OPTION_DESCRIPTION.search(row["description"])
+    ):
+        return _unsupported(
+            day, code, row, "The reported option contract requires review"
+        )
     if (ticker or trade or code == "CDIV") and not re.fullmatch(
         r"[A-Z][A-Z0-9./-]{0,19}", ticker
     ):

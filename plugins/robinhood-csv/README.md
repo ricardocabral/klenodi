@@ -46,7 +46,9 @@ before rerunning with `--write` in place of `--dry-run`.
   `CDIV` and `INT` import cash dividends and interest. A separately reported
   reinvestment purchase and its cash dividend are distinct events.
 - Options, transfers, corporate actions, other transaction codes and suppressed
-  rows appear under unsupported events. A malformed supported row with an
+  rows appear under unsupported events. `Buy` and `Sell` rows require review if
+  the instrument uses an option contract symbol or the description reports an
+  expiration date, call or put, and strike. A malformed supported row with an
   invalid number or date fails the import.
 - Each activity uses the reported activity day. UTC midnight represents that
   calendar day at day precision. Optional reported process and settlement days
