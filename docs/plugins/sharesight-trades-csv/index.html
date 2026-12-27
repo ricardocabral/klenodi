@@ -68,7 +68,7 @@
 <tr>
 <td>Instrument</td>
 <td><code>Market</code> or <code>Market Code</code>, <code>Code</code></td>
-<td>The reported ticker and Sharesight market code are kept. No holding, account or ISIN match is inferred.</td>
+<td><code>instrument.reported_ticker</code> and <code>instrument.sharesight_market</code> preserve the reported instrument. Instrument-level performance requires a reviewed holding link.</td>
 </tr>
 <tr>
 <td>Trade</td>
@@ -92,7 +92,7 @@
 </tr>
 </tbody>
 </table>
-<p>Keep portfolio-currency valuations, cash movements, dividends, and tax withholding as separate evidence. The All Trades import adds activities with partial history coverage and flags unsupported types, FX account rows, and identified option or stock activity rows for review. It leaves holdings and tax lots unpopulated. Use only exports from one Sharesight portfolio per destination. The report does not establish a source portfolio ID or transaction IDs.</p>
+<p>Keep portfolio-currency valuations, cash movements, dividends, and tax withholding as separate evidence. The All Trades import adds activities with partial history coverage and flags unsupported types, FX account rows, and identified option or stock activity rows for review. It leaves holdings and tax lots unpopulated. Use only exports from one Sharesight portfolio per destination. The report does not establish a source portfolio ID or transaction IDs. Keep the <code>Comments</code> column. The importer uses the <code>Stock Activity</code> marker to identify stock grants for review, so grants with omitted markers need manual review. Unsupported event references include the date and available market and ticker to help locate them in the CSV.</p>
 <p>Dates in the fixture are synthetic ISO dates. The report layout and the market-currency footnote reflect the linked public sample. The documented column aliases correspond to the <a href="https://cgt-calc.uk/brokers/sharesight/#export-the-reports">newer report labels</a>. A report showing only <code>Brokerage Currency</code> needs explicit instrument currency evidence before it can be imported.</p>
 <h2 id="preview-and-overlap-checks">Preview and overlap checks</h2>
 <p>From an installed Klenodi checkout, run:</p>
