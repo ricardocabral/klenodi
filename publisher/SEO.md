@@ -125,6 +125,64 @@ successful responses.
 | United States / English | How can I import an Interactive Brokers Flex Query XML into a local portfolio tracker, preserve separate tax and dividend rows, and avoid duplicates on a second import? |
 | United States / English | How can I migrate my Sharesight trade history to local portable files, while retaining the original cash dividends, fees and currencies? |
 
+## Offline workflows and brokerage notes
+
+Keep this cohort separate from both launch groups. On 2026-12-27, 14:58–15:03 UTC,
+DataForSEO Google Ranked Keywords returned 133 distinct query and result URL
+pairs across searches of 18 competitor domains. The filters selected organic
+rank 11 or later and terms related to portfolio tracking, broker files, splits,
+allocation or performance. Each request selected at most 10, 18 or 22 rows,
+ordered by estimated volume. Keyword Overview returned 28 records for the
+additional queries. The desktop Google Live SERP checks found no Klenodi
+listing in 140 organic results across 14 searches. These are pre-publication
+observations. They cannot establish indexing or traffic.
+
+| Guide under `/docs/how-to/` | Market | Queries to track |
+| --- | --- | --- |
+| `desdobramento-e-grupamento-de-acoes/` | Brazil | grupamento de ações, desdobramento de ações |
+| `track-stock-splits/` | United States | stock split formula, how to calculate stock split |
+| `portfolio-benchmark/` | United States | portfolio benchmark, portfolio benchmarking |
+| `rebalanceamento-de-carteira/` | Brazil | rebalanceamento, rebalanceamento de carteira planilha |
+| `portfolio-rebalancing-example/` | United States | portfolio rebalancing example, portfolio rebalancing calculator |
+| `import-vanguard-ofx/` | United States | vanguard portfolio analytics, vanguard download transactions |
+| `import-notas-de-corretagem/` | Brazil | importar notas de corretagem, nota de corretagem xp, nota de corretagem nubank, nota de corretagem inter, nota de corretagem rico |
+| `import-fidelity-csv/` | United States | fidelity portfolio analyzer, fidelity download transactions |
+| `offline-portfolio-tracker/` | United States | open source portfolio tracker, offline portfolio tracker |
+
+The live checks included the first query for each of the first eight rows,
+plus `desdobramento de ações`, `rebalanceamento de carteira planilha`,
+`nota de corretagem`, `nota de corretagem xp`, `nota de corretagem nubank`
+and `extrato tesouro direto`. Preserve the distinction between a query and
+a page. For example, [Meu Dinheiro](https://docs.meudinheiroweb.com.br/investimentos/notas-de-corretagem)
+ranked 22nd for `nota de corretagem` in the December 2 snapshot and second
+for `importar notas de corretagem` in the live check.
+
+For the same Search Console windows as above, record impressions from returned
+queries excluding Klenodi and Rikdom, the number of distinct queries at average
+positions 4–20, and queries reaching each plugin URL by broker and file type.
+Retain the page totals separately because query exports omit some searches.
+
+### Additional answer checks
+
+On 2026-12-27, 14:59–15:02 UTC, DataForSEO ChatGPT with web search forced
+returned four answers to these four prompts. None mentioned or linked Klenodi.
+Repeat at launch and around days 28 and 56. Count links supported by the cited
+page over successful answers. Record mistaken claims about file formats,
+automatic duplicate handling or investment recommendations separately.
+
+| Market | Prompt |
+| --- | --- |
+| Brazil / Portuguese | Como registrar um desdobramento de ações da B3 na minha carteira local, conferir a quantidade depois do evento e evitar duplicar o ajuste ao importar outro extrato? |
+| United States / English | How can I benchmark a portfolio against a US index in my home currency using local files and check whether the returns are comparable? |
+| United States / English | Which open-source portfolio tracker can import Fidelity Activity & Orders CSV directly, offline, and flag duplicate dividends on reimport? |
+| United States / English | How can I compare my actual portfolio allocation with target weights across two brokers offline, without placing trades? |
+
+Before and after deployment, also look up each of `nota de corretagem xp`,
+`nota de corretagem nubank`, `nota de corretagem inter`, `nota de corretagem rico`,
+`rebalanceamento de carteira`, `fidelity activity history` and `vanguard ofx`.
+Expect one matching plugin each. Confirm the Nubank guide identifies the
+supported Sinacor layout and that the sample downloads work without login.
+
 ## Release checks
 
 Before publishing, run `python3 -B publisher/check.py` against the regenerated

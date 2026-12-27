@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 
-<title>Vanguard plugin · Klenodi</title>
-<meta name="description" content="Pluggy source/input plugin that imports Vanguard CSV statement exports into Klenodi canonical statement JSON.">
+<title>Import Vanguard OFX, QFX and CSV statements · Klenodi</title>
+<meta name="description" content="Pluggy source/input plugin that imports Vanguard investment OFX/QFX and normalized CSV into Klenodi canonical statement JSON.">
 <link rel="canonical" href="https://klenodi.com/plugins/vanguard/">
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
 <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="/favicon.ico">
@@ -11,8 +11,8 @@
 <meta property="og:site_name" content="Klenodi">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://klenodi.com/plugins/vanguard/">
-<meta property="og:title" content="Vanguard plugin · Klenodi">
-<meta property="og:description" content="Pluggy source/input plugin that imports Vanguard CSV statement exports into Klenodi canonical statement JSON.">
+<meta property="og:title" content="Import Vanguard OFX, QFX and CSV statements · Klenodi">
+<meta property="og:description" content="Pluggy source/input plugin that imports Vanguard investment OFX/QFX and normalized CSV into Klenodi canonical statement JSON.">
 <meta property="og:image" content="https://klenodi.com/assets/social.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
@@ -24,8 +24,8 @@
 <meta property="og:image:height" content="512">
 <meta property="og:image:alt" content="Klenodi's faceted K logo">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Vanguard plugin · Klenodi">
-<meta name="twitter:description" content="Pluggy source/input plugin that imports Vanguard CSV statement exports into Klenodi canonical statement JSON.">
+<meta name="twitter:title" content="Import Vanguard OFX, QFX and CSV statements · Klenodi">
+<meta name="twitter:description" content="Pluggy source/input plugin that imports Vanguard investment OFX/QFX and normalized CSV into Klenodi canonical statement JSON.">
 <meta name="twitter:image" content="https://klenodi.com/assets/social.png">
 <meta name="twitter:image:alt" content="Klenodi — Your portfolio in plain files. A sailboat crosses a fjord at sunset.">
 
@@ -53,7 +53,7 @@
   </nav>
 </div>
 <article class="prose"><h1 id="vanguard">vanguard</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#supported-input-v1">Supported Input (v1)</a></li><li><a href="#mapping-notes">Mapping Notes</a></li><li><a href="#known-gaps-v1">Known Gaps (v1)</a></li><li><a href="#cli-example">CLI Example</a></li><li><a href="#received-income-and-replay">Received income and replay</a></li></ol></details>
-<p>Pluggy <code>source/input</code> plugin that imports Vanguard CSV statement exports into Klenodi canonical statement JSON.</p>
+<p>Pluggy <code>source/input</code> plugin that imports Vanguard investment OFX/QFX and normalized CSV into Klenodi canonical statement JSON.</p>
 <h2 id="supported-input-v1">Supported Input (v1)</h2>
 <h3 id="1-csv-mixed-record-export">1) CSV (mixed record export)</h3>
 <p>Single CSV containing mixed record types with this header set:</p>
@@ -79,6 +79,7 @@
 <li>expenses (<code>INVEXPENSE</code>)</li>
 </ul></li>
 </ul>
+<p>Use one account per OFX/QFX file. See the <a href="/docs/how-to/import-vanguard-ofx/">offline Vanguard import guide</a> for a preview, repeat import, and income report.</p>
 <h2 id="mapping-notes">Mapping Notes</h2>
 <ul>
 <li><code>provider</code> is always <code>vanguard</code></li>

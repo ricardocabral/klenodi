@@ -66,16 +66,17 @@
 <li><a href="/plugins/charles-schwab/">charles-schwab</a> imports Charles Schwab CSV statements.</li>
 <li><a href="/plugins/clear-brokerage-notes/">clear-brokerage-notes</a> records spot executions and note-level costs from single-page Clear Bovespa notes as source observations. <a href="/docs/how-to/import-clear-brokerage-notes/">Guia em português</a>.</li>
 <li><a href="/plugins/csv-generic/">csv-generic</a> imports holdings and activities from a generic CSV.</li>
-<li><a href="/plugins/fidelity/">fidelity</a> imports normalized Fidelity-style CSV statements.</li>
+<li><a href="/plugins/fidelity/">fidelity</a> imports supported <a href="/docs/how-to/import-fidelity-csv/">Activity &amp; Orders CSV exports</a> and normalized Fidelity statements.</li>
 <li><a href="/plugins/ghostfolio_export_json/">ghostfolio_export_json</a> imports holdings and activities from Ghostfolio JSON exports.</li>
 <li><a href="/plugins/ibkr_flex_xml/">ibkr_flex_xml</a> imports activities from Interactive Brokers Flex XML statements. <a href="/docs/how-to/import-ibkr-flex-xml/">Import guide</a>.</li>
+<li><a href="/plugins/inter-brokerage-notes/">Inter</a>, <a href="/plugins/nubank-brokerage-notes/">Nubank</a>, <a href="/plugins/rico-brokerage-notes/">Rico</a> and <a href="/plugins/xp-brokerage-notes/">XP</a> preserve spot executions and note totals from supported single-page PDFs. <a href="/docs/how-to/import-notas-de-corretagem/">Guia de notas de corretagem</a>.</li>
 <li><a href="/plugins/irpf-xml/">irpf-xml</a> imports holdings from Brazilian IRPF declaration XML.</li>
 <li><a href="/plugins/normalized-statement-json/">normalized-statement-json</a> imports already normalized Klenodi statement JSON.</li>
 <li><a href="/plugins/pluggy/">pluggy</a> imports balances, investments, and available movements from saved MeuPluggy JSON.</li>
 <li><a href="/plugins/portfolio_performance_csv/">portfolio_performance_csv</a> imports activities from English or German Portfolio Performance CSV exports.</li>
 <li><a href="/plugins/robinhood-csv/">robinhood-csv</a> imports trades, cash dividends, and interest from a Robinhood U.S. individual brokerage activity CSV. <a href="/docs/how-to/import-robinhood-activity/">Import guide</a>.</li>
 <li><a href="/plugins/sharesight-trades-csv/">sharesight-trades-csv</a> imports supported buys and sells from a Sharesight All Trades Report saved locally as CSV. <a href="/docs/how-to/migrate-from-sharesight/">Migration guide</a>.</li>
-<li><a href="/plugins/vanguard/">vanguard</a> imports Vanguard CSV and OFX statements.</li>
+<li><a href="/plugins/vanguard/">vanguard</a> imports Vanguard CSV and <a href="/docs/how-to/import-vanguard-ofx/">OFX investment statements</a>.</li>
 <li><a href="/plugins/wealthfolio_activity_csv/">wealthfolio_activity_csv</a> imports activities from a Wealthfolio CSV export.</li>
 <li><a href="/plugins/wealthfolio_export_json/">wealthfolio_export_json</a> imports holdings and activities from supported older Wealthfolio JSON layouts.</li>
 </ul>
@@ -97,6 +98,7 @@
 </ul>
 <h3 id="reports-output">Reports (<code>output</code>)</h3>
 <ul>
+<li><a href="/plugins/allocation-drift-report/">allocation-drift-report</a> compares observed weights with the selected policy. <a href="/docs/how-to/portfolio-rebalancing-example/">Worked example</a> · <a href="/docs/how-to/rebalanceamento-de-carteira/">Guia de rebalanceamento</a>.</li>
 <li><a href="/plugins/quarto-portfolio-report/">quarto-portfolio-report</a> renders a portfolio report with Quarto, with an optional offline calendar of BrAPI payment dates.</li>
 </ul>
 <h3 id="storage-mirrors-statestorage">Storage mirrors (<code>state/storage</code>)</h3>
@@ -160,6 +162,11 @@ uv run klenodi connector query --plugin &#39;&lt;connector&gt;&#39; --operation 
 <td>No automatic linkage of tax rows or complete-history assertion.</td>
 </tr>
 <tr>
+<td>Clear, Inter, Nubank, Rico and XP brokerage notes</td>
+<td>No posted income</td>
+<td>Note observations only. Check payments against a separate statement.</td>
+</tr>
+<tr>
 <td><a href="/plugins/csv-generic/">csv-generic</a></td>
 <td>Caller-normalized canonical activities; gross by canonical default, or explicit gross/net/unknown</td>
 <td>Caller must supply event type, currency, basis and charges correctly; no provider label interpretation.</td>
@@ -167,7 +174,7 @@ uv run klenodi connector query --plugin &#39;&lt;connector&gt;&#39; --operation 
 <tr>
 <td><a href="/plugins/fidelity/">fidelity</a></td>
 <td>CSV dividends/interest have unknown basis; signed tax/refund events stay separate</td>
-<td>Normalized export rows required; no tax linkage or tax-lot reconstruction.</td>
+<td>Supported history or normalized rows required; no tax linkage or tax-lot reconstruction.</td>
 </tr>
 <tr>
 <td><a href="/plugins/ghostfolio_export_json/">ghostfolio_export_json</a></td>
@@ -226,7 +233,7 @@ uv run klenodi connector query --plugin &#39;&lt;connector&gt;&#39; --operation 
 </tr>
 </tbody>
 </table>
-<p>The other first-party plugins (<code>asset-types-br-catalog</code>, <code>brapi</code>, <code>duckdb-storage</code>, <code>frankfurter</code>, <code>quarto-portfolio-report</code>) provide catalogs, external queries, storage or output. They do not import posted source income.</p>
+<p>The other first-party plugins (<code>allocation-drift-report</code>, <code>asset-types-br-catalog</code>, <code>brapi</code>, <code>duckdb-storage</code>, <code>frankfurter</code>, <code>quarto-portfolio-report</code>) provide catalogs, external queries, storage or output. They do not import posted source income.</p>
 </article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
 const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
 function toggle(open){

@@ -7,6 +7,13 @@ PORTUGUESE_PAGES = {
     "/docs/how-to/consolidar-carteira-b3/",
     "/docs/how-to/importar-extrato-b3/",
     "/docs/how-to/import-clear-brokerage-notes/",
+    "/docs/how-to/import-notas-de-corretagem/",
+    "/docs/how-to/desdobramento-e-grupamento-de-acoes/",
+    "/docs/how-to/rebalanceamento-de-carteira/",
+    "/plugins/inter-brokerage-notes/",
+    "/plugins/nubank-brokerage-notes/",
+    "/plugins/rico-brokerage-notes/",
+    "/plugins/xp-brokerage-notes/",
     "/plugins/b3-consolidado-mensal/",
     "/plugins/clear-brokerage-notes/",
 }
