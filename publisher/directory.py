@@ -240,7 +240,7 @@ def titles(root: Path) -> dict[str, str]:
     return {
         "/plugins/": "Plugin directory",
         "/plugins/guide/": "Plugin System Quickstart",
-        **{plugin.url: plugin.title for plugin in _plugins(root)},
+        **{plugin.url: f"{plugin.title} plugin" for plugin in _plugins(root)},
     }
 
 

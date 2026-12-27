@@ -1,11 +1,13 @@
 """Build with Python 3.11+ and Pandoc 3. Pass a clean application checkout."""
+import json
 import re
 import shutil
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from html import escape, unescape
 from pathlib import Path
-from concurrent.futures import ThreadPoolExecutor
+from textwrap import shorten
 
 import directory
 import handbook
@@ -26,9 +28,53 @@ def plain(fragment):
     return unescape(re.sub(r"<[^>]*>", "", fragment)).strip()
 
 
-def metadata(url, description):
-    return (f'<link rel="canonical" href="{BASE}{url}">'
-            f'<meta name="description" content="{escape(description, quote=True)}">')
+def metadata(url, title, description):
+    """Use the same title, summary and canonical URL in search and link previews."""
+    canonical = escape(BASE + url, quote=True)
+    title = escape(title, quote=True)
+    description = escape(description, quote=True)
+    card = f"{BASE}/assets/social.png"
+    card_alt = "Klenodi — Your portfolio in plain files. A sailboat crosses a fjord at sunset."
+    return f"""
+<title>{title}</title>
+<meta name="description" content="{description}">
+<link rel="canonical" href="{canonical}">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+<link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="/favicon.ico">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<meta property="og:site_name" content="Klenodi">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{canonical}">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{description}">
+<meta property="og:image" content="{card}">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{card_alt}">
+<meta property="og:image" content="{BASE}/assets/klenodi-512.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="Klenodi's faceted K logo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{title}">
+<meta name="twitter:description" content="{description}">
+<meta name="twitter:image" content="{card}">
+<meta name="twitter:image:alt" content="{card_alt}">
+"""
+
+
+def homepage():
+    title = "Klenodi – Open-Source Portfolio Tracker"
+    description = ("Import broker statements and track holdings, income and performance "
+                   "on your own computer. Keep your portfolio in plain files. No account needed.")
+    site = {"@context": "https://schema.org", "@type": "WebSite", "name": "Klenodi",
+            "url": BASE + "/", "image": BASE + "/assets/klenodi-512.png"}
+    head = metadata("/", title, description)
+    head += f'<script type="application/ld+json">{json.dumps(site)}</script>\n'
+    return HOME.replace("<!-- metadata -->", head)
 
 
 def layout(url, title, body):
@@ -36,11 +82,13 @@ def layout(url, title, body):
     header = HEADER.replace(f'data-doc="{active}"', f'data-doc="{active}" aria-current="true"')
     script = '<script defer src="/assets/directory.js"></script>' if url == "/plugins/" else ""
     desc = re.search(r"<p>(.+?)</p>", body, re.S)
-    description = plain(desc[1])[:180] if desc else title
+    description = shorten(plain(desc[1]), width=180, placeholder="…") if desc else title
+    if "klenodi" not in title.lower():
+        title += " · Klenodi"
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{escape(title)} · Klenodi</title>{metadata(url,description)}
-<link rel="icon" href="/assets/facets.svg"><link rel="stylesheet" href="/assets/fonts.css">
+{metadata(url, title, description)}
+<link rel="stylesheet" href="/assets/fonts.css">
 <link rel="stylesheet" href="/assets/site.css">{script}</head>
 <body><a class="skip" href="#content">Skip to content</a>{header}
 <main id="content">{body}</main>{FOOTER}<script>{MENU}</script></body></html>
@@ -75,7 +123,7 @@ def build(root):
     with ThreadPoolExecutor(max_workers=4) as pool:
         pages.update(pool.map(article,render.articles(root).items()))
     files = {url:layout(url,*content) for url,content in pages.items()}
-    files["/"] = HOME.replace("</head>",metadata("/","Track holdings, income and performance in plain files with Klenodi, an open-source portfolio toolkit.")+"</head>")
+    files["/"] = homepage()
     for url, content in files.items():
         dest = OUT / url.strip("/") / "index.html"
         dest.parent.mkdir(parents=True, exist_ok=True)

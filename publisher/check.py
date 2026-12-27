@@ -12,6 +12,7 @@ class Page(HTMLParser):
         self.ids = set()
         self.targets = []
         self.headings = 0
+        self.preview_images = []
         self.feed(path.read_text())
 
     def handle_starttag(self, tag, attrs):
@@ -21,6 +22,8 @@ class Page(HTMLParser):
         if "id" in attrs:
             assert attrs["id"] not in self.ids, attrs
             self.ids.add(attrs["id"])
+        if tag == "meta" and (attrs.get("property") == "og:image" or attrs.get("name") == "twitter:image"):
+            self.preview_images.append(attrs["content"])
         for key in ("href","src"):
             if key in attrs:
                 self.targets.append(attrs[key])
@@ -32,6 +35,12 @@ errors = []
 for url,page in pages.items():
     if page.headings != 1:
         errors.append((url,"heading count",page.headings))
+    for image in page.preview_images:
+        address = urlsplit(image)
+        if address.scheme != "https" or address.netloc != "klenodi.com":
+            errors.append((url, image, "invalid preview URL"))
+        elif not (OUT / unquote(address.path).lstrip("/")).is_file():
+            errors.append((url, image, "missing preview image"))
     for target in page.targets:
         dest = urlsplit(urljoin(url,target))
         if dest.netloc or dest.scheme:
