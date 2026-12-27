@@ -78,6 +78,17 @@ _ACTIVITY_TYPE_MAP: dict[str, str] = {
 
 _NEGATIVE_CASHFLOW = {"buy", "transfer_out", "fee"}
 
+# The native export's "symbol" is the asset ID. "assetSymbol" is the ticker.
+_NATIVE_EXPORT_MARKERS = {"accountid", "activitytype", "assetsymbol"}
+_NATIVE_HEADER_ALIASES = _HEADER_ALIASES | {
+    "symbol": "asset_id",
+    "assetsymbol": "symbol",
+    "assetname": "name",
+    "status": "status",
+}
+_NATIVE_STATUSES = {"posted": "posted", "pending": "pending", "draft": "pending", "void": "cancelled"}
+_NATIVE_CASH_OUTFLOWS = {"buy", "withdrawal", "fee", "tax"}
+
 
 def _now_iso() -> str:
     return datetime.now(tz=timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
@@ -92,12 +103,15 @@ def _detect_delimiter(sample: str) -> str:
     return delimiter
 
 
-def _read_rows(path: Path) -> tuple[list[dict[str, str]], str]:
+def _read_rows(path: Path) -> tuple[list[dict[str, str]], str, bool]:
     raw = path.read_text(encoding="utf-8-sig")
     if not raw.strip():
         raise ValueError("Wealthfolio activity CSV input is empty")
     delimiter = _detect_delimiter(raw.split("\n", 1)[0])
     reader = csv.DictReader(io.StringIO(raw), delimiter=delimiter)
+    headers = {header.strip().lower() for header in reader.fieldnames or []}
+    native_export = _NATIVE_EXPORT_MARKERS <= headers
+    aliases = _NATIVE_HEADER_ALIASES if native_export else _HEADER_ALIASES
     rows: list[dict[str, str]] = []
     for raw_row in reader:
         if raw_row is None:
@@ -106,7 +120,7 @@ def _read_rows(path: Path) -> tuple[list[dict[str, str]], str]:
         for header, value in raw_row.items():
             if header is None:
                 continue
-            key = _HEADER_ALIASES.get(header.strip().lower())
+            key = aliases.get(header.strip().lower())
             if key is None:
                 continue
             if value is None:
@@ -117,7 +131,7 @@ def _read_rows(path: Path) -> tuple[list[dict[str, str]], str]:
             normalized[key] = text
         if normalized:
             rows.append(normalized)
-    return rows, ("," if delimiter == ";" else ".")
+    return rows, ("," if delimiter == ";" else "."), native_export
 
 
 def _stable_id(row: dict[str, str]) -> str:
@@ -152,7 +166,11 @@ def _parse_date(row: dict[str, str], row_id: str) -> str:
     )
 
 
-def _normalize_row(row: dict[str, str], *, decimal_separator: str) -> dict[str, Any]:
+def _normalize_row(
+    row: dict[str, str], *, decimal_separator: str, native_export: bool,
+) -> dict[str, Any]:
+    if native_export and "id" not in row:
+        raise ValueError("Wealthfolio native activity CSV row is missing its source id")
     activity_id = row.get("id") or _stable_id(row)
     raw_type = row.get("activity_type") or ""
     if not raw_type:
@@ -160,6 +178,13 @@ def _normalize_row(row: dict[str, str], *, decimal_separator: str) -> dict[str, 
             f"Wealthfolio activity CSV row '{activity_id}' is missing activity_type"
         )
     event_type, normalized_type = _resolve_event_type(raw_type)
+    raw_status = row.get("status", "").lower()
+    if native_export:
+        if raw_status not in _NATIVE_STATUSES:
+            raise ValueError(f"Wealthfolio activity CSV row '{activity_id}' has invalid native activity status")
+        status = _NATIVE_STATUSES[raw_status]
+    else:
+        status = "pending" if _parse_bool(row.get("is_draft", "")) else "posted"
     effective_at = _parse_date(row, activity_id)
 
     currency = normalize_currency(row.get("currency"))
@@ -197,26 +222,33 @@ def _normalize_row(row: dict[str, str], *, decimal_separator: str) -> dict[str, 
             f"Wealthfolio activity CSV row '{activity_id}' has no resolvable amount"
         )
 
-    if raw_value is not None and raw_value != 0:
+    cash_transfer_out = (
+        normalized_type in {"transfer_out", "conversion_out"}
+        and not (row.get("asset_id") or row.get("symbol"))
+    )
+    native_cash_outflow = native_export and (normalized_type in _NATIVE_CASH_OUTFLOWS or cash_transfer_out)
+    if native_cash_outflow and raw_value is not None:
+        amount = -abs(raw_value)
+    elif raw_value is not None and raw_value != 0:
         amount = raw_value
     elif event_type in _NEGATIVE_CASHFLOW:
         amount = -abs(magnitude)
     else:
         amount = abs(magnitude)
 
-    is_draft = _parse_bool(row.get("is_draft", ""))
-
     activity: dict[str, Any] = {
         "id": f"wealthfolio-csv-{activity_id}",
         "event_type": event_type,
         "effective_at": effective_at,
-        "status": "pending" if is_draft else "posted",
+        "status": status,
         "money": {"amount": amount, "currency": currency},
         "source_ref": row.get("account_id") or f"{PROVIDER}#{activity_id}",
         "metadata": {
             "raw_activity_type": normalized_type,
         },
     }
+    if native_export:
+        activity["metadata"]["raw_activity_status"] = raw_status
     if event_type in {"dividend", "interest", "income"}:
         activity["metadata"]["rikdom_income"] = {
             "version": 1, "amount_basis": "net" if explicit_amount is not None else "unknown",
@@ -253,14 +285,14 @@ def _normalize_row(row: dict[str, str], *, decimal_separator: str) -> dict[str, 
 
 
 def parse_activity_csv(path: Path) -> dict[str, Any]:
-    rows, decimal_separator = _read_rows(path)
+    rows, decimal_separator, native_export = _read_rows(path)
     if not rows:
         raise ValueError("Wealthfolio activity CSV did not contain any data rows")
 
     activities: list[dict[str, Any]] = []
     seen: set[str] = set()
     for row in rows:
-        activity = _normalize_row(row, decimal_separator=decimal_separator)
+        activity = _normalize_row(row, decimal_separator=decimal_separator, native_export=native_export)
         aid = activity["id"]
         if aid in seen:
             continue

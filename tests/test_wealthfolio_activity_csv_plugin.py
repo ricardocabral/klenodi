@@ -4,10 +4,66 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from klenodi.income import build_income_report
 from klenodi.plugin_engine.pipeline import run_import_pipeline
 
 
+NATIVE_ACTIVITIES = Path("plugins/wealthfolio_activity_csv/fixtures/native-activities/input.csv")
+
+
 class WealthfolioActivityCsvPluginTests(unittest.TestCase):
+    def test_native_status_and_cash_direction_survive_import_and_income_report(self) -> None:
+        payload = run_import_pipeline(
+            plugin_name="wealthfolio_activity_csv", plugins_dir="plugins", input_path=NATIVE_ACTIVITIES,
+        )
+        activities = {row["id"]: row for row in payload["activities"]}
+        self.assertEqual(len(activities), 8)
+        for name, status, amount in (
+            ("buy", "posted", -42), ("dividend", "posted", 85),
+            ("draft", "pending", 200), ("pending", "pending", 250),
+            ("void", "cancelled", 300), ("withdrawal", "posted", -102),
+            ("tax", "posted", -3), ("refund", "posted", 2),
+        ):
+            with self.subTest(name=name):
+                activity = activities[f"wealthfolio-csv-example-{name}"]
+                self.assertEqual(activity["status"], status)
+                self.assertEqual(activity["money"], {"amount": amount, "currency": "USD"})
+
+        buy = activities["wealthfolio-csv-example-buy"]
+        self.assertEqual(buy["instrument"]["ticker"], "TEST")
+        self.assertNotIn("instrument", activities["wealthfolio-csv-example-withdrawal"])
+        self.assertEqual(buy["fees"], {"amount": 2, "currency": "USD"})
+        dividend = activities["wealthfolio-csv-example-dividend"]
+        self.assertEqual(dividend["metadata"]["rikdom_income"]["amount_basis"], "net")
+        self.assertEqual(dividend["withholding_tax"], {"amount": 15, "currency": "USD"})
+        income = build_income_report({"activities": payload["activities"]})
+        self.assertEqual(len(income["events"]), 1)
+        self.assertEqual(income["monthly"][0]["net"]["total"], 85)
+
+    def test_native_file_rejects_blank_or_unknown_status(self) -> None:
+        for unknown in ("", "UNKNOWN"):
+            with self.subTest(unknown=unknown), TemporaryDirectory() as tmp:
+                path = Path(tmp) / "native.csv"
+                path.write_text(NATIVE_ACTIVITIES.read_text().replace(",DRAFT,", f",{unknown},"), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "invalid native activity status"):
+                    run_import_pipeline(
+                        plugin_name="wealthfolio_activity_csv", plugins_dir="plugins", input_path=path,
+                    )
+
+    def test_legacy_csv_with_extra_status_column_keeps_signed_amount_and_draft_flag(self) -> None:
+        csv = (
+            "id,date,symbol,activity_type,amount,currency,status,is_draft\n"
+            "legacy,2026-04-15,TEST,BUY,42,USD,POSTED,true\n"
+        )
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "legacy.csv"
+            path.write_text(csv, encoding="utf-8")
+            payload = run_import_pipeline(
+                plugin_name="wealthfolio_activity_csv", plugins_dir="plugins", input_path=path,
+            )
+        self.assertEqual(payload["activities"][0]["status"], "pending")
+        self.assertEqual(payload["activities"][0]["money"]["amount"], 42)
+
     def test_plugin_maps_activity_csv_rows(self) -> None:
         payload = run_import_pipeline(
             plugin_name="wealthfolio_activity_csv",

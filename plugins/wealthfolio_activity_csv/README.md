@@ -1,12 +1,12 @@
 # wealthfolio_activity_csv
 
 Pluggy `source/input` plugin that imports Wealthfolio activities from the activity CSV
-format. This is the fallback path when a JSON export is unavailable; prefer
-[`wealthfolio_export_json`](../wealthfolio_export_json/README.md) when possible.
+format. Use this plugin for the standalone Activities CSV. Use
+[`wealthfolio_export_json`](../wealthfolio_export_json/README.md) for the JSON export shape described there.
 
 ## Expected Input
 
-CSV exported by Wealthfolio (`Activities → Export CSV`) with header columns such as:
+The CSV accepts the legacy export columns below.
 
 - `date` (ISO 8601 or `YYYY-MM-DD`)
 - `symbol` (or `ticker`)
@@ -19,7 +19,29 @@ CSV exported by Wealthfolio (`Activities → Export CSV`) with header columns su
 The delimiter is detected from the header. The semicolon dialect uses comma
 decimals and dot grouping; the comma, tab and pipe dialects use dot decimals
 and comma grouping. Numeric values never select their own locale. Dates use
-ISO 8601; dates without a timezone use UTC.
+ISO 8601. Dates without a timezone use UTC.
+
+The current native Activities CSV includes `accountId`, `activityType`,
+and `assetSymbol`. The importer requires each row's exported `id` and `status`,
+uses `assetSymbol` as the ticker, and uses `id` to recognize the same
+activity on reimport. The native `symbol` is an internal asset identifier.
+
+| Wealthfolio status | Klenodi status |
+| --- | --- |
+| `POSTED` | `posted` |
+| `DRAFT`, `PENDING` | `pending` |
+| `VOID` | `cancelled` |
+
+Blank or unknown native statuses stop the import before writing. Legacy files
+use `is_draft` where present. For the native CSV, the import signs explicit
+cash totals for buys, withdrawals, standalone fees and taxes, and outgoing cash
+transfers according to their direction. An explicit buy total of 42 becomes
+a cash outflow of −42. Legacy signed amounts and supplied tax-refund signs are
+preserved. For exceptional trades and security transfers whose amount records
+a valuation, verify the cash movement against the statement and prepare a
+[reviewed normalized input](../normalized-statement-json/README.md).
+[Wealthfolio export source](https://github.com/afadil/wealthfolio/blob/9de018c185a27e31bad5def2b023323004baf166/crates/core/src/exports/service/accounts.rs#L115-L131) ·
+[Wealthfolio activity fields](https://wealthfolio.app/docs/concepts/activity-fields/)
 
 ## CLI Example
 
@@ -27,15 +49,19 @@ ISO 8601; dates without a timezone use UTC.
 uv run klenodi import-statement \
   --plugin wealthfolio_activity_csv \
   --plugins-dir plugins \
-  --input tests/fixtures/wealthfolio_activities_sample.csv \
-  --portfolio tests/fixtures/portfolio.json
+  --input plugins/wealthfolio_activity_csv/fixtures/native-activities/input.csv \
+  --portfolio tests/fixtures/portfolio.json --dry-run
 ```
+
+The [synthetic native CSV](fixtures/native-activities/input.csv) contains eight
+activities. The received-income report includes the posted example dividend of
+USD 85 net and excludes the draft, pending and void dividends.
 
 ## Received income semantics
 
 `INCOME` maps to generic `income`, separately from known `DIVIDEND` and `INTEREST`.
-Source tax and tax-refund events map to `tax_withheld`; signed amounts and IDs are
-preserved without linking standalone taxes to income rows.
+Source tax and tax-refund events map to `tax_withheld`. IDs are preserved,
+and standalone taxes remain separate from income rows.
 
 An explicit income amount is marked
 `metadata.rikdom_income = {"version": 1, "amount_basis": "net"}`. Wealthfolio's
