@@ -83,6 +83,7 @@ class BrazilianBrokerageNotesTests(unittest.TestCase):
     def test_rejects_inconsistent_or_unrecognized_rows_without_partial_import(self):
         original = fixture("xp", "input.txt").read_text()
         variants = {
+            "XP INVESTIMENTOS": ("XP INVESTIMENTOS\nRICO CORRETORA", "Broker header does not identify"),
             "1-BOVESPA": ("8-BMF", "Unsupported Bovespa execution"),
             "56,16": ("56,17", "Unreconciled Bovespa execution"),
             "112,32": ("112,33", "spot executions do not match"),

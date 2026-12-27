@@ -137,8 +137,11 @@ def _identity(header: list[str], provider: str, issuer: str) -> tuple[str, date]
     client_index, _ = _one_line(header, CLIENT_HEADER, "client header")
     issuer_lines = header[:client_index]
     note_index, _ = _one_line(issuer_lines, NOTE_HEADER, "note header")
-    issuer_line = next((line.strip() for line in issuer_lines[note_index + 2:] if line.strip()), "")
-    if not re.match(issuer, issuer_line):
+    # Require one institution name. An address or a CNPJ can follow it,
+    # but a second issuer makes the account and note identity ambiguous.
+    institution = re.compile(r"\b(?:corretora|investimentos|distribuidora de titulos|dtvm|cctvm|banco|easynvest)\b")
+    names = [line.strip() for line in issuer_lines if institution.search(line)]
+    if len(names) != 1 or not re.match(issuer, names[0]):
         raise ValueError(f"Broker header does not identify {provider}")
     if client_index + 1 >= len(header):
         raise ValueError("Missing Bovespa client reference")

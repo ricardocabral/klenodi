@@ -708,7 +708,14 @@ def identity_conflicts(portfolio: dict[str, Any], imported: dict[str, Any]) -> l
         identity = metadata.get("rikdom_source_identity") if isinstance(metadata, dict) else None
         if identity is None:
             continue
-        if not isinstance(identity, dict) or identity.get("version") != 1 or not all(isinstance(identity.get(k), str) and identity[k] for k in ("scope", "document_fingerprint", "signature")) or not isinstance(identity.get("occurrence"), int) or isinstance(identity.get("occurrence"), bool) or identity["occurrence"] < 0 or identity.get("kind") not in ("anonymous", "source", "reviewed"):
+        if (
+            not isinstance(identity, dict) or identity.get("version") != 1
+            or not all(isinstance(identity.get(key), str) and identity[key].strip()
+                       for key in ("scope", "document_fingerprint", "signature", "unscoped_signature")
+                       if key != "unscoped_signature" or key in identity)
+            or not isinstance(identity.get("occurrence"), int) or isinstance(identity.get("occurrence"), bool)
+            or identity["occurrence"] < 0 or identity.get("kind") not in ("anonymous", "source", "reviewed")
+        ):
             errors.append(f"Invalid source identity for activity {activity.get('id')}")
             continue
         if identity["kind"] in ("anonymous", "source"):

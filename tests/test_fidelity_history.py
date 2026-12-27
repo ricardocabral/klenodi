@@ -10,6 +10,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 from klenodi.cli import main
+from klenodi.import_preflight import identity_conflicts
 from klenodi.plugin_engine.pipeline import run_import_pipeline
 
 
@@ -105,6 +106,14 @@ class FidelityHistoryTests(unittest.TestCase):
                     ])
                     with self.assertRaisesRegex(ValueError, error):
                         _import_csv(path)
+
+    def test_reject_malformed_fallback_signature(self):
+        for invalid in ("", "  ", 5, None):
+            with self.subTest(invalid=invalid):
+                imported = _import_csv(FIXTURE)
+                identity = imported["activities"][0]["metadata"]["rikdom_source_identity"]
+                identity["unscoped_signature"] = invalid
+                self.assertIn("Invalid source identity", " ".join(identity_conflicts({}, imported)))
 
     def test_account_scope_change_blocks_possible_duplicate_in_both_directions(self):
         columns = ["Run Date", "Action", "Symbol", "Description", "Quantity", "Amount ($)"]
