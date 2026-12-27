@@ -15,7 +15,7 @@ Financeiro**. PDFs digitalizados, protegidos por senha, notas BM&F e notas de
 mais de uma página ficam fora deste perfil.
 
 Para praticar sem usar uma conta ou arquivo pessoal, use a
-[nota de corretagem fictícia em PDF](../../plugins/clear-brokerage-notes/fixtures/spot-note/synthetic-note.pdf)
+[nota de corretagem fictícia em PDF](https://raw.githubusercontent.com/ricardocabral/klenodi/main/plugins/clear-brokerage-notes/fixtures/spot-note/synthetic-note.pdf)
 incluída no repositório. Instale o Klenodi conforme o
 [tutorial da primeira carteira](../tutorials/first-portfolio.md) e verifique se
 o comando `pdftotext -v`, do Poppler, está disponível.

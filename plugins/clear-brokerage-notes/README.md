@@ -5,6 +5,9 @@ nota de uma página com texto selecionável, cabeçalho da Clear, negócios à v
 resumo financeiro. Requer o `pdftotext` do Poppler para ler PDFs. Para auditoria
 da extração, também aceita um `.txt` UTF-8 gerado com `pdftotext -layout`.
 
+O [guia de importação da Clear](../../docs/how-to/import-clear-brokerage-notes.md)
+mostra como conferir cada negócio e os totais antes de salvar a observação.
+
 ## Baixar e importar
 
 O [guia de importação da nota da Clear](../../docs/how-to/import-clear-brokerage-notes.md)

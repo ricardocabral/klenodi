@@ -40,8 +40,27 @@ as datas de negociação e liquidação ou a completude do histórico, use docum
 que tragam esses dados. Se períodos sobrepostos bloquearem a gravação, siga o
 [fluxo de revisão de identidade](../reference/import-diagnostics.md#reviewed-recovery).
 
-Você também pode exercitar a prévia com o [XLSX sintético de
-movimentação](../../plugins/b3-consolidado-mensal/fixtures/movimentacao_minimal/README.md).
+### Experimente com dados fictícios
+
+Use a [planilha fictícia em Excel](https://raw.githubusercontent.com/ricardocabral/klenodi/main/plugins/b3-consolidado-mensal/fixtures/movimentacao_minimal/input.xlsx)
+em uma cópia temporária da carteira de exemplo:
+
+```sh
+scratch=$(mktemp -d)
+cp data-sample/portfolio.json "$scratch/portfolio.json"
+uv run klenodi import-statement \
+  --portfolio "$scratch/portfolio.json" \
+  --import-log "$scratch/import_log.jsonl" \
+  --out-root "$scratch/out" \
+  --plugin b3-consolidado-mensal \
+  --input plugins/b3-consolidado-mensal/fixtures/movimentacao_minimal/input.xlsx \
+  --dry-run --reconcile
+```
+
+A prévia propõe oito novas atividades e nenhuma posição. Em
+`import_diagnostics.unsupported_events`, aparecem duas linhas sem suporte.
+Você pode conferir os dez casos na [descrição da planilha](../../plugins/b3-consolidado-mensal/fixtures/movimentacao_minimal/README.md).
+A prévia deixa o portfólio e o log intactos.
 
 ## Grave depois de revisar
 

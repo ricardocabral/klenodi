@@ -7,6 +7,9 @@ replace them with an authorized scope for actual use. No model or service is
 required. The [read contract](../reference/agent-read-contract.md) defines the
 evidence, version and status meanings.
 
+For complete sample answers about holdings, allocation, and received income, see
+[analyze a portfolio with an AI assistant using local files](analyze-portfolio-with-ai.md).
+
 ## 1. Select the question and scope
 
 Record the selected workspace/registered portfolio, resolved input paths,

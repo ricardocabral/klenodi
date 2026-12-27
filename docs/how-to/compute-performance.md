@@ -6,6 +6,9 @@ output, see [performance output reference](../reference/performance-output.md).
 For the math behind the numbers, see
 [performance methodology](../explanation/performance-methodology.md).
 
+To see how the timing of contributions changes the results, follow the
+[reproducible TWR and MWR comparison](compare-twr-and-mwr.md).
+
 ## Default window
 
 ```bash
