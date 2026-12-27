@@ -50,7 +50,6 @@ def _digest(value: str) -> str:
 
 def _read_rows(path: Path) -> list[tuple[int, dict[str, str]]]:
     rows: list[tuple[int, dict[str, str]]] = []
-    account_types: set[str] = set()
     saw_footer = False
     with path.open(encoding="utf-8-sig", newline="") as stream:
         reader = csv.reader(stream, strict=True)
@@ -77,15 +76,15 @@ def _read_rows(path: Path) -> list[tuple[int, dict[str, str]]]:
                 if saw_footer or len(parts) != len(columns):
                     raise ValueError(f"Malformed Robinhood activity CSV at line {line}")
                 row = dict(zip(columns, parts, strict=True))
-                if account_type := row.get("account type"):
-                    account_types.add(account_type.casefold())
+                if row.get("account type", "").casefold() not in {"", "individual"}:
+                    raise ValueError(
+                        f"Expected an individual brokerage Account Type at line {line}"
+                    )
                 rows.append((line, row))
         except (csv.Error, UnicodeError) as error:
             raise ValueError(
                 f"Malformed Robinhood activity CSV near line {reader.line_num + 1}"
             ) from error
-    if len(account_types) > 1:
-        raise ValueError("Expected a Robinhood activity CSV for one account type")
     if not rows:
         raise ValueError("Robinhood activity CSV contains no activity rows")
     return rows

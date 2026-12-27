@@ -1,23 +1,28 @@
 # Robinhood U.S. activity CSV
 
 Import trades, cash dividends and cash interest from a U.S. Robinhood **Account
-activity report**. The plugin reads the downloaded file locally and creates
-activity records. It requires no Robinhood credentials or network access.
+activity report** for an individual brokerage account. The plugin reads the
+downloaded file locally and creates activity records. It requires no Robinhood
+credentials or network access.
 
 ## Download the report
 
 1. In Robinhood, open **Account → Reports and statements → Reports**.
-2. Choose **Generate new report**. Select the brokerage account and date range.
+2. Choose **Generate new report**. Select your individual brokerage account and date range.
 3. When the report is ready, download the original CSV.
 
 The plugin expects the activity, process and settlement date columns, instrument,
 description, transaction code, quantity, price and amount, with U.S. dates
-(`M/D/YYYY`) and USD amounts. It also accepts saved
-exports with the optional `Account Type` and `Suppressed` columns.
+(`M/D/YYYY`) and USD amounts. It also accepts saved exports with the optional
+`Account Type` and `Suppressed` columns. A declared account type must be
+`Individual`. If the column is absent or empty, confirm that you selected the
+individual brokerage account when exporting. Retirement accounts, including
+IRAs, are outside the supported scope.
 
 [Robinhood instructions](https://robinhood.com/us/en/support/articles/finding-your-reports-and-statements/) ·
 [Public nine-column layout example](https://github.com/GrantBirki/ghostfolio/blob/main/docs/imports/robinhood.md) ·
-[Public layout with optional columns](https://trademetria.com/integrations/robinhood)
+[Public layout with optional columns](https://trademetria.com/integrations/robinhood) ·
+[Public extended-layout example](https://github.com/thejustinwalsh/yacht-club/blob/f5e3da0acef6521ed4f6c845616f22c5dc25d93f/packages/domain/test/robinhood-activity.test.ts#L12-L32)
 
 ## Preview an import
 

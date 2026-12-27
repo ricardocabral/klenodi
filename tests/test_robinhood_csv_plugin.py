@@ -65,7 +65,7 @@ class RobinhoodCSVPluginTests(unittest.TestCase):
                 [
                     columns,
                     sale + ["Individual", "true"],
-                    interest + ["Individual", "false"],
+                    interest + ["", "false"],
                 ],
             )
             payload = _parse(path)
@@ -85,8 +85,26 @@ class RobinhoodCSVPluginTests(unittest.TestCase):
                     interest + ["Roth IRA", "false"],
                 ],
             )
-            with self.assertRaisesRegex(ValueError, "one account type"):
+            with self.assertRaisesRegex(ValueError, "individual brokerage"):
                 _parse(path)
+
+    def test_rejects_single_account_report_outside_individual_brokerage(self) -> None:
+        with _FIXTURE.open(encoding="utf-8", newline="") as stream:
+            columns, sale, interest, *_ = list(csv.reader(stream))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "outside-brokerage.csv"
+            for account_type in ("Roth IRA", "Traditional IRA", "Unrecognized"):
+                with self.subTest(account_type=account_type):
+                    _write_csv(
+                        path,
+                        [
+                            columns + ["Account Type"],
+                            sale + [account_type],
+                            interest + [account_type],
+                        ],
+                    )
+                    with self.assertRaisesRegex(ValueError, "individual brokerage"):
+                        _parse(path)
 
     def test_same_day_trades_keep_distinct_occurrences_when_reordered(self) -> None:
         with _FIXTURE.open(encoding="utf-8", newline="") as stream:
