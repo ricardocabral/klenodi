@@ -1,9 +1,26 @@
-# Time-weighted vs. money-weighted return in Klenodi
+# Time-weighted vs. money-weighted return (TWR vs. XIRR)
 
-Time-weighted return (TWR) measures how your portfolio performed independently
-of when you added or withdrew money. Money-weighted return (MWR) measures how
-your money performed, taking those dates and amounts into account. Klenodi
-reports both from the same local records.
+Time-weighted return (TWR) measures investment performance over the selected
+period by separating the effect of deposits and withdrawals. Money-weighted
+return (MWR) accounts for the timing and size of those cash flows. Klenodi reports
+the selected period TWR and the annualized MWR using XIRR, an internal rate of
+return (IRR) for dated cash flows.
+
+## Time-weighted return formula
+
+Split the measurement period at each external cash flow. Use the portfolio
+value just before the flow as the end of one subperiod and the value just after
+the flow as the start of the next. For each subperiod, divide the ending value
+by the starting value. Multiply those growth factors and subtract one.
+
+```text
+Linked TWR = (end₁ ÷ start₁) × (end₂ ÷ start₂) × … × (endₙ ÷ startₙ) − 1
+```
+
+The result covers the full measurement period. XIRR instead solves for the
+annual rate that makes the present value of the investor's dated cash flows and
+ending value equal to zero. Check the dates and return basis before comparing
+a period TWR with annualized XIRR.
 
 ## Compare the same investments with two contribution dates
 

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FlexQueryResponse queryName="Synthetic Activity" type="AF">
+  <FlexStatements count="1">
+    <FlexStatement accountId="U0000000" whenGenerated="20260502;080000">
+      <Trades>
+        <Trade transactionID="demo-trade-74" symbol="DEMO" buySell="BUY"
+               quantity="7" tradePrice="19.23" proceeds="-134.61"
+               ibCommission="-0.71" ibCommissionCurrency="USD" currency="USD"
+               dateTime="20260409;143000" />
+      </Trades>
+      <CashTransactions>
+        <CashTransaction transactionID="demo-cash-36" type="Dividends"
+                         description="DEMO CASH DIVIDEND" symbol="DEMO"
+                         currency="USD" amount="23.70" dateTime="20260429;080000" />
+        <CashTransaction transactionID="demo-cash-98" type="Withholding Tax"
+                         description="DEMO CASH DIVIDEND WITHHOLDING" symbol="DEMO"
+                         currency="USD" amount="-3.55" dateTime="20260429;080000" />
+      </CashTransactions>
+    </FlexStatement>
+  </FlexStatements>
+</FlexQueryResponse>

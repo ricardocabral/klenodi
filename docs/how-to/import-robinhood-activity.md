@@ -20,6 +20,15 @@ Robinhood excludes futures, crypto, and spending account activity from this
 report. Monthly PDF statements and tax documents use separate workflows. See
 [Robinhood's report instructions](https://robinhood.com/us/en/support/articles/finding-your-reports-and-statements/).
 
+## Open the Robinhood activity CSV in Excel
+
+In Excel, choose **Data → From Text/CSV** and select the downloaded Account
+activity file. Choose **Comma** in the delimiter preview if the fields appear
+in one column. Check the U.S. dates and USD amounts before loading the data.
+Save any spreadsheet edits in a separate `.xlsx` workbook and pass the original
+downloaded CSV to Klenodi. The CSV documents activity for the selected period.
+For current positions and balances, use the account statement. [Microsoft's CSV import instructions](https://support.microsoft.com/en-us/excel/get-started/import-or-export-text-txt-or-csv-files)
+
 ## Preview with a sample CSV
 
 Run the commands from the Klenodi checkout after `make sync`. The repository's
