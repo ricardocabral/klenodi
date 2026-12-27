@@ -29,7 +29,7 @@ currency for brokerage. [Sharesight All Trades Report instructions](https://help
 ## Preview and verify the example
 
 From a Klenodi checkout after `make sync`, run the preview against the tracked
-[synthetic CSV](../../plugins/sharesight-trades-csv/fixtures/trades/input.csv).
+[synthetic CSV](https://raw.githubusercontent.com/ricardocabral/klenodi/main/plugins/sharesight-trades-csv/fixtures/trades/input.csv).
 
 ```sh
 uv run --offline --no-sync klenodi import-statement \

@@ -15,7 +15,7 @@ Canonical docs:
 
 ### Statement importers (`source/input`)
 
-- [b3-consolidado-mensal](b3-consolidado-mensal/README.md) imports B3 monthly position and activity reports in Excel. [Guia em português](../docs/how-to/importar-extrato-b3.md).
+- [b3-consolidado-mensal](b3-consolidado-mensal/README.md) imports B3 monthly position and activity reports in Excel. [Importar extrato](../docs/how-to/importar-extrato-b3.md) · [Consolidar corretoras](../docs/how-to/consolidar-carteira-b3.md).
 - [btg-investment-pdf](btg-investment-pdf/README.md) imports holdings and acquisition observations from Brazilian BTG investment PDFs.
 - [btg_wm_conta_internacional](btg_wm_conta_internacional/README.md) imports holdings and activities from BTG WM international account statements.
 - [charles-schwab](charles-schwab/README.md) imports Charles Schwab CSV statements.
@@ -23,18 +23,19 @@ Canonical docs:
 - [csv-generic](csv-generic/README.md) imports holdings and activities from a generic CSV.
 - [fidelity](fidelity/README.md) imports normalized Fidelity-style CSV statements.
 - [ghostfolio_export_json](ghostfolio_export_json/README.md) imports holdings and activities from Ghostfolio JSON exports.
-- [ibkr_flex_xml](ibkr_flex_xml/README.md) imports activities from Interactive Brokers Flex XML statements.
+- [ibkr_flex_xml](ibkr_flex_xml/README.md) imports activities from Interactive Brokers Flex XML statements. [Import guide](../docs/how-to/import-ibkr-flex-xml.md).
 - [irpf-xml](irpf-xml/README.md) imports holdings from Brazilian IRPF declaration XML.
 - [normalized-statement-json](normalized-statement-json/README.md) imports already normalized Klenodi statement JSON.
 - [pluggy](pluggy/README.md) imports balances, investments, and available movements from saved MeuPluggy JSON.
 - [portfolio_performance_csv](portfolio_performance_csv/README.md) imports activities from English or German Portfolio Performance CSV exports.
 - [robinhood-csv](robinhood-csv/README.md) imports trades, cash dividends, and interest from a Robinhood U.S. individual brokerage activity CSV. [Import guide](../docs/how-to/import-robinhood-activity.md).
+- [sharesight-trades-csv](sharesight-trades-csv/README.md) imports supported buys and sells from a Sharesight All Trades Report saved locally as CSV. [Migration guide](../docs/how-to/migrate-from-sharesight.md).
 - [vanguard](vanguard/README.md) imports Vanguard CSV and OFX statements.
 - [wealthfolio_activity_csv](wealthfolio_activity_csv/README.md) imports activities from a Wealthfolio CSV export.
 - [wealthfolio_export_json](wealthfolio_export_json/README.md) imports holdings and activities from supported older Wealthfolio JSON layouts.
 
 See the [portfolio migration guide](../docs/how-to/migrate-a-portfolio.md) to
-choose an export from Ghostfolio, Wealthfolio, or Portfolio Performance.
+choose an export from Ghostfolio, Wealthfolio, Portfolio Performance, or Sharesight.
 
 ### External queries (`external/connector`)
 
@@ -141,6 +142,8 @@ generic `income` stays outside those totals.
 | [normalized-statement-json](normalized-statement-json/README.md) | Canonical passthrough preserves caller's income markers, amounts, charges and metadata | Unmarked canonical amounts follow the schema gross convention; caller establishes source semantics and history. |
 | [pluggy](pluggy/README.md) | `INTEREST` becomes generic gross `income`; reviewed per-transaction mappings may select dividend or interest | Open Finance/MeuPluggy taxes and fees remain separate; provisions are not paid taxes. Available API history is partial. |
 | [portfolio_performance_csv](portfolio_performance_csv/README.md) | Transaction Value is net; Gross Amount fallback is gross in its own currency | Missing charges remain unreported; source amounts are not converted between currencies. |
+| [robinhood-csv](robinhood-csv/README.md) | Posted individual brokerage cash dividends and interest; unknown basis | Options, ACH, and unsupported rows require review. Missing withholding stays unknown. |
+| [sharesight-trades-csv](sharesight-trades-csv/README.md) | Trade activities | Check a separate source for dividends and withholding. |
 | [vanguard](vanguard/README.md) | CSV and OFX dividends/interest have unknown basis; CSV tax/refund events stay separate | OFX supports DIV/INTEREST; unsupported transaction/income variants remain explicit. |
 | [wealthfolio_activity_csv](wealthfolio_activity_csv/README.md) | Explicit amount is net; quantity × price fallback has unknown basis | Generic income is not reclassified as dividends; attached tax/fee evidence is preserved. |
 | [wealthfolio_export_json](wealthfolio_export_json/README.md) | Explicit amount/net_amount is net; quantity × price fallback has unknown basis | Generic income is not reclassified as dividends; attached tax/fee evidence is preserved. |
