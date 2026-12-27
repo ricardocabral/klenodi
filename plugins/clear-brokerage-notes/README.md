@@ -5,12 +5,14 @@ nota de uma página com texto selecionável, cabeçalho da Clear, negócios à v
 resumo financeiro. Requer o `pdftotext` do Poppler para ler PDFs. Para auditoria
 da extração, também aceita um `.txt` UTF-8 gerado com `pdftotext -layout`.
 
+O [guia de importação da Clear](../../docs/how-to/import-clear-brokerage-notes.md)
+mostra como conferir cada negócio e os totais antes de salvar a observação.
+
 ## Baixar e importar
 
-No app da Clear, abra **Explorar → Serviços → Notas de Corretagem**, escolha o
-pregão e baixe a nota Bovespa. Escolha o arquivo original em PDF. Use um nome de
-arquivo sem dados pessoais, pois o comando registra o caminho no log local.
-Consulte o [Manual do App Clear, páginas 68–73](https://portal-rs.xpi.com.br/arquivos/Manual_APP_Clear.pdf#page=68).
+O [guia de importação da nota da Clear](../../docs/how-to/import-clear-brokerage-notes.md)
+mostra onde obter a nota Bovespa e como conferir os valores extraídos antes de
+gravar. O comando registra o caminho de entrada no log local.
 
 Faça uma prévia com o PDF sintético incluído no repositório:
 
@@ -48,9 +50,10 @@ observação guarda o digest do arquivo e omite o caminho e os dados cadastrais.
   para a mesma identidade, a importação bloqueia a substituição para revisão.
 - Uma nota mista guarda operações à vista reconhecidas e sinaliza linhas de
   outros mercados ou do agente qualificado. Quando todas as execuções foram
-  reconhecidas, as somas de compras e vendas precisam bater com o resumo.
-  Notas BM&F, PDFs digitalizados, arquivos protegidos por senha e notas de
-  múltiplas páginas ficam fora do perfil.
+  reconhecidas, as somas de compras e vendas precisam bater com o resumo. A
+  leitura aceita o cabeçalho de colunas em uma linha ou com a quebra entre
+  `Obs.` e `(*)`. Notas BM&F, PDFs digitalizados, arquivos protegidos por senha
+  e notas de múltiplas páginas ficam fora do perfil.
 
 O layout da Clear foi conferido no manual e em uma
 [extração pública com dados mascarados](https://www.fulljoin.com.br/posts/2020-06-17-leitura-de-notas-de-corretagem/).

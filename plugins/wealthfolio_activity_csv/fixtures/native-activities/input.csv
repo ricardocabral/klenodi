@@ -1,0 +1,9 @@
+id,accountId,symbol,activityType,subtype,status,date,quantity,unitPrice,currency,fee,tax,amount,needsReview,comment,fxRate,createdAt,updatedAt,accountName,accountCurrency,assetSymbol,assetName,exchangeMic,assetPricingMode,instrumentType,assetContractMultiplier
+example-buy,synthetic-account,synthetic-asset-id,BUY,,POSTED,2026-04-15,2,20,USD,2,,42,false,,,,,,USD,TEST,Synthetic security,,,EQUITY,1
+example-dividend,synthetic-account,synthetic-asset-id,DIVIDEND,,POSTED,2026-04-15,,,USD,,15,85,false,,,,,,USD,TEST,Synthetic security,,,EQUITY,1
+example-draft,synthetic-account,synthetic-asset-id,DIVIDEND,,DRAFT,2026-04-15,,,USD,,,200,false,,,,,,USD,TEST,Synthetic security,,,EQUITY,1
+example-pending,synthetic-account,synthetic-asset-id,DIVIDEND,,PENDING,2026-04-15,,,USD,,,250,false,,,,,,USD,TEST,Synthetic security,,,EQUITY,1
+example-void,synthetic-account,synthetic-asset-id,DIVIDEND,,VOID,2026-04-15,,,USD,,,300,false,,,,,,USD,TEST,Synthetic security,,,EQUITY,1
+example-withdrawal,synthetic-account,,WITHDRAWAL,,POSTED,2026-04-15,,,USD,2,,102,false,,,,,,USD,,,,,,
+example-tax,synthetic-account,,TAX,,POSTED,2026-04-15,,,USD,,,3,false,,,,,,USD,,,,,,
+example-refund,synthetic-account,,TAX_REFUND,,POSTED,2026-04-15,,,USD,,,2,false,,,,,,USD,,,,,,

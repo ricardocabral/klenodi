@@ -1,0 +1,204 @@
+{
+  "activities": [
+    {
+      "effective_at": "2026-04-15T00:00:00Z",
+      "event_type": "buy",
+      "fees": {
+        "amount": 2.0,
+        "currency": "USD"
+      },
+      "id": "wealthfolio-csv-example-buy",
+      "instrument": {
+        "name": "Synthetic security",
+        "ticker": "TEST"
+      },
+      "metadata": {
+        "raw_activity_status": "posted",
+        "raw_activity_type": "buy",
+        "wealthfolio_reported_amount": 42.0
+      },
+      "money": {
+        "amount": 40.0,
+        "currency": "USD"
+      },
+      "quantity": 2.0,
+      "source_ref": "synthetic-account",
+      "status": "posted"
+    },
+    {
+      "effective_at": "2026-04-15T00:00:00Z",
+      "event_type": "dividend",
+      "id": "wealthfolio-csv-example-dividend",
+      "instrument": {
+        "name": "Synthetic security",
+        "ticker": "TEST"
+      },
+      "metadata": {
+        "raw_activity_status": "posted",
+        "raw_activity_type": "dividend",
+        "rikdom_income": {
+          "amount_basis": "net",
+          "version": 1
+        },
+        "wealthfolio_reported_amount": 85.0
+      },
+      "money": {
+        "amount": 85.0,
+        "currency": "USD"
+      },
+      "source_ref": "synthetic-account",
+      "status": "posted",
+      "withholding_tax": {
+        "amount": 15.0,
+        "currency": "USD"
+      }
+    },
+    {
+      "effective_at": "2026-04-15T00:00:00Z",
+      "event_type": "dividend",
+      "id": "wealthfolio-csv-example-draft",
+      "instrument": {
+        "name": "Synthetic security",
+        "ticker": "TEST"
+      },
+      "metadata": {
+        "raw_activity_status": "draft",
+        "raw_activity_type": "dividend",
+        "rikdom_income": {
+          "amount_basis": "net",
+          "version": 1
+        },
+        "wealthfolio_reported_amount": 200.0
+      },
+      "money": {
+        "amount": 200.0,
+        "currency": "USD"
+      },
+      "source_ref": "synthetic-account",
+      "status": "pending"
+    },
+    {
+      "effective_at": "2026-04-15T00:00:00Z",
+      "event_type": "dividend",
+      "id": "wealthfolio-csv-example-pending",
+      "instrument": {
+        "name": "Synthetic security",
+        "ticker": "TEST"
+      },
+      "metadata": {
+        "raw_activity_status": "pending",
+        "raw_activity_type": "dividend",
+        "rikdom_income": {
+          "amount_basis": "net",
+          "version": 1
+        },
+        "wealthfolio_reported_amount": 250.0
+      },
+      "money": {
+        "amount": 250.0,
+        "currency": "USD"
+      },
+      "source_ref": "synthetic-account",
+      "status": "pending"
+    },
+    {
+      "effective_at": "2026-04-15T00:00:00Z",
+      "event_type": "dividend",
+      "id": "wealthfolio-csv-example-void",
+      "instrument": {
+        "name": "Synthetic security",
+        "ticker": "TEST"
+      },
+      "metadata": {
+        "raw_activity_status": "void",
+        "raw_activity_type": "dividend",
+        "rikdom_income": {
+          "amount_basis": "net",
+          "version": 1
+        },
+        "wealthfolio_reported_amount": 300.0
+      },
+      "money": {
+        "amount": 300.0,
+        "currency": "USD"
+      },
+      "source_ref": "synthetic-account",
+      "status": "cancelled"
+    },
+    {
+      "effective_at": "2026-04-15T00:00:00Z",
+      "event_type": "transfer_out",
+      "fees": {
+        "amount": 2.0,
+        "currency": "USD"
+      },
+      "id": "wealthfolio-csv-example-withdrawal",
+      "metadata": {
+        "raw_activity_status": "posted",
+        "raw_activity_type": "withdrawal",
+        "wealthfolio_reported_amount": 102.0
+      },
+      "money": {
+        "amount": 100.0,
+        "currency": "USD"
+      },
+      "source_ref": "synthetic-account",
+      "status": "posted"
+    },
+    {
+      "effective_at": "2026-04-15T00:00:00Z",
+      "event_type": "tax_withheld",
+      "id": "wealthfolio-csv-example-tax",
+      "metadata": {
+        "raw_activity_status": "posted",
+        "raw_activity_type": "tax",
+        "wealthfolio_reported_amount": 3.0
+      },
+      "money": {
+        "amount": 3.0,
+        "currency": "USD"
+      },
+      "source_ref": "synthetic-account",
+      "status": "posted"
+    },
+    {
+      "effective_at": "2026-04-15T00:00:00Z",
+      "event_type": "reimbursement",
+      "id": "wealthfolio-csv-example-refund",
+      "metadata": {
+        "raw_activity_status": "posted",
+        "raw_activity_type": "tax_refund",
+        "wealthfolio_reported_amount": 2.0
+      },
+      "money": {
+        "amount": 2.0,
+        "currency": "USD"
+      },
+      "source_ref": "synthetic-account",
+      "status": "posted"
+    }
+  ],
+  "metadata": {
+    "rikdom_import_diagnostics": {
+      "history_coverage": [
+        {
+          "event_types": [
+            "buy",
+            "dividend",
+            "reimbursement",
+            "tax_withheld",
+            "transfer_out"
+          ],
+          "reasons": [
+            "source_does_not_declare_complete_history"
+          ],
+          "scope": "wealthfolio_activity_csv:statement",
+          "status": "unknown"
+        }
+      ],
+      "unsupported_events": [],
+      "version": 1
+    }
+  },
+  "provider": "wealthfolio_activity_csv"
+}

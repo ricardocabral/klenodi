@@ -39,6 +39,11 @@ Reliable external-agent reads are documented in the [read contract](docs/referen
 They do not depend on run comparisons, a new protocol, report rendering, or
 reconstruction of an importer environment.
 
+The public [how-to guides](docs/how-to/)
+document complete import, migration, and analysis workflows. Search performance
+shows which workflows people discover. Use the existing workflow review to
+establish whether those workflows solve recurring questions or expose core gaps.
+
 ## Explain differences between saved runs
 
 [Saved performance-run comparison](docs/reference/analysis-comparison.md) supplies

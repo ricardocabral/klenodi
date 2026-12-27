@@ -1,10 +1,16 @@
 # wealthfolio_export_json
 
-Pluggy `source/input` plugin that imports holdings and activities from a Wealthfolio JSON export.
+Pluggy `source/input` plugin that imports holdings and activities from supported older Wealthfolio JSON layouts.
 
 ## Expected Input
 
-JSON exported from Wealthfolio (`Settings → Export Data`). The plugin recognizes:
+The current combined Wealthfolio JSON archive with a `datasets` envelope is
+outside this plugin's format. Use the [Activities CSV importer](../wealthfolio_activity_csv/README.md)
+for a current export and keep the holdings export separately. The
+[migration guide](../../docs/how-to/migrate-a-portfolio.md) walks through both
+formats.
+
+For supported older JSON exports, the plugin recognizes:
 
 - `activities` (or `transactions`) — typed events with `activity_type`, `activity_date`,
   `quantity`, `unit_price`, `currency`, `fee`, `is_draft`, `account_id`, `asset_id`.

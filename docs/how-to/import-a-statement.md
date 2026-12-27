@@ -27,6 +27,12 @@ Additional shipped statement importers include `btg-investment-pdf`,
 `wealthfolio_activity_csv`, and `wealthfolio_export_json`.
 Each plugin's README documents its expected file format.
 
+For provider-specific walkthroughs, see the [B3 Excel guide](importar-extrato-b3.md),
+[Clear brokerage notes guide](import-clear-brokerage-notes.md), and
+[Robinhood activity guide](import-robinhood-activity.md). If you already use
+Ghostfolio, Wealthfolio, or Portfolio Performance, see the
+[portfolio migration guide](migrate-a-portfolio.md).
+
 For a complete sample exercise with no broker account, follow
 [your first portfolio](../tutorials/first-portfolio.md). It previews and imports
 `data-sample/sample_statement.csv`, replays the import, and checks native-currency

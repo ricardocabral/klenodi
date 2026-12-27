@@ -5,6 +5,9 @@ activity report** for an individual brokerage account. The plugin reads the
 downloaded file locally and creates activity records. It requires no Robinhood
 credentials or network access.
 
+See the [Robinhood activity guide](../../docs/how-to/import-robinhood-activity.md)
+to preview a synthetic CSV and review the results before writing.
+
 ## Download the report
 
 1. In Robinhood, open **Account → Reports and statements → Reports**.

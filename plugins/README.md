@@ -15,11 +15,11 @@ Canonical docs:
 
 ### Statement importers (`source/input`)
 
-- [b3-consolidado-mensal](b3-consolidado-mensal/README.md) imports B3 monthly position and activity reports in Excel.
+- [b3-consolidado-mensal](b3-consolidado-mensal/README.md) imports B3 monthly position and activity reports in Excel. [Guia em português](../docs/how-to/importar-extrato-b3.md).
 - [btg-investment-pdf](btg-investment-pdf/README.md) imports holdings and acquisition observations from Brazilian BTG investment PDFs.
 - [btg_wm_conta_internacional](btg_wm_conta_internacional/README.md) imports holdings and activities from BTG WM international account statements.
 - [charles-schwab](charles-schwab/README.md) imports Charles Schwab CSV statements.
-- [clear-brokerage-notes](clear-brokerage-notes/README.md) records spot executions and note-level costs from single-page Clear Bovespa notes as source observations.
+- [clear-brokerage-notes](clear-brokerage-notes/README.md) records spot executions and note-level costs from single-page Clear Bovespa notes as source observations. [Guia em português](../docs/how-to/import-clear-brokerage-notes.md).
 - [csv-generic](csv-generic/README.md) imports holdings and activities from a generic CSV.
 - [fidelity](fidelity/README.md) imports normalized Fidelity-style CSV statements.
 - [ghostfolio_export_json](ghostfolio_export_json/README.md) imports holdings and activities from Ghostfolio JSON exports.
@@ -28,10 +28,13 @@ Canonical docs:
 - [normalized-statement-json](normalized-statement-json/README.md) imports already normalized Klenodi statement JSON.
 - [pluggy](pluggy/README.md) imports balances, investments, and available movements from saved MeuPluggy JSON.
 - [portfolio_performance_csv](portfolio_performance_csv/README.md) imports activities from English or German Portfolio Performance CSV exports.
-- [robinhood-csv](robinhood-csv/README.md) imports trades, cash dividends, and interest from a Robinhood U.S. activity CSV.
+- [robinhood-csv](robinhood-csv/README.md) imports trades, cash dividends, and interest from a Robinhood U.S. individual brokerage activity CSV. [Import guide](../docs/how-to/import-robinhood-activity.md).
 - [vanguard](vanguard/README.md) imports Vanguard CSV and OFX statements.
 - [wealthfolio_activity_csv](wealthfolio_activity_csv/README.md) imports activities from a Wealthfolio CSV export.
-- [wealthfolio_export_json](wealthfolio_export_json/README.md) imports holdings and activities from a Wealthfolio JSON export.
+- [wealthfolio_export_json](wealthfolio_export_json/README.md) imports holdings and activities from supported older Wealthfolio JSON layouts.
+
+See the [portfolio migration guide](../docs/how-to/migrate-a-portfolio.md) to
+choose an export from Ghostfolio, Wealthfolio, or Portfolio Performance.
 
 ### External queries (`external/connector`)
 

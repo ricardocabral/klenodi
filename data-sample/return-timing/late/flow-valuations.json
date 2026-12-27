@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "scope": "portfolio",
+  "base_currency": "BRL",
+  "rounding_tolerance_base": 0.01,
+  "valuations": [
+    {
+      "timestamp": "2026-10-01T00:00:00Z",
+      "base_currency": "BRL",
+      "pre_flow_value_base": 100,
+      "post_flow_value_base": 150,
+      "source": "manual:synthetic-return-timing-example"
+    }
+  ]
+}

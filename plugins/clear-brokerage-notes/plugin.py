@@ -81,6 +81,18 @@ def _header_index(lines: list[str], pattern: re.Pattern[str]) -> int:
     return matches[0]
 
 
+def _trade_columns(lines: list[str], header_index: int) -> tuple[int, int]:
+    header = lines[header_index].rstrip()
+    first_trade = header_index + 1
+    if header.endswith("obs.") and first_trade < len(lines):
+        header += " " + lines[first_trade].lstrip()
+        first_trade += 1
+    columns = COLUMNS.search(header)
+    if columns is None:
+        raise ValueError("Unsupported Clear Bovespa execution column layout")
+    return first_trade, columns.start("remarks")
+
+
 def _date(value: str) -> str:
     try:
         return datetime.strptime(value, "%d/%m/%Y").date().isoformat()
@@ -202,16 +214,14 @@ def parse_statement(path: Path) -> dict:
         raise ValueError("Clear Bovespa client reference not found")
     identity = f"{PROVIDER}:{client[1].upper()}:{note[1].lstrip('0')}:{trade_date}"
     observation_id = f"{PROVIDER}-{hashlib.sha256(identity.encode()).hexdigest()}"
-    columns = COLUMNS.search(folded[trade_start + 1])
-    if columns is None:
-        raise ValueError("Unsupported Clear Bovespa execution column layout")
+    first_trade, remark_column = _trade_columns(folded, trade_start + 1)
     summary = _header_index(
         folded, re.compile(r"^\s*resumo dos negocios\s+resumo financeiro\s*$"),
     )
-    if summary <= trade_start + 1:
+    if summary <= first_trade:
         raise ValueError("Clear Bovespa financial summary must follow executions")
     trades, unsupported = _trade_rows(
-        lines[trade_start + 2:summary], trade_start + 3, columns.start("remarks"), observation_id,
+        lines[first_trade:summary], first_trade + 1, remark_column, observation_id,
     )
     if not trades:
         raise ValueError("No supported spot executions in Clear Bovespa note")
