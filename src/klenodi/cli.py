@@ -36,11 +36,9 @@ from .fx import ensure_snapshot_fx_lock
 from .market_series import load_market_series
 from .journal import (
     DEFAULT_POLICY,
-    DEFAULT_ROTATE_BYTES,
     CompactionPolicy,
-    compact_snapshots,
+    maintain_snapshots,
     rotate_journal,
-    verify_journal,
 )
 from .migrations import (
     MigrationPlanError,
@@ -2296,60 +2294,42 @@ def cmd_compact(args: argparse.Namespace) -> int:
         weekly_days=args.weekly_days,
     )
     journal_path = Path(args.snapshots)
-    verify = verify_journal(journal_path)
+    result = maintain_snapshots(
+        journal_path,
+        policy=policy,
+        keep_backup=not args.no_backup,
+        dry_run=args.dry_run,
+        rotate=args.rotate,
+        rotate_bytes=args.rotate_bytes,
+    )
     payload: dict = {
         "path": str(journal_path),
         "verify": {
-            "ok_rows": verify.ok_rows,
-            "torn_tail_bytes": verify.torn_tail_bytes,
-            "total_bytes": verify.total_bytes,
+            "ok_rows": result.verify.ok_rows,
+            "torn_tail_bytes": result.verify.torn_tail_bytes,
+            "total_bytes": result.verify.total_bytes,
         },
+        "status": "planned" if args.dry_run else "written",
+        "rows_before": result.rows_before,
+        "rows_after": result.rows_after,
     }
 
-    rotate_bytes = args.rotate_bytes if args.rotate_bytes is not None else 0
-
     if args.dry_run:
-        from .storage import load_jsonl as _load_jsonl
-        from .journal import select_compacted
-
-        rows = _load_jsonl(journal_path)
-        kept = select_compacted(rows, policy=policy)
-        payload["status"] = "planned"
         payload["policy"] = {
             "daily_days": policy.daily_days,
             "weekly_days": policy.weekly_days,
         }
-        if args.rotate:
-            current_bytes = journal_path.stat().st_size if journal_path.exists() else 0
+        if result.rotate_threshold is not None:
             payload["rotation"] = {
                 "requested": True,
-                "threshold_bytes": rotate_bytes,
-                "current_bytes": current_bytes,
-                "would_rotate": bool(
-                    journal_path.exists() and current_bytes >= rotate_bytes
-                ),
+                "threshold_bytes": result.rotate_threshold,
+                "current_bytes": result.verify.total_bytes,
+                "would_rotate": result.would_rotate,
             }
-        payload["rows_before"] = len(rows)
-        payload["rows_after"] = len(kept)
-        print(json.dumps(payload, indent=2, ensure_ascii=False))
-        return 0
-
-    archived: Path | None = None
-    if args.rotate:
-        archived = rotate_journal(journal_path, max_bytes=rotate_bytes)
-        if archived is not None:
-            payload["rotated_to"] = str(archived)
-
-    before, after = compact_snapshots(
-        journal_path,
-        policy=policy,
-        keep_backup=not args.no_backup,
-    )
-    payload["status"] = "written"
-    payload["rows_before"] = before
-    payload["rows_after"] = after
-    if not args.no_backup:
-        payload["backup"] = str(journal_path.with_name(journal_path.name + ".bak"))
+    if result.archived is not None:
+        payload["rotated_to"] = str(result.archived)
+    if result.backup is not None:
+        payload["backup"] = str(result.backup)
     print(json.dumps(payload, indent=2, ensure_ascii=False))
     return 0
 
@@ -2655,7 +2635,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--rotate-bytes",
         type=int,
         default=None,
-        help=f"Rotate only if above this size (default: always with --rotate; {DEFAULT_ROTATE_BYTES} threshold when set)",
+        help="Rotate at this size or above (default: always with --rotate)",
     )
     _add_workspace_options(p_compact)
     p_compact.set_defaults(func=cmd_compact)
@@ -3057,7 +3037,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     try:
         preview = args.command in ("import-statement", "activity") and (not getattr(args, "write", False) or getattr(args, "dry_run", False))
-        if not preview and not args._allocation_report and args.command not in ("income", "market-events", "capture-analysis", "replay-analysis", "export-analysis", "restore-analysis", "compare-analysis", "import-export"):
+        if not preview and not args._allocation_report and args.command not in ("compact", "income", "market-events", "capture-analysis", "replay-analysis", "export-analysis", "restore-analysis", "compare-analysis", "import-export"):
             _bootstrap_default_workspace(args)
         return args.func(args)
     except (ValueError, OSError) as exc:

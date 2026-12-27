@@ -34,18 +34,29 @@ subset. Defaults mirror the PRD guidance:
 * **30 days – 1 year** — keep one per ISO week (latest in bucket wins).
 * **> 1 year** — keep one per calendar month.
 
-Rows without a parseable `timestamp` are passed through untouched so nothing
-is silently dropped. The rewrite is atomic: tempfile + `fsync` +
-`os.replace` + directory fsync, so an interrupted compaction never corrupts
-the journal.
+Rows without a parseable `timestamp` pass through intact. Compaction syncs a
+temporary file, replaces the active journal atomically, then syncs the
+directory. When an existing journal is compacted without rotation, Klenodi
+saves its original bytes to `<journal>.bak` unless you pass `--no-backup`.
 
 For the commands and flags, see [CLI reference](../reference/cli.md#compaction).
 
 ## Rotation policy
 
-Journals grow without bound by default. Rotation is opt-in per command via
-`--rotate-bytes <N>`. Rotated files are never deleted by Klenodi — archive
-or prune them yourself.
+Journals grow without bound by default. Use `klenodi compact --rotate` to rotate
+an existing journal regardless of size. Add `--rotate-bytes <N>` to rotate only
+when the journal reaches or exceeds N bytes. For `klenodi snapshot`, a positive
+`--rotate-bytes <N>` enables rotation at that same threshold before appending.
+
+Rotation archives the original bytes under `<journal>.<UTC timestamp>`. If
+that name already exists, Klenodi adds a numeric suffix to preserve existing
+archives. Klenodi syncs the archive and its directory before replacing the
+active journal with an empty file, then syncs the directory again. Rotation
+leaves any existing `<journal>.bak` intact.
+
+In both preview and write output, `verify` describes the original bytes.
+`rows_before` and `rows_after` count rows in the active file before and after
+retention, so both are zero when rotation applies. A dry run writes nothing.
 
 ## What Klenodi will not do
 

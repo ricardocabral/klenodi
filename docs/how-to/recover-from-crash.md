@@ -32,9 +32,11 @@ A nonzero `torn_tail_bytes` means a `repair=True` pass is warranted.
 
 ## Restore from backup
 
-Every compaction leaves `<journal>.bak`. Rotation leaves
-`<journal>.<timestamp>`. Both are plain JSONL and can be restored with a
-simple copy:
+Compacting an existing journal without rotation saves `<journal>.bak` by
+default. Rotation saves `<journal>.<timestamp>`, with a numeric suffix if the
+timestamp is already in use. The JSON response identifies the file under
+`backup` or `rotated_to`. Restore the selected file by copying it over the
+active journal.
 
 ```bash
 cp data/snapshots.jsonl.bak data/snapshots.jsonl

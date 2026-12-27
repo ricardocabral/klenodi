@@ -1,12 +1,15 @@
 from __future__ import annotations
 
+import errno
 import json
 import os
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import mock
 
+from klenodi.journal import compact_snapshots, rotate_journal
 from klenodi.storage import append_jsonl, load_jsonl, save_json
 
 
@@ -146,6 +149,93 @@ class AppendJsonlDurabilityTests(unittest.TestCase):
             append_jsonl(path, {"i": 99})
             rows = load_jsonl(path)
             self.assertEqual([r["i"] for r in rows], [0, 1, 99])
+
+
+class RotateJournalDurabilityTests(unittest.TestCase):
+    def test_rotation_preserves_history_without_hard_links(self) -> None:
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "snapshots.jsonl"
+            now = datetime(2026, 4, 20, 12, tzinfo=timezone.utc)
+            with mock.patch("klenodi.journal.os.link", side_effect=OSError(errno.ENOTSUP, "unsupported")):
+                path.write_bytes(b'{"first":1}\n')
+                first = rotate_journal(path, max_bytes=0, now=now)
+                path.write_bytes(b'{"second":2}\n')
+                second = rotate_journal(path, max_bytes=0, now=now)
+            self.assertEqual(first.read_bytes(), b'{"first":1}\n')
+            self.assertEqual(second.read_bytes(), b'{"second":2}\n')
+            self.assertEqual(path.read_bytes(), b"")
+
+    def test_compaction_replaces_backup_without_modifying_linked_archive(self) -> None:
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "snapshots.jsonl"
+            archive = Path(tmp) / "previous.jsonl"
+            backup = Path(tmp) / "snapshots.jsonl.bak"
+            archive.write_bytes(b'{"previous":1}\n')
+            try:
+                os.link(archive, backup)
+            except OSError as exc:
+                if exc.errno not in (errno.ENOTSUP, errno.EPERM):
+                    raise
+                self.skipTest("This filesystem cannot link an archive to a backup")
+            path.write_bytes(b'{"active":2}\n')
+            compact_snapshots(path)
+            self.assertEqual(archive.read_bytes(), b'{"previous":1}\n')
+            self.assertEqual(backup.read_bytes(), b'{"active":2}\n')
+
+    def test_failed_active_replacement_preserves_active_and_prior_archive(self) -> None:
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "snapshots.jsonl"
+            original = b'{"existing":"active"}\n{"torn"'
+            path.write_bytes(original)
+            existing = path.with_name("snapshots.jsonl.20260420T120000Z")
+            existing.write_bytes(b'{"already":"archived"}\n')
+            now = datetime(2026, 4, 20, 12, tzinfo=timezone.utc)
+
+            with mock.patch("klenodi.journal.os.replace", side_effect=OSError("interrupted")):
+                with self.assertRaisesRegex(OSError, "interrupted"):
+                    rotate_journal(path, max_bytes=0, now=now)
+
+            self.assertEqual(path.read_bytes(), original)
+            self.assertEqual(existing.read_bytes(), b'{"already":"archived"}\n')
+            self.assertEqual(set(path.parent.iterdir()), {existing, path})
+
+    def test_syncs_original_replacement_and_directory_in_order(self) -> None:
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "snapshots.jsonl"
+            original = b'{"existing":"active"}\n'
+            path.write_bytes(original)
+            now = datetime(2026, 4, 20, 12, tzinfo=timezone.utc)
+            expected_archive = path.with_name("snapshots.jsonl.20260420T120000Z")
+            source_inode = path.stat().st_ino
+            directory_inode = path.parent.stat().st_ino
+            events = []
+            fsync = os.fsync
+            replace = os.replace
+            try:
+                directory = os.open(path.parent, os.O_RDONLY)
+            except (OSError, NotImplementedError):
+                self.skipTest("This platform cannot open a directory descriptor")
+            os.close(directory)
+
+            def track_sync(fd: int) -> None:
+                events.append(("sync", os.fstat(fd).st_ino))
+                fsync(fd)
+
+            def track_replace(source: Path, target: Path) -> None:
+                self.assertEqual(expected_archive.read_bytes(), original)
+                self.assertIn(("sync", source_inode), events)
+                self.assertIn(("sync", source.stat().st_ino), events)
+                self.assertEqual(events[-1], ("sync", directory_inode))
+                events.append(("replace", None))
+                replace(source, target)
+
+            with mock.patch("klenodi.journal.os.fsync", side_effect=track_sync):
+                with mock.patch("klenodi.journal.os.replace", side_effect=track_replace):
+                    archived = rotate_journal(path, max_bytes=len(original), now=now)
+
+            self.assertEqual(events[-2:], [("replace", None), ("sync", directory_inode)])
+            self.assertEqual(archived, expected_archive)
+            self.assertEqual(path.read_bytes(), b"")
 
 
 if __name__ == "__main__":
