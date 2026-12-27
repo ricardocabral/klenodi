@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 
 <title>Calculation Trust and Reconciliation Reports · Klenodi</title>
-<meta name="description" content="This document explains klenodi&#x27;s Calculation Trust UX and Reconciliation Reports — the contracts that make portfolio totals reproducible and surface actionable data-quality…">
+<meta name="description" content="Trust reports show how Klenodi calculated a portfolio total. Reconciliation reports identify data gaps and inconsistencies with stable issue codes.">
 <link rel="canonical" href="https://klenodi.com/docs/explanation/calculation-trust/">
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
 <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="/favicon.ico">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://klenodi.com/docs/explanation/calculation-trust/">
 <meta property="og:title" content="Calculation Trust and Reconciliation Reports · Klenodi">
-<meta property="og:description" content="This document explains klenodi&#x27;s Calculation Trust UX and Reconciliation Reports — the contracts that make portfolio totals reproducible and surface actionable data-quality…">
+<meta property="og:description" content="Trust reports show how Klenodi calculated a portfolio total. Reconciliation reports identify data gaps and inconsistencies with stable issue codes.">
 <meta property="og:image" content="https://klenodi.com/assets/social.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
@@ -25,7 +25,7 @@
 <meta property="og:image:alt" content="Klenodi's faceted K logo">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Calculation Trust and Reconciliation Reports · Klenodi">
-<meta name="twitter:description" content="This document explains klenodi&#x27;s Calculation Trust UX and Reconciliation Reports — the contracts that make portfolio totals reproducible and surface actionable data-quality…">
+<meta name="twitter:description" content="Trust reports show how Klenodi calculated a portfolio total. Reconciliation reports identify data gaps and inconsistencies with stable issue codes.">
 <meta name="twitter:image" content="https://klenodi.com/assets/social.png">
 <meta name="twitter:image:alt" content="Klenodi — Your portfolio in plain files. A sailboat crosses a fjord at sunset.">
 
@@ -38,52 +38,25 @@
   <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
 </header>
 <main id="content"><div class="read"><aside class="kb-aside"><div class="kb-aside-desktop"><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li><a href="/docs/reference/">Reference</a></li><li class="kb-aside-section"><a href="/docs/explanation/">Explanation</a><details><summary>Architecture and extensions</summary><ul><li><a href="/docs/explanation/product-scope/">Product scope and extension ownership</a></li><li><a href="/docs/explanation/schema-design/">Schema design</a></li><li><a href="/docs/explanation/plugin-architecture/">Plugin architecture</a></li><li><a href="/docs/explanation/plugin-compatibility/">Plugin compatibility &amp; stability</a></li></ul></details><details open><summary>Calculations and data integrity</summary><ul><li><a href="/docs/explanation/calculation-trust/" aria-current="page">Calculation trust &amp; reconciliation</a></li><li><a href="/docs/explanation/cross-importer-dedup/">Cross-importer deduplication</a></li><li><a href="/docs/explanation/storage-durability/">Storage durability</a></li><li><a href="/docs/explanation/multi-currency-engine/">Multi-currency engine</a></li><li><a href="/docs/explanation/performance-methodology/">Performance methodology</a></li></ul></details></li></ul></nav></div><details class="kb-aside-mobile"><summary>Browse documentation</summary><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li><a href="/docs/reference/">Reference</a></li><li class="kb-aside-section"><a href="/docs/explanation/">Explanation</a><details><summary>Architecture and extensions</summary><ul><li><a href="/docs/explanation/product-scope/">Product scope and extension ownership</a></li><li><a href="/docs/explanation/schema-design/">Schema design</a></li><li><a href="/docs/explanation/plugin-architecture/">Plugin architecture</a></li><li><a href="/docs/explanation/plugin-compatibility/">Plugin compatibility &amp; stability</a></li></ul></details><details open><summary>Calculations and data integrity</summary><ul><li><a href="/docs/explanation/calculation-trust/" aria-current="page">Calculation trust &amp; reconciliation</a></li><li><a href="/docs/explanation/cross-importer-dedup/">Cross-importer deduplication</a></li><li><a href="/docs/explanation/storage-durability/">Storage durability</a></li><li><a href="/docs/explanation/multi-currency-engine/">Multi-currency engine</a></li><li><a href="/docs/explanation/performance-methodology/">Performance methodology</a></li></ul></details></li></ul></nav></details></aside><article class="prose"><h1 id="calculation-trust-and-reconciliation-reports">Calculation Trust and Reconciliation Reports</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#goals">Goals</a></li><li><a href="#components">Components</a></li><li><a href="#the-finding-shape">The Finding shape</a></li><li><a href="#backward-compatibility">Backward compatibility</a></li><li><a href="#how-to-reproduce-a-portfolio-total">How to reproduce a portfolio total</a></li><li><a href="#see-also">See also</a></li><li><a href="#current-values-history-and-corrected-events">Current values, history, and corrected events</a></li></ol></details>
-<p>This document explains klenodi's Calculation Trust UX and Reconciliation Reports — the contracts that make portfolio totals reproducible and surface actionable data-quality issues. For the issue-code table, see <a href="/docs/reference/reconciliation-codes/">reconciliation codes reference</a>. For FX-specific behavior, see <a href="/docs/explanation/multi-currency-engine/">multi-currency engine</a>.</p>
+<p>Trust reports show how Klenodi calculated a portfolio total. Reconciliation reports identify data gaps and inconsistencies with <a href="/docs/reference/reconciliation-codes/">stable issue codes</a>.</p>
 <h2 id="goals">Goals</h2>
-<ul>
-<li>Numbers must be correct, and the user must be able to see <em>how</em> a number was computed.</li>
-<li>Every aggregated value should be traceable to its source amount, FX context, and timestamp.</li>
-<li>Reconciliation findings should carry stable issue codes so reports can be consumed by both humans and CI/UI.</li>
-</ul>
+<p>Each total should trace back to its source amounts, currencies, and FX context. Stable codes let people and tools use the same findings.</p>
 <h2 id="components">Components</h2>
 <table>
 <thead>
 <tr>
-<th>Component</th>
-<th>Role</th>
-<th>Status</th>
+<th>Output from <code>klenodi reconcile</code></th>
+<th>What to inspect</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>src/klenodi/reconciliation/codes.py</code></td>
-<td>Frozen registry of issue codes + default severities</td>
-<td>shipped</td>
-</tr>
-<tr>
-<td><code>src/klenodi/reconciliation/findings.py</code></td>
-<td><code>Finding</code> dataclass and <code>record_finding</code> helper</td>
-<td>shipped</td>
-</tr>
-<tr>
-<td><code>aggregate_portfolio()</code> <code>findings</code> field</td>
-<td>Structured siblings of the existing <code>warnings</code> strings</td>
-<td>shipped</td>
-</tr>
-<tr>
 <td><code>out/reports/holding_trust.{json,md}</code></td>
-<td>Per-holding traceability artifact</td>
-<td>shipped</td>
+<td>Source amounts, FX evidence, converted amounts, and exclusions.</td>
 </tr>
 <tr>
 <td><code>out/reports/reconciliation.{json,md}</code></td>
-<td>Aggregated reconciliation report</td>
-<td>shipped</td>
-</tr>
-<tr>
-<td><code>klenodi reconcile</code> CLI</td>
-<td>Generates the two reports above</td>
-<td>shipped</td>
+<td>Findings across the portfolio, including ledger checks.</td>
 </tr>
 </tbody>
 </table>
@@ -99,19 +72,12 @@ expected       Expected condition (e.g. drift_within tolerance)
 suggested_fix  How a user can resolve the finding</code></pre>
 <p><code>Finding.to_dict()</code> omits empty fields, keeping JSON output compact.</p>
 <h2 id="backward-compatibility">Backward compatibility</h2>
-<p>The pre-existing <code>AggregateResult.warnings: list[str]</code> is unchanged in shape and content. <code>findings</code> is a new sibling field, defaulting to an empty list, that mirrors each warning with a structured record. Tools that already consume <code>warnings</code> continue to work.</p>
+<p><code>AggregateResult.warnings</code> remains a list of strings. The sibling <code>findings</code> list contains structured records and defaults to empty.</p>
 <h2 id="how-to-reproduce-a-portfolio-total">How to reproduce a portfolio total</h2>
-<p>The aggregation pipeline computes each holding's base-currency value as:</p>
-<pre class="text"><code>base_amount = holding.market_value.amount × fx_rate(currency → base, at timestamp)</code></pre>
-<p>For each holding, the trust report records:</p>
-<ul>
-<li><code>source_amount</code>, <code>source_currency</code> from <code>holding.market_value</code></li>
-<li><code>fx_rate</code>, <code>fx_timestamp</code>, <code>fx_source</code> resolved from <code>fx_rates_to_base</code> (preferred) or <code>metadata.fx_rate_to_base</code> (compatibility fallback — flagged as <code>TRUST_FX_FALLBACK_USED</code>)</li>
-<li><code>base_amount</code>; report-level <code>generated_at</code> records generation, not a quote date</li>
-</ul>
-<p>Summing <code>base_amount</code> across holdings yields <code>total_value_base</code>. Any FX gap is reported as <code>RECON_FX_MISSING</code> and the affected holding is excluded from the total — making the gap directly visible rather than silently zeroing out.</p>
-<p>For an inline evidence read, <code>klenodi aggregate --include-trust</code> exposes the same calculation's existing holding records, structured findings and selected FX lock under <code>trust</code>, without writing report artifacts. Unavailable optional values stay omitted, known zeros stay zero, and exclusions retain their reasons. This adds an evidence view; it does not change valuation or certify completeness. With <code>--bundle</code>, only the compact result is captured/replayed; keep stdout separately to retain the optional evidence. See the <a href="/docs/reference/cli/#validate-aggregate-snapshot">aggregate CLI reference</a>.</p>
-<p>For activity-derived ledgers (cash drift, quantity replay), the same <code>Finding</code> records identify the offending activities and their expected vs observed deltas, so users can locate the source rows in their importer inputs.</p>
+<p>Use the invariant in <code>holding_trust.json</code> to check that the included <code>base_amount</code> entries add up to <code>total_value_base</code>.</p>
+<p><img src="/docs/assets/portfolio-total-evidence.png" alt="Example in EUR. 200 JPY at 0.006123 EUR per JPY gives 1.2246 EUR. Add the 10 EUR holding for a total of 11.2246 EUR. The 100 GBP holding is excluded with RECON_FX_MISSING." /></p>
+<p>Each entry records <code>source_amount</code> and <code>source_currency</code> from <code>holding.market_value</code>, plus <code>fx_rate</code>, <code>fx_timestamp</code>, and <code>fx_source</code> when available. Rates come from <code>fx_rates_to_base</code> or fall back to <code>metadata.fx_rate_to_base</code> with <code>TRUST_FX_FALLBACK_USED</code>. A fallback rate can have an unknown effective date. <code>generated_at</code> is the report time.</p>
+<p><code>klenodi aggregate --include-trust</code> prints the holding evidence, findings, and FX lock under <code>trust</code>. Known zeros stay zero, unavailable optional fields are omitted, and exclusions carry reasons. With <code>--bundle</code>, save stdout separately to keep this evidence alongside the compact replay result. See the <a href="/docs/reference/cli/#validate-aggregate-snapshot">aggregate CLI reference</a>.</p>
 <h2 id="see-also">See also</h2>
 <ul>
 <li><a href="/docs/reference/reconciliation-codes/">Reconciliation codes reference</a> — every issue code.</li>
@@ -119,13 +85,12 @@ suggested_fix  How a user can resolve the finding</code></pre>
 <li><code>src/klenodi/aggregate.py</code> — emission sites for each finding.</li>
 </ul>
 <h2 id="current-values-history-and-corrected-events">Current values, history, and corrected events</h2>
-<p>Current total is the sum of included holdings' market values converted with the selected FX context. Quantities and activities check consistency; their cashflows are not added again to the current holdings total. Core retains calculation precision; output plugins choose display formatting. Missing/invalid reporting currency is an error, not an implicit USD selection.</p>
-<p>Strategic bucket totals retain each selected policy target's dimension and bucket. The single <code>__unallocated__</code> value uses the dimension with the greatest aggregate total to avoid counting value across dimensions more than once. Equal totals use the alphabetically first dimension, so identical inputs remain reproducible across processes and policy target order. This is a per-dimension remainder, not a holding-level intersection of all policy targets.</p>
-<p>For example, 200 JPY at an explicitly cached 0.006123 EUR/JPY contributes 1.2246 EUR. A second 10 EUR holding gives 11.2246 EUR. A 100 GBP holding without FX is excluded and receives <code>RECON_FX_MISSING</code>; its value is not silently assumed to be zero. Reproduce the total by summing the non-excluded <code>base_amount</code> entries in <code>holding_trust.json</code> and inspecting its invariant. Available FX dates/providers come from the lock; metadata-only rates can have an unknown effective date. Report generation time never fills that gap.</p>
-<p>For a quantity check, a dated position of 3 units against an explicitly covered buy of 2 is a mismatch. Without the account scope, source period, inception/zero opening evidence, and compatible trade basis, it is <code>not_computable</code>, even when numbers happen to match. Reports distinguish these states. The current workflow does not infer settled quantities, a settlement calendar, or missing purchases.</p>
-<p>A manual correction appends a linked replacement and preserves the original. Correction-aware calculations count the latest replacement once. This introduces schema 2.0 financial semantics; uncorrected 1.x remains supported. See the <a href="/docs/how-to/enter-and-correct-activities/">manual-entry guide</a> for preview/write, replays, and dependent-lot limitations.</p>
-<p>Reports distinguish current holdings from historical snapshot totals. To reproduce a historical observation, use its original holdings and saved <code>metadata.fx_lock</code>. Today's <code>reconcile</code> against a current portfolio does not reconstruct older holdings. Missing archived inputs remain a limitation, even if the rate lock survives.</p>
-<p>Run <code>klenodi reconcile --data-dir data --out-root out</code> for the four trust artifacts, or add <code>--reconcile</code> to a successful import. Import previews include candidate quality/coverage summaries and write no artifacts. Quarto renders the same core aggregate/trust results and links to the local JSON/Markdown files.</p>
+<p>Current totals use holdings' market values at calculation precision. Report plugins format the result. Activity cashflows feed consistency checks. The calculation requires a valid reporting currency.</p>
+<p>Strategic bucket totals retain their policy dimensions. To avoid double counting across dimensions, <code>__unallocated__</code> reports the remainder for the dimension with the largest total. Ties use the alphabetically first dimension.</p>
+<p>Ledger findings identify the activities and show expected and observed deltas. A position of 3 against a covered buy of 2 is a mismatch. Quantity checks return <code>not_computable</code> when account, period, opening, or trade-basis evidence is missing, even if the quantities match.</p>
+<p>Schema 2.0 corrections append a linked replacement and preserve the original. Calculations use the latest replacement once. Uncorrected 1.x remains supported. See <a href="/docs/how-to/enter-and-correct-activities/">manual entry and corrections</a>.</p>
+<p>To reproduce a historical total, use the original holdings and saved <code>metadata.fx_lock</code> from that observation. Current reconciliation uses current holdings.</p>
+<p>Run <code>klenodi reconcile --data-dir data --out-root out</code> or add <code>--reconcile</code> to an import write. Import previews print candidate quality and coverage summaries. Quarto renders the same core trust results and links to the local files.</p>
 </article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
 const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
 function toggle(open){
