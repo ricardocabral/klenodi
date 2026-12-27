@@ -117,7 +117,8 @@ Anonymous overlapping source rows can block writing. Follow the
 path rather than assigning new IDs to every row. For manual events and immutable
 corrections, see [enter and correct activities](enter-and-correct-activities.md).
 
-B3 `Movimentação` history is supported alongside monthly holdings. Its synthetic
+B3 `Movimentação` history is supported alongside monthly holdings. Follow the
+[Portuguese download and import guide](importar-extrato-b3.md). The synthetic
 fixture reproduces the verified layout without any private source values. Movement
 dates and institution names do not establish execution/settlement timing, account
 identity, or complete history. Those gaps remain explicit; see the

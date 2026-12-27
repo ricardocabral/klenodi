@@ -27,6 +27,14 @@ REPORT_ARTIFACT_NAMES = (
 )
 
 
+def report_dividend_calendar_paths(value: Any, source_dir: Path) -> list[Path]:
+    """Resolve valid local sidecar paths for the built-in report."""
+    if not isinstance(value, list):
+        return []
+    return [source_dir / name for name in value
+            if isinstance(name, str) and name.strip() and '://' not in name and '\x00' not in name]
+
+
 def protect_report_inputs(
     portfolio: dict[str, Any], *, portfolio_path: str | Path, snapshots_path: str | Path,
     output_dir: str | Path, options: dict[str, Any] | None = None,
@@ -63,6 +71,8 @@ def protect_report_inputs(
             path = Path(value)
             paths[key] = path if path.is_absolute() else base / path
     inputs = [Path(portfolio_path), Path(snapshots_path), *(Path(path) for path in additional_inputs)]
+    if isinstance(preferences, dict):
+        inputs.extend(report_dividend_calendar_paths(preferences.get('dividend_calendar_paths'), source_dir))
     inputs.extend(path for key, path in paths.items() if key != 'benchmarks_dir')
 
     def local_document(path: Path) -> Any:

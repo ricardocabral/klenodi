@@ -15,9 +15,12 @@ Hands-on lessons for newcomers. Start here.
 Goal-oriented recipes for users who already know the basics.
 
 - [Import a broker statement](how-to/import-a-statement.md)
+- [Como baixar e importar o extrato da B3](how-to/importar-extrato-b3.md)
+- [Conferir extratos do Tesouro Direto e da B3](how-to/compare-tesouro-direto-statements.md)
 - [Enter and correct activities](how-to/enter-and-correct-activities.md)
 - [Query external data through a connector](how-to/query-external-data.md)
 - [Render a portfolio report](how-to/render-a-report.md)
+- [Montar um calendário de proventos da carteira](how-to/calendario-de-proventos.md)
 - [Run a schema migration](how-to/run-a-migration.md)
 - [Author a new migration](how-to/author-a-migration.md)
 - [Back up before a migration](how-to/back-up-before-migration.md)

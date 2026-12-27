@@ -1,6 +1,7 @@
 # b3-consolidado-mensal
 
 Plugin de importação dos relatórios de posição mensal e `Movimentação` da B3 em `.xlsx`.
+Veja [como baixar o extrato da B3 e conferir a importação](../../docs/how-to/importar-extrato-b3.md).
 
 ## Entrada esperada
 
