@@ -149,6 +149,13 @@ class PerformanceDataCliTests(unittest.TestCase):
             for field in ('start_value_base','end_value_base','net_external_cashflow_base','twr_return_pct','mwr_pct'):
                 self.assertIsNone(output[field])
             self.assertIsNone(output['profit_attribution']['bridge']['investment_result_base'])
+            self.assertEqual(output['calendar_performance']['status'], 'unavailable')
+            self.assertIn('No recorded snapshot fallback was used', output['warnings'][-1])
+            with patch.dict(os.environ, {'KLENODI_DISABLE_QUARTO': '1'}):
+                rc, _, stderr = self.invoke(['viz', *args[1:], '--out', str(root / 'report/dashboard.html')])
+            self.assertEqual((rc, stderr), (0, ''))
+            report = json.loads((root / 'report/quarto-input.json').read_text())
+            self.assertEqual(report['sections']['performance'], output)
             self.assertEqual(before, {p:p.read_bytes() for p in root.iterdir() if p.is_file()})
 
     def test_reviewed_basis_exposes_hand_checked_fifo_profit_in_cli(self):

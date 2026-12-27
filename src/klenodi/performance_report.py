@@ -11,7 +11,10 @@ from pathlib import Path
 from typing import Any
 
 from .historical_fx import HistoricalFx
-from .performance import PerformanceResult, extract_external_cashflows, performance_result_to_dict
+from .performance import (
+    AccountPerformance, PerformanceResult, StrategicBucketPerformance, extract_external_cashflows,
+    performance_result_to_dict,
+)
 
 
 # These are the local files selected by the built-in report, independent of
@@ -165,6 +168,32 @@ def performance_to_dict(
     else:
         payload['valuation_status'] = 'recorded_unverified'
     return deepcopy(payload)
+
+
+def scoped_performance_to_dict(row: AccountPerformance | StrategicBucketPerformance) -> dict[str, Any]:
+    """Serialize the shared account and strategic bucket performance fields."""
+    if isinstance(row, AccountPerformance):
+        identity = {'account_id': row.account_id}
+    else:
+        identity = {'bucket_key': row.bucket_key}
+    return {
+        **identity,
+        'start_value_base': row.start_value_base,
+        'end_value_base': row.end_value_base,
+        'net_external_cashflow_base': row.net_external_cashflow_base,
+        'twr_pct': row.twr_pct,
+        'twr_method': 'modified_dietz' if row.twr_pct is not None else 'unavailable',
+        'twr_return_basis': 'period',
+        'mwr_method': 'xirr',
+        'mwr_return_basis': 'annualized_365_day',
+        'twr_fallback_reason': ('Explicit flow valuations support portfolio scope only; '
+                                'scope uses Modified Dietz approximation'),
+        'mwr_pct': row.mwr_pct,
+        'cashflow_count': row.cashflow_count,
+        'warnings': row.warnings,
+        'fx_status': row.fx_status,
+        'fx_evidence': row.fx_evidence,
+    }
 
 
 def load_performance_inputs(options: dict[str, Any], *, base_currency: str) -> dict[str, Any]:

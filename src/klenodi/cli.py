@@ -19,7 +19,7 @@ from typing import Any
 from .aggregate import aggregate_portfolio, compute_strategic_bucket_totals
 from .analysis_bundle import aggregate_output, capture_aggregate_bundle, replay_export_bundle
 from .income import build_income_report
-from .activities import CORRECTION_SCHEMA_VERSION, check_financial_contract, correction, effective_activities
+from .activities import CORRECTION_SCHEMA_VERSION, check_financial_contract, correction
 from .reconciliation.reports import (
     build_trust_reports,
     write_trust_reports,
@@ -78,17 +78,8 @@ from .plugins import (
     merge_import_diagnostics,
     stamp_provenance,
 )
-from .benchmarks import make_dir_loader
-from .performance import (
-    compute_performance,
-    compute_performance_by_account,
-    compute_performance_by_strategic_bucket,
-    external_cashflow_currencies,
-    performance_period_bounds,
-)
-from .performance_report import (
-    performance_to_dict, load_performance_inputs, protect_report_inputs,
-)
+from .performance_report import load_performance_inputs, protect_report_inputs
+from .performance_workflow import build_performance_payload
 from .snapshot import snapshot_from_aggregate
 from .storage import append_jsonl, default_db_path, load_json, load_jsonl, save_json
 from .validate import (
@@ -670,157 +661,20 @@ def cmd_performance(args: argparse.Namespace) -> int:
     except ValueError as exc:
         print(str(exc), file=sys.stderr)
         return 1
-    historical_fx = calculation_inputs['historical_fx']
-    flow_evidence = calculation_inputs['flow_valuations']
-    valuation_replay = calculation_inputs['valuation_replay']
-    if valuation_replay is not None:
-        snapshots = valuation_replay['snapshots']
-
-    activities = effective_activities(portfolio.get("activities") or [])
-    if not isinstance(activities, list):
-        activities = []
-
-    period_start, period_end = performance_period_bounds(
-        snapshots,
-        since=getattr(args, "since", None),
-        until=getattr(args, "until", None),
-    )
-
-    fx_lock, fx_warnings = {}, []
-    if historical_fx is None:
-        fx_lock, fx_warnings = ensure_snapshot_fx_lock(
-            portfolio,
-            fx_history_path=args.fx_history,
-            snapshot_timestamp=getattr(args, "analysis_as_of", None) or _now_iso(),
-            auto_ingest=False,
-            extra_quote_currencies=external_cashflow_currencies(
-                activities,
-                base_currency,
-                period_start=period_start,
-                period_end=period_end,
-                include_internal_transfers=getattr(args, "by", None) in ("account", "strategic_bucket"),
-            ),
-        )
-
-    policy: dict[str, Any] | None = None
     policy_path = getattr(args, "policy", None)
-    if policy_path:
-        policy = load_json(policy_path)
-
-    benchmark_loader = None
-    if policy is not None:
-        benchmark_loader = make_dir_loader(args.benchmarks_dir)
-
-    result = compute_performance(
+    output = build_performance_payload(
+        portfolio,
         snapshots,
-        activities,
+        calculation_inputs,
         base_currency=base_currency,
-        fx_rates_to_base=fx_lock.get("rates_to_base")
-        if isinstance(fx_lock, dict)
-        else None,
+        as_of=getattr(args, "analysis_as_of", None) or _now_iso(),
+        fx_history_path=getattr(args, "fx_history", None),
         since=getattr(args, "since", None),
         until=getattr(args, "until", None),
-        policy=policy,
-        benchmark_loader=benchmark_loader,
-        flow_valuations=flow_evidence,
-        historical_fx=historical_fx,
+        policy=load_json(policy_path) if policy_path else None,
+        benchmarks_dir=getattr(args, "benchmarks_dir", "data/benchmarks"),
+        scope=getattr(args, "by", "portfolio"),
     )
-    result.warnings.extend(fx_warnings)
-
-    output = performance_to_dict(
-        result, portfolio=portfolio, profit_basis=calculation_inputs['profit_basis'],
-        historical_fx=historical_fx, valuation_replay=valuation_replay,
-    )
-
-    from .performance_periods import compute_calendar_performance
-    output['calendar_performance'] = compute_calendar_performance(
-        snapshots, activities, base_currency=base_currency,
-        since=getattr(args, 'since', None), until=getattr(args, 'until', None),
-        fx_rates_to_base=fx_lock.get('rates_to_base'), historical_fx=historical_fx,
-        flow_valuations=flow_evidence, valuation_replay=valuation_replay,
-        policy=policy, benchmark_loader=benchmark_loader,
-    ) if getattr(args, 'by', 'portfolio') == 'portfolio' else {
-        'status': 'unavailable_for_scope', 'scope': getattr(args, 'by', None),
-        'monthly': [], 'yearly': [],
-        'warnings': ['Calendar performance supports portfolio scope only'],
-    }
-
-    by = getattr(args, "by", None)
-    if by == "strategic_bucket":
-        if policy is None:
-            output["warnings"] = list(output["warnings"]) + [
-                "--by strategic_bucket requires --policy"
-            ]
-        else:
-            per_bucket, top_warnings = compute_performance_by_strategic_bucket(
-                snapshots,
-                activities,
-                base_currency=base_currency,
-                portfolio=portfolio,
-                policy=policy,
-                fx_rates_to_base=fx_lock.get("rates_to_base")
-                if isinstance(fx_lock, dict)
-                else None,
-                historical_fx=historical_fx,
-                since=getattr(args, "since", None),
-                until=getattr(args, "until", None),
-            )
-            output["by_strategic_bucket"] = [
-                {
-                    "bucket_key": bp.bucket_key,
-                    "start_value_base": bp.start_value_base,
-                    "end_value_base": bp.end_value_base,
-                    "net_external_cashflow_base": bp.net_external_cashflow_base,
-                    "twr_pct": bp.twr_pct,
-                    "twr_method": "modified_dietz" if bp.twr_pct is not None else "unavailable",
-                    "twr_return_basis": "period",
-                    "mwr_method": "xirr",
-                    "mwr_return_basis": "annualized_365_day",
-                    "twr_fallback_reason": "Explicit flow valuations support portfolio scope only; scope uses Modified Dietz approximation",
-                    "mwr_pct": bp.mwr_pct,
-                    "cashflow_count": bp.cashflow_count,
-                    "warnings": bp.warnings,
-                    "fx_status": bp.fx_status,
-                    "fx_evidence": bp.fx_evidence,
-                }
-                for bp in per_bucket
-            ]
-            if top_warnings:
-                output["warnings"] = list(output["warnings"]) + top_warnings
-    if by == "account":
-        per_account, top_warnings = compute_performance_by_account(
-            snapshots,
-            activities,
-            base_currency=base_currency,
-            fx_rates_to_base=fx_lock.get("rates_to_base")
-            if isinstance(fx_lock, dict)
-            else None,
-            historical_fx=historical_fx,
-            since=getattr(args, "since", None),
-            until=getattr(args, "until", None),
-        )
-        output["by_account"] = [
-            {
-                "account_id": ap.account_id,
-                "start_value_base": ap.start_value_base,
-                "end_value_base": ap.end_value_base,
-                "net_external_cashflow_base": ap.net_external_cashflow_base,
-                "twr_pct": ap.twr_pct,
-                "twr_method": "modified_dietz" if ap.twr_pct is not None else "unavailable",
-                "twr_return_basis": "period",
-                "mwr_method": "xirr",
-                "mwr_return_basis": "annualized_365_day",
-                "twr_fallback_reason": "Explicit flow valuations support portfolio scope only; scope uses Modified Dietz approximation",
-                "mwr_pct": ap.mwr_pct,
-                "cashflow_count": ap.cashflow_count,
-                "warnings": ap.warnings,
-                "fx_status": ap.fx_status,
-                "fx_evidence": ap.fx_evidence,
-            }
-            for ap in per_account
-        ]
-        if top_warnings:
-            output["warnings"] = list(output["warnings"]) + top_warnings
 
     print(json.dumps(output, indent=2, ensure_ascii=False, allow_nan=False))
     return 0

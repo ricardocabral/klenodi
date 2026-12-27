@@ -92,9 +92,11 @@ annualization, fees/taxes convention, growth bridge and warnings. Select local
 flow-valuation, historical FX, policy and benchmark inputs through
 `extensions.rikdom_report.performance`; see the
 [plugin's performance preferences](../../plugins/quarto-portfolio-report/README.md#offline-investment-performance).
-Use the same files and window as the CLI to reproduce its figures. Interactive
-date or dimension filters make unsupported performance unavailable until reset;
-they do not relabel the full-portfolio calculation as a filtered return.
+Use the same files and window as the CLI to reproduce its figures. When you
+select historical FX, both use its dated rates for performance and disclose
+missing or stale rates. Interactive date or dimension filters make unsupported
+performance unavailable until reset. Clear the filters to see the full-portfolio
+calculation again.
 
 
 ## Show profit and historical valuation evidence

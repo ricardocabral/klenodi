@@ -14,18 +14,13 @@ from html import escape
 from pathlib import Path
 from typing import Any
 
-from klenodi.activities import effective_activities
 from klenodi.aggregate import aggregate_portfolio
-from klenodi.benchmarks import make_dir_loader
-from klenodi.fx import ensure_snapshot_fx_lock
 from klenodi.income import build_income_report
 from klenodi.performance_report import (
-    performance_to_dict, recorded_contributions, load_performance_inputs,
+    recorded_contributions, load_performance_inputs,
     protect_report_inputs, report_dividend_calendar_paths, REPORT_PERFORMANCE_PATH_OPTIONS,
 )
-from klenodi.performance import (
-    compute_performance, external_cashflow_currencies, performance_period_bounds,
-)
+from klenodi.performance_workflow import build_performance_payload
 from klenodi.plugin_engine.connectors import CONNECTOR_CONTRACT_VERSION
 from klenodi.plugin_engine.hookspecs import hookimpl
 from klenodi.reconciliation.reports import build_trust_reports, write_trust_reports
@@ -201,6 +196,7 @@ def _build_performance_section(
             raise ValueError("rikdom_report.performance must contain only documented local input options")
         options = dict(options)
         aliases = REPORT_PERFORMANCE_PATH_OPTIONS
+        overridden_paths = set()
         for name, value in (overrides or {}).items():
             key = aliases.get(name, name)
             if key not in allowed:
@@ -208,7 +204,7 @@ def _build_performance_section(
             if key.endswith('_path') or key == 'benchmarks_dir':
                 if not isinstance(value, str) or not value.strip() or '://' in value:
                     raise ValueError(f'{name} must be a local filesystem path')
-                value = str(Path(value).resolve())
+                overridden_paths.add(key)
             options[key] = value
 
         def local_path(key: str, default: str | None = None) -> Path | None:
@@ -218,7 +214,9 @@ def _build_performance_section(
             if not isinstance(raw, str) or not raw.strip() or "://" in raw:
                 raise ValueError(f"{key} must be a local filesystem path")
             path = Path(raw)
-            if not path.is_absolute():
+            if key in overridden_paths:
+                path = path.resolve()
+            elif not path.is_absolute():
                 path = source_dir / path
             if key in options:
                 context["inputs"][key] = path.name
@@ -232,48 +230,26 @@ def _build_performance_section(
             if selected is not None:
                 paths[name] = str(selected)
         inputs = load_performance_inputs(paths, base_currency=base)
-        flow, historical = inputs['flow_valuations'], inputs['historical_fx']
-        replay = inputs['valuation_replay']
-        if replay is not None:
-            snapshots = replay['snapshots']
         policy_path = local_path("policy_path")
         policy = load_json(str(policy_path)) if policy_path else None
         if policy_path is not None and not isinstance(policy, dict):
             raise ValueError("policy_path must contain a policy JSON object")
         benchmark_dir = local_path("benchmarks_dir", "benchmarks")
-        activities = portfolio.get("activities") or []
         since, until = options.get("since"), options.get("until")
         for key, value in (("since", since), ("until", until)):
             if value is not None and (not isinstance(value, str) or not value.strip()):
                 raise ValueError(f"{key} must be an ISO date or timestamp")
         context["requested_window"] = {"since": since, "until": until}
-        lock, fx_warnings = {}, []
-        if historical is None:
-            start, end = performance_period_bounds(snapshots, since=since, until=until)
-            lock, fx_warnings = ensure_snapshot_fx_lock(
-                portfolio, fx_history_path=str(local_path("fx_history_path", "fx_rates.jsonl")),
-                snapshot_timestamp=generated_at, auto_ingest=False,
-                extra_quote_currencies=external_cashflow_currencies(
-                    effective_activities(activities), base, period_start=start, period_end=end),
-            )
-        result = compute_performance(
-            snapshots, activities, base_currency=base, fx_rates_to_base=lock.get("rates_to_base"),
-            historical_fx=historical, since=since, until=until, policy=policy,
-            benchmark_loader=make_dir_loader(benchmark_dir) if policy is not None else None,
-            flow_valuations=flow,
+        fx_history_path = (
+            local_path("fx_history_path", "fx_rates.jsonl") if inputs['historical_fx'] is None else None
         )
-        result.warnings.extend(fx_warnings)
-        if flow is not None:
-            context["flow_valuations"] = flow
-        payload = performance_to_dict(result, portfolio=portfolio, profit_basis=inputs['profit_basis'],
-                                      historical_fx=historical, valuation_replay=replay)
-        from klenodi.performance_periods import compute_calendar_performance
-        payload['calendar_performance'] = compute_calendar_performance(
-            snapshots, activities, base_currency=base, since=since, until=until,
-            fx_rates_to_base=lock.get('rates_to_base'), historical_fx=historical,
-            flow_valuations=flow, valuation_replay=replay, policy=policy,
-            benchmark_loader=make_dir_loader(benchmark_dir) if policy is not None else None,
+        payload = build_performance_payload(
+            portfolio, snapshots, inputs, base_currency=base, as_of=generated_at,
+            fx_history_path=fx_history_path, since=since, until=until,
+            policy=policy, benchmarks_dir=benchmark_dir,
         )
+        if inputs['flow_valuations'] is not None:
+            context["flow_valuations"] = inputs['flow_valuations']
         return payload, context
     except (OSError, ValueError, TypeError, KeyError, OverflowError) as exc:
         # OSError text contains absolute filenames; report only its explanation.
