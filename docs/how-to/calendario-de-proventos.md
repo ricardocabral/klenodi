@@ -48,7 +48,8 @@ carteira com a evidência que você tem.
 uv run klenodi viz --data-dir data --out-root out
 ```
 
-Abra `out/dashboard.html` e procure **Calendário de proventos · BrAPI**.
+Abra `out/dashboard.html`, selecione **Português** no menu de idioma e procure
+**Calendário de proventos · BrAPI**.
 O painel também aparece no relatório detalhado e no modo HTML simplificado.
 Os filtros de escopo selecionam as posições atuais, e os filtros de data usam
 a data de pagamento ou o prazo publicado. A agenda usa os arquivos salvos e

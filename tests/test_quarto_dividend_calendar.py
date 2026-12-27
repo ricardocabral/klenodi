@@ -10,7 +10,8 @@ from klenodi.cli import main
 
 
 def _response(operation, data, retrieved_at="2026-12-27T12:00:00Z"):
-    return {"plugin": {"name": "brapi"}, "operation": operation, "retrievedAt": retrieved_at, "data": data}
+    return {"contractVersion": "1.0", "plugin": {"name": "brapi"}, "operation": operation,
+            "retrievedAt": retrieved_at, "data": data}
 
 
 def _holding(holding_id, ticker, account, *, country="BR", currency="BRL"):
@@ -66,11 +67,12 @@ class QuartoDividendCalendarTests(unittest.TestCase):
         (self.root / "duplicate.json").write_text(json.dumps(dict(stocks, retrievedAt="2026-12-28T12:00:00Z")))
         (self.root / "funds.json").write_text(json.dumps(funds))
         (self.root / "broken.json").write_text("{")
-        status, error = self.render(["stocks.json", "duplicate.json", "funds.json", "broken.json"])
+        (self.root / "unknown-version.json").write_text(json.dumps(dict(funds, contractVersion="2.0")))
+        status, error = self.render(["stocks.json", "duplicate.json", "funds.json", "broken.json", "unknown-version.json"])
         self.assertEqual(status, 0, error)
         payload = json.loads((self.out.parent / "quarto-input.json").read_text())
         section = payload["sections"]["dividend_calendar"]
-        self.assertEqual(section["inputs_with_issues"], 1)
+        self.assertEqual(section["inputs_with_issues"], 2)
         self.assertEqual([row["symbol"] for row in section["rows"]], ["BBBB11", "AAAA3"])
         self.assertEqual(section["rows"][1], {
             "symbol": "AAAA3", "label": "DIVIDENDO", "payment_date": "2027-03-22",

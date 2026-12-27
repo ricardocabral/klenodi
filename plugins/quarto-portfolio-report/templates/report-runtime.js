@@ -40,7 +40,7 @@
   };
   const labels = {
     en: {
-      dates: 'Dates narrow recorded snapshots, contributions and income records only. Current valuation and allocation always describe current holdings.',
+      dates: 'Dates narrow snapshots, contributions, income, and payment dates in the dividend calendar when available. Valuation and allocation describe current holdings.',
       scoped: 'Historical breakdown and performance unavailable for this scope: snapshots lack asserted attribution. Unattributed income is excluded from dimension scopes.',
       artifacts: 'Trust artifact links retain the full portfolio context.',
       all: 'Recorded historical portfolio facts; valuation changes are not investment returns. Snapshot dates use the source calendar day and explicit offset, independent of browser timezone.',
@@ -56,7 +56,7 @@
       estimateNote: 'Scenario estimates are separate from announced and received income.', planDates: 'Planning rows retain their declared dates and periods. Date filters select payment dates; yield is unavailable when the declared period is not fully included. No automatic annualization.',
     },
     pt: {
-      dates: 'As datas limitam apenas avaliações históricas, aportes e registros de rendimentos. A avaliação e a alocação atuais sempre descrevem as posições atuais.',
+      dates: 'As datas filtram avaliações históricas, aportes, rendimentos e datas de pagamento no calendário de proventos, quando disponível. A avaliação e a alocação refletem as posições atuais.',
       scoped: 'Distribuição histórica e rentabilidade indisponíveis neste escopo: as avaliações não têm atribuição declarada. Rendimentos sem atribuição ficam fora dos escopos por dimensão.',
       artifacts: 'Os arquivos de verificação mantêm o contexto da carteira completa.',
       all: 'Fatos históricos registrados da carteira; variações de avaliação não são rentabilidade. As datas de avaliação usam o dia e o fuso declarados na origem, independentemente do fuso do navegador.',

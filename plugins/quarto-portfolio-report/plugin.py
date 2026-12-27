@@ -26,6 +26,7 @@ from klenodi.performance_report import (
 from klenodi.performance import (
     compute_performance, external_cashflow_currencies, performance_period_bounds,
 )
+from klenodi.plugin_engine.connectors import CONNECTOR_CONTRACT_VERSION
 from klenodi.plugin_engine.hookspecs import hookimpl
 from klenodi.reconciliation.reports import build_trust_reports, write_trust_reports
 from klenodi.storage import load_json, load_jsonl
@@ -297,15 +298,21 @@ def _brazilian_tickers(holdings: list[dict[str, Any]]) -> set[str]:
 
 
 def _provider_date(value: Any) -> str | None:
+    if not isinstance(value, str):
+        return None
+    timestamp = value.replace("Z", "+00:00")
+    if len(timestamp) > 10:
+        # BrAPI also uses PostgreSQL short offsets; Python 3.10 expects minutes.
+        timestamp = re.sub(r"([+-]\d{2})$", r"\1:00", timestamp)
     try:
-        return datetime.fromisoformat(value.replace("Z", "+00:00")).date().isoformat()
-    except (AttributeError, ValueError):
+        return datetime.fromisoformat(timestamp).date().isoformat()
+    except ValueError:
         return None
 
 
 def _brapi_dividend_records(envelope: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
-    if envelope["plugin"]["name"] != "brapi":
-        raise ValueError("Expected BrAPI connector output")
+    if envelope["contractVersion"] != CONNECTOR_CONTRACT_VERSION or envelope["plugin"]["name"] != "brapi":
+        raise ValueError("Expected a supported BrAPI connector envelope")
     operation = envelope["operation"]
     data = envelope["data"]
     if operation == "dividends":
