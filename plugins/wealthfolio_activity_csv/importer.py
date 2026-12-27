@@ -8,6 +8,7 @@ import json
 import sys
 from datetime import datetime, timezone
 from functools import partial
+from math import isclose
 from pathlib import Path
 from typing import Any
 
@@ -84,10 +85,13 @@ _NATIVE_HEADER_ALIASES = _HEADER_ALIASES | {
     "symbol": "asset_id",
     "assetsymbol": "symbol",
     "assetname": "name",
+    "instrumenttype": "instrument_type",
+    "assetcontractmultiplier": "contract_multiplier",
     "status": "status",
 }
 _NATIVE_STATUSES = {"posted": "posted", "pending": "pending", "draft": "pending", "void": "cancelled"}
-_NATIVE_CASH_OUTFLOWS = {"buy", "withdrawal", "fee", "tax"}
+_NATIVE_DERIVATIVES = {"option", "future", "futures", "forward", "swap", "cfd", "warrant"}
+_NATIVE_ASSET_MOVES = {"transfer_in", "transfer_out", "conversion_in", "conversion_out", "add_holding", "remove_holding"}
 
 
 def _now_iso() -> str:
@@ -166,6 +170,47 @@ def _parse_date(row: dict[str, str], row_id: str) -> str:
     )
 
 
+def _native_amount(
+    row: dict[str, str], activity_id: str, source_type: str, event_type: str,
+    amount: float | None, quantity: float | None, price: float | None,
+    fee: float | None, tax: float | None, decimal_separator: str,
+) -> float:
+    label = f"Wealthfolio native activity CSV row '{activity_id}'"
+    if amount is None:
+        raise ValueError(f"{label} requires an explicit amount")
+
+    multiplier = row.get("contract_multiplier")
+    if row.get("instrument_type", "").casefold() in _NATIVE_DERIVATIVES or (
+        multiplier is not None and _parse_decimal(multiplier, decimal_separator=decimal_separator) != 1
+    ):
+        raise ValueError(f"{label} uses an unsupported derivative or contract multiplier")
+
+    if source_type in _NATIVE_ASSET_MOVES and (row.get("asset_id") or row.get("symbol")):
+        raise ValueError(f"{label} requires reviewed evidence for an asset-linked transfer")
+
+    charges = abs(fee or 0) + abs(tax or 0)
+    if event_type in {"buy", "sell"}:
+        # The provider reports net settlement. Klenodi stores consideration and costs separately.
+        gross = abs(amount) + (charges if event_type == "sell" else -charges)
+        if quantity is None or price is None or gross <= 0 or (
+            event_type == "sell" and amount < 0
+        ) or not isclose(
+            gross, abs(quantity) * price, rel_tol=1e-9, abs_tol=0.01,
+        ):
+            raise ValueError(f"{label} has trade cash that cannot be reconciled")
+        return gross
+
+    if event_type in {"transfer_in", "transfer_out"}:
+        gross = abs(amount) + (charges if event_type == "transfer_in" else -charges)
+        if gross < 0:
+            raise ValueError(f"{label} has transfer cash that cannot be reconciled")
+        return gross
+
+    if event_type == "fee":
+        return abs(amount)
+    return -abs(amount) if source_type == "tax" else amount
+
+
 def _normalize_row(
     row: dict[str, str], *, decimal_separator: str, native_export: bool,
 ) -> dict[str, Any]:
@@ -203,38 +248,21 @@ def _normalize_row(
         if field in row and value is None:
             raise ValueError(f"Wealthfolio activity CSV row '{activity_id}' has invalid {field}")
 
-    if explicit_amount is not None:
-        magnitude = abs(explicit_amount)
-        raw_value = explicit_amount
-    elif quantity is not None and unit_price is not None:
-        magnitude = abs(quantity) * unit_price
-        raw_value = None
-    elif quantity is not None and event_type in {
-        "transfer_in",
-        "transfer_out",
-        "dividend",
-        "interest",
-    }:
-        magnitude = abs(quantity)
-        raw_value = None
-    else:
-        raise ValueError(
-            f"Wealthfolio activity CSV row '{activity_id}' has no resolvable amount"
+    if native_export:
+        amount = _native_amount(
+            row, activity_id, normalized_type, event_type, explicit_amount, quantity, unit_price,
+            fee_amount, tax_amount, decimal_separator,
         )
-
-    cash_transfer_out = (
-        normalized_type in {"transfer_out", "conversion_out"}
-        and not (row.get("asset_id") or row.get("symbol"))
-    )
-    native_cash_outflow = native_export and (normalized_type in _NATIVE_CASH_OUTFLOWS or cash_transfer_out)
-    if native_cash_outflow and raw_value is not None:
-        amount = -abs(raw_value)
-    elif raw_value is not None and raw_value != 0:
-        amount = raw_value
-    elif event_type in _NEGATIVE_CASHFLOW:
-        amount = -abs(magnitude)
+    elif explicit_amount is not None:
+        amount = explicit_amount
     else:
-        amount = abs(magnitude)
+        if quantity is not None and unit_price is not None:
+            magnitude = abs(quantity * unit_price)
+        elif quantity is not None and event_type in {"transfer_in", "transfer_out", "dividend", "interest"}:
+            magnitude = abs(quantity)
+        else:
+            raise ValueError(f"Wealthfolio activity CSV row '{activity_id}' has no resolvable amount")
+        amount = -magnitude if event_type in _NEGATIVE_CASHFLOW else magnitude
 
     activity: dict[str, Any] = {
         "id": f"wealthfolio-csv-{activity_id}",
@@ -249,12 +277,16 @@ def _normalize_row(
     }
     if native_export:
         activity["metadata"]["raw_activity_status"] = raw_status
+        activity["metadata"]["wealthfolio_reported_amount"] = explicit_amount
     if event_type in {"dividend", "interest", "income"}:
         activity["metadata"]["rikdom_income"] = {
             "version": 1, "amount_basis": "net" if explicit_amount is not None else "unknown",
         }
-        if tax_amount is not None:
-            activity["withholding_tax"] = {"amount": tax_amount, "currency": currency}
+    if tax_amount is not None and (
+        event_type in {"dividend", "interest", "income"}
+        or (native_export and event_type in {"buy", "sell", "transfer_in", "transfer_out"})
+    ):
+        activity["withholding_tax"] = {"amount": tax_amount, "currency": currency}
     if event_type == "other" and normalized_type:
         activity["subtype"] = f"wealthfolio:{normalized_type}"
 

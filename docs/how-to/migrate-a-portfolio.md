@@ -53,9 +53,12 @@ preview portfolio_performance_csv tests/fixtures/portfolio_performance_export_de
 | Current Wealthfolio Activities CSV | 0 | 8 | Unknown |
 | Portfolio Performance CSV | 0 | 4 | Partial. The standalone `Steuern` tax row requires review. |
 
-In the current CSV example, the USD 42 purchase is a USD 42 cash outflow.
-Only the posted dividend is eligible for received-income summaries. Check the
-statuses and the cash direction of your own rows before writing.
+In the current CSV example, the USD 42 cash outflow is recorded as USD 40 of
+purchase consideration and USD 2 in fees. Only the posted dividend is eligible
+for received-income summaries. Before writing, verify the status, principal,
+and charges against the source. For rows rejected because the explicit amount
+is missing or because the trade or asset transfer needs additional evidence,
+use the [reviewed normalized input procedure](../../plugins/normalized-statement-json/README.md).
 
 ## Review and write the migration
 

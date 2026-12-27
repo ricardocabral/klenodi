@@ -32,13 +32,18 @@ activity on reimport. The native `symbol` is an internal asset identifier.
 | `DRAFT`, `PENDING` | `pending` |
 | `VOID` | `cancelled` |
 
-Blank or unknown native statuses stop the import before writing. Legacy files
-use `is_draft` where present. For the native CSV, the import signs explicit
-cash totals for buys, withdrawals, standalone fees and taxes, and outgoing cash
-transfers according to their direction. An explicit buy total of 42 becomes
-a cash outflow of −42. Legacy signed amounts and supplied tax-refund signs are
-preserved. For exceptional trades and security transfers whose amount records
-a valuation, verify the cash movement against the statement and prepare a
+Blank or unknown native statuses and missing native amounts stop the import
+before writing. Legacy files use `is_draft` where present and retain their
+signed amounts. For supported native trades, Klenodi checks the reported
+cash total against the quantity, unit price, and charges. It records the
+consideration separately from fees and retains the reported total in
+`metadata.wealthfolio_reported_amount`. A buy with a total of 42 and a fee
+of 2 records consideration of 40 and a fee of 2. Cash transfers keep
+reported charges separate from the principal.
+
+For a derivative, an asset-linked transfer, or a trade whose cash total cannot
+be reconciled from the CSV values, verify the cash movement against the original
+statement and prepare a
 [reviewed normalized input](../normalized-statement-json/README.md).
 [Wealthfolio export source](https://github.com/afadil/wealthfolio/blob/9de018c185a27e31bad5def2b023323004baf166/crates/core/src/exports/service/accounts.rs#L115-L131) ·
 [Wealthfolio activity fields](https://wealthfolio.app/docs/concepts/activity-fields/)

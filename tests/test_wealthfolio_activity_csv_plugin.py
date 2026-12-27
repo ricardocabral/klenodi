@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import csv
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -19,9 +20,9 @@ class WealthfolioActivityCsvPluginTests(unittest.TestCase):
         activities = {row["id"]: row for row in payload["activities"]}
         self.assertEqual(len(activities), 8)
         for name, status, amount in (
-            ("buy", "posted", -42), ("dividend", "posted", 85),
+            ("buy", "posted", 40), ("dividend", "posted", 85),
             ("draft", "pending", 200), ("pending", "pending", 250),
-            ("void", "cancelled", 300), ("withdrawal", "posted", -102),
+            ("void", "cancelled", 300), ("withdrawal", "posted", 100),
             ("tax", "posted", -3), ("refund", "posted", 2),
         ):
             with self.subTest(name=name):
@@ -33,6 +34,8 @@ class WealthfolioActivityCsvPluginTests(unittest.TestCase):
         self.assertEqual(buy["instrument"]["ticker"], "TEST")
         self.assertNotIn("instrument", activities["wealthfolio-csv-example-withdrawal"])
         self.assertEqual(buy["fees"], {"amount": 2, "currency": "USD"})
+        self.assertEqual(buy["metadata"]["wealthfolio_reported_amount"], 42)
+        self.assertEqual(activities["wealthfolio-csv-example-withdrawal"]["fees"]["amount"], 2)
         dividend = activities["wealthfolio-csv-example-dividend"]
         self.assertEqual(dividend["metadata"]["rikdom_income"]["amount_basis"], "net")
         self.assertEqual(dividend["withholding_tax"], {"amount": 15, "currency": "USD"})
@@ -49,6 +52,26 @@ class WealthfolioActivityCsvPluginTests(unittest.TestCase):
                     run_import_pipeline(
                         plugin_name="wealthfolio_activity_csv", plugins_dir="plugins", input_path=path,
                     )
+
+    def test_native_rows_reject_missing_or_ambiguous_cash_evidence(self) -> None:
+        with NATIVE_ACTIVITIES.open(newline="", encoding="utf-8") as source:
+            row = next(csv.DictReader(source))
+        cases = (
+            ({"amount": ""}, "requires an explicit amount"),
+            ({"instrumentType": "OPTION"}, "unsupported derivative"),
+            ({"assetContractMultiplier": "100"}, "unsupported derivative"),
+            ({"activityType": "TRANSFER_OUT"}, "asset-linked transfer"),
+            ({"activityType": "SELL", "amount": "42"}, "trade cash that cannot be reconciled"),
+        )
+        for fields, error in cases:
+            with self.subTest(fields=fields), TemporaryDirectory() as tmp:
+                path = Path(tmp) / "native.csv"
+                with path.open("w", newline="", encoding="utf-8") as destination:
+                    writer = csv.DictWriter(destination, fieldnames=list(row))
+                    writer.writeheader()
+                    writer.writerow({**row, **fields})
+                with self.assertRaisesRegex(ValueError, error):
+                    run_import_pipeline("wealthfolio_activity_csv", "plugins", path)
 
     def test_legacy_csv_with_extra_status_column_keeps_signed_amount_and_draft_flag(self) -> None:
         csv = (
