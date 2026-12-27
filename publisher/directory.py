@@ -135,6 +135,11 @@ CATALOG_COPY = {
     ),
 }
 
+SEARCH_ALIASES = {
+    "b3-consolidado-mensal": ("extrato B3", "Área do Investidor", "movimentação", "relatório consolidado mensal"),
+    "quarto-portfolio-report": ("calendário de proventos", "calendário de dividendos"),
+}
+
 
 @dataclass(frozen=True)
 class Plugin:
@@ -187,7 +192,8 @@ def _card(plugin: Plugin) -> str:
     labels = [_category(key)[1] for key in plugin.categories]
     badges = "".join(f"<li>{escape(label)}</li>" for label in labels)
     search_fields = " ".join(
-        (plugin.name, plugin.title, plugin.description, plugin.formats, *plugin.categories, *labels)
+        (plugin.name, plugin.title, plugin.description, plugin.formats, *plugin.categories, *labels,
+         *SEARCH_ALIASES.get(plugin.name, ()))
     )
     return f"""
       <li class="kd-plugin-card" data-kd-category="{categories}" data-kd-search="{escape(search_fields)}">
