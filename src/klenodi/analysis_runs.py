@@ -19,6 +19,8 @@ from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
 from typing import Any
 
+from rfc3339_validator import validate_rfc3339
+
 from .export_bundle import ExportBundleError, read_verified_payloads, write_analysis_bundle
 from .market_series import _unique_object, _reject_constant
 
@@ -372,8 +374,12 @@ def cmd_analysis(args: argparse.Namespace) -> int:
                       if getattr(args, key, None) is not None}
             if 'policy' not in inputs:
                 inputs.pop('benchmarks_dir', None)
-            result = capture_performance_run(args.output, inputs=inputs,
-                parameters={key: getattr(args, key, value) for key, value in PARAMETER_DEFAULTS.items()})
+            parameters = {key: getattr(args, key, value) for key, value in PARAMETER_DEFAULTS.items()}
+            if args.analysis_as_of is not None:
+                if not validate_rfc3339(args.analysis_as_of):
+                    raise AnalysisRunError('--analysis-as-of requires an RFC 3339 timestamp with a timezone')
+                parameters['analysis_as_of'] = args.analysis_as_of
+            result = capture_performance_run(args.output, inputs=inputs, parameters=parameters)
         elif args.command == 'replay-analysis':
             result = replay_analysis_run(args.run)
         elif args.command == 'export-analysis':

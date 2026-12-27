@@ -249,30 +249,174 @@ class AnalysisComparisonTests(unittest.TestCase):
         self.assertFalse(result['replayed'])
         self.assertEqual(result['changes']['input_roles'], [])
 
+    def import_statement(self, source, review=None):
+        portfolio_path = self.root / 'portfolio.json'
+        source_path = self.root / 'statement.json'
+        portfolio_path.write_text(json.dumps(self.portfolio))
+        source_path.write_text(json.dumps({'provider': 'synthetic',
+                                           'generated_at': '2026-06-01T00:00:00Z', **source}))
+        args = ['import-statement', '--plugin', 'normalized-statement-json',
+                '--plugins-dir', str(Path('plugins').resolve()), '--input', str(source_path),
+                '--data-dir', str(self.root), '--import-log', str(self.root / 'imports.jsonl'),
+                '--ingested-at', '2026-06-02T00:00:00Z', '--write']
+        if review is not None:
+            path = self.root / 'review.json'
+            path.write_text(json.dumps(review))
+            args.extend(['--review-file', str(path)])
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            code = main(args)
+        self.assertEqual(code, 0, err.getvalue())
+        self.portfolio = json.loads(portfolio_path.read_text())
+
+    def amount_decision(self, identifier='flow', amount=5):
+        return {'id': 'review-' + identifier, 'collection': 'activities', 'entity_id': identifier,
+                'changes': {'money': {'amount': amount}},
+                'evidence': {'kind': 'user_declaration', 'source_ref': 'synthetic-review'}}
+
     def test_reviewed_source_revisions_have_exact_captured_pointers(self):
-        from klenodi.reviewed_imports import prepare_reviewed_import, retain_reviewed_import
-        from klenodi.plugins import merge_activities
-        raw = {'provider': 'synthetic', 'activities': [self.add_flow()]}
+        raw = {'activities': [self.add_flow()]}
         self.portfolio['activities'] = []
-        effective, report, state = prepare_reviewed_import(self.portfolio, raw)
-        self.assertTrue(report['ok'])
-        self.portfolio, _ = merge_activities(self.portfolio, effective)
-        retain_reviewed_import(self.portfolio, raw, state)
+        self.import_statement(raw)
         before = self.capture('before')
-        effective, report, state = prepare_reviewed_import(self.portfolio, raw, {
-            'version': 1, 'decisions': [{'id': 'review', 'collection': 'activities',
-                'entity_id': 'flow', 'changes': {'money': {'amount': 5, 'currency': 'USD'}},
-                'evidence': {'kind': 'user_declaration', 'source_ref': 'synthetic-review'}}]})
-        self.assertTrue(report['ok'])
-        self.portfolio, _ = merge_activities(self.portfolio, effective)
-        retain_reviewed_import(self.portfolio, raw, state)
+        self.import_statement(raw, {'version': 1, 'decisions': [self.amount_decision()]})
         after = self.capture('after')
+        inventory = self.inventory()
         result = self.compare(before, after)
-        self.assertEqual(result['explanation']['classification'], 'unresolved')
+        self.assertEqual(result['explanation']['classification'], 'controlled_reviewed_cashflow')
+        self.assertEqual(result['explanation']['causation'], 'not_established_by_recorded_comparison')
+        self.assertEqual(result['explanation']['reviewed_cashflow']['activity_id'], 'flow')
+        self.assertEqual(result['deltas']['net_external_cashflow_base']['delta'], -5)
+        self.assertNotEqual(result['deltas']['twr_pct']['delta'], 0)
+        reviewed = result['changes']['reviewed_import']
+        self.assertIs(reviewed['source_facts_changed'], False)
+        self.assertTrue(reviewed['history_continues'])
+        self.assertEqual(reviewed['after']['source']['pointer'], '/extensions/rikdom_reviewed_imports/revisions/1/source')
+        self.assertEqual(reviewed['decisions'][0]['id'], 'review-flow')
+        self.assertIsNone(reviewed['decisions'][0]['before'])
+        self.assertEqual(reviewed['decisions'][0]['after']['evidence']['pointer'],
+                         '/extensions/rikdom_reviewed_imports/decisions/0')
         revision = result['after']['source_reviews'][1]
         self.assertRegex(revision['source_revision'], '[a-f0-9]{64}')
         self.assertEqual(revision['evidence']['pointer'], '/extensions/rikdom_reviewed_imports/revisions/1')
         self.assertEqual(result['changes']['activities']['modified'][0]['id'], 'flow')
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            code = main(['compare-analysis', '--before', str(before), '--after', str(after)])
+        self.assertEqual((code, err.getvalue()), (0, ''))
+        self.assertEqual(json.loads(out.getvalue()), result)
+        self.assertEqual(self.inventory(), inventory)
+
+        self.import_statement(raw)
+        repeated = self.compare(after, self.capture('unchanged-reimport'))
+        self.assertEqual(repeated['explanation']['classification'], 'unchanged')
+        self.assertFalse(repeated['changes']['reviewed_import']['source_facts_changed'])
+        self.assertEqual(repeated['changes']['reviewed_import']['decisions'], [])
+
+    def test_reviewed_cashflow_leaves_multiple_changes_and_incompatible_dates_unresolved(self):
+        raw = {'activities': [self.add_flow(), self.add_flow(8, 'other')]}
+        self.portfolio['activities'] = []
+        self.import_statement(raw)
+        before = self.capture('before')
+        unreviewed = self.portfolio
+        self.import_statement(raw, {'version': 1, 'decisions': [self.amount_decision()]})
+        incompatible = self.compare(before, self.capture('different-dates', since='2026-02-01'))
+        self.assertEqual(incompatible['explanation']['classification'], 'unresolved')
+        self.assertIn('date_window_changed', incompatible['compatibility']['reasons'])
+        self.assertEqual(incompatible['deltas'], {})
+        self.assertEqual(len(incompatible['changes']['reviewed_import']['decisions']), 1)
+
+        self.snapshots[-1]['totals']['portfolio_value_base'] = 115
+        with_valuation = self.compare(before, self.capture('with-valuation'))
+        self.assertEqual(with_valuation['explanation']['classification'], 'unresolved')
+        self.assertEqual(with_valuation['changes']['input_roles'], ['portfolio', 'snapshots'])
+        self.assertIsNone(with_valuation['explanation']['reviewed_cashflow'])
+        self.snapshots[-1]['totals']['portfolio_value_base'] = 110
+
+        self.portfolio = unreviewed
+        self.import_statement(raw, {'version': 1, 'decisions': [self.amount_decision(), self.amount_decision('other', 4)]})
+        multiple = self.compare(before, self.capture('two-decisions'))
+        self.assertEqual(multiple['explanation']['classification'], 'unresolved')
+        self.assertEqual([row['id'] for row in multiple['changes']['reviewed_import']['decisions']],
+                         ['review-flow', 'review-other'])
+
+    def test_source_revision_is_distinct_from_changed_review_decisions(self):
+        raw = {'activities': [self.add_flow()]}
+        self.portfolio['activities'] = []
+        self.import_statement(raw)
+        before = self.capture('source-before')
+        raw['activities'][0]['money']['amount'] = 12
+        self.import_statement(raw)
+        revised = self.capture('only-source-changed')
+        self.import_statement(raw, {'version': 1, 'decisions': [self.amount_decision()]})
+        reviewed = self.capture('source-and-review')
+        source_only = self.compare(before, revised)
+        self.assertTrue(source_only['changes']['reviewed_import']['source_facts_changed'])
+        self.assertEqual(source_only['changes']['reviewed_import']['decisions'], [])
+        self.assertEqual(source_only['explanation']['classification'], 'unresolved')
+        self.assertEqual(self.compare(revised, reviewed)['explanation']['classification'],
+                         'controlled_reviewed_cashflow')
+        combined = self.compare(before, reviewed)
+        self.assertTrue(combined['changes']['reviewed_import']['source_facts_changed'])
+        self.assertEqual(combined['changes']['reviewed_import']['decisions'][0]['id'], 'review-flow')
+        self.assertEqual(combined['explanation']['classification'], 'unresolved')
+
+    def test_reviewed_cashflow_rejects_malformed_evidence_and_leaves_residual_unresolved(self):
+        from klenodi.analysis_runs import AnalysisRunError
+
+        raw = {'activities': [self.add_flow()]}
+        self.portfolio['activities'] = []
+        self.import_statement(raw)
+        before = self.capture('before')
+        self.import_statement(raw, {'version': 1, 'decisions': [self.amount_decision()]})
+        after = self.capture('malformed-review')
+        path = 'inputs/portfolio.json'
+        original = (after / path).read_bytes()
+        for field in ('source_payload_hash', 'source_revision', 'content_hash'):
+            with self.subTest(field=field):
+                portfolio = json.loads(original)
+                revision = portfolio['extensions']['rikdom_reviewed_imports']['revisions'][-1]
+                if field == 'source_payload_hash':
+                    revision['source']['activities'][0]['money']['amount'] = 42
+                else:
+                    revision[field] = '0' * 64
+                self.rewrite_payload(after, path, json.dumps(portfolio).encode())
+                inventory = self.inventory()
+                with self.assertRaisesRegex(AnalysisRunError, 'reviewed import.*' + field):
+                    self.compare(before, after)
+                out, err = io.StringIO(), io.StringIO()
+                with redirect_stdout(out), redirect_stderr(err):
+                    code = main(['compare-analysis', '--before', str(before), '--after', str(after)])
+                self.assertEqual((code, out.getvalue()), (1, ''))
+                self.assertIn(field, err.getvalue())
+                self.assertEqual(self.inventory(), inventory)
+
+        for field, value in (('net_external_cashflow_base', 6), ('end_value_base', 111)):
+            with self.subTest(field=field):
+                changed = self.capture(field)
+                recorded = json.loads((changed / 'result.json').read_text())
+                recorded[field] = value
+                self.rewrite_payload(changed, 'result.json', json.dumps(recorded).encode())
+                inventory = self.inventory()
+                result = self.compare(before, changed)
+                self.assertEqual(result['explanation']['classification'], 'unresolved')
+                self.assertIsNone(result['explanation']['reviewed_cashflow'])
+                self.assertEqual(self.inventory(), inventory)
+
+    def test_older_reviewed_source_without_exact_payload_hash_stays_readable(self):
+        from klenodi.reviewed_imports import _digest
+
+        raw = {'activities': [self.add_flow()]}
+        self.portfolio['activities'] = []
+        self.import_statement(raw)
+        revision = self.portfolio['extensions']['rikdom_reviewed_imports']['revisions'][0]
+        revision.pop('source_payload_hash')
+        revision['source_revision'] = _digest(revision['source'])
+        revision['content_hash'] = _digest({key: revision[key] for key in ('source', 'effective', 'reviews')})
+        run = self.capture('legacy-review')
+        result = self.compare(run, run)
+        self.assertEqual(result['explanation']['classification'], 'unchanged')
+        self.assertIsNone(result['changes']['reviewed_import']['before']['source_payload_hash'])
 
     def test_cli_outputs_same_contract_and_does_not_create_default_workspace(self):
         import os

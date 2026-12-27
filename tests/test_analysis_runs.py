@@ -51,6 +51,26 @@ class AnalysisRunTests(unittest.TestCase):
         self.assertEqual((code, err), (0, ''))
         return json.loads(out)
 
+    def test_cli_can_hold_the_fx_selection_time_fixed_across_captures(self):
+        cutoff = '2026-12-31T22:00:00-03:00'
+        self.capture('--analysis-as-of', cutoff)
+        before = self.run
+        self.run = self.root / 'second'
+        self.capture('--analysis-as-of', cutoff)
+        code, out, err = run_cli('compare-analysis', '--before', str(before), '--after', str(self.run))
+        self.assertEqual((code, err), (0, ''))
+        comparison = json.loads(out)
+        self.assertEqual(comparison['changes']['parameters'], [])
+        self.assertEqual(comparison['explanation']['classification'], 'unchanged')
+        self.assertEqual(json.loads((before / 'analysis-run.json').read_text())['parameters']['analysis_as_of'], cutoff)
+        invalid = self.root / 'invalid'
+        code, out, err = run_cli('capture-analysis', '--portfolio', str(self.portfolio),
+            '--snapshots', str(self.snapshots), '--fx-history', str(self.fx),
+            '--output', str(invalid), '--analysis-as-of', '2026-12-31T23:30:00')
+        self.assertEqual((code, out), (1, ''))
+        self.assertIn('--analysis-as-of', err)
+        self.assertFalse(invalid.exists())
+
     def test_mutating_originals_cannot_change_restored_offline_financial_results(self):
         self.capture()
         expected = json.loads((self.run / 'result.json').read_text())

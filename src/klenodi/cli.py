@@ -2588,6 +2588,10 @@ def build_parser() -> argparse.ArgumentParser:
         help="Capture exact local performance inputs and result for offline replay",
     )
     p_capture.add_argument("--output", required=True, help="New immutable run directory")
+    p_capture.add_argument(
+        "--analysis-as-of",
+        help="Pin the legacy FX selection timestamp across captures (RFC 3339 with timezone)",
+    )
     p_capture.set_defaults(func=cmd_analysis)
     for name in ("replay-analysis", "export-analysis", "restore-analysis"):
         command = sub.add_parser(name)

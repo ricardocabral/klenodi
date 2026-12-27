@@ -1,8 +1,8 @@
 # Saved performance comparison
 
 `compare-analysis` compares two recorded answers and their captured evidence. A
-consumer can inspect changes after a reviewed correction or newer FX evidence
-without reading a live portfolio or executing the recorded environment.
+consumer can inspect changes after an import review, a correction or newer FX
+evidence without reading a live portfolio or executing the recorded environment.
 
 ## Supported inputs and interfaces
 
@@ -49,7 +49,7 @@ Unsupported input contracts fail instead of silently dropping evidence.
 | Field | Meaning |
 | --- | --- |
 | `before`, `after` | Run references, captured scope/dates/currency, creation time, input inventory, result reference, parameters, methods, environment and source/review revisions. |
-| `changes` | Changed file references and input roles/mappings; added, removed and modified activities; changed portfolio sections, parameter/method/environment keys; valuation and FX file subsets; whether retained source/review evidence changed. |
+| `changes` | Changed file references and input roles/mappings; added, removed and modified activities; changed portfolio sections, parameter/method/environment keys; valuation and FX file subsets; whether retained source/review evidence changed and paired import-review evidence. |
 | `compatibility` | `comparable` and explicit `reasons`. A valid incompatible comparison still exposes evidence. |
 | `coverage` | Before/after valuation/FX status, warnings, retained statement history coverage and unsupported events, recorded attribution status and valuation replay coverage where present; `changed` flag. |
 | `deltas` | Supported numerical recorded-answer differences, or an empty object for incompatible summaries. |
@@ -70,15 +70,51 @@ compact separators, UTF-8, non-ASCII characters preserved and a trailing newline
 It does not include parameters; those have separate manifest pointers. Creation
 time differences alone do not imply different financial inputs or answers.
 
-`source_reviews` lists existing retained reviewed-import revision fields
+`source_reviews` lists retained reviewed-import revision fields
 (`source_revision`, `source_payload_hash`, `content_hash`, `version`) and decision
-fields (`id`, `status`, `source_revision`, `accepted_source_revision`) with pointers
-to their full captured records. Activity changes expose identity, source reference,
+fields (`id`, `status`, `source_revision`, `accepted_source_revision`, `version`,
+`provider`, `collection`, `entity_id`) with pointers to their full captured records.
+Revision entries include pointers to the normalized `source` and `effective`
+portfolio projection. Activity changes expose identity, source reference,
 provenance and existing immutable correction links where present. Other source
 and market-observation details remain accessible through exact input/result
 pointers, including `fx_evidence`, `valuation_replay`, and
 `return_convention_evidence`. Missing revision/provenance fields are null or
 absent evidence, not invented history.
+
+## Inspect a reviewed cash-flow difference
+
+A local portfolio reader can use two captures to answer, “Did the statement's
+recorded facts change, or did a review change the cash-flow total?” For example,
+capture performance after importing a synthetic USD 10 contribution. Reimport
+the same statement with one [review decision](reviewed-imports.md) changing
+`money.amount` to USD 5, then capture again with the same options, including
+`--analysis-as-of 2027-01-01T00:00:00Z`. This pins the legacy FX selection
+time. Without the option, each CLI capture uses its own clock. Keep the
+historical series cutoffs and the installed core fixed as well.
+
+```sh
+klenodi compare-analysis --before out/before-review --after out/after-review
+```
+
+In this example `changes.reviewed_import.source_facts_changed` is `false`,
+`changes.reviewed_import.decisions` identifies the new decision and
+`deltas.net_external_cashflow_base` records `10`, `5` and `-5` USD. When the
+isolation checks below pass, `explanation.reviewed_cashflow` identifies the
+decision, activity and metric, plus `before` and `after` pointers to the exact
+recorded totals. Use the decision pointer to inspect the reviewer’s evidence and
+the corresponding `changes.activities.modified` pointers to inspect the two
+captured activity rows.
+
+`changes.reviewed_import` is null when both captures lack retained import
+evidence. Otherwise it contains these fields:
+
+| Field | Meaning |
+| --- | --- |
+| `before`, `after` | Latest retained revision reference on each side, including the `source` and `effective` pointers. A side without revisions is null. |
+| `source_facts_changed` | Whether the latest retained sources from the same known provider differ under the reviewed-import normalization rules. Null means the two source observations cannot be compared. The field covers the two retained observations. Earlier observations remain accessible through `source_reviews`. |
+| `history_continues` | Whether the before revision list is a prefix of the after list. Equal revision lists also return `true`. Null means either side is missing revision history. |
+| `decisions` | Fields `id`, `before` and `after` for each added, removed or changed current decision, sorted by ID. A missing side is null. The full records include review evidence and any resolution history. |
 
 ## Compatibility and numbers
 
@@ -175,11 +211,23 @@ The supported classifications are:
   and appends explicit revisions of observations for mapped FX series, preserving
   series metadata, configuration and effective dates/currencies. A mapping, age
   policy, unrelated series or legacy undated journal change stays unresolved.
+- `controlled_reviewed_cashflow`: the compatible runs differ by one added
+  decision on the same normalized source, with exactly one appended retained
+  revision and one effective, posted contribution or withdrawal changing in the
+  resolved period. The decision must change only the amount in reporting
+  currency, with matching source, review and effective activity evidence. All
+  other captured inputs, parameters, methods, environment and coverage, along
+  with the recorded bookend values and cash-flow count, must be fixed. The
+  recorded net cash-flow difference must agree with the signed change in the
+  amount to within 0.000000001 reporting-currency units. This check applies to
+  `net_external_cashflow_base` only. `explanation.reviewed_cashflow` is null
+  outside this case. Any displayed return deltas remain recorded differences.
 - `unresolved`: multiple drivers, multiple independent corrections, reviewed
-  overlays/source revisions without the bounded correction pattern, method or
-  runtime changes, unexplained output changes, or other unsupported isolation.
+  source revisions and decisions outside the supported case, method or runtime
+  changes, unexplained output changes, or other unsupported isolation. A source
+  refresh combined with a review resolution remains inspectable here.
 
-`held_fixed` reports the evidence checks. The two controlled classifications
+`held_fixed` reports the evidence checks. The controlled classifications
 isolate captured input variation only; they do not assert that a recorded output
 was calculated correctly or assign a causal amount. A self-consistent edited
 result cannot be certified without a separate successful replay. Broad reviewed
@@ -194,7 +242,11 @@ read of mutable live inputs. Size/hash mismatches, missing dependencies, unsafe
 paths, omitted evidence, malformed/duplicate-key JSON, torn JSONL, nonfinite
 numbers, missing required result/method/environment evidence, inconsistent roles,
 and unsupported contracts fail. Captured source/review pointers are validated
-where the supported retained contracts supply them. Checksums detect corruption;
+where the supported retained contracts supply them. A retained reviewed-import
+revision must have a source object, an effective snapshot and a list of uniquely
+identified review decisions. Its stored hashes must match the captured content.
+Earlier retained v1 revisions use the full source envelope for their hashes and
+lack a separate `source_payload_hash`. Checksums detect corruption;
 they do not authenticate an author or prove source truth. A malicious actor who
 rewrites both evidence and hashes is outside that integrity guarantee.
 

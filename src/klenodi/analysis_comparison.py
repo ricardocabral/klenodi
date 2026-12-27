@@ -30,6 +30,8 @@ _RUNTIME_KEYS = ('python', 'implementation', 'platform', 'core_version', 'core_s
                  'dependencies', 'plugins', 'package_version', 'module_version')
 _VALUATION_ROLES = {'snapshots', 'historical_valuations',
                     'historical_valuations.market_series_file', 'flow_valuations'}
+_REVIEWED_IMPORTS = 'rikdom_reviewed_imports'
+_REVIEW_POINTER = f'/extensions/{_REVIEWED_IMPORTS}'
 
 
 def _validate_role_documents(manifest: dict, documents: dict) -> None:
@@ -405,6 +407,45 @@ def _account_scope(manifest: dict, payloads: dict, portfolio: dict, result: dict
             'account_membership_at_bookends': bookends}
 
 
+def _validate_reviewed_import(retained: dict) -> None:
+    from .reviewed_imports import _digest as source_digest, _retention_hash, _source_facts
+
+    if not isinstance(retained, dict) or type(retained.get('version')) is not int or retained['version'] != 1:
+        raise ValueError('Unsupported reviewed import evidence')
+
+    def validate_decisions(rows: Any, field: str) -> None:
+        if not isinstance(rows, list) or any(not isinstance(row, dict) or not isinstance(row.get('id'), str)
+                                            or not row['id'].strip() for row in rows):
+            raise ValueError(f'Invalid reviewed import {field} decision records')
+        if len({row['id'] for row in rows}) != len(rows):
+            raise ValueError(f'Duplicate reviewed import {field} decision IDs')
+
+    validate_decisions(retained.get('decisions'), 'current')
+    revisions = retained.get('revisions')
+    if not isinstance(revisions, list):
+        raise ValueError('Invalid reviewed import revisions')
+    for index, revision in enumerate(revisions, 1):
+        if (not isinstance(revision, dict) or type(revision.get('version')) is not int
+                or revision['version'] != index or not isinstance(revision.get('source'), dict)
+                or not isinstance(revision.get('effective'), dict)):
+            raise ValueError(f'Invalid reviewed import revision {index}')
+        validate_decisions(revision.get('reviews'), f'revision {index}')
+        source = revision['source']
+        if 'source_payload_hash' in revision:
+            payload = json.dumps(source, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
+            if revision['source_payload_hash'] != _digest(payload):
+                raise ValueError(f'Invalid reviewed import revision {index} source_payload_hash')
+            source_revision = source_digest(_source_facts(source))
+            content_hash = _retention_hash(source, revision['effective'], revision['reviews'])
+        else:
+            # Earlier retained v1 records hashed the envelope and had no separate payload hash.
+            source_revision = source_digest(source)
+            content_hash = source_digest({key: revision[key] for key in ('source', 'effective', 'reviews')})
+        for key, expected in (('source_revision', source_revision), ('content_hash', content_hash)):
+            if revision.get(key) != expected:
+                raise ValueError(f'Invalid reviewed import revision {index} {key}')
+
+
 def _read_evidence(path: str | Path) -> tuple[dict, dict[str, bytes]]:
     """Reuse verified capture bytes, then enforce the bounded comparison contract."""
     try:
@@ -499,17 +540,8 @@ def _read_evidence(path: str | Path) -> tuple[dict, dict[str, bytes]]:
             if 'extensions' in row and not isinstance(row['extensions'], dict):
                 raise ValueError('Invalid activity extensions')
         _validate_role_documents(manifest, documents)
-        retained = portfolio.get('extensions', {}).get('rikdom_reviewed_imports')
-        if retained is not None:
-            if not isinstance(retained, dict) or type(retained.get('version')) is not int or retained['version'] != 1:
-                raise ValueError('Unsupported reviewed import evidence')
-            for key in ('revisions', 'decisions'):
-                if not isinstance(retained[key], list) or any(not isinstance(row, dict) for row in retained[key]):
-                    raise ValueError('Invalid reviewed import ' + key)
-            for revision in retained['revisions']:
-                for key in ('source_revision', 'source_payload_hash', 'content_hash'):
-                    if not re.fullmatch('[a-f0-9]{64}', revision[key]):
-                        raise ValueError('Invalid reviewed source revision')
+        if _REVIEWED_IMPORTS in portfolio.get('extensions', {}):
+            _validate_reviewed_import(portfolio['extensions'][_REVIEWED_IMPORTS])
         diagnostics = portfolio.get('extensions', {}).get('rikdom_import_diagnostics')
         if diagnostics is not None:
             from .import_preflight import validate_import_diagnostics
@@ -592,19 +624,135 @@ def _activity_changes(old: dict, new: dict, old_path: str, new_path: str,
                          for key in sorted(a.keys() & b.keys()) if a[key][0] != b[key][0]]}
 
 def _source_reviews(portfolio: dict, path: str, payloads: dict) -> list[dict]:
-    retained = (portfolio.get('extensions') or {}).get('rikdom_reviewed_imports', {})
+    retained = portfolio.get('extensions', {}).get(_REVIEWED_IMPORTS, {})
     revisions = []
+    reference = _reference(path, payloads)
     for index, revision in enumerate(retained.get('revisions', [])):
+        pointer = f'{_REVIEW_POINTER}/revisions/{index}'
         revisions.append({key: revision.get(key) for key in
                           ('version', 'source_revision', 'source_payload_hash', 'content_hash')})
-        revisions[-1]['evidence'] = _reference(
-            path, payloads, f'/extensions/rikdom_reviewed_imports/revisions/{index}')
+        revisions[-1].update({key: {**reference, 'pointer': pointer + suffix}
+                              for key, suffix in (('evidence', ''), ('source', '/source'), ('effective', '/effective'))})
     for index, decision in enumerate(retained.get('decisions', [])):
         revisions.append({key: decision.get(key) for key in
-                          ('id', 'status', 'source_revision', 'accepted_source_revision')})
-        revisions[-1]['evidence'] = _reference(
-            path, payloads, f'/extensions/rikdom_reviewed_imports/decisions/{index}')
+                          ('id', 'status', 'source_revision', 'accepted_source_revision',
+                           'version', 'provider', 'collection', 'entity_id')})
+        revisions[-1]['evidence'] = {**reference, 'pointer': f'{_REVIEW_POINTER}/decisions/{index}'}
     return revisions
+
+
+def _reviewed_import_changes(old: dict, new: dict, before_refs: list, after_refs: list) -> dict | None:
+    from .reviewed_imports import _digest as source_digest, _source_facts
+
+    if not old and not new:
+        return None
+    old_revisions, new_revisions = old.get('revisions', []), new.get('revisions', [])
+    before = before_refs[len(old_revisions) - 1] if old_revisions else None
+    after = after_refs[len(new_revisions) - 1] if new_revisions else None
+    source_changed = history_continues = None
+    if before is not None and after is not None:
+        old_source, new_source = old_revisions[-1]['source'], new_revisions[-1]['source']
+        provider = old_source.get('provider')
+        if isinstance(provider, str) and provider and provider == new_source.get('provider'):
+            source_changed = source_digest(_source_facts(old_source)) != source_digest(_source_facts(new_source))
+        history_continues = new_revisions[:len(old_revisions)] == old_revisions
+    old_decisions = {row['id']: (row, ref) for row, ref in zip(
+        old.get('decisions', []), before_refs[len(old_revisions):])}
+    new_decisions = {row['id']: (row, ref) for row, ref in zip(
+        new.get('decisions', []), after_refs[len(new_revisions):])}
+    changes = []
+    for key in sorted(old_decisions.keys() | new_decisions.keys()):
+        old_row, old_ref = old_decisions.get(key, (None, None))
+        new_row, new_ref = new_decisions.get(key, (None, None))
+        if old_row != new_row:
+            changes.append({'id': key, 'before': old_ref, 'after': new_ref})
+    return {'before': before, 'after': after, 'source_facts_changed': source_changed,
+            'history_continues': history_continues, 'decisions': changes}
+
+
+def _reviewed_cashflow_change(old_portfolio: dict, new_portfolio: dict, reviewed: dict,
+                             result: dict, deltas: dict) -> dict | None:
+    """Bind one new overlay to an otherwise unchanged native cash-flow record."""
+    from .activities import correction, effective_activities
+    from .performance import _EXTERNAL_FLOW_SIGNS, _finite_number, _is_posted, _parse_iso
+    from .reviewed_imports import _overlay, _snapshot, _stable
+
+    if (reviewed['source_facts_changed'] is not False or reviewed['history_continues'] is not True
+            or len(reviewed['decisions']) != 1 or reviewed['decisions'][0]['before'] is not None):
+        return None
+    old_state, new_state = [portfolio['extensions'][_REVIEWED_IMPORTS]
+                            for portfolio in (old_portfolio, new_portfolio)]
+    old_decisions, new_decisions = old_state['decisions'], new_state['decisions']
+    old_revision, new_revision = old_state['revisions'][-1], new_state['revisions'][-1]
+    old_effective, new_effective = _snapshot(old_portfolio), _snapshot(new_portfolio)
+    if (new_revision['version'] != old_revision['version'] + 1
+            or old_decisions != new_decisions[:-1]
+            or any(state != revision['reviews'] or effective != revision['effective']
+                   for state, revision, effective in ((old_decisions, old_revision, old_effective),
+                                                      (new_decisions, new_revision, new_effective)))
+            or {k: v for k, v in old_state.items() if k not in ('decisions', 'revisions')} !=
+               {k: v for k, v in new_state.items() if k not in ('decisions', 'revisions')}):
+        return None
+    old_rows = old_effective.pop('activities', [])
+    new_rows = new_effective.pop('activities', [])
+    if old_effective != new_effective or len(old_rows) != len(new_rows):
+        return None
+    changed = [(old, new) for old, new in zip(old_rows, new_rows) if old != new]
+    if len(changed) != 1:
+        return None
+    old, new = changed[0]
+    decision = new_decisions[-1]
+    provider = new_revision['source'].get('provider')
+    if (not isinstance(provider, str) or not provider or decision.get('provider') != provider
+            or type(decision.get('version')) is not int or decision['version'] != 1
+            or decision.get('status') != 'active' or decision.get('collection') != 'activities'
+            or decision.get('entity_id') != old['id'] or old['id'] != new['id']
+            or any(decision.get(key) != new_revision['source_revision']
+                   for key in ('source_revision', 'accepted_source_revision'))):
+        return None
+    source_events = new_revision['source'].get('activities')
+    if not isinstance(source_events, list):
+        return None
+    source_rows = [row for row in source_events if isinstance(row, dict) and row.get('id') == old['id']]
+    evidence = decision.get('evidence')
+    if (len(source_rows) != 1 or not isinstance(evidence, dict)
+            or evidence.get('kind') not in ('source', 'user_declaration')
+            or not isinstance(evidence.get('source_ref'), str) or not evidence['source_ref'].strip()):
+        return None
+    source = _stable(source_rows[0])
+    if any(decision.get(key) != source for key in ('source', 'accepted_source')):
+        return None
+    source.setdefault('status', 'posted')
+    patch = decision.get('changes')
+    money = patch.get('money') if isinstance(patch, dict) else None
+    if (not isinstance(money, dict) or set(patch) != {'money'} or 'amount' not in money
+            or not money.keys() <= {'amount', 'currency'} or source != _stable(old)
+            or _overlay(source, patch) != _stable(new)):
+        return None
+    kind = old.get('event_type')
+    if (kind not in ('contribution', 'withdrawal') or not _is_posted(old) or correction(old)
+            or not any(row['id'] == old['id'] for row in effective_activities(old_rows))):
+        return None
+    old_money, new_money = old.get('money'), new.get('money')
+    if not all(isinstance(value, dict) and value.get('currency') == result['base_currency']
+               for value in (old_money, new_money)):
+        return None
+    before_amount, after_amount = (_finite_number(value.get('amount')) for value in (old_money, new_money))
+    if before_amount is None or after_amount is None or abs(before_amount) == abs(after_amount):
+        return None
+    try:
+        when = _parse_iso(old['effective_at'])
+        start, end = (_parse_iso(result[key]) for key in ('period_start', 'period_end'))
+    except (KeyError, AttributeError, TypeError, ValueError, OverflowError):
+        return None
+    reported = deltas['net_external_cashflow_base']['delta']
+    expected = _EXTERNAL_FLOW_SIGNS[kind] * (abs(after_amount) - abs(before_amount))
+    if (not start <= when <= end or reported in (None, 0)
+            or not math.isclose(reported, expected, rel_tol=0, abs_tol=1e-9)
+            or any(deltas[key]['delta'] != 0 for key in ('start_value_base', 'end_value_base'))):
+        return None
+    return {'decision_id': decision['id'], 'activity_id': old['id'], 'metric': 'net_external_cashflow_base'}
+
 
 def _coverage(result: dict, portfolio: dict) -> dict:
     statements = portfolio.get('extensions', {}).get('rikdom_import_diagnostics', {}).get('statements', {})
@@ -717,6 +865,9 @@ def compare_analysis_runs(before: str | Path, after: str | Path) -> dict[str, An
     environment_changes = [key for key in sorted(a['environment'].keys() | b['environment'].keys())
                            if a['environment'].get(key) != b['environment'].get(key)]
     activities = _activity_changes(old_portfolio, new_portfolio, old_path, new_path, a_bytes, b_bytes)
+    old_state, new_state = [portfolio.get('extensions', {}).get(_REVIEWED_IMPORTS, {})
+                            for portfolio in (old_portfolio, new_portfolio)]
+    reviewed_import = _reviewed_import_changes(old_state, new_state, runs[0]['source_reviews'], runs[1]['source_reviews'])
     sections = [key for key in sorted(old_portfolio.keys() | new_portfolio.keys())
                 if old_portfolio.get(key) != new_portfolio.get(key)]
     coverage = {'before': _coverage(old, old_portfolio), 'after': _coverage(new, new_portfolio)}
@@ -776,6 +927,7 @@ def compare_analysis_runs(before: str | Path, after: str | Path) -> dict[str, An
     held_fixed = {'parameters': not parameter_changes, 'methods': not method_changes and a['methods'] == b['methods'],
                   'environment': not environment_changes, 'other_input_bytes': False}
     classification = 'unresolved'
+    reviewed_cashflow = None
     if not roles and not parameter_changes and not method_changes and not environment_changes and old == new:
         classification = 'unchanged'
     elif comparable and all(held_fixed[key] for key in ('parameters', 'methods', 'environment')):
@@ -791,13 +943,23 @@ def compare_analysis_runs(before: str | Path, after: str | Path) -> dict[str, An
               and _controlled_fx_revision(a, b, a_bytes, b_bytes)):
             classification = 'controlled_fx_revision'
             held_fixed['other_input_bytes'] = True
+        elif (roles == ['portfolio'] and not mapping_changes and sections == ['activities', 'extensions']
+              and reviewed_import is not None and not coverage['changed']
+              and type(old.get('cashflow_count')) is int and type(new.get('cashflow_count')) is int
+              and old['cashflow_count'] == new['cashflow_count'] > 0):
+            reviewed_cashflow = _reviewed_cashflow_change(old_portfolio, new_portfolio, reviewed_import, new, deltas)
+            if reviewed_cashflow is not None:
+                classification = 'controlled_reviewed_cashflow'
+                held_fixed['other_input_bytes'] = True
+                pointer = '/' + reviewed_cashflow['metric']
+                reviewed_cashflow.update(before=_reference('result.json', a_bytes, pointer),
+                                         after=_reference('result.json', b_bytes, pointer))
     return {'format': 'rikdom-analysis-comparison', 'format_version': '1.0',
             'operation': 'performance', 'replayed': False,
             'before': runs[0], 'after': runs[1],
             'changes': {'files': files, 'input_roles': roles, 'input_mapping': mapping_changes, 'portfolio_sections': sections,
                         'activities': activities, 'parameters': parameter_changes,
-                        'source_reviews': (old_portfolio.get('extensions', {}).get('rikdom_reviewed_imports') !=
-                                           new_portfolio.get('extensions', {}).get('rikdom_reviewed_imports')),
+                        'source_reviews': old_state != new_state, 'reviewed_import': reviewed_import,
                         'methods': method_changes, 'environment': environment_changes,
                         'valuations': [item for item in files if any(side and side['role'] in _VALUATION_ROLES
                                                                    for side in (item['before'], item['after']))],
@@ -806,6 +968,7 @@ def compare_analysis_runs(before: str | Path, after: str | Path) -> dict[str, An
             'compatibility': {'comparable': comparable, 'reasons': reasons},
             'coverage': coverage, 'deltas': deltas,
             'explanation': {'classification': classification, 'held_fixed': held_fixed,
+                            'reviewed_cashflow': reviewed_cashflow,
                             'causation': 'not_established_by_recorded_comparison',
                             'meaning': 'Isolation concerns captured inputs only. File differences do not prove why an answer changed. No replay, investment return, or residual decomposition is claimed.'}}
 

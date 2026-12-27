@@ -337,7 +337,7 @@ including incomplete/redacted archives that cannot replay.
 
 | Command | Purpose |
 | --- | --- |
-| `klenodi capture-analysis [performance options] --output <new-run>` | Copy the selected calculation inputs and record the financial result. Required CLI inputs must already exist. |
+| `klenodi capture-analysis [performance options] [--analysis-as-of <timestamp>] --output <new-run>` | Copy the selected calculation inputs and record the financial result. Inputs must already exist. Use the same RFC 3339 timestamp with a timezone to hold legacy FX selection fixed across captures. |
 | `klenodi export-analysis --run <run> --output <zip> [--dry-run]` | Preview or write a version 2 analysis bundle. |
 | `klenodi restore-analysis --bundle <zip> --output <new-run>` | Verify and restore into a new directory. |
 | `klenodi replay-analysis --run <run>` | Verify the recorded environment and inputs, then reproduce the financial JSON offline. |
