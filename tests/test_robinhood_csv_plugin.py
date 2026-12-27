@@ -1,0 +1,156 @@
+from __future__ import annotations
+
+import csv
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from klenodi.plugin_engine.pipeline import run_import_pipeline
+
+_PLUGIN = "robinhood-csv"
+_FIXTURE = Path("plugins") / _PLUGIN / "fixtures" / "activity" / "input.csv"
+
+
+def _parse(path: Path) -> dict:
+    return run_import_pipeline(_PLUGIN, "plugins", str(path))
+
+
+def _write_csv(path: Path, rows: list[list[str]]) -> None:
+    with path.open("w", encoding="utf-8-sig", newline="") as stream:
+        csv.writer(stream).writerows(rows)
+
+
+class RobinhoodCSVPluginTests(unittest.TestCase):
+    def test_preserves_observed_amounts_dates_and_unsupported_events(self) -> None:
+        payload = _parse(_FIXTURE)
+        activities = payload["activities"]
+        buys = [event for event in activities if event["event_type"] == "buy"]
+        self.assertEqual(len(buys), 2)
+        self.assertEqual(len({buy["id"] for buy in buys}), 2)
+        self.assertEqual(buys[0]["quantity"], 1.25)
+        self.assertEqual(buys[0]["money"], {"amount": -38.60, "currency": "USD"})
+        self.assertEqual(buys[0]["effective_at"], "2026-11-20T00:00:00Z")
+        self.assertEqual(buys[0]["metadata"]["reported_settle_date"], "2026-11-23")
+        self.assertNotIn("settled_at", buys[0])
+        sale = next(event for event in activities if event["event_type"] == "sell")
+        self.assertEqual(sale["money"]["amount"], 46.72)
+        self.assertNotIn("fees", sale)
+        dividend = next(
+            event for event in activities if event["event_type"] == "dividend"
+        )
+        self.assertEqual(
+            dividend["metadata"]["rikdom_income"]["amount_basis"], "unknown"
+        )
+        self.assertEqual(dividend["money"]["amount"], 2.57)
+        self.assertNotIn("holdings", payload)
+        diagnostics = payload["metadata"]["rikdom_import_diagnostics"]
+        self.assertEqual(diagnostics["history_coverage"][0]["status"], "partial")
+        self.assertEqual(
+            [event["source_event"] for event in diagnostics["unsupported_events"]],
+            ["ACH"],
+        )
+        self.assertNotIn("Synthetic class-A shares", json.dumps(payload))
+
+    def test_accounts_and_suppressed_rows_in_extended_layout(self) -> None:
+        with _FIXTURE.open(encoding="utf-8", newline="") as stream:
+            columns, sale, interest, *_ = list(csv.reader(stream))
+        columns.extend(["Account Type", "Suppressed"])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "extended.csv"
+            _write_csv(
+                path,
+                [
+                    columns,
+                    sale + ["Individual", "true"],
+                    interest + ["Individual", "false"],
+                ],
+            )
+            payload = _parse(path)
+            self.assertEqual(
+                [event["event_type"] for event in payload["activities"]], ["interest"]
+            )
+            diagnostics = payload["metadata"]["rikdom_import_diagnostics"]
+            self.assertEqual(
+                diagnostics["unsupported_events"][0]["source_event"], "SELL"
+            )
+
+            _write_csv(
+                path,
+                [
+                    columns,
+                    sale + ["Individual", "false"],
+                    interest + ["Roth IRA", "false"],
+                ],
+            )
+            with self.assertRaisesRegex(ValueError, "one account type"):
+                _parse(path)
+
+    def test_cli_preview_reimports_and_blocks_overlap(self) -> None:
+        with _FIXTURE.open(encoding="utf-8", newline="") as stream:
+            columns, *rows, footer = list(csv.reader(stream))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            portfolio = root / "portfolio.json"
+            portfolio.write_bytes(Path("tests/fixtures/portfolio.json").read_bytes())
+            original = portfolio.read_bytes()
+
+            def run(path: Path, mode: str) -> tuple[int, dict]:
+                result = subprocess.run(
+                    [
+                        sys.executable,
+                        "-m",
+                        "klenodi",
+                        "import-statement",
+                        "--portfolio",
+                        str(portfolio),
+                        "--plugin",
+                        _PLUGIN,
+                        "--input",
+                        str(path),
+                        "--plugins-dir",
+                        "plugins",
+                        mode,
+                    ],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertTrue(result.stdout, result.stderr)
+                return result.returncode, json.loads(result.stdout)
+
+            code, preview = run(_FIXTURE, "--dry-run")
+            self.assertEqual(code, 0)
+            self.assertEqual(preview["activities"]["inserted"], 5)
+            self.assertEqual(portfolio.read_bytes(), original)
+
+            code, first = run(_FIXTURE, "--write")
+            self.assertEqual(code, 0)
+            self.assertEqual(first["activities"]["inserted"], 5)
+            written = portfolio.read_bytes()
+
+            reordered = root / "reordered.csv"
+            _write_csv(reordered, [columns, *reversed(rows), footer])
+            self.assertEqual(_parse(reordered), _parse(_FIXTURE))
+            code, repeated = run(reordered, "--write")
+            self.assertEqual(code, 0)
+            self.assertEqual(
+                repeated["activities"], {"inserted": 0, "updated": 0, "skipped": 5}
+            )
+            self.assertEqual(portfolio.read_bytes(), written)
+
+            overlap = root / "overlap.csv"
+            _write_csv(overlap, [columns, *rows[:2], footer])
+            code, blocked = run(overlap, "--write")
+            self.assertEqual(code, 1)
+            self.assertIn(
+                "AMBIGUOUS_IMPORT_IDENTITY",
+                {issue["code"] for issue in blocked["preflight"]["issues"]},
+            )
+            self.assertEqual(portfolio.read_bytes(), written)
+
+
+if __name__ == "__main__":
+    unittest.main()

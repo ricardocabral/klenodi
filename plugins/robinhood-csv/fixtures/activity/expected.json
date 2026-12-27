@@ -1,0 +1,201 @@
+{
+  "provider": "robinhood-csv",
+  "generated_at": "2026-11-25T00:00:00Z",
+  "base_currency": "USD",
+  "activities": [
+    {
+      "event_type": "buy",
+      "status": "posted",
+      "effective_at": "2026-11-20T00:00:00Z",
+      "money": {
+        "amount": -38.6,
+        "currency": "USD"
+      },
+      "metadata": {
+        "source_code": "BUY",
+        "date_precision": "day",
+        "date_basis": "source_activity_date",
+        "reported_process_date": "2026-11-20",
+        "reported_settle_date": "2026-11-23",
+        "reported_unit_price": 30.88,
+        "rikdom_source_identity": {
+          "version": 1,
+          "scope": "robinhood-csv:unverified-account",
+          "document_fingerprint": "9f2eef2e7b4dcc0fba9aaf4724c22a7f1cdba202f04abc7f11aba14d30f96dc4",
+          "signature": "84b2fa47208122288d646a14a4265569599afa68bfc6cbb37730d0bf0e5a4bcc",
+          "occurrence": 0,
+          "kind": "anonymous"
+        }
+      },
+      "instrument": {
+        "ticker": "ZZXT"
+      },
+      "quantity": 1.25,
+      "source_ref": "robinhood-csv:84b2fa47208122288d646a14:0",
+      "id": "robinhood-csv:84b2fa47208122288d646a14:0",
+      "idempotency_key": "robinhood-csv:84b2fa47208122288d646a14:0"
+    },
+    {
+      "event_type": "buy",
+      "status": "posted",
+      "effective_at": "2026-11-20T00:00:00Z",
+      "money": {
+        "amount": -38.6,
+        "currency": "USD"
+      },
+      "metadata": {
+        "source_code": "BUY",
+        "date_precision": "day",
+        "date_basis": "source_activity_date",
+        "reported_process_date": "2026-11-20",
+        "reported_settle_date": "2026-11-23",
+        "reported_unit_price": 30.88,
+        "rikdom_source_identity": {
+          "version": 1,
+          "scope": "robinhood-csv:unverified-account",
+          "document_fingerprint": "9f2eef2e7b4dcc0fba9aaf4724c22a7f1cdba202f04abc7f11aba14d30f96dc4",
+          "signature": "84b2fa47208122288d646a14a4265569599afa68bfc6cbb37730d0bf0e5a4bcc",
+          "occurrence": 1,
+          "kind": "anonymous"
+        }
+      },
+      "instrument": {
+        "ticker": "ZZXT"
+      },
+      "quantity": 1.25,
+      "source_ref": "robinhood-csv:84b2fa47208122288d646a14:1",
+      "id": "robinhood-csv:84b2fa47208122288d646a14:1",
+      "idempotency_key": "robinhood-csv:84b2fa47208122288d646a14:1"
+    },
+    {
+      "event_type": "dividend",
+      "status": "posted",
+      "effective_at": "2026-11-23T00:00:00Z",
+      "money": {
+        "amount": 2.57,
+        "currency": "USD"
+      },
+      "metadata": {
+        "source_code": "CDIV",
+        "date_precision": "day",
+        "date_basis": "source_activity_date",
+        "reported_process_date": "2026-11-23",
+        "reported_settle_date": "2026-11-23",
+        "rikdom_income": {
+          "version": 1,
+          "amount_basis": "unknown"
+        },
+        "rikdom_source_identity": {
+          "version": 1,
+          "scope": "robinhood-csv:unverified-account",
+          "document_fingerprint": "9f2eef2e7b4dcc0fba9aaf4724c22a7f1cdba202f04abc7f11aba14d30f96dc4",
+          "signature": "cd4ee9080c1ca1b071b16df69b1a2d1d36ccf429a3b9cd633f45d076b54b530a",
+          "occurrence": 0,
+          "kind": "anonymous"
+        }
+      },
+      "instrument": {
+        "ticker": "ZZXT"
+      },
+      "source_ref": "robinhood-csv:cd4ee9080c1ca1b071b16df6:0",
+      "id": "robinhood-csv:cd4ee9080c1ca1b071b16df6:0",
+      "idempotency_key": "robinhood-csv:cd4ee9080c1ca1b071b16df6:0"
+    },
+    {
+      "event_type": "interest",
+      "status": "posted",
+      "effective_at": "2026-11-24T00:00:00Z",
+      "money": {
+        "amount": 3.43,
+        "currency": "USD"
+      },
+      "metadata": {
+        "source_code": "INT",
+        "date_precision": "day",
+        "date_basis": "source_activity_date",
+        "reported_process_date": "2026-11-24",
+        "reported_settle_date": "2026-11-24",
+        "rikdom_income": {
+          "version": 1,
+          "amount_basis": "unknown"
+        },
+        "rikdom_source_identity": {
+          "version": 1,
+          "scope": "robinhood-csv:unverified-account",
+          "document_fingerprint": "9f2eef2e7b4dcc0fba9aaf4724c22a7f1cdba202f04abc7f11aba14d30f96dc4",
+          "signature": "485dbac141324c0fe1ed9bbba056ac4718321d7d90b9450558e11eefac4170cc",
+          "occurrence": 0,
+          "kind": "anonymous"
+        }
+      },
+      "source_ref": "robinhood-csv:485dbac141324c0fe1ed9bbb:0",
+      "id": "robinhood-csv:485dbac141324c0fe1ed9bbb:0",
+      "idempotency_key": "robinhood-csv:485dbac141324c0fe1ed9bbb:0"
+    },
+    {
+      "event_type": "sell",
+      "status": "posted",
+      "effective_at": "2026-11-25T00:00:00Z",
+      "money": {
+        "amount": 46.72,
+        "currency": "USD"
+      },
+      "metadata": {
+        "source_code": "SELL",
+        "date_precision": "day",
+        "date_basis": "source_activity_date",
+        "reported_process_date": "2026-11-25",
+        "reported_settle_date": "2026-11-27",
+        "reported_unit_price": 37.4,
+        "rikdom_source_identity": {
+          "version": 1,
+          "scope": "robinhood-csv:unverified-account",
+          "document_fingerprint": "9f2eef2e7b4dcc0fba9aaf4724c22a7f1cdba202f04abc7f11aba14d30f96dc4",
+          "signature": "19152f5bfdad76b795b3361bbb403dace03c538117cfa506ceae0555242aa818",
+          "occurrence": 0,
+          "kind": "anonymous"
+        }
+      },
+      "instrument": {
+        "ticker": "ZZXT"
+      },
+      "quantity": 1.25,
+      "source_ref": "robinhood-csv:19152f5bfdad76b795b3361b:0",
+      "id": "robinhood-csv:19152f5bfdad76b795b3361b:0",
+      "idempotency_key": "robinhood-csv:19152f5bfdad76b795b3361b:0"
+    }
+  ],
+  "metadata": {
+    "rikdom_import_diagnostics": {
+      "version": 1,
+      "history_coverage": [
+        {
+          "scope": "robinhood-csv:unverified-account",
+          "status": "partial",
+          "event_types": [
+            "buy",
+            "dividend",
+            "interest",
+            "sell"
+          ],
+          "reasons": [
+            "account_id_not_reported",
+            "statement_period_not_reported",
+            "unsupported_source_events"
+          ]
+        }
+      ],
+      "unsupported_events": [
+        {
+          "source_event": "ACH",
+          "reason": "No supported mapping for this source transaction code",
+          "scope": "robinhood-csv:unverified-account",
+          "affects_quantity": false,
+          "affects_cash": true,
+          "source_ref": "robinhood-csv:224e8da319554a3de60e3393:0"
+        }
+      ],
+      "document_fingerprint": "9f2eef2e7b4dcc0fba9aaf4724c22a7f1cdba202f04abc7f11aba14d30f96dc4"
+    }
+  }
+}
