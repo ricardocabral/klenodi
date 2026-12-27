@@ -1,27 +1,26 @@
 # Performance Methodology
 
-This page explains *why* the performance module reports linked TWR when explicit evidence is available,
-a disclosed Modified Dietz approximation otherwise, and XIRR MWR, and the math behind each. For the recipe, see
-[compute portfolio TWR / MWR](../how-to/compute-performance.md). For the
-output shape, see [performance output reference](../reference/performance-output.md).
+Klenodi reports linked TWR when it has valuations around each external cashflow
+and estimates TWR with Modified Dietz when those boundaries are unavailable.
+It calculates MWR with XIRR. See [compute portfolio returns](../how-to/compute-performance.md)
+for commands.
 
 ## Why two return measures
 
-- **Time-weighted return (TWR)** strips out the impact of contribution
-  timing, isolating "how did the portfolio's investments perform?". It is
-  the right number for comparing portfolios or evaluating a strategy.
-- **Money-weighted return (MWR)** *includes* contribution timing, answering
-  "what return did the investor's money earn?". It is the right number for
-  comparing your outcome to a personal hurdle rate.
+- **Time-weighted return (TWR)** isolates investment performance for comparing
+  portfolios or strategies.
+- **Money-weighted return (MWR)** accounts for how much money you invested and
+  when, so you can compare your outcome with a personal target.
 
-Both reflect the same activity ledger and snapshot history; reporting both
-lets the same data answer both questions without the user having to
-reconstruct cashflows.
+Both use the same activity ledger and snapshot history. See a
+[worked comparison](../how-to/compare-twr-and-mwr.md).
 
 ## Linked subperiod TWR
 
-Explicit portfolio valuations immediately before and after each aggregate
-external cashflow isolate investment growth from money crossing the boundary:
+Multiply the growth factors between external cashflows. The before and after
+valuations define where each subperiod ends and the next begins.
+
+![The portfolio grows from 100 to 110, receives a contribution of 50, and grows from 160 to 176. Linked TWR multiplies the two growth factors, 110 divided by 100 and 176 divided by 160, for a period return of 21 percent.](../assets/linked-twr-example.png)
 
 ```
 1 + TWR = (first_pre_flow / opening_value)
@@ -29,20 +28,16 @@ external cashflow isolate investment growth from money crossing the boundary:
           × (terminal_value / last_post_flow)
 ```
 
-For example, `100 → 110`, contribution `+50 → 160`, then `160 → 176`
-gives `(110 / 100) × (176 / 160) - 1 = 21%`. A withdrawal of 50 instead
-leaves 60; growth to 66 gives the same 21%. Same-instant flows are aggregated
-before reconciling the pre/post difference. This is a period return, not an
-annualized return. With no flows, the bookend ratio suffices.
+A withdrawal of 50 leaves 60 after the flow. Growth to 66 gives the same 21%
+period return. Klenodi combines same-instant flows before checking the valuation
+difference. With zero external flows, the bookend ratio suffices.
 
-The optional versioned sidecar declares the currency, source and rounding
-tolerance. It is independent of ordinary daily snapshots: a timestamp alone
-cannot establish which side of a flow a valuation represents. See the exact
-[sidecar and boundary contract](../reference/performance-output.md#explicit-cashflow-valuation-evidence).
-Missing or inconsistent evidence produces a labeled Dietz fallback, while
-invalid financial capital can make the return unavailable. No claim of exact
-linked history is made for skipped/malformed flows, undated foreign FX or
-unresolved transfer identities.
+The [flow valuation sidecar](../reference/performance-output.md#explicit-cashflow-valuation-evidence)
+declares currency, source, and rounding tolerance. Ordinary snapshots lack the
+explicit flow boundaries. Missing or inconsistent boundaries trigger a labeled
+Dietz estimate when the inputs support one. Invalid capital can leave TWR
+unavailable. Exact linked TWR requires usable flows, dated foreign FX, and
+resolved transfer identities.
 
 ## Modified Dietz approximation
 
@@ -52,13 +47,10 @@ TWR   = (end_value − start_value − Σ CF_i) / denom
 where w_i = (period_end − cf_time) / (period_end − period_start)
 ```
 
-Modified Dietz is a closed-form approximation of TWR that needs only
-period-end values and externally-dated cashflows — exactly what klenodi
-already records. The approximation degrades when there are very large
-cashflows close to a period boundary. Linked TWR is available only when explicit
-before/after flow evidence establishes the required boundaries. The legacy
-`twr_pct` continues to hold Dietz; use `twr_return_pct` and `twr_method` to select
-and identify the supported result.
+Modified Dietz needs opening and closing values and dated external cashflows.
+Large cashflows near a period boundary can reduce accuracy. The legacy
+`twr_pct` contains Dietz. Read the selected estimate or linked return in
+`twr_return_pct` and its method in `twr_method`.
 
 ## XIRR (MWR)
 
@@ -100,28 +92,22 @@ portfolio results.
 
 ## Contributions versus residual investment growth
 
-The portfolio growth bridge answers how much of the change in supplied values
-remains after recorded net contributions:
+The growth bridge shows the change in supplied values after net contributions.
 
 ```text
 investment result = closing value - opening value - net external cashflow
 ```
 
-For opening 100, contributions 30, withdrawals 10 and closing 150, this residual
-is 30. Income already reflected in closing value is part of that 30; adding a
-separate dividend total would count it twice. Fees and taxes affect the residual
-only as embedded in supplied valuations and cashflows. No separate net-of-fee,
-net-of-tax or gross return is inferred.
+With opening 100, contributions 30, withdrawals 10, and closing 150, the
+residual is 30. It already includes any income, fees, and taxes reflected in
+the supplied values and cashflows.
 
-A residual needs no subperiod valuation boundaries. It does need usable bookends
-and complete, unapproximated recorded external cashflow conversion. It therefore
-can be available alongside a disclosed Dietz approximation, while skipped flows,
-undated FX and unresolved transfers make the bridge unavailable. The bridge's
-`complete` status describes supplied-input arithmetic, not independently verified
-ledger coverage, snapshot FX, valuations, realized gains or tax-lot history.
-It is an aggregate growth reconciliation, not full profit attribution.
-See the [bridge contract](../reference/performance-output.md#residual-growth-bridge)
-for eligibility, explicit limitations and rounding adjustments.
+The bridge can accompany a Dietz estimate because it needs only usable
+bookends and complete, unapproximated external cashflow conversion. Skipped
+flows, undated FX, and unresolved transfers make the bridge unavailable.
+`complete` applies to arithmetic over the supplied inputs. See the
+[bridge contract](../reference/performance-output.md#residual-growth-bridge)
+for eligibility, limitations, and rounding.
 
 ## Why legacy FX gaps warn instead of fail
 

@@ -1,54 +1,29 @@
 # Storage Durability
 
-Klenodi keeps every piece of user state in plain-text, line-oriented files on
-the local disk. That portability is only useful if those files survive a
-crash, a full disk, or `Ctrl+C` at a bad moment. This document explains the
-rules Klenodi follows and the reasoning behind them. For the recipe to
-recover from a torn write, see
-[recover from a crash](../how-to/recover-from-crash.md). For the file
-inventory, see [storage layout](../reference/storage-layout.md).
+Klenodi writes local JSON documents as complete replacements and appends
+newline-terminated records to JSONL journals. After an interruption, the
+document is still readable and the journal reader can skip a torn last row.
 
 ## Write rules
 
+![For JSON, write and sync a sibling temporary file, atomically replace the target, then sync the directory. For JSONL, append one object and a newline with O_APPEND, sync the file, then sync the directory.](../assets/durable-write-paths.png)
+
 ### Canonical JSON (`save_json`)
 
-Used for `data/portfolio.json` and any other "whole document" state.
-
-1. Write the full JSON to a sibling temp file in the same directory.
-2. `flush()` + `os.fsync(fd)` to push bytes past the OS cache.
-3. `os.replace(tmp, target)` — atomic on POSIX and Windows.
-4. `fsync` the containing directory so the rename itself is durable
-   (best-effort; no-op on platforms that don't support it).
-
-If any step fails, the temp file is removed and the original file is left
-untouched. There is no window in which a reader can observe a half-written
-portfolio.
+If writing fails before `os.replace`, the previous document stays in place.
+Readers see a complete old or new document.
 
 ### Append-only journals (`append_jsonl`)
 
-Used for `data/snapshots.jsonl` and `data/import_log.jsonl`.
-
-1. Open the file in append mode with `O_APPEND` (atomic append on POSIX).
-2. Write exactly one UTF-8 JSON object followed by `\n`.
-3. `fsync(fd)` before returning so the row is on disk.
-4. `fsync` the parent directory.
-
-The trailing newline is the **commit marker**. A row without a newline is
-treated as torn and is skipped by readers.
-
-`append_jsonl(..., durable=False)` skips the fsyncs for high-frequency
-callers that accept a shorter durability window (none in core today).
+Each call writes one UTF-8 object. In journals such as `snapshots.jsonl` and
+`import_log.jsonl`, a final newline marks a complete row and readers skip an
+unfinished tail. Passing `durable=False` skips both syncs.
 
 ## Why these rules
 
-- **Atomic rename for whole documents** keeps `portfolio.json` valid at all
-  times. A crash mid-write leaves the previous version untouched; readers
-  never see a half-written file.
-- **`O_APPEND` + newline-as-commit** for journals keeps appends safe under
-  concurrent writers and makes torn rows trivially detectable.
-- **`fsync` of the parent directory** is what makes the rename or append
-  itself crash-safe; the bytes-on-platter rule only covers the file's
-  contents otherwise.
+Syncing a file persists the bytes. Syncing the parent directory also persists
+changes to its entries, such as a rename or newly created journal. Directory
+sync is best-effort where supported.
 
 ## Compaction policy
 
