@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 
 <title>Robinhood U.S. Activity CSV plugin · Klenodi</title>
-<meta name="description" content="Import trades, cash dividends and cash interest from a U.S. Robinhood Account activity report. The plugin reads the downloaded file locally and creates activity records. It…">
+<meta name="description" content="Import trades, cash dividends and cash interest from a U.S. Robinhood Account activity report for an individual brokerage account. The plugin reads the downloaded file locally and…">
 <link rel="canonical" href="https://klenodi.com/plugins/robinhood-csv/">
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
 <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="/favicon.ico">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://klenodi.com/plugins/robinhood-csv/">
 <meta property="og:title" content="Robinhood U.S. Activity CSV plugin · Klenodi">
-<meta property="og:description" content="Import trades, cash dividends and cash interest from a U.S. Robinhood Account activity report. The plugin reads the downloaded file locally and creates activity records. It…">
+<meta property="og:description" content="Import trades, cash dividends and cash interest from a U.S. Robinhood Account activity report for an individual brokerage account. The plugin reads the downloaded file locally and…">
 <meta property="og:image" content="https://klenodi.com/assets/social.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
@@ -25,7 +25,7 @@
 <meta property="og:image:alt" content="Klenodi's faceted K logo">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Robinhood U.S. Activity CSV plugin · Klenodi">
-<meta name="twitter:description" content="Import trades, cash dividends and cash interest from a U.S. Robinhood Account activity report. The plugin reads the downloaded file locally and creates activity records. It…">
+<meta name="twitter:description" content="Import trades, cash dividends and cash interest from a U.S. Robinhood Account activity report for an individual brokerage account. The plugin reads the downloaded file locally and…">
 <meta name="twitter:image" content="https://klenodi.com/assets/social.png">
 <meta name="twitter:image:alt" content="Klenodi — Your portfolio in plain files. A sailboat crosses a fjord at sunset.">
 
@@ -53,15 +53,15 @@
   </nav>
 </div>
 <article class="prose"><h1 id="robinhood-us-activity-csv">Robinhood U.S. activity CSV</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#download-the-report">Download the report</a></li><li><a href="#preview-an-import">Preview an import</a></li><li><a href="#coverage-and-evidence">Coverage and evidence</a></li></ol></details>
-<p>Import trades, cash dividends and cash interest from a U.S. Robinhood <strong>Account activity report</strong>. The plugin reads the downloaded file locally and creates activity records. It requires no Robinhood credentials or network access.</p>
+<p>Import trades, cash dividends and cash interest from a U.S. Robinhood <strong>Account activity report</strong> for an individual brokerage account. The plugin reads the downloaded file locally and creates activity records. It requires no Robinhood credentials or network access.</p>
 <h2 id="download-the-report">Download the report</h2>
 <ol type="1">
 <li>In Robinhood, open <strong>Account → Reports and statements → Reports</strong>.</li>
-<li>Choose <strong>Generate new report</strong>. Select the brokerage account and date range.</li>
+<li>Choose <strong>Generate new report</strong>. Select your individual brokerage account and date range.</li>
 <li>When the report is ready, download the original CSV.</li>
 </ol>
-<p>The plugin expects the activity, process and settlement date columns, instrument, description, transaction code, quantity, price and amount, with U.S. dates (<code>M/D/YYYY</code>) and USD amounts. It also accepts saved exports with the optional <code>Account Type</code> and <code>Suppressed</code> columns.</p>
-<p><a href="https://robinhood.com/us/en/support/articles/finding-your-reports-and-statements/">Robinhood instructions</a> · <a href="https://github.com/GrantBirki/ghostfolio/blob/main/docs/imports/robinhood.md">Public nine-column layout example</a> · <a href="https://trademetria.com/integrations/robinhood">Public layout with optional columns</a></p>
+<p>The plugin expects the activity, process and settlement date columns, instrument, description, transaction code, quantity, price and amount, with U.S. dates (<code>M/D/YYYY</code>) and USD amounts. It also accepts saved exports with the optional <code>Account Type</code> and <code>Suppressed</code> columns. A declared account type must be <code>Individual</code>. If the column is absent or empty, confirm that you selected the individual brokerage account when exporting. Retirement accounts, including IRAs, are outside the supported scope.</p>
+<p><a href="https://robinhood.com/us/en/support/articles/finding-your-reports-and-statements/">Robinhood instructions</a> · <a href="https://github.com/GrantBirki/ghostfolio/blob/main/docs/imports/robinhood.md">Public nine-column layout example</a> · <a href="https://trademetria.com/integrations/robinhood">Public layout with optional columns</a> · <a href="https://github.com/thejustinwalsh/yacht-club/blob/f5e3da0acef6521ed4f6c845616f22c5dc25d93f/packages/domain/test/robinhood-activity.test.ts#L12-L32">Public extended-layout example</a></p>
 <h2 id="preview-an-import">Preview an import</h2>
 <p>From the Klenodi checkout, preview the tracked synthetic report.</p>
 <pre class="sh"><code>uv run klenodi import-statement \
