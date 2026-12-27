@@ -150,7 +150,7 @@ def _unsupported_reason(row: dict[str, str]) -> str | None:
     market, code = row["market"].upper(), row["code"].upper()
     if market == "FX":
         return "Sharesight currency-account rows need both FX legs"
-    if row.get("comments", "").casefold() == "stock activity":
+    if "stock activity" in row.get("comments", "").casefold():
         return "The reported stock activity needs grant or award evidence"
     if (
         not _MARKET_OR_CODE.fullmatch(market)
@@ -187,9 +187,11 @@ def _trade(
         "effective_at": f"{day}T00:00:00Z",
         "quantity": float(abs(units)),
         "money": {"amount": principal, "currency": currency},
-        "instrument": {"ticker": row["code"].upper()},
-        "metadata": {
+        "instrument": {
+            "reported_ticker": row["code"].upper(),
             "sharesight_market": row["market"].upper(),
+        },
+        "metadata": {
             "date_precision": "day",
             "date_basis": "source_trade_date",
             "reported_unit_price": float(price),
@@ -218,7 +220,7 @@ class Plugin:
     def source_input(self, ctx, input_path):
         rows, market_currency_fees = _table(Path(input_path))
         records: list[tuple[str, str, dict[str, Any]]] = []
-        unsupported_records: list[tuple[str, dict[str, Any]]] = []
+        unsupported_records: list[tuple[str, str, dict[str, Any]]] = []
         days = []
         for line, row in rows:
             day = _day(row["date"], line)
@@ -227,9 +229,15 @@ class Plugin:
             if reason is not None:
                 source_event = row["side"]
                 evidence = _serialize([row[key] for key in sorted(_REQUIRED)])
+                identifiers = (row[field].upper() for field in ("market", "code"))
+                market, code = (
+                    value if _MARKET_OR_CODE.fullmatch(value) else "unknown"
+                    for value in identifiers
+                )
                 unsupported_records.append(
                     (
                         evidence,
+                        f"{day}:{market}:{code}",
                         {
                             "source_event": (
                                 source_event
@@ -254,7 +262,7 @@ class Plugin:
                 {
                     "trades": sorted(evidence for _, evidence, _ in records),
                     "unsupported": sorted(
-                        evidence for evidence, _ in unsupported_records
+                        evidence for evidence, _, _ in unsupported_records
                     ),
                 }
             )
@@ -280,14 +288,14 @@ class Plugin:
             activities.append(activity)
 
         unsupported_events = []
-        for evidence, event in sorted(
+        for evidence, locator, event in sorted(
             unsupported_records, key=lambda record: record[0]
         ):
             signature = _digest(evidence)
             occurrence = occurrences[signature]
             occurrences[signature] += 1
             event["source_ref"] = (
-                f"{_PROVIDER}:unsupported:{signature[:24]}:{occurrence}"
+                f"{_PROVIDER}:unsupported:{locator}:{signature[:24]}:{occurrence}"
             )
             unsupported_events.append(event)
 

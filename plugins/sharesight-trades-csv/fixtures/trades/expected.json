@@ -12,17 +12,17 @@
         "currency": "USD"
       },
       "instrument": {
-        "ticker": "QZZZ"
+        "reported_ticker": "QZZZ",
+        "sharesight_market": "NASDAQ"
       },
       "metadata": {
-        "sharesight_market": "NASDAQ",
         "date_precision": "day",
         "date_basis": "source_trade_date",
         "reported_unit_price": 18.4,
         "rikdom_source_identity": {
           "version": 1,
           "scope": "sharesight-trades-csv:unverified-portfolio",
-          "document_fingerprint": "da2dd7963926d4264aa90eff0d1abae39a9905e06e33224b262440d6f8873ec9",
+          "document_fingerprint": "108e38cc6486a663898df5fb15541f7e1c38440f6845c054489ed4fb78b8b7e9",
           "signature": "662926dc3ecea30200ad02b8bc9dff1b7ff0606874b08492705b76c5d74eff4d",
           "occurrence": 0,
           "kind": "anonymous"
@@ -46,17 +46,17 @@
         "currency": "USD"
       },
       "instrument": {
-        "ticker": "QZZZ"
+        "reported_ticker": "QZZZ",
+        "sharesight_market": "NASDAQ"
       },
       "metadata": {
-        "sharesight_market": "NASDAQ",
         "date_precision": "day",
         "date_basis": "source_trade_date",
         "reported_unit_price": 18.4,
         "rikdom_source_identity": {
           "version": 1,
           "scope": "sharesight-trades-csv:unverified-portfolio",
-          "document_fingerprint": "da2dd7963926d4264aa90eff0d1abae39a9905e06e33224b262440d6f8873ec9",
+          "document_fingerprint": "108e38cc6486a663898df5fb15541f7e1c38440f6845c054489ed4fb78b8b7e9",
           "signature": "662926dc3ecea30200ad02b8bc9dff1b7ff0606874b08492705b76c5d74eff4d",
           "occurrence": 1,
           "kind": "anonymous"
@@ -80,17 +80,17 @@
         "currency": "AUD"
       },
       "instrument": {
-        "ticker": "ZQF"
+        "reported_ticker": "ZQF",
+        "sharesight_market": "ASX"
       },
       "metadata": {
-        "sharesight_market": "ASX",
         "date_precision": "day",
         "date_basis": "source_trade_date",
         "reported_unit_price": 12.75,
         "rikdom_source_identity": {
           "version": 1,
           "scope": "sharesight-trades-csv:unverified-portfolio",
-          "document_fingerprint": "da2dd7963926d4264aa90eff0d1abae39a9905e06e33224b262440d6f8873ec9",
+          "document_fingerprint": "108e38cc6486a663898df5fb15541f7e1c38440f6845c054489ed4fb78b8b7e9",
           "signature": "be83d56962d0b8ffc69c2018c0df417b10bc76962577840b05757e4290664d3a",
           "occurrence": 0,
           "kind": "anonymous"
@@ -114,17 +114,17 @@
         "currency": "USD"
       },
       "instrument": {
-        "ticker": "QZZZ"
+        "reported_ticker": "QZZZ",
+        "sharesight_market": "NASDAQ"
       },
       "metadata": {
-        "sharesight_market": "NASDAQ",
         "date_precision": "day",
         "date_basis": "source_trade_date",
         "reported_unit_price": 24.68,
         "rikdom_source_identity": {
           "version": 1,
           "scope": "sharesight-trades-csv:unverified-portfolio",
-          "document_fingerprint": "da2dd7963926d4264aa90eff0d1abae39a9905e06e33224b262440d6f8873ec9",
+          "document_fingerprint": "108e38cc6486a663898df5fb15541f7e1c38440f6845c054489ed4fb78b8b7e9",
           "signature": "776e11efc48781d4dde3935d425d74d74e2303c90285ca94fe93de0351d0fc10",
           "occurrence": 0,
           "kind": "anonymous"
@@ -163,10 +163,10 @@
           "scope": "sharesight-trades-csv:unverified-portfolio",
           "affects_quantity": true,
           "affects_cash": true,
-          "source_ref": "sharesight-trades-csv:unsupported:62b377f13c17a5ce65ab0e25:0"
+          "source_ref": "sharesight-trades-csv:unsupported:2025-11-20:NASDAQ:QZZZ:62b377f13c17a5ce65ab0e25:0"
         }
       ],
-      "document_fingerprint": "da2dd7963926d4264aa90eff0d1abae39a9905e06e33224b262440d6f8873ec9"
+      "document_fingerprint": "108e38cc6486a663898df5fb15541f7e1c38440f6845c054489ed4fb78b8b7e9"
     }
   }
 }

@@ -18,7 +18,7 @@ document the source used for this workflow.
 
 | Field | Accepted column labels | Interpretation |
 | --- | --- | --- |
-| Instrument | `Market` or `Market Code`, `Code` | The reported ticker and Sharesight market code are kept. No holding, account or ISIN match is inferred. |
+| Instrument | `Market` or `Market Code`, `Code` | `instrument.reported_ticker` and `instrument.sharesight_market` preserve the reported instrument. Instrument-level performance requires a reviewed holding link. |
 | Trade | `Type`, `Date`, `Quantity` or `Qty` | Buys have a positive quantity and sells a negative source quantity. The ledger stores the positive size and type. The source date is recorded with day precision. |
 | Consideration | `Price *` or `Price`, `Currency` or `Instrument Currency` | Absolute quantity multiplied by the positive unit price in the explicitly reported instrument currency, before brokerage. |
 | Brokerage | `Brokerage *` or `Brokerage`, optional `Brokerage Currency` | A reported amount, including an explicit zero, is a separate fee. An empty amount stays absent. If the report has no fee-currency column, the legacy footer must explicitly declare market currency to import a reported fee. |
@@ -30,6 +30,10 @@ partial history coverage and flags unsupported types, FX account rows, and
 identified option or stock activity rows for review. It leaves holdings and tax
 lots unpopulated. Use only exports from one Sharesight portfolio per destination.
 The report does not establish a source portfolio ID or transaction IDs.
+Keep the `Comments` column. The importer uses the `Stock Activity` marker to
+identify stock grants for review, so grants with omitted markers need manual
+review. Unsupported event references include the date and available market and
+ticker to help locate them in the CSV.
 
 Dates in the fixture are synthetic ISO dates. The report layout and the
 market-currency footnote reflect the linked public sample. The documented

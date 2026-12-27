@@ -8,6 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from klenodi.instrument_performance import compute_instrument_performance
 from klenodi.plugin_engine.pipeline import run_import_pipeline
 
 _PLUGIN = "sharesight-trades-csv"
@@ -55,7 +56,10 @@ class SharesightTradesCSVTests(unittest.TestCase):
         self.assertEqual(sale["quantity"], 1.5)
         self.assertEqual(sale["money"], {"amount": 37.02, "currency": "USD"})
         self.assertEqual(sale["fees"], {"amount": 0.75, "currency": "USD"})
-        self.assertEqual(sale["metadata"]["sharesight_market"], "NASDAQ")
+        self.assertEqual(
+            sale["instrument"],
+            {"reported_ticker": "QZZZ", "sharesight_market": "NASDAQ"},
+        )
         self.assertEqual(sale["effective_at"], "2025-11-18T00:00:00Z")
         diagnostics = payload["metadata"]["rikdom_import_diagnostics"]
         self.assertEqual(diagnostics["history_coverage"][0]["status"], "partial")
@@ -91,6 +95,59 @@ class SharesightTradesCSVTests(unittest.TestCase):
                 ValueError, "explicit three-letter Sharesight brokerage currency"
             ):
                 _parse(file)
+
+    def test_reported_ticker_does_not_link_an_unverified_holding(self) -> None:
+        portfolio = json.loads(Path("data-sample/portfolio.json").read_text())
+        portfolio["holdings"] = [
+            {
+                **portfolio["holdings"][0],
+                "id": "other-venue",
+                "identifiers": {"ticker": "QZZZ", "exchange": "NYSE"},
+                "quantity": 3,
+                "market_value": {"amount": 100, "currency": "USD"},
+                "as_of": "2026-01-01T00:00:00Z",
+                "extensions": {
+                    "rikdom_instrument_history": {
+                        "status": "complete",
+                        "from": "2025-01-01",
+                        "through": "2026-01-01",
+                    }
+                },
+            }
+        ]
+        portfolio["activities"] = _parse(_FIXTURE)["activities"]
+        result = compute_instrument_performance(portfolio, "other-venue")
+        self.assertEqual(result["observed_buy_outflows"], 0)
+        self.assertEqual(result["observed_sell_inflows"], 0)
+        self.assertIsNone(result["xirr_pct"])
+
+    def test_stock_activity_marker_inside_comment_requires_review(self) -> None:
+        with _FIXTURE.open(newline="", encoding="utf-8") as stream:
+            rows = list(csv.reader(stream))
+        rows[3][-1] = "RSU vest - Stock Activity"
+        second_split = rows[-3].copy()
+        second_split[1] = "RZZZ"
+        second_split[4] = "2025-11-21"
+        rows.insert(-2, second_split)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "grant.csv"
+            with path.open("w", encoding="utf-8", newline="") as stream:
+                csv.writer(stream).writerows(rows)
+            payload = _parse(path)
+        self.assertEqual(len(payload["activities"]), 3)
+        unsupported = payload["metadata"]["rikdom_import_diagnostics"][
+            "unsupported_events"
+        ]
+        grant = next(row for row in unsupported if row["source_event"] == "Buy")
+        self.assertEqual(
+            grant["reason"], "The reported stock activity needs grant or award evidence"
+        )
+        split_refs = [
+            row["source_ref"] for row in unsupported if row["source_event"] == "Split"
+        ]
+        self.assertEqual(len(split_refs), 2)
+        self.assertTrue(any("2025-11-20:NASDAQ:QZZZ" in ref for ref in split_refs))
+        self.assertTrue(any("2025-11-21:NASDAQ:RZZZ" in ref for ref in split_refs))
 
     def test_end_to_end_reordered_replay_and_different_same_day_file(self) -> None:
         with _FIXTURE.open(newline="", encoding="utf-8") as stream:

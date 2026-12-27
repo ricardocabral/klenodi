@@ -15,7 +15,7 @@ the source supplies. The import runs offline after you have exported the file.
 4. Open a copy in a local spreadsheet editor. Format the **Date** column as
    `YYYY-MM-DD`, then save the report worksheet as a comma-delimited UTF-8 CSV
    with decimal points. Check that the dates in the saved CSV are unambiguous
-   and that the original column labels and footer are present.
+   and that the original column labels, comments, and footer are present.
 
 Sharesight's report includes trade quantities, prices, brokerage charges,
 exchange rates and a converted value. Klenodi uses quantity and unit price to
@@ -49,8 +49,11 @@ separate. The preview proposes no current holdings.
 
 Replace the sample portfolio and input paths with your local paths. Compare the
 proposed activity count with supported rows in the source, then compare the
-dates, market codes, quantities, consideration and fees. Review any flagged
-rows and save with `--write` only after the preview matches your evidence.
+dates, market codes, quantities, consideration and fees. Use the date, reported
+market and ticker in diagnostic references to locate flagged rows. Review stock
+grants against the original export, especially when comments are unavailable.
+Save with `--write` only after the preview matches your evidence. A reviewed
+holding link is needed to use these trades for instrument-level performance.
 Keep subsequent exports in non-overlapping date ranges. A repeat of the same
 report rows skips the existing trades. A different export carrying supported trades on
 an already imported date requires identity review. [Reviewed recovery](../reference/import-diagnostics.md#reviewed-recovery)
