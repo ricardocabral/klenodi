@@ -8,7 +8,6 @@ from pathlib import Path
 import re
 from tempfile import NamedTemporaryFile
 
-from klenodi.activities import check_financial_contract
 from klenodi.aggregate import UNCLASSIFIED, aggregate_portfolio
 from klenodi.fx import ensure_snapshot_fx_lock
 from klenodi.performance_report import reject_report_collisions
@@ -180,65 +179,67 @@ def _build_report(portfolio, policy, fx_history):
 
     catalog_classes = {entry.get("id"): entry.get("asset_class") for entry in catalog
                        if isinstance(entry.get("id"), str)}
-    breakdowns = {dimension: defaultdict(float) for dimension in DIMENSIONS}
-    exposure_dimensions = {
-        "region": "by_region", "currency": "by_currency", "duration": "by_duration",
-        "liquidity_tier": "by_liquidity_tier",
-    }
-    evidence, exclusions, fx_locks = {}, {}, {}
+    fx_locks, rates_by_as_of = {}, {}
     history_rows = load_jsonl(fx_history) if dated else []
-    total = 0.0
-    if len(date_groups) != 1:
-        check_financial_contract(portfolio)
     for day, indices in date_groups.items():
-        group = {**portfolio, "holdings": [holdings[index] for index in indices]}
-        if len(date_groups) > 1:
-            # A subset of holdings cannot be reconciled to the full activity ledger.
-            group["activities"] = []
-        fx_rates = None
-        if day is not None:
-            fx_lock, fx_warnings = ensure_snapshot_fx_lock(
-                group, fx_history_path=fx_history, history_rows=history_rows,
-                snapshot_timestamp=max(dates[index] for index in indices).isoformat(),
-            )
-            fx_locks[day] = fx_lock
-            fx_rates = fx_lock["rates_to_base"]
-            warnings.extend(fx_warnings)
-        aggregate = aggregate_portfolio(group, fx_rates_to_base=fx_rates)
-        warnings.extend(aggregate.warnings)
-        total += aggregate.total_value_base
-        for dimension, attribute in exposure_dimensions.items():
-            for bucket, amount in getattr(aggregate, attribute).items():
-                breakdowns[dimension][bucket] += amount
-
-        valid_indices = []
+        if day is None:
+            continue
+        lock, fx_warnings = ensure_snapshot_fx_lock(
+            {**portfolio, "holdings": [holdings[index] for index in indices]},
+            fx_history_path=fx_history, history_rows=history_rows,
+            snapshot_timestamp=max(dates[index] for index in indices).isoformat(),
+        )
+        fx_locks[day] = lock
+        warnings.extend(fx_warnings)
         for index in indices:
-            if isinstance(holdings[index], dict):
-                valid_indices.append(index)
-            else:
-                exclusions[index] = {"holding_index": index, "excluded_reason": "malformed_holding"}
-        for index, record in zip(valid_indices, aggregate.trust_records, strict=True):
-            details = {
-                **record.to_dict(), "holding_index": index,
-                "as_of": dates[index].isoformat() if dates[index] else None,
-            }
-            amount = record.base_amount
-            if amount is None:
-                exclusions[index] = details
-                continue
-            if not isfinite(amount) or amount < 0:
-                raise ValueError(f"Holding {record.holding_id!r} requires a finite, nonnegative base value")
-            asset_type = record.asset_type_id
-            asset_class = catalog_classes.get(asset_type)
-            classified_class = (
-                asset_class if isinstance(asset_class, str) and asset_class.strip() else UNCLASSIFIED
+            rates_by_as_of[holdings[index]["as_of"]] = lock["rates_to_base"]
+
+    # Reconcile quantities once with all holders and activities present. Keep
+    # the existing common valuation date for cash on both sides of the ledger.
+    cash_lock = None
+    if dated:
+        cash_lock = fx_locks[dated[-1].date().isoformat()]
+        if not same_date:
+            cash_lock, _ = ensure_snapshot_fx_lock(
+                portfolio, fx_history_path=fx_history, history_rows=history_rows,
+                snapshot_timestamp=dated[-1].isoformat(),
             )
-            details["asset_class"] = classified_class
-            evidence[index] = details
-            breakdowns["asset_class"][classified_class] += amount
-            breakdowns["asset_type_id"][
-                asset_type if asset_type and asset_type in catalog_classes else UNCLASSIFIED
-            ] += amount
+    aggregate = aggregate_portfolio(
+        portfolio, fx_rates_to_base=cash_lock["rates_to_base"] if cash_lock else None,
+        fx_rates_by_as_of=rates_by_as_of,
+    )
+    warnings.extend(aggregate.warnings)
+    total = aggregate.total_value_base
+    classes, types = defaultdict(float), defaultdict(float)
+    breakdowns = {
+        "asset_class": classes, "asset_type_id": types,
+        "region": aggregate.by_region, "currency": aggregate.by_currency,
+        "duration": aggregate.by_duration, "liquidity_tier": aggregate.by_liquidity_tier,
+    }
+    evidence, exclusions = [], []
+    records = iter(aggregate.trust_records)
+    for index, holding in enumerate(holdings):
+        if not isinstance(holding, dict):
+            exclusions.append({"holding_index": index, "excluded_reason": "malformed_holding"})
+            continue
+        record = next(records)
+        details = {
+            **record.to_dict(), "holding_index": index,
+            "as_of": dates[index].isoformat() if dates[index] else None,
+        }
+        amount = record.base_amount
+        if amount is None:
+            exclusions.append(details)
+            continue
+        if not isfinite(amount) or amount < 0:
+            raise ValueError(f"Holding {record.holding_id!r} requires a finite, nonnegative base value")
+        asset_type = record.asset_type_id
+        asset_class = catalog_classes.get(asset_type)
+        classified_class = asset_class if isinstance(asset_class, str) and asset_class.strip() else UNCLASSIFIED
+        details["asset_class"] = classified_class
+        evidence.append(details)
+        classes[classified_class] += amount
+        types[asset_type if asset_type and asset_type in catalog_classes else UNCLASSIFIED] += amount
 
     if not isfinite(total):
         raise ValueError("Portfolio valued holdings total must be finite")
@@ -255,8 +256,8 @@ def _build_report(portfolio, policy, fx_history):
         "valued_holdings_total_base": total,
         "valued_holdings_count": len(holdings) - len(exclusions),
         "holdings_count": len(holdings),
-        "excluded_holdings": [exclusions[index] for index in sorted(exclusions)],
-        "holding_valuations": [evidence[index] for index in sorted(evidence)],
+        "excluded_holdings": exclusions,
+        "holding_valuations": evidence,
         "observation_window": {
             "earliest": dated[0].isoformat() if dated else None,
             "latest": dated[-1].isoformat() if dated else None,
@@ -264,6 +265,7 @@ def _build_report(portfolio, policy, fx_history):
             "same_utc_date": same_date,
         },
         "fx_lock": next(iter(fx_locks.values())) if len(fx_locks) == 1 else None,
+        "cash_drift_fx_lock": cash_lock,
         "fx_locks_by_date": dict(sorted(fx_locks.items())),
         "dimensions": [
             _dimension_report(dimension, entries, breakdowns[dimension], total, exclusions, same_date)

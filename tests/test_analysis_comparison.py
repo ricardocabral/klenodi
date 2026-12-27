@@ -340,6 +340,19 @@ class AnalysisComparisonTests(unittest.TestCase):
         self.assertEqual([row['id'] for row in multiple['changes']['reviewed_import']['decisions']],
                          ['review-flow', 'review-other'])
 
+    def test_new_envelope_fingerprint_is_distinct_from_changed_source_facts(self):
+        raw = {'activities': [self.add_flow()]}
+        self.portfolio['activities'] = []
+        self.import_statement(raw)
+        before = self.capture('original')
+        self.import_statement({**raw, 'generated_at': '2026-06-02T00:00:00Z'})
+        result = self.compare(before, self.capture('regenerated'))
+        review = result['changes']['reviewed_import']
+        self.assertIs(review['source_facts_changed'], False)
+        self.assertIs(review['document_fingerprint_changed'], True)
+        self.assertNotEqual(review['before']['source_payload_hash'], review['after']['source_payload_hash'])
+        self.assertEqual(result['explanation']['classification'], 'unresolved')
+
     def test_source_revision_is_distinct_from_changed_review_decisions(self):
         raw = {'activities': [self.add_flow()]}
         self.portfolio['activities'] = []

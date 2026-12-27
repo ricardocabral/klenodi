@@ -379,7 +379,7 @@ def build_import_diff(
         if hid and hid not in holding_index:
             holding_index[hid] = i
 
-    stored_holdings = [holding for holding in existing_holdings if isinstance(holding, dict)]
+    original_slots = existing_holdings.copy()
     for entry in imported.get("holdings", []) or []:
         if not isinstance(entry, dict):
             continue
@@ -394,7 +394,8 @@ def build_import_diff(
             if ckey and match is not None:
                 target_pos = match
                 collapsed_via_key = ckey
-        position_observations.append((entry, existing_holdings[target_pos] if target_pos is not None else None))
+        original = original_slots[target_pos] if target_pos is not None and target_pos < len(original_slots) else None
+        position_observations.append((entry, original))
         if target_pos is None:
             rows.append(
                 {
@@ -588,7 +589,8 @@ def build_import_diff(
         "summary": summary,
         "rows": rows,
         "position_continuity": build_position_continuity(
-            stored_holdings, position_observations, provider=imported.get("provider"),
+            [row for row in original_slots if isinstance(row, dict)],
+            position_observations, provider=imported.get("provider"),
         ),
     }
 

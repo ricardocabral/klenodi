@@ -53,7 +53,10 @@ writes only these report artifacts. When no policy option is supplied, it reads
   sources for each UTC observation date, and `holding_valuations` lists the
   source amount and conversion used for each valued position. The original
   `fx_lock` field contains the single dated group when there is one, otherwise
-  it is `null`.
+  it is `null`. Quantity checks use the entire activity ledger. The separate
+  cash drift check uses one common FX selection at the latest dated observation
+  for both cash holdings and ledger entries. See `cash_drift_fx_lock` for that
+  selection.
 - The snapshot path is part of the output hook's interface. The calculation
   uses the current portfolio file and static policy targets.
 

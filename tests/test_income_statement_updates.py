@@ -108,3 +108,20 @@ class IncomeStatementUpdatesTests(unittest.TestCase):
         self.assertEqual(duplicate['known_received_subtotal'], 20)
         self.assertEqual(duplicate['payment_details'][0]['linked_activity_ids'], ['corrected', 'payment-1'])
         self.assertEqual(len(duplicate['payment_details']), 2)
+
+    def test_correction_needs_review_even_when_payment_moves_outside_dates(self):
+        portfolio, plan = sample_portfolio(), sample_plan()
+        original = portfolio['activities'][0]
+        original['account_id'] = 'a'
+        plan['announcements'][0]['scope']['account_id'] = 'a'
+        portfolio['activities'].append({
+            **original, 'id': 'later', 'account_id': 'b', 'effective_at': '2026-05-01T00:00:00Z',
+            'extensions': {'rikdom_correction': {'version': 1, 'supersedes_activity_id': 'payment-1',
+                                                  'reason': 'Wrong account and date'}},
+        })
+        report = build_income_report(portfolio, income_plan=plan, end='2026-04-30')
+        row = report['planning']['reconciliation'][0]
+        self.assertEqual(row['reason_code'], 'linked_payment_correction_incompatible')
+        self.assertIsNone(row['received_amount'])
+        self.assertIsNone(row['payment_details'][0]['gross'])
+        self.assertEqual(row['payment_details'][0]['date'], '2026-05-01')

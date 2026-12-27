@@ -98,7 +98,9 @@ rules. A linked receipt with a known basis can still lack the requested amount.
 For example, a gross receipt with unreported withholding leaves a net comparison
 unavailable. If an effective correction invalidates a link to an earlier
 activity, the reconciliation keeps both IDs and flags the assignment for review.
-Other valid linked receipts remain visible as a known subtotal.
+This warning takes precedence even when the corrected payment falls outside
+the selected dates. Its amounts remain excluded. Other valid linked receipts
+remain visible as a known subtotal.
 
 Links are checked against the entire effective history. Payments outside selected
 start/end dates are excluded from the selected comparison and explained in the row

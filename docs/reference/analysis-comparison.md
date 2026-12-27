@@ -112,7 +112,8 @@ evidence. Otherwise it contains these fields:
 | Field | Meaning |
 | --- | --- |
 | `before`, `after` | Latest retained revision reference on each side, including the `source` and `effective` pointers. A side without revisions is null. |
-| `source_facts_changed` | Whether the latest retained sources from the same known provider differ under the reviewed-import normalization rules. Null means the two source observations cannot be compared. The field covers the two retained observations. Earlier observations remain accessible through `source_reviews`. |
+| `source_facts_changed` | Whether the latest retained sources from the same known provider differ after reviewed-import normalization and excluding the document fingerprint. Null means the two source observations cannot be compared. The field covers the two retained observations. Earlier observations remain accessible through `source_reviews`. |
+| `document_fingerprint_changed` | Whether the two same-provider statement fingerprints differ, or null if either is missing or the providers cannot be compared. Regenerating an otherwise identical file can change this field alone. Isolation still requires the same source revision. |
 | `history_continues` | Whether the before revision list is a prefix of the after list. Equal revision lists also return `true`. Null means either side is missing revision history. |
 | `decisions` | Fields `id`, `before` and `after` for each added, removed or changed current decision, sorted by ID. A missing side is null. The full records include review evidence and any resolution history. |
 

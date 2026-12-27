@@ -123,3 +123,22 @@ class PositionContinuityTests(unittest.TestCase):
                 imported = {'holdings': [holding('new-id', account, key='instrument')]}
                 report = build_import_diff({'holdings': [previous]}, imported)
                 self.assertEqual([f['code'] for f in report['position_continuity']['findings']], expected)
+
+    def test_changed_instrument_key_on_stable_id_requires_review(self):
+        old = holding('stable', 'account-a', key='fund-a')
+        new = holding('stable', 'account-a', '2026-02-28T18:00:00Z', 'fund-b')
+        report = build_import_diff({'holdings': [old]}, {'holdings': [new]})
+        finding, = report['position_continuity']['findings']
+        self.assertEqual(finding['code'], 'position_instrument_changed')
+        self.assertEqual((finding['previous_canonical_key'], finding['canonical_key']), ('fund-a', 'fund-b'))
+
+    def test_incoming_alias_is_not_a_stored_position(self):
+        first = holding('first', 'account-a', key='same')
+        second = holding('second', 'account-a', key='same')
+        second['market_value']['amount'] = 130
+        report = build_import_diff({'holdings': []}, {'holdings': [first, second]}, collapse_canonical=True)
+        findings = report['position_continuity']['findings']
+        self.assertEqual([f['code'] for f in findings], ['position_identity_overlap'] * 2)
+        for finding in findings:
+            self.assertNotIn('stored_holding_id', finding)
+        self.assertEqual(report['summary']['holdings']['update'], 1)

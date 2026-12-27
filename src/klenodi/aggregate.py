@@ -831,9 +831,16 @@ def aggregate_portfolio(
     *,
     strict: bool = False,
     fx_rates_to_base: dict[str, Any] | None = None,
+    fx_rates_by_as_of: dict[str, dict[str, float]] | None = None,
     quantity_tolerance: float = 1e-6,
     cash_drift_tolerance_base: float = 0.01,
 ) -> AggregateResult:
+    """Value holdings and reconcile against the full ledger.
+
+    When supplied, fx_rates_by_as_of maps exact holding timestamps to rates.
+    Missing timestamps have no cached rate. The separate cash drift diagnostic
+    uses one common fx_rates_to_base lock for both sides of the comparison.
+    """
     check_financial_contract(portfolio)
     settings = portfolio.get("settings", {})
     raw_base_currency = (
@@ -877,10 +884,16 @@ def aggregate_portfolio(
             continue
 
         hid = str(holding.get("id", "unknown"))
+        holding_rates = normalized_fx_rates
+        if fx_rates_by_as_of is not None:
+            timestamp = holding.get("as_of")
+            holding_rates = _normalize_fx_rates_to_base(
+                fx_rates_by_as_of.get(timestamp) if isinstance(timestamp, str) else None
+            )
         amount_base = _to_base_amount(
             holding,
             base_currency,
-            fx_rates_to_base=normalized_fx_rates,
+            fx_rates_to_base=holding_rates,
             warnings=warnings,
             errors=errors,
             strict=strict,
@@ -896,7 +909,7 @@ def aggregate_portfolio(
                 asset_class=asset_class,
                 base_currency=base_currency,
                 base_amount=amount_base,
-                fx_rates_to_base=normalized_fx_rates,
+                fx_rates_to_base=holding_rates,
             )
         )
 

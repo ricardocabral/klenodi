@@ -164,7 +164,7 @@ def _links(portfolio: dict[str, Any], announcements: list[dict[str, Any]], links
             raise ValueError(f'Effective payment {aid!r} is assigned to multiple announcements')
         reviewed[json.dumps(link, sort_keys=True)] = link
 
-    matched: dict[str, list[dict[str, Any]]] = {}
+    linked: dict[str, list[dict[str, Any]]] = {}
     for aid, (ann_id, reviewed) in sorted(assigned.items(), key=lambda item: (item[1][0], item[0])):
         activity, ann, row = effective[aid], by_announcement[ann_id], rows.get(aid)
         linked_ids = sorted({link['activity_id'] for link in reviewed.values()})
@@ -180,12 +180,12 @@ def _links(portfolio: dict[str, Any], announcements: list[dict[str, Any]], links
             conflict = _link_conflict(activity, row, ann)
             if conflict and linked_ids == [aid]:
                 raise ValueError(conflict)
-            if outside:
-                status = 'outside_period'
-                message = f"Linked effective payment {aid!r} dated {row['date']} is outside the selected period; excluded from selected received amount."
-            elif conflict:
+            if conflict:
                 status, reason = 'review_required', 'linked_payment_correction_incompatible'
                 message = f'Linked effective payment {aid!r} needs review. {conflict}.'
+            elif outside:
+                status = 'outside_period'
+                message = f"Linked effective payment {aid!r} dated {row['date']} is outside the selected period; excluded from selected received amount."
             elif row[ann['amount_basis']] is None:
                 status, reason = 'basis_unavailable', 'linked_payment_basis_unavailable'
                 message = f"Linked effective payment {aid!r} lacks the announced {ann['amount_basis']} amount."
@@ -200,10 +200,10 @@ def _links(portfolio: dict[str, Any], announcements: list[dict[str, Any]], links
             'reviewed_links': [copy.deepcopy(reviewed[key]) for key in sorted(reviewed)],
         }
         payment.update({key: row[key] if row and not outside else None for key in ('gross', 'net', 'withholding', 'fees')})
-        matched.setdefault(ann_id, []).append(payment)
+        linked.setdefault(ann_id, []).append(payment)
         if message:
             diagnostics.append({'id': ann_id, 'message': message})
-    return matched
+    return linked
 
 
 def _reconcile(announcement: dict[str, Any], payments: list[dict[str, Any]]) -> dict[str, Any]:
@@ -330,7 +330,7 @@ def build_income_planning_report(
     estimates = _unique(plan.get('estimates', []))
     costs = _unique(plan.get('cost_bases', []))
     diagnostics: list[dict[str, Any]] = []
-    matched = _links(portfolio, announcements, plan.get('payment_links', []), received, start, end, diagnostics)
+    linked = _links(portfolio, announcements, plan.get('payment_links', []), received, start, end, diagnostics)
     announced = []
     for row in announcements:
         if not _inside(row['payment_date'], start, end):
@@ -356,6 +356,6 @@ def build_income_planning_report(
             selected_estimates.append(row)
     effective = sorted(effective_activities(portfolio.get('activities', [])), key=lambda activity: activity['id'])
     return {'version': 1, 'start': start, 'end': end, 'announced': announced, 'estimates': selected_estimates,
-            'reconciliation': [_reconcile(row, matched.get(row['id'], [])) for row in announced],
+            'reconciliation': [_reconcile(row, linked.get(row['id'], [])) for row in announced],
             'yield_on_cost': [_yield(row, received, effective, start, end) for row in costs],
             'diagnostics': diagnostics}

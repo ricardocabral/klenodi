@@ -71,6 +71,13 @@ def build_position_continuity(
             previous_account = _scope(target)[1]
             context.update(stored_holding_id=target['id'],
                            holding_as_of=previous_observation[1] if previous_observation else None)
+            previous_key, incoming_key = holding_canonical_key(target), holding_canonical_key(entry)
+            if previous_key and incoming_key and previous_key != incoming_key:
+                findings.append(context | {
+                    'code': 'position_instrument_changed', 'previous_canonical_key': previous_key,
+                    'canonical_key': incoming_key,
+                    'message': 'The same holding ID now asserts a different instrument key. Review its identity.',
+                })
             if previous_account and account and previous_account != account:
                 findings.append(context | {
                     'code': 'position_account_changed', 'previous_account_id': previous_account,
@@ -109,7 +116,7 @@ def build_position_continuity(
             findings.append(context | {
                 'code': 'position_identity_ambiguous' if ambiguous else 'position_identity_overlap',
                 'canonical_key': key, 'candidate_holding_ids': sorted(candidates),
-                'message': 'The incoming row shares an instrument key with other positions and has no merge target. Review position identity before treating the rows as distinct.',
+                'message': 'The incoming row shares an instrument key with other positions and has no match in the prior portfolio. Review position identity before treating the rows as distinct.',
             })
 
     for row in stored:

@@ -152,6 +152,29 @@ class AllocationDriftReportTests(unittest.TestCase):
         self.assertEqual(report["holding_valuations"][2]["fx_source"], "metadata.fx_rate_to_base")
         self.assertEqual(report["dimensions"][0]["targets"][0]["band_status"], "unavailable")
 
+    def test_mixed_observation_dates_keep_the_full_activity_ledger(self):
+        from tests.test_quantity_coverage import portfolio as covered_portfolio
+
+        portfolio = load_json(self.portfolio)
+        covered = covered_portfolio()
+        stock = covered["holdings"][0]
+        stock.update(market_value={"currency": "USD", "amount": 700}, asset_type_id="demo_stock")
+        portfolio["holdings"][0] = stock
+        portfolio["extensions"] = covered["extensions"]
+        portfolio["activities"] = covered["activities"] + [{
+            "id": "cash-in", "asset_type_id": "demo_cash", "event_type": "transfer_in",
+            "status": "posted", "money": {"amount": 60, "currency": "USD"},
+            "effective_at": "2026-01-15T00:00:00Z",
+        }]
+        save_json(self.portfolio, portfolio)
+        report = self._generate()
+        self.assertTrue(any("Cash drift" in warning for warning in report["warnings"]))
+        self.assertFalse(any("Quantity drift" in warning for warning in report["warnings"]))
+        self.assertNotIn("RECON_QTY_LEDGER_MISMATCH", report["holding_valuations"][0].get("findings", []))
+        stock["quantity"] = 3
+        save_json(self.portfolio, portfolio)
+        self.assertIn("RECON_QTY_LEDGER_MISMATCH", self._generate()["holding_valuations"][0]["findings"])
+
     def test_missing_fx_marks_all_dimensions_partial(self):
         self.fx.write_text("", encoding="utf-8")
         report = self._generate()

@@ -408,7 +408,7 @@ def _account_scope(manifest: dict, payloads: dict, portfolio: dict, result: dict
 
 
 def _validate_reviewed_import(retained: dict) -> None:
-    from .reviewed_imports import _digest as source_digest, _retention_hash, _source_facts
+    from .reviewed_imports import _digest as source_digest, _payload_hash, _retention_hash, _source_facts
 
     if not isinstance(retained, dict) or type(retained.get('version')) is not int or retained['version'] != 1:
         raise ValueError('Unsupported reviewed import evidence')
@@ -432,8 +432,7 @@ def _validate_reviewed_import(retained: dict) -> None:
         validate_decisions(revision.get('reviews'), f'revision {index}')
         source = revision['source']
         if 'source_payload_hash' in revision:
-            payload = json.dumps(source, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
-            if revision['source_payload_hash'] != _digest(payload):
+            if revision['source_payload_hash'] != _payload_hash(source):
                 raise ValueError(f'Invalid reviewed import revision {index} source_payload_hash')
             source_revision = source_digest(_source_facts(source))
             content_hash = _retention_hash(source, revision['effective'], revision['reviews'])
@@ -625,20 +624,20 @@ def _activity_changes(old: dict, new: dict, old_path: str, new_path: str,
 
 def _source_reviews(portfolio: dict, path: str, payloads: dict) -> list[dict]:
     retained = portfolio.get('extensions', {}).get(_REVIEWED_IMPORTS, {})
-    revisions = []
+    references = []
     reference = _reference(path, payloads)
     for index, revision in enumerate(retained.get('revisions', [])):
         pointer = f'{_REVIEW_POINTER}/revisions/{index}'
-        revisions.append({key: revision.get(key) for key in
+        references.append({key: revision.get(key) for key in
                           ('version', 'source_revision', 'source_payload_hash', 'content_hash')})
-        revisions[-1].update({key: {**reference, 'pointer': pointer + suffix}
+        references[-1].update({key: {**reference, 'pointer': pointer + suffix}
                               for key, suffix in (('evidence', ''), ('source', '/source'), ('effective', '/effective'))})
     for index, decision in enumerate(retained.get('decisions', [])):
-        revisions.append({key: decision.get(key) for key in
+        references.append({key: decision.get(key) for key in
                           ('id', 'status', 'source_revision', 'accepted_source_revision',
                            'version', 'provider', 'collection', 'entity_id')})
-        revisions[-1]['evidence'] = {**reference, 'pointer': f'{_REVIEW_POINTER}/decisions/{index}'}
-    return revisions
+        references[-1]['evidence'] = {**reference, 'pointer': f'{_REVIEW_POINTER}/decisions/{index}'}
+    return references
 
 
 def _reviewed_import_changes(old: dict, new: dict, before_refs: list, after_refs: list) -> dict | None:
@@ -649,12 +648,24 @@ def _reviewed_import_changes(old: dict, new: dict, before_refs: list, after_refs
     old_revisions, new_revisions = old.get('revisions', []), new.get('revisions', [])
     before = before_refs[len(old_revisions) - 1] if old_revisions else None
     after = after_refs[len(new_revisions) - 1] if new_revisions else None
-    source_changed = history_continues = None
+
+    def comparable_facts(source: dict) -> tuple[str, str | None]:
+        facts = _source_facts(source)
+        metadata = facts.get('metadata')
+        diagnostics = metadata.get('rikdom_import_diagnostics') if isinstance(metadata, dict) else None
+        fingerprint = diagnostics.pop('document_fingerprint', None) if isinstance(diagnostics, dict) else None
+        return source_digest(facts), fingerprint
+
+    source_changed = fingerprint_changed = history_continues = None
     if before is not None and after is not None:
         old_source, new_source = old_revisions[-1]['source'], new_revisions[-1]['source']
         provider = old_source.get('provider')
         if isinstance(provider, str) and provider and provider == new_source.get('provider'):
-            source_changed = source_digest(_source_facts(old_source)) != source_digest(_source_facts(new_source))
+            old_facts, old_fingerprint = comparable_facts(old_source)
+            new_facts, new_fingerprint = comparable_facts(new_source)
+            source_changed = old_facts != new_facts
+            if old_fingerprint and new_fingerprint:
+                fingerprint_changed = old_fingerprint != new_fingerprint
         history_continues = new_revisions[:len(old_revisions)] == old_revisions
     old_decisions = {row['id']: (row, ref) for row, ref in zip(
         old.get('decisions', []), before_refs[len(old_revisions):])}
@@ -667,6 +678,7 @@ def _reviewed_import_changes(old: dict, new: dict, before_refs: list, after_refs
         if old_row != new_row:
             changes.append({'id': key, 'before': old_ref, 'after': new_ref})
     return {'before': before, 'after': after, 'source_facts_changed': source_changed,
+            'document_fingerprint_changed': fingerprint_changed,
             'history_continues': history_continues, 'decisions': changes}
 
 
@@ -685,7 +697,8 @@ def _reviewed_cashflow_change(old_portfolio: dict, new_portfolio: dict, reviewed
     old_decisions, new_decisions = old_state['decisions'], new_state['decisions']
     old_revision, new_revision = old_state['revisions'][-1], new_state['revisions'][-1]
     old_effective, new_effective = _snapshot(old_portfolio), _snapshot(new_portfolio)
-    if (new_revision['version'] != old_revision['version'] + 1
+    if (old_revision['source_revision'] != new_revision['source_revision']
+            or new_revision['version'] != old_revision['version'] + 1
             or old_decisions != new_decisions[:-1]
             or any(state != revision['reviews'] or effective != revision['effective']
                    for state, revision, effective in ((old_decisions, old_revision, old_effective),

@@ -145,7 +145,8 @@ After a successful replay, the response includes `recomputed_trust.holdings`,
 These diagnostics come from the same calculation that reproduced the compact
 result, even if capture omitted `--include-trust`. They have no separate archived
 hash or equality check. The archive, restored files and default response stay
-unchanged. The flag requires a v3 aggregate bundle and matching runtime. A v2
+unchanged. The flag requires a v3 aggregate bundle and matching runtime. Bundles made before this option was introduced
+still need their original runtime, which cannot emit these diagnostics. A v2
 performance archive fails before restoration with CLI exit 1 or a Python
 `ExportBundleError`.
 
