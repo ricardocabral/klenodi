@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 
 <title>Storage Durability · Klenodi</title>
-<meta name="description" content="Klenodi keeps every piece of user state in plain-text, line-oriented files on the local disk. That portability is only useful if those files survive a crash, a full disk, or…">
+<meta name="description" content="Klenodi writes local JSON documents as complete replacements and appends newline-terminated records to JSONL journals. After an interruption, the document is still readable and…">
 <link rel="canonical" href="https://klenodi.com/docs/explanation/storage-durability/">
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
 <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="/favicon.ico">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://klenodi.com/docs/explanation/storage-durability/">
 <meta property="og:title" content="Storage Durability · Klenodi">
-<meta property="og:description" content="Klenodi keeps every piece of user state in plain-text, line-oriented files on the local disk. That portability is only useful if those files survive a crash, a full disk, or…">
+<meta property="og:description" content="Klenodi writes local JSON documents as complete replacements and appends newline-terminated records to JSONL journals. After an interruption, the document is still readable and…">
 <meta property="og:image" content="https://klenodi.com/assets/social.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
@@ -25,7 +25,7 @@
 <meta property="og:image:alt" content="Klenodi's faceted K logo">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Storage Durability · Klenodi">
-<meta name="twitter:description" content="Klenodi keeps every piece of user state in plain-text, line-oriented files on the local disk. That portability is only useful if those files survive a crash, a full disk, or…">
+<meta name="twitter:description" content="Klenodi writes local JSON documents as complete replacements and appends newline-terminated records to JSONL journals. After an interruption, the document is still readable and…">
 <meta name="twitter:image" content="https://klenodi.com/assets/social.png">
 <meta name="twitter:image:alt" content="Klenodi — Your portfolio in plain files. A sailboat crosses a fjord at sunset.">
 
@@ -38,33 +38,15 @@
   <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
 </header>
 <main id="content"><div class="read"><aside class="kb-aside"><div class="kb-aside-desktop"><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li><a href="/docs/reference/">Reference</a></li><li class="kb-aside-section"><a href="/docs/explanation/">Explanation</a><details><summary>Architecture and extensions</summary><ul><li><a href="/docs/explanation/product-scope/">Product scope and extension ownership</a></li><li><a href="/docs/explanation/schema-design/">Schema design</a></li><li><a href="/docs/explanation/plugin-architecture/">Plugin architecture</a></li><li><a href="/docs/explanation/plugin-compatibility/">Plugin compatibility &amp; stability</a></li></ul></details><details open><summary>Calculations and data integrity</summary><ul><li><a href="/docs/explanation/calculation-trust/">Calculation trust &amp; reconciliation</a></li><li><a href="/docs/explanation/cross-importer-dedup/">Cross-importer deduplication</a></li><li><a href="/docs/explanation/storage-durability/" aria-current="page">Storage durability</a></li><li><a href="/docs/explanation/multi-currency-engine/">Multi-currency engine</a></li><li><a href="/docs/explanation/performance-methodology/">Performance methodology</a></li></ul></details></li></ul></nav></div><details class="kb-aside-mobile"><summary>Browse documentation</summary><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li><a href="/docs/reference/">Reference</a></li><li class="kb-aside-section"><a href="/docs/explanation/">Explanation</a><details><summary>Architecture and extensions</summary><ul><li><a href="/docs/explanation/product-scope/">Product scope and extension ownership</a></li><li><a href="/docs/explanation/schema-design/">Schema design</a></li><li><a href="/docs/explanation/plugin-architecture/">Plugin architecture</a></li><li><a href="/docs/explanation/plugin-compatibility/">Plugin compatibility &amp; stability</a></li></ul></details><details open><summary>Calculations and data integrity</summary><ul><li><a href="/docs/explanation/calculation-trust/">Calculation trust &amp; reconciliation</a></li><li><a href="/docs/explanation/cross-importer-dedup/">Cross-importer deduplication</a></li><li><a href="/docs/explanation/storage-durability/" aria-current="page">Storage durability</a></li><li><a href="/docs/explanation/multi-currency-engine/">Multi-currency engine</a></li><li><a href="/docs/explanation/performance-methodology/">Performance methodology</a></li></ul></details></li></ul></nav></details></aside><article class="prose"><h1 id="storage-durability">Storage Durability</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#write-rules">Write rules</a></li><li><a href="#why-these-rules">Why these rules</a></li><li><a href="#compaction-policy">Compaction policy</a></li><li><a href="#rotation-policy">Rotation policy</a></li><li><a href="#what-klenodi-will-not-do">What Klenodi will not do</a></li><li><a href="#see-also">See also</a></li></ol></details>
-<p>Klenodi keeps every piece of user state in plain-text, line-oriented files on the local disk. That portability is only useful if those files survive a crash, a full disk, or <code>Ctrl+C</code> at a bad moment. This document explains the rules Klenodi follows and the reasoning behind them. For the recipe to recover from a torn write, see <a href="/docs/how-to/recover-from-crash/">recover from a crash</a>. For the file inventory, see <a href="/docs/reference/storage-layout/">storage layout</a>.</p>
+<p>Klenodi writes local JSON documents as complete replacements and appends newline-terminated records to JSONL journals. After an interruption, the document is still readable and the journal reader can skip a torn last row.</p>
 <h2 id="write-rules">Write rules</h2>
+<p><img src="/docs/assets/durable-write-paths.png" alt="For JSON, write and sync a sibling temporary file, atomically replace the target, then sync the directory. For JSONL, append one object and a newline with O_APPEND, sync the file, then sync the directory." /></p>
 <h3 id="canonical-json-save_json">Canonical JSON (<code>save_json</code>)</h3>
-<p>Used for <code>data/portfolio.json</code> and any other "whole document" state.</p>
-<ol type="1">
-<li>Write the full JSON to a sibling temp file in the same directory.</li>
-<li><code>flush()</code> + <code>os.fsync(fd)</code> to push bytes past the OS cache.</li>
-<li><code>os.replace(tmp, target)</code> — atomic on POSIX and Windows.</li>
-<li><code>fsync</code> the containing directory so the rename itself is durable (best-effort; no-op on platforms that don't support it).</li>
-</ol>
-<p>If any step fails, the temp file is removed and the original file is left untouched. There is no window in which a reader can observe a half-written portfolio.</p>
+<p>If writing fails before <code>os.replace</code>, the previous document stays in place. Readers see a complete old or new document.</p>
 <h3 id="append-only-journals-append_jsonl">Append-only journals (<code>append_jsonl</code>)</h3>
-<p>Used for <code>data/snapshots.jsonl</code> and <code>data/import_log.jsonl</code>.</p>
-<ol type="1">
-<li>Open the file in append mode with <code>O_APPEND</code> (atomic append on POSIX).</li>
-<li>Write exactly one UTF-8 JSON object followed by <code>\n</code>.</li>
-<li><code>fsync(fd)</code> before returning so the row is on disk.</li>
-<li><code>fsync</code> the parent directory.</li>
-</ol>
-<p>The trailing newline is the <strong>commit marker</strong>. A row without a newline is treated as torn and is skipped by readers.</p>
-<p><code>append_jsonl(..., durable=False)</code> skips the fsyncs for high-frequency callers that accept a shorter durability window (none in core today).</p>
+<p>Each call writes one UTF-8 object. In journals such as <code>snapshots.jsonl</code> and <code>import_log.jsonl</code>, a final newline marks a complete row and readers skip an unfinished tail. Passing <code>durable=False</code> skips both syncs.</p>
 <h2 id="why-these-rules">Why these rules</h2>
-<ul>
-<li><strong>Atomic rename for whole documents</strong> keeps <code>portfolio.json</code> valid at all times. A crash mid-write leaves the previous version untouched; readers never see a half-written file.</li>
-<li><strong><code>O_APPEND</code> + newline-as-commit</strong> for journals keeps appends safe under concurrent writers and makes torn rows trivially detectable.</li>
-<li><strong><code>fsync</code> of the parent directory</strong> is what makes the rename or append itself crash-safe; the bytes-on-platter rule only covers the file's contents otherwise.</li>
-</ul>
+<p>Syncing a file persists the bytes. Syncing the parent directory also persists changes to its entries, such as a rename or newly created journal. Directory sync is best-effort where supported.</p>
 <h2 id="compaction-policy">Compaction policy</h2>
 <p><code>klenodi compact</code> rewrites a snapshots journal keeping only a policy-driven subset. Defaults mirror the PRD guidance:</p>
 <ul>

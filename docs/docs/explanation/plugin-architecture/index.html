@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 
 <title>Plugin Architecture · Klenodi</title>
-<meta name="description" content="Klenodi&#x27;s extensibility model is built on Pluggy. This document explains the moving parts and why they are shaped the way they are. For field-level facts see the plugin manifest…">
+<meta name="description" content="Klenodi uses Pluggy to extend how it reads statements, fetches market data, and presents results while keeping validation and calculations in core.">
 <link rel="canonical" href="https://klenodi.com/docs/explanation/plugin-architecture/">
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
 <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="/favicon.ico">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://klenodi.com/docs/explanation/plugin-architecture/">
 <meta property="og:title" content="Plugin Architecture · Klenodi">
-<meta property="og:description" content="Klenodi&#x27;s extensibility model is built on Pluggy. This document explains the moving parts and why they are shaped the way they are. For field-level facts see the plugin manifest…">
+<meta property="og:description" content="Klenodi uses Pluggy to extend how it reads statements, fetches market data, and presents results while keeping validation and calculations in core.">
 <meta property="og:image" content="https://klenodi.com/assets/social.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
@@ -25,7 +25,7 @@
 <meta property="og:image:alt" content="Klenodi's faceted K logo">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Plugin Architecture · Klenodi">
-<meta name="twitter:description" content="Klenodi&#x27;s extensibility model is built on Pluggy. This document explains the moving parts and why they are shaped the way they are. For field-level facts see the plugin manifest…">
+<meta name="twitter:description" content="Klenodi uses Pluggy to extend how it reads statements, fetches market data, and presents results while keeping validation and calculations in core.">
 <meta name="twitter:image" content="https://klenodi.com/assets/social.png">
 <meta name="twitter:image:alt" content="Klenodi — Your portfolio in plain files. A sailboat crosses a fjord at sunset.">
 
@@ -38,42 +38,12 @@
   <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
 </header>
 <main id="content"><div class="read"><aside class="kb-aside"><div class="kb-aside-desktop"><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li><a href="/docs/reference/">Reference</a></li><li class="kb-aside-section"><a href="/docs/explanation/">Explanation</a><details open><summary>Architecture and extensions</summary><ul><li><a href="/docs/explanation/product-scope/">Product scope and extension ownership</a></li><li><a href="/docs/explanation/schema-design/">Schema design</a></li><li><a href="/docs/explanation/plugin-architecture/" aria-current="page">Plugin architecture</a></li><li><a href="/docs/explanation/plugin-compatibility/">Plugin compatibility &amp; stability</a></li></ul></details><details><summary>Calculations and data integrity</summary><ul><li><a href="/docs/explanation/calculation-trust/">Calculation trust &amp; reconciliation</a></li><li><a href="/docs/explanation/cross-importer-dedup/">Cross-importer deduplication</a></li><li><a href="/docs/explanation/storage-durability/">Storage durability</a></li><li><a href="/docs/explanation/multi-currency-engine/">Multi-currency engine</a></li><li><a href="/docs/explanation/performance-methodology/">Performance methodology</a></li></ul></details></li></ul></nav></div><details class="kb-aside-mobile"><summary>Browse documentation</summary><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li><a href="/docs/reference/">Reference</a></li><li class="kb-aside-section"><a href="/docs/explanation/">Explanation</a><details open><summary>Architecture and extensions</summary><ul><li><a href="/docs/explanation/product-scope/">Product scope and extension ownership</a></li><li><a href="/docs/explanation/schema-design/">Schema design</a></li><li><a href="/docs/explanation/plugin-architecture/" aria-current="page">Plugin architecture</a></li><li><a href="/docs/explanation/plugin-compatibility/">Plugin compatibility &amp; stability</a></li></ul></details><details><summary>Calculations and data integrity</summary><ul><li><a href="/docs/explanation/calculation-trust/">Calculation trust &amp; reconciliation</a></li><li><a href="/docs/explanation/cross-importer-dedup/">Cross-importer deduplication</a></li><li><a href="/docs/explanation/storage-durability/">Storage durability</a></li><li><a href="/docs/explanation/multi-currency-engine/">Multi-currency engine</a></li><li><a href="/docs/explanation/performance-methodology/">Performance methodology</a></li></ul></details></li></ul></nav></details></aside><article class="prose"><h1 id="plugin-architecture">Plugin Architecture</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#what-a-plugin-is">What a plugin is</a></li><li><a href="#core-and-extension-flow">Core and extension flow</a></li><li><a href="#plugin-categories-and-supported-hooks">Plugin categories and supported hooks</a></li><li><a href="#dispatch-semantics">Dispatch semantics</a></li><li><a href="#external-connectors">External connectors</a></li><li><a href="#operational-safety">Operational safety</a></li><li><a href="#determinism-contract">Determinism contract</a></li><li><a href="#see-also">See also</a></li><li><a href="#calculation-and-source-boundaries">Calculation and source boundaries</a></li></ol></details>
-<p>Klenodi's extensibility model is built on <a href="https://pluggy.readthedocs.io/">Pluggy</a>. This document explains the moving parts and why they are shaped the way they are. For field-level facts see the <a href="/docs/reference/plugin-manifest/">plugin manifest</a> and <a href="/docs/reference/plugin-hooks/">plugin hooks</a> references; for a guided walkthrough see <a href="/docs/tutorials/first-plugin/">Author your first plugin</a>.</p>
+<p>Klenodi uses <a href="https://pluggy.readthedocs.io/">Pluggy</a> to extend how it reads statements, fetches market data, and presents results while keeping validation and calculations in core.</p>
 <h2 id="what-a-plugin-is">What a plugin is</h2>
-<p>A plugin is a Python class discovered from <code>plugins/&lt;plugin-name&gt;/plugin.json</code> and loaded into the Pluggy runtime. Klenodi resolves:</p>
-<ul>
-<li>manifest: <code>plugins/&lt;plugin-name&gt;/plugin.json</code></li>
-<li>module file: <code>plugins/&lt;plugin-name&gt;/&lt;module&gt;.py</code></li>
-<li>class: <code>&lt;class_name&gt;</code> inside that module</li>
-</ul>
-<p>The runtime is built in:</p>
-<ul>
-<li><code>src/klenodi/plugin_engine/manifest.py</code></li>
-<li><code>src/klenodi/plugin_engine/loader.py</code></li>
-<li><code>src/klenodi/plugin_engine/runtime.py</code></li>
-<li><code>src/klenodi/plugin_engine/hookspecs.py</code></li>
-<li><code>src/klenodi/plugin_engine/pipeline.py</code></li>
-</ul>
-<p>There is no subprocess-based plugin contract. The manifest schema rejects any field outside the Pluggy set, so a plugin must expose a Python class that registers <code>@hookimpl</code> methods.</p>
+<p>The loader reads <code>plugins/&lt;plugin-name&gt;/plugin.json</code> to find the module and Python class. The class registers its <code>@hookimpl</code> methods in-process. See the <a href="/docs/reference/plugin-manifest/">manifest fields</a> and the <a href="https://github.com/ricardocabral/klenodi/tree/main/src/klenodi/plugin_engine">plugin engine</a> implementation.</p>
 <h2 id="core-and-extension-flow">Core and extension flow</h2>
-<p>The engine supports bounded input, enrichment, output, and storage contracts. Investment decisions and application services belong to independent consumers; see <a href="/docs/explanation/product-scope/">product scope and extension ownership</a>.</p>
-<pre class="mermaid"><code>flowchart LR
-  F[&quot;Statement files&quot;] --&gt; SI[&quot;source/input plugin&quot;]
-  SI --&gt; V[&quot;Core validation, review and merge&quot;]
-  AT[&quot;asset-type/catalog plugin&quot;] --&gt; V
-  V --&gt; P[&quot;Local JSON / JSONL records&quot;]
-  P --&gt; C[&quot;Deterministic calculations&quot;]
-  X[&quot;Optional provider query&quot;] --&gt; CON[&quot;external/connector plugin&quot;]
-  CON --&gt; RAW[&quot;Provider-native evidence&quot;]
-  RAW -. &quot;explicit normalization to local series&quot; .-&gt; CACHE[&quot;Local price / FX files&quot;]
-  CACHE --&gt; EN[&quot;enrichment plugin and host validation&quot;]
-  EN --&gt; C
-  C --&gt; R[&quot;Results with provenance and limitations&quot;]
-  P --&gt; SS[&quot;state/storage mirror&quot;]
-  R --&gt; OUT[&quot;output plugin / report&quot;]
-  P --&gt; A[&quot;External scripts and LLMs&quot;]
-  R --&gt; A</code></pre>
-<p>These arrows describe data boundaries, not an automatically scheduled pipeline. Acquisition and normalization are explicit; plugins do not acquire permission from a diagram or manifest category. Accepted changes use validated write paths.</p>
+<p><img src="/docs/assets/plugin-data-flow.png" alt="Import plugins normalize statements for core validation and merge into local records. Connector queries return provider data, which can be explicitly normalized into local price and FX inputs. Core uses validated inputs in calculations, and output plugins render results." /></p>
+<p>Users explicitly request provider queries and normalization. Storage plugins can mirror local records. External tools can read records and calculation results with their provenance and limitations. See <a href="/docs/explanation/product-scope/">product scope</a> for where investment decisions and application services belong.</p>
 <h2 id="plugin-categories-and-supported-hooks">Plugin categories and supported hooks</h2>
 <p><code>PhaseName</code> (<code>src/klenodi/plugin_engine/contracts.py</code>) defines the accepted category vocabulary. The <a href="/docs/reference/plugin-hooks/">hooks reference</a> defines actual runtime capabilities and stability; categories alone do not create hooks.</p>
 <table>
@@ -129,29 +99,18 @@
 <li><strong>Fan-out</strong> hooks collect from all registered plugins: <code>asset_type_catalog</code> (merged by <code>id</code>), <code>observability</code>, <code>audit_trail</code>.</li>
 <li><code>audit_trail</code> is a cross-cutting hook for auditable events.</li>
 </ul>
-<p>The <code>firstresult</code> boundary keeps imports and writes deterministic — exactly one plugin owns the result. The fan-out boundary is reserved for additive, side-effect-or-merge surfaces where having many plugins compose makes sense.</p>
+<p>One plugin owns each <code>firstresult</code> result. Fan-out lets plugins contribute to shared catalogs and runtime or audit events.</p>
 <h2 id="external-connectors">External connectors</h2>
-<p>An external connector keeps a service's operations, credentials, and transport inside its plugin. Core exposes <code>connector describe</code> and <code>connector query</code>, validates the versioned capability description, and dispatches one advertised operation with detached JSON parameters to the selected plugin. A provider can add operations without adding provider-specific CLI commands or dependencies to core. The two connector hooks are Experimental, additive extensions in plugin API <code>1.1</code>. Existing <code>1.0</code> plugins and Stable hook contracts remain unchanged.</p>
-<p>REST APIs and MCP servers can fit this same boundary: a plugin owns its HTTP client or MCP client and returns a JSON dict. The <a href="/plugins/brapi/">brapi plugin</a> is an example external data connector. No concrete MCP transport is implemented yet.</p>
-<p>Provider responses remain provider-native, including missing values, warnings, and error fields. Market quotes and declared dividends describe external market facts; they do not establish a user's holdings, balances, or received cash flows. An FII indicator with a <code>null</code> value is unknown, not zero. Queries therefore do not enter the statement import pipeline, change canonical files, or replace the existing FX provider.</p>
-<p><code>external/connector</code> describes acquisition. The separate <a href="/docs/reference/enrichment/">enrichment contract</a> validates normalized local price/FX series for historical lookup and calculation. A provider adapter can implement both boundaries while keeping country, service, HTTP endpoint, and MCP transport knowledge outside core. Raw connector JSON is not automatically converted into these inputs or canonical portfolio records.</p>
-<p>The host wraps query results with the connector contract version, plugin name and implementation/API versions, operation, and UTC retrieval time. Raw fields remain under <code>data</code>. This preserves acquisition evidence without treating an API response as a normalized financial record. Request parameters are not automatically echoed into artifacts; callers must keep credentials in the provider's designated credential channel. The envelope is documented in the <a href="/docs/reference/plugin-hooks/#connector-hooks">hook reference</a>.</p>
+<p><code>connector describe</code> validates the plugin's capability description. <code>connector query</code> dispatches one advertised operation with detached JSON parameters. Both hooks are Experimental and were added in plugin API <code>1.1</code>. The <a href="/plugins/brapi/">brapi plugin</a> uses REST. The contract can also accommodate MCP clients.</p>
+<p>Core wraps the provider's raw <code>data</code> with the operation, connector and plugin versions, and UTC retrieval time. Provider warnings, errors, and unknown values such as <code>null</code> remain intact. Use the provider's designated credential channel. See the <a href="/docs/reference/plugin-hooks/#connector-hooks">connector hook reference</a> for the request and response envelopes.</p>
 <h3 id="ownership-of-acquisition-and-financial-meaning">Ownership of acquisition and financial meaning</h3>
-<p>Provider plugins own supported markets/assets, acquisition costs and quotas, licenses, authentication, and coverage documentation. Core owns normalized-input validation and deterministic calculations over explicitly selected local data.</p>
-<p>Local <a href="/docs/reference/market-series/">market series</a>, <a href="/docs/reference/market-events/">reviewed market events</a>, and <a href="/docs/reference/historical-valuation/">historical valuation</a> describe separate financial contracts. External announcements do not establish user receipts or entitlements. <a href="/docs/how-to/capture-and-replay-analysis/">Captured analysis</a> preserves selected normalized inputs and results without re-running providers.</p>
-<p>Snapshot FX acquisition uses the same connector boundary: explicit <code>--fx-provider frankfurter</code> selects the provider plugin. Core <code>src/klenodi/fx.py</code> handles local history and FX locks without provider HTTP code. Importer re-execution and provider-cache acquisition remain adapter/tooling responsibilities, rather than prerequisites for calculation replay.</p>
+<p>Provider plugins own transport, authentication, coverage, quotas, costs, and licenses. The <a href="/docs/reference/enrichment/">enrichment contract</a> validates explicitly selected local <a href="/docs/reference/market-series/">price and FX series</a> for <a href="/docs/reference/historical-valuation/">historical valuation</a>. A plugin can implement both contracts. Holdings and received cash flows require portfolio evidence. See <a href="/docs/reference/market-events/">reviewed market events</a> for how announcements are handled.</p>
+<p>Snapshots acquire FX when you select a connector with <code>--fx-provider</code>. Core handles local history and FX locks. <a href="/docs/how-to/capture-and-replay-analysis/">Saved analyses</a> replay from their captured normalized inputs.</p>
 <h2 id="operational-safety">Operational safety</h2>
-<p>Plugin code is trusted Python loaded in-process with the user's filesystem, environment, network, and execution privileges. Importing a plugin can execute arbitrary code before any hook is called, including during <code>connector describe</code>. The offline descriptor and <code>readOnly</code> flag are author contracts, not access controls. No current manifest field or hook can restrain that code.</p>
-<p><code>connector query --plugin NAME</code> explicitly opts into the selected plugin's request; ordinary import/report workflows do not automatically call connectors. The host passes only the supplied operation/parameters, without loading or uploading portfolio contents. Plugins must implement minimum identifier/date requests, scoped authentication, and redacted diagnostics. REST versus MCP does not change the local Python trust boundary. Only install and load code you trust. Credential storage/revocation belongs to provider adapters and OS facilities; scheduling and enforced isolation belong to external orchestration or a separate runner. The core runtime does not promise support for untrusted plugins. Plugin authors are also responsible for:</p>
-<ul>
-<li>Validating paths/options before file or DB writes.</li>
-<li>Avoiding shell execution when a direct library call exists.</li>
-<li>Returning actionable error messages for missing dependencies.</li>
-<li>Emitting warnings for degraded/fallback modes.</li>
-</ul>
+<p>Load plugins you trust. Plugin code runs with the user's privileges as soon as Python imports it, including during <code>connector describe</code>. The plugin author is responsible for honoring <code>readOnly</code>. Use a separate runner for enforced isolation.</p>
+<p>For explicit queries, the host passes the supplied operation and parameters. Plugin authors should request the minimum data, use scoped credentials, redact diagnostics, validate write paths and options, and surface missing dependencies or degraded results. Use library calls where available. Credential management belongs to the provider adapter or OS, and scheduling belongs to external tooling.</p>
 <h2 id="determinism-contract">Determinism contract</h2>
-<p>Every Pluggy plugin that declares a v1 data hook must ship at least one contract-test fixture. The runner in <code>src/klenodi/plugin_engine/contract_runner.py</code> invokes each hook twice in fresh tmpdirs and asserts byte-identical canonical JSON. See <a href="/docs/reference/plugin-hooks/#contract-test-fixtures"><code>reference/plugin-hooks.md</code></a> for the fixture layout.</p>
-<p>The reasoning: normalized plugin output can flow into long-lived JSON state, where unexpected nondeterminism makes diffs unreviewable. Live connector data and host retrieval timestamps naturally change. Connector fixtures exercise offline descriptions and query results through the shared validator; they compare the raw data before the host adds acquisition time. This does not claim live market-data determinism or offline provider-cache replay.</p>
+<p>V1 data hooks require at least one <a href="/docs/reference/plugin-hooks/#contract-test-fixtures">contract-test fixture</a>. The runner invokes each hook twice in fresh temporary directories and compares canonical JSON byte for byte, so repeated imports produce reviewable diffs. Connector fixtures check offline descriptions and raw query results before the host adds acquisition time. Live provider data can change between queries.</p>
 <h2 id="see-also">See also</h2>
 <ul>
 <li><a href="/docs/explanation/product-scope/">Product scope and extension ownership</a></li>
@@ -161,9 +120,7 @@
 <li><a href="/docs/tutorials/first-plugin/">Author your first plugin tutorial</a></li>
 </ul>
 <h2 id="calculation-and-source-boundaries">Calculation and source boundaries</h2>
-<p>Source plugins own file layouts, locale/date/timezone parsing, institutional account mapping, source-event interpretation, and identity evidence construction. They emit normalized facts without reading portfolio state. Core validates contracts, compares opaque identities/scopes, enforces ledger/reference integrity, persists provenance, and performs deterministic calculations. Output plugins own labels, language, layout, and grouping while consuming core valuation/trust results. User selections and preferences remain portfolio/policy data, not per-user branches in core.</p>
-<p>The optional Frankfurter connector illustrates provider isolation: HTTP operations live in <code>plugins/frankfurter</code>; core selects cached FX history and only acquires data through an explicitly injected provider. Import diagnostics, reconciliation and report generation keep acquisition disabled.</p>
-<p>The shared parsing primitives require explicit source conventions: <code>parse_decimal(..., decimal_separator=..., grouping_separator=...)</code> and <code>normalize_datetime(..., naive_timezone=..., date_formats=...)</code>. Source plugins remove their own currency decorations and choose ambiguous date ordering; core preflight validates normalized JSON numbers and timezone-aware ISO timestamps. The stable <code>source_input</code> hook signature is unchanged.</p>
+<p>Source plugins map accounts and events and emit normalized facts independently of portfolio state. They pass explicit decimal separators, date formats and timezones to <code>parse_decimal</code> and <code>normalize_datetime</code>. Core validates JSON numbers and timezone-aware timestamps, compares opaque identities and scopes, and preserves ledger integrity and provenance. Output plugins choose labels, language, layout, and grouping. Preferences live in portfolio and policy data.</p>
 </article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
 const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
 function toggle(open){
