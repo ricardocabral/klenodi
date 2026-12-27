@@ -155,7 +155,7 @@
         "wealthfolio_reported_amount": 3.0
       },
       "money": {
-        "amount": -3.0,
+        "amount": 3.0,
         "currency": "USD"
       },
       "source_ref": "synthetic-account",
@@ -163,7 +163,7 @@
     },
     {
       "effective_at": "2026-04-15T00:00:00Z",
-      "event_type": "tax_withheld",
+      "event_type": "reimbursement",
       "id": "wealthfolio-csv-example-refund",
       "metadata": {
         "raw_activity_status": "posted",
@@ -185,6 +185,7 @@
           "event_types": [
             "buy",
             "dividend",
+            "reimbursement",
             "tax_withheld",
             "transfer_out"
           ],

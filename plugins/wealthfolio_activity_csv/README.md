@@ -39,7 +39,8 @@ cash total against the quantity, unit price, and charges. It records the
 consideration separately from fees and retains the reported total in
 `metadata.wealthfolio_reported_amount`. A buy with a total of 42 and a fee
 of 2 records consideration of 40 and a fee of 2. Cash transfers keep
-reported charges separate from the principal.
+reported charges separate from the principal. Standalone taxes are recorded as
+charges. A native `TAX_REFUND` is recorded as a reimbursement.
 
 For a derivative, an asset-linked transfer, or a trade whose cash total cannot
 be reconciled from the CSV values, verify the cash movement against the original

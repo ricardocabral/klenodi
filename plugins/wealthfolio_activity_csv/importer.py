@@ -206,9 +206,9 @@ def _native_amount(
             raise ValueError(f"{label} has transfer cash that cannot be reconciled")
         return gross
 
-    if event_type == "fee":
+    if event_type in {"fee", "tax_withheld", "reimbursement"}:
         return abs(amount)
-    return -abs(amount) if source_type == "tax" else amount
+    return amount
 
 
 def _normalize_row(
@@ -223,6 +223,8 @@ def _normalize_row(
             f"Wealthfolio activity CSV row '{activity_id}' is missing activity_type"
         )
     event_type, normalized_type = _resolve_event_type(raw_type)
+    if native_export and normalized_type == "tax_refund":
+        event_type = "reimbursement"
     raw_status = row.get("status", "").lower()
     if native_export:
         if raw_status not in _NATIVE_STATUSES:

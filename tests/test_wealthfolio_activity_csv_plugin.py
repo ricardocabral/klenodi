@@ -23,7 +23,7 @@ class WealthfolioActivityCsvPluginTests(unittest.TestCase):
             ("buy", "posted", 40), ("dividend", "posted", 85),
             ("draft", "pending", 200), ("pending", "pending", 250),
             ("void", "cancelled", 300), ("withdrawal", "posted", 100),
-            ("tax", "posted", -3), ("refund", "posted", 2),
+            ("tax", "posted", 3), ("refund", "posted", 2),
         ):
             with self.subTest(name=name):
                 activity = activities[f"wealthfolio-csv-example-{name}"]
@@ -36,6 +36,8 @@ class WealthfolioActivityCsvPluginTests(unittest.TestCase):
         self.assertEqual(buy["fees"], {"amount": 2, "currency": "USD"})
         self.assertEqual(buy["metadata"]["wealthfolio_reported_amount"], 42)
         self.assertEqual(activities["wealthfolio-csv-example-withdrawal"]["fees"]["amount"], 2)
+        self.assertEqual(activities["wealthfolio-csv-example-tax"]["event_type"], "tax_withheld")
+        self.assertEqual(activities["wealthfolio-csv-example-refund"]["event_type"], "reimbursement")
         dividend = activities["wealthfolio-csv-example-dividend"]
         self.assertEqual(dividend["metadata"]["rikdom_income"]["amount_basis"], "net")
         self.assertEqual(dividend["withholding_tax"], {"amount": 15, "currency": "USD"})
