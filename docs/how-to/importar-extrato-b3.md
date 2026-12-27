@@ -78,3 +78,5 @@ de quantidade antes de usar o histórico para calcular rendimentos ou retorno.
 
 Para posições e movimentações de títulos públicos, veja como [conferir os
 extratos do Tesouro Direto e da B3](compare-tesouro-direto-statements.md).
+Se você tem investimentos em mais de uma instituição, siga o exemplo de
+[consolidação da carteira de duas corretoras](consolidar-carteira-b3.md).

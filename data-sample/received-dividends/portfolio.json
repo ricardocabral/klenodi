@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.7.0",
+  "schema_uri": "https://example.org/rikdom/schema/portfolio.schema.json",
+  "profile": {
+    "portfolio_id": "received-dividends-demo",
+    "owner_kind": "person",
+    "display_name": "Synthetic dividend reconciliation"
+  },
+  "settings": {"base_currency": "BRL", "timezone": "America/Sao_Paulo"},
+  "asset_type_catalog": [
+    {"id": "stock", "label": "Stock", "asset_class": "stocks"}
+  ],
+  "holdings": [],
+  "activities": [
+    {
+      "id": "alpha-dividend-701",
+      "account_id": "demo-alpha-7482",
+      "asset_type_id": "stock",
+      "event_type": "dividend",
+      "status": "posted",
+      "effective_at": "2026-02-05T09:00:00-03:00",
+      "money": {"amount": 47.60, "currency": "USD"},
+      "withholding_tax": {"amount": 0, "currency": "USD"},
+      "metadata": {"rikdom_income": {"version": 1, "amount_basis": "gross"}},
+      "source_ref": "synthetic-alpha-statement:row:3",
+      "provenance": {"source_system": "synthetic-alpha"}
+    },
+    {
+      "id": "beta-dividend-338",
+      "account_id": "demo-beta-9364",
+      "asset_type_id": "stock",
+      "event_type": "dividend",
+      "status": "posted",
+      "effective_at": "2026-02-12T09:00:00-03:00",
+      "money": {"amount": 86.40, "currency": "BRL"},
+      "metadata": {"rikdom_income": {"version": 1, "amount_basis": "gross"}},
+      "source_ref": "synthetic-beta-statement:row:7",
+      "provenance": {"source_system": "synthetic-beta"}
+    },
+    {
+      "id": "beta-withholding-339",
+      "account_id": "demo-beta-9364",
+      "event_type": "tax_withheld",
+      "status": "posted",
+      "effective_at": "2026-02-12T09:00:00-03:00",
+      "money": {"amount": -12.96, "currency": "BRL"},
+      "source_ref": "synthetic-beta-statement:row:8",
+      "provenance": {"source_system": "synthetic-beta"}
+    }
+  ]
+}
