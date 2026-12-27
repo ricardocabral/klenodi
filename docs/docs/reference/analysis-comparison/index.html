@@ -109,7 +109,11 @@ except AnalysisRunError as error:
 </tr>
 <tr>
 <td><code>source_facts_changed</code></td>
-<td>Whether the latest retained sources from the same known provider differ under the reviewed-import normalization rules. Null means the two source observations cannot be compared. The field covers the two retained observations. Earlier observations remain accessible through <code>source_reviews</code>.</td>
+<td>Whether the latest retained sources from the same known provider differ after reviewed-import normalization and excluding the document fingerprint. Null means the two source observations cannot be compared. The field covers the two retained observations. Earlier observations remain accessible through <code>source_reviews</code>.</td>
+</tr>
+<tr>
+<td><code>document_fingerprint_changed</code></td>
+<td>Whether the two same-provider statement fingerprints differ, or null if either is missing or the providers cannot be compared. Regenerating an otherwise identical file can change this field alone. Isolation still requires the same source revision.</td>
 </tr>
 <tr>
 <td><code>history_continues</code></td>
