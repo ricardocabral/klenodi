@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Statement previews flag possible position overlaps and holdings missing from
+  an observed account. Income reports show linked receipts, known subtotals and
+  the difference from the announced amount.
+- Saved performance comparisons identify changes to reviewed import decisions
+  and isolate a single qualifying contribution or withdrawal adjustment.
+- `replay-export --include-trust` explains holding exclusions and FX selection
+  from a verified aggregate bundle.
+
+### Fixed
+
+- Allocation reports select FX by observation date and withhold band comparisons
+  when holdings span dates or lack dates.
+- Historical composite benchmarks require matching endpoints. Calendar rows can
+  use complete historical endpoints even when another date lacks a usable quote.
+
 ### Changed
 
 - Renamed rikdom to klenodi across the Python package, CLI, reports and

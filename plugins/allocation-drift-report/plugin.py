@@ -13,7 +13,7 @@ from klenodi.fx import ensure_snapshot_fx_lock
 from klenodi.performance_report import reject_report_collisions
 from klenodi.plugin_engine.hookspecs import hookimpl
 from klenodi.policy import validate_policy
-from klenodi.storage import load_json, save_json
+from klenodi.storage import load_json, load_jsonl, save_json
 
 
 PLUGIN_NAME = "allocation-drift-report"
@@ -87,10 +87,10 @@ def _observation_time(holding):
     return None
 
 
-def _band_status(actual, lo, hi, coverage):
+def _band_status(actual, lo, hi, comparable):
     if lo is None and hi is None:
         return "no_band"
-    if coverage != "complete":
+    if not comparable:
         return "unavailable"
     if lo is not None and actual < lo and not isclose(actual, lo, abs_tol=1e-10, rel_tol=0):
         return "below_band"
@@ -99,7 +99,7 @@ def _band_status(actual, lo, hi, coverage):
     return "within_band"
 
 
-def _dimension_report(dimension, targets, breakdown, total, exclusions):
+def _dimension_report(dimension, targets, breakdown, total, exclusions, same_date):
     if any(not isfinite(amount) or amount < 0 for amount in breakdown.values()):
         raise ValueError(f"{dimension} has invalid exposure values; check the holding and catalog classifications")
     unclassified = breakdown.get(UNCLASSIFIED, 0)
@@ -125,7 +125,7 @@ def _dimension_report(dimension, targets, breakdown, total, exclusions):
             "drift_pp": actual - target["weight_pct"] if actual is not None else None,
             "min_pct": lo,
             "max_pct": hi,
-            "band_status": _band_status(actual, lo, hi, coverage),
+            "band_status": _band_status(actual, lo, hi, coverage == "complete" and same_date),
         })
     return {
         "dimension": dimension,
@@ -160,57 +160,89 @@ def _build_report(portfolio, policy, fx_history):
         raise ValueError("Policy identity.policy_base_currency must match portfolio settings.base_currency")
 
     dates = [_observation_time(holding) for holding in holdings]
-    dated = sorted(set(value for value in dates if value is not None))
-    undated_count = dates.count(None)
+    dated = sorted({value for value in dates if value is not None})
+    date_groups = defaultdict(list)
+    for index, observation in enumerate(dates):
+        date_groups[observation.date().isoformat() if observation else None].append(index)
+    undated_count = len(date_groups.get(None, []))
+    dated_group_count = len(date_groups) - (None in date_groups)
+    same_date = dated_group_count == 1 and undated_count == 0
     warnings = []
-    if len(dated) > 1:
+    if dated_group_count > 1:
+        warnings.append("Saved holding observations span multiple UTC dates. Band comparisons are unavailable.")
+    elif len(dated) > 1:
         warnings.append("Saved holding observations have different timestamps.")
     if undated_count:
         warnings.append(f"{undated_count} holding entries lack a usable observation timestamp.")
     if policy.get("glide_path", {}).get("nodes"):
         warnings.append("This comparison uses the static targets in strategic_allocation. Glide path overrides are outside its scope.")
 
-    fx_lock = None
-    if dated:
-        fx_lock, fx_warnings = ensure_snapshot_fx_lock(
-            portfolio, fx_history_path=fx_history,
-            snapshot_timestamp=dated[-1].isoformat(), auto_ingest=False,
-        )
-        warnings.extend(fx_warnings)
-    aggregate = aggregate_portfolio(
-        portfolio, fx_rates_to_base=fx_lock["rates_to_base"] if fx_lock else None,
-    )
-    warnings.extend(aggregate.warnings)
     catalog_classes = {entry.get("id"): entry.get("asset_class") for entry in catalog
                        if isinstance(entry.get("id"), str)}
+    fx_locks, rates_by_as_of = {}, {}
+    history_rows = load_jsonl(fx_history) if dated else []
+    for day, indices in date_groups.items():
+        if day is None:
+            continue
+        lock, fx_warnings = ensure_snapshot_fx_lock(
+            {**portfolio, "holdings": [holdings[index] for index in indices]},
+            fx_history_path=fx_history, history_rows=history_rows,
+            snapshot_timestamp=max(dates[index] for index in indices).isoformat(),
+        )
+        fx_locks[day] = lock
+        warnings.extend(fx_warnings)
+        for index in indices:
+            rates_by_as_of[holdings[index]["as_of"]] = lock["rates_to_base"]
+
+    # Reconcile quantities once with all holders and activities present. Keep
+    # the existing common valuation date for cash on both sides of the ledger.
+    cash_lock = None
+    if dated:
+        cash_lock = fx_locks[dated[-1].date().isoformat()]
+        if not same_date:
+            cash_lock, _ = ensure_snapshot_fx_lock(
+                portfolio, fx_history_path=fx_history, history_rows=history_rows,
+                snapshot_timestamp=dated[-1].isoformat(),
+            )
+    aggregate = aggregate_portfolio(
+        portfolio, fx_rates_to_base=cash_lock["rates_to_base"] if cash_lock else None,
+        fx_rates_by_as_of=rates_by_as_of,
+    )
+    warnings.extend(aggregate.warnings)
+    total = aggregate.total_value_base
     classes, types = defaultdict(float), defaultdict(float)
-    exclusions = [
-        {"holding_index": index, "excluded_reason": "malformed_holding"}
-        for index, holding in enumerate(holdings) if not isinstance(holding, dict)
-    ]
-    for record in aggregate.trust_records:
+    breakdowns = {
+        "asset_class": classes, "asset_type_id": types,
+        "region": aggregate.by_region, "currency": aggregate.by_currency,
+        "duration": aggregate.by_duration, "liquidity_tier": aggregate.by_liquidity_tier,
+    }
+    evidence, exclusions = [], []
+    records = iter(aggregate.trust_records)
+    for index, holding in enumerate(holdings):
+        if not isinstance(holding, dict):
+            exclusions.append({"holding_index": index, "excluded_reason": "malformed_holding"})
+            continue
+        record = next(records)
+        details = {
+            **record.to_dict(), "holding_index": index,
+            "as_of": dates[index].isoformat() if dates[index] else None,
+        }
         amount = record.base_amount
         if amount is None:
-            exclusions.append(record.to_dict())
+            exclusions.append(details)
             continue
         if not isfinite(amount) or amount < 0:
             raise ValueError(f"Holding {record.holding_id!r} requires a finite, nonnegative base value")
         asset_type = record.asset_type_id
         asset_class = catalog_classes.get(asset_type)
-        classes[asset_class if isinstance(asset_class, str) and asset_class else UNCLASSIFIED] += amount
+        classified_class = asset_class if isinstance(asset_class, str) and asset_class.strip() else UNCLASSIFIED
+        details["asset_class"] = classified_class
+        evidence.append(details)
+        classes[classified_class] += amount
         types[asset_type if asset_type and asset_type in catalog_classes else UNCLASSIFIED] += amount
 
-    total = aggregate.total_value_base
     if not isfinite(total):
         raise ValueError("Portfolio valued holdings total must be finite")
-    breakdowns = {
-        "asset_class": classes,
-        "asset_type_id": types,
-        "region": aggregate.by_region,
-        "currency": aggregate.by_currency,
-        "duration": aggregate.by_duration,
-        "liquidity_tier": aggregate.by_liquidity_tier,
-    }
     if exclusions:
         warnings.append(f"{len(exclusions)} holding entries were excluded from the valued total.")
     if not total:
@@ -225,14 +257,18 @@ def _build_report(portfolio, policy, fx_history):
         "valued_holdings_count": len(holdings) - len(exclusions),
         "holdings_count": len(holdings),
         "excluded_holdings": exclusions,
+        "holding_valuations": evidence,
         "observation_window": {
             "earliest": dated[0].isoformat() if dated else None,
             "latest": dated[-1].isoformat() if dated else None,
             "undated_holdings_count": undated_count,
+            "same_utc_date": same_date,
         },
-        "fx_lock": fx_lock,
+        "fx_lock": next(iter(fx_locks.values())) if len(fx_locks) == 1 else None,
+        "cash_drift_fx_lock": cash_lock,
+        "fx_locks_by_date": dict(sorted(fx_locks.items())),
         "dimensions": [
-            _dimension_report(dimension, entries, breakdowns[dimension], total, exclusions)
+            _dimension_report(dimension, entries, breakdowns[dimension], total, exclusions, same_date)
             for dimension, entries in targets.items()
         ],
         "warnings": warnings,
@@ -317,8 +353,8 @@ td {{ text-align: right }} section {{ margin-block: 2rem }}
 {report["valued_holdings_count"]} of {report["holdings_count"]} holdings valued.</p>
 <p>Holding observation window {dates} (UTC).</p>
 <p>Each observed percentage uses the full valued holdings total, including valued positions
-without classifications or targets. Band status is unavailable when valuation or classification
-coverage is partial. The comparison uses static policy targets and saved holding observations.</p>
+without classifications or targets. Bands require complete valuation and classification coverage
+and holding observations from one UTC date. The comparison uses static policy targets.</p>
 <p><a href="{JSON_NAME}">Download report data (JSON)</a></p>
 {details}
 {sections}

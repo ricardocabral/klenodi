@@ -44,6 +44,17 @@ are optional; this review needs no telemetry, uploads, new schema, or service.
    Reimporting an unchanged statement only checks idempotency. If no new statement
    is available, leave the repeat check pending; do not infer success or failure.
 
+## What to check after a new statement
+
+| Question | Evidence to inspect |
+| --- | --- |
+| Did a position disappear? | Check [the import preview](import-a-statement.md) for a missing position in the same source and account. Confirm the statement covers it before inferring a sale. |
+| Did both brokers pay the dividend? | Match [linked receipts](summarize-income.md) on the announcement's gross or net basis. Review corrections and unknown withholding. |
+| Did the portfolio cross a target band? | Check [observation dates and excluded holdings](portfolio-rebalancing-example.md) before interpreting drift. |
+| Did the portfolio beat its index? | Check [index and FX evidence](portfolio-benchmark.md) at both endpoints and confirm the return conventions agree. |
+| Why did a saved answer change? | Compare [two performance runs](../reference/analysis-comparison.md) for a reviewed cash flow, a source change or multiple unresolved changes. |
+| Which positions contributed to an archived total? | [Replay the aggregate bundle](use-portfolio-context.md) with `--include-trust`. Inspect the recalculated exclusions and the rates used. |
+
 Use the sequence **question → existing answer/evidence → manual work → unresolved
 uncertainty → statement-update repeat** for any optional private note. Select the
 next change from the unresolved question, not the number of features delivered.

@@ -78,8 +78,16 @@ klenodi aggregate --portfolio data-sample/portfolio.json \
   --fx-history data-sample/fx_rates.jsonl --bundle out/agent-aggregate.zip
 klenodi verify-export --bundle out/agent-aggregate.zip
 klenodi replay-export --bundle out/agent-aggregate.zip \
-  --restore-dir out/agent-aggregate-restored
+  --restore-dir out/agent-aggregate-restored --include-trust
 ```
+
+To explain a partial total, match each `recomputed_trust.holdings[].holding_id`
+to the restored portfolio. For example, `excluded_reason: fx_missing` means the
+native amount could not be converted. Keep it separate from the total. Check
+`recomputed_trust.fx_context` for the captured rates, dates and sources. Replay
+uses that selection even if a later cache now has the missing rate. The
+diagnostics are recalculated locally. Only `result` is compared with the saved
+answer. Both the ZIP and the expanded output can identify private holdings.
 
 This captures the actual in-memory portfolio and FX lock with the result. It
 does not capture historical return inputs or the policy. Read the restored

@@ -236,7 +236,29 @@ class AggregateTrustCliTests(unittest.TestCase):
         replayed = json.loads(stdout.getvalue())
         self.assertEqual(replayed["status"], "reproduced")
         self.assertEqual(replayed["result"], compact)
+        self.assertNotIn("recomputed_trust", replayed)
         self.assertEqual(json.loads((restored / "analysis/result.json").read_text()), compact)
+
+    def test_replay_explains_excluded_holding_without_live_fx_or_original_stdout(self) -> None:
+        from klenodi.analysis_bundle import replay_export_bundle
+
+        bundle = self.root / "aggregate.zip"
+        code, compact, stderr = self.aggregate("--bundle", str(bundle))
+        self.assertEqual((code, stderr), (0, ""))
+        self.assertNotIn("trust", compact)
+        self.portfolio_path.unlink()
+        self.fx_path.write_text(
+            '{"as_of_date":"2026-01-01","base_currency":"USD",'
+            '"quote_currency":"EUR","rate_to_base":2,"source":"later"}\n'
+        )
+        replay = replay_export_bundle(bundle, self.root / "restored", include_trust=True)
+        self.assertEqual(replay["result"], compact)
+        evidence = replay["recomputed_trust"]
+        self.assertEqual(evidence["fx_context"]["rates_to_base"], {})
+        self.assertEqual(evidence["holdings"][1]["excluded_reason"], "fx_missing")
+        self.assertEqual(evidence["holdings"][1]["source_amount"], 900)
+        self.assertNotIn("base_amount", evidence["holdings"][1])
+        self.assertEqual(evidence["findings"][0]["refs"], {"holding_id": "foreign"})
 
 
 if __name__ == "__main__":

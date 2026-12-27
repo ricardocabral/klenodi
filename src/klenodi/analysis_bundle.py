@@ -283,7 +283,7 @@ def _validate_fx_lock(lock: dict[str, Any], base_currency: str) -> None:
 
 
 def replay_aggregate_bundle(
-    bundle: str | Path, restore_dir: str | Path
+    bundle: str | Path, restore_dir: str | Path, *, include_trust: bool = False
 ) -> dict[str, Any]:
     """Verify, reproduce with installed core code, then publish a fresh workspace.
 
@@ -367,7 +367,10 @@ def replay_aggregate_bundle(
         parameters["fx_lock"], portfolio["settings"]["base_currency"].strip().upper()
     )
     expected_result = _decode_object(payloads["analysis_result"], "result")
-    actual = aggregate_output(portfolio, **parameters)
+    actual = aggregate_output(portfolio, include_trust=include_trust, **parameters)
+    # Only the compact result was archived. Expose diagnostics separately
+    # after this same calculation passes the recorded equality check.
+    trust = actual.pop("trust", None)
     if actual["errors"] or not _equal(expected_result, actual):
         raise ExportBundleError(
             "Reproduced financial result does not match captured result"
@@ -384,16 +387,21 @@ def replay_aggregate_bundle(
         if target.exists() or target.is_symlink():
             raise ExportBundleError("Restore directory must not exist")
         stage.rename(target)
-    return {"status": "reproduced", "restore_dir": str(target), "result": actual}
+    response = {"status": "reproduced", "restore_dir": str(target), "result": actual}
+    if trust is not None:
+        response["recomputed_trust"] = trust
+    return response
 
 
 def replay_export_bundle(
-    bundle: str | Path, restore_dir: str | Path
+    bundle: str | Path, restore_dir: str | Path, *, include_trust: bool = False
 ) -> dict[str, Any]:
     """Reproduce supported archive formats before publishing a fresh directory."""
     manifest, _ = read_verified_payloads(bundle)
     if manifest["format_version"] != "2.0.0":
-        return replay_aggregate_bundle(bundle, restore_dir)
+        return replay_aggregate_bundle(bundle, restore_dir, include_trust=include_trust)
+    if include_trust:
+        raise ExportBundleError("Per-holding trust requires a v3 aggregate bundle")
 
     from .analysis_runs import replay_analysis_run, restore_analysis_run
 

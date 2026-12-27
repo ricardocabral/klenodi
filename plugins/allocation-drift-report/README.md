@@ -40,16 +40,23 @@ writes only these report artifacts. When no policy option is supplied, it reads
   Target weights must sum to 100% per dimension within
   `rounding_tolerance_pct` (default 0.5 pp), unless the policy explicitly sets
   `enforce_sum_to_100` to false.
-- Local `fx_rates.jsonl` supplies cached conversion rates on or before the
-  latest dated holding observation in UTC. The CLI accepts `--fx-history`
-  for an explicit file. Otherwise a named workspace uses its configured history
-  and a standalone portfolio uses the adjacent `fx_rates.jsonl`. The plugin
-  reads saved positions directly and rejects `--include-current`. JSON output includes the rates used from this file,
-  their effective dates and sources in `fx_lock`. The core aggregation can
-  also use a holding's `metadata.fx_rate_to_base` with a warning. If no usable
-  timestamp exists, valuation uses base-currency values and any available
-  holding metadata fallback. The report surfaces missing rates and excluded
-  holdings. Rates are not acquired or refreshed.
+- Local `fx_rates.jsonl` supplies the newest cached rate on or before each
+  holding's UTC observation date. The CLI accepts `--fx-history` for an
+  explicit file. Otherwise a named workspace uses its configured history and
+  a standalone portfolio uses the adjacent `fx_rates.jsonl`. Undated holdings
+  can use their base-currency amounts or an existing `metadata.fx_rate_to_base`
+  fallback with a warning. Each dated holding can also use this fallback when
+  its rate is missing. The plugin reads saved positions directly and rejects
+  `--include-current`. It acquires no rates and applies no automatic freshness
+  cutoff to the daily cache. Check the effective dates against your statements.
+- JSON `fx_locks_by_date` records the chosen rates, effective dates and
+  sources for each UTC observation date, and `holding_valuations` lists the
+  source amount and conversion used for each valued position. The original
+  `fx_lock` field contains the single dated group when there is one, otherwise
+  it is `null`. Quantity checks use the entire activity ledger. The separate
+  cash drift check uses one common FX selection at the latest dated observation
+  for both cash holdings and ledger entries. See `cash_drift_fx_lock` for that
+  selection.
 - The snapshot path is part of the output hook's interface. The calculation
   uses the current portfolio file and static policy targets.
 
@@ -78,6 +85,9 @@ holdings from sources outside the provided portfolio cannot be measured.
 
 When a dimension has unclassified value or the portfolio has excluded
 holdings, observed percentages and drift use the available data and band
-comparisons are unavailable. A known bucket without a target still counts
-toward the denominator. A configured minimum and maximum are inclusive.
-Omitting both limits gives a target comparison without a band.
+comparisons are unavailable. Bands also require every holding observation to
+have one common UTC date. Updates from different dates can be inspected as
+observed drift with visible dates, while band status stays unavailable until
+the observations align. A known bucket without a target still counts toward
+the denominator. A configured minimum and maximum are inclusive. Omitting
+both limits gives a target comparison without a band.

@@ -28,8 +28,12 @@ def _stable(value: Any) -> Any:
     return value
 
 
+def _payload_hash(value: Any) -> str:
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()).hexdigest()
+
+
 def _digest(value: Any) -> str:
-    return hashlib.sha256(json.dumps(_stable(value), sort_keys=True, separators=(",", ":"), allow_nan=False).encode()).hexdigest()
+    return _payload_hash(_stable(value))
 
 
 def _source_facts(source: dict[str, Any]) -> dict[str, Any]:
@@ -300,7 +304,7 @@ def retain_reviewed_import(portfolio: dict[str, Any], source: dict[str, Any], st
     # Recompute old v1 records under the same comparison rule without rewriting
     # their exact snapshots or hashes merely because the reader was upgraded.
     if previous is None or _retention_hash(previous["source"], previous["effective"], previous["reviews"]) != content_hash:
-        payload_hash = hashlib.sha256(json.dumps(source, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()).hexdigest()
+        payload_hash = _payload_hash(source)
         state["revisions"].append({"version": len(state["revisions"]) + 1, "content_hash": content_hash, "source_revision": _digest(_source_facts(source)), "source_payload_hash": payload_hash, "source": copy.deepcopy(source), "reviews": reviews, "effective": effective})
     portfolio.setdefault("extensions", {})[_KEY] = copy.deepcopy(state)
 

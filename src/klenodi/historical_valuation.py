@@ -123,8 +123,10 @@ def replay_historical_valuations(path: str | Path, *, base_currency: str) -> dic
     for every full NAV. Local paths resolve against the config directory. Malformed
     evidence raises ValueError; missing, stale or incompatible quotes retain all
     lookup evidence and make the result unavailable. Empty positions mean zero
-    only with an explicit ``positions_complete: true`` assertion. The returned
-    dictionaries are detached, with no timestamps from the current clock.
+    only with an explicit ``positions_complete: true`` assertion. If the replay
+    is unavailable, ``complete_snapshots`` exposes separately validated dates
+    for exact calendar bookends. The returned dictionaries are detached,
+    with no timestamps from the current clock.
     """
     base_currency = _currency(base_currency)
     path = Path(path)
@@ -199,4 +201,5 @@ def replay_historical_valuations(path: str | Path, *, base_currency: str) -> dic
         'status': 'unavailable' if diagnostics else 'complete',
         'snapshots': [] if diagnostics else usable,
         'valuations': valuations, 'diagnostics': diagnostics,
+        **({'complete_snapshots': usable} if diagnostics else {}),
     }

@@ -266,6 +266,8 @@
       announced:column('Announced','Anunciado'),cancelled:column('Cancelled','Cancelado'),matched:column('Matched','Conciliado'),partial:column('Partial','Parcial'),overpaid:column('Above announced','Acima do anunciado'),unlinked:column('Unlinked; coverage unknown','Sem vínculo; cobertura desconhecida'),
       dividend:column('Dividend','Dividendo'),interest:column('Interest','Juros'),total:column('Total','Total'),per_unit:column('Per unit','Por unidade'),manual:column('Manual','Manual'),file:column('File','Arquivo'),provider:column('Provider','Provedor'),declared_constant_cost:column('Declared constant cost','Custo constante declarado')};
     const reasonTranslations = {
+      linked_payment_correction_incompatible:'Uma correção alterou os dados do pagamento. Revise o vínculo com o anúncio antes de comparar os valores.',
+      linked_payment_basis_unavailable:'Falta o valor bruto ou líquido exigido pelo anúncio. Confira o pagamento e a retenção no extrato.',
       linked_payments_not_selected:'As datas selecionadas excluem pagamentos recebidos vinculados; os valores conciliados ficam indisponíveis sem recalcular o resumo original.',
       additional_payments_outside_period:'Há pagamentos revisados adicionais fora do período selecionado; esta comparação inclui apenas os pagamentos recebidos selecionados.',
       cost_basis_unavailable:'O custo declarado está indisponível.',
@@ -294,7 +296,17 @@
     const reason = row => !row.reason ? '—' : pt && Object.hasOwn(reasonTranslations, row.reason_code) ? text(reasonTranslations[row.reason_code]) : `<span data-source-text>${pt ? text(l.original) + ': ' : ''}${text(row.reason)}</span>`;
     const basis = column('Amount basis','Base do valor'), provenance = column('Source and date','Fonte e data'), details = column('Scope / details','Escopo / detalhes'), state = column('Status / reason','Situação / motivo');
     if (key === 'yield_on_cost') return table([l.source,details,column('Declared period','Período declarado'),column('Method / source','Método / fonte'),basis,column('Cost basis','Custo declarado'),l.income,column('Yield (not annualized)','Rendimento (sem anualização)'),state], rows.map(row => [text(row.id),text(scopeLabel(row)),`${text(date(row.period?.start))} – ${text(date(row.period?.end))}`,`${status(row.method)}<br>${source(row)}<br>${column('Income source system','Sistema de origem dos rendimentos')}: ${text(row.income_source_system)}<br>${column('Coverage','Cobertura')}: ${status(row.coverage)}`,status(row.amount_basis),text(money(row.cost_basis,row.currency)),`${text(money(row.received_amount,row.currency))}<br>${text((row.activity_ids || []).join(', '))}`,typeof row.ratio === 'number' ? text(new Intl.NumberFormat(locale(),{style:'percent',maximumFractionDigits:2}).format(row.ratio)) : text(l.unknown),`${status(row.status)}<br>${reason(row)}`]));
-    if (key === 'reconciliation') return table([l.source,l.date,details,basis,column('Announced','Anunciado'),l.income,column('Known subtotal / linked IDs','Subtotal conhecido / IDs vinculados'),state],rows.map(row => [text(row.announcement_id),text(date(row.payment_date)),text(scopeLabel(row)),status(row.amount_basis),text(money(row.expected_amount,row.currency)),text(money(row.received_amount,row.currency)),`${text(money(row.known_received_subtotal,row.currency))}<br>${text((row.activity_ids || []).join(', '))}`,`${status(row.status)}<br>${reason(row)}`]));
+    if (key === 'reconciliation') return table([
+      l.source, l.date, details, basis, column('Announced','Anunciado'), l.income,
+      column('Received minus expected','Recebido menos esperado'),
+      column('Known subtotal / linked IDs','Subtotal conhecido / IDs vinculados'), state,
+    ], rows.map(row => [
+      text(row.announcement_id), text(date(row.payment_date)), text(scopeLabel(row)), status(row.amount_basis),
+      text(money(row.expected_amount,row.currency)), text(money(row.received_amount,row.currency)),
+      text(money(row.received_minus_expected,row.currency)),
+      `${text(money(row.known_received_subtotal,row.currency))}<br>${text((row.activity_ids || []).join(', '))}`,
+      `${status(row.status)}<br>${reason(row)}`,
+    ]));
     return table([l.source,l.date,details,basis,column('Amount','Valor'),provenance,state], rows.map(row => [text(row.id),`${text(date(row.payment_date))}<br>${row.ex_date ? column('Ex-date','Data ex') + ': ' + text(date(row.ex_date)) + '<br>' : ''}${row.record_date ? column('Record date','Data de registro') + ': ' + text(date(row.record_date)) : ''}`,`${text(scopeLabel(row))}<br>${status(row.income_type)}<br>${key === 'estimates' ? text(row.scenario) + '<br>' + text(row.assumptions) : status(row.amount_kind) + (row.entitlement_quantity == null ? '' : '<br>' + text(new Intl.NumberFormat(locale()).format(row.entitlement_quantity)) + '<br>' + source({source:row.entitlement_source}))}`,status(row.amount_basis),text(money(key === 'estimates' ? row.estimated_amount : row.expected_amount,row.currency)),source(row),`${key === 'estimates' ? text(l.estimateNote) : status(row.status) + '<br>' + column('Revision','Revisão') + ' ' + text(row.revision)}<br>${reason(row)}`]));
   }
   const style = document.createElement('style');
@@ -333,7 +345,7 @@
         const planning = {...sections.income.planning};
         for (const key of ['announced', 'estimates', 'reconciliation']) planning[key] = (planning[key] || []).filter(row => within({date:row.payment_date}));
         const visibleIncome = new Set(sections.income.events.map(row => row.activity_id));
-        planning.reconciliation = planning.reconciliation.map(row => (row.activity_ids || []).every(id => visibleIncome.has(id)) ? row : {...row, received_amount:null, known_received_subtotal:null, status:'unavailable', reason_code:'linked_payments_not_selected', reason:'Selected dates exclude linked received payments; matching amounts are unavailable without recomputing the original summary.'});
+        planning.reconciliation = planning.reconciliation.map(row => (row.activity_ids || []).every(id => visibleIncome.has(id)) ? row : {...row, received_amount:null, received_minus_expected:null, known_received_subtotal:null, status:'unavailable', reason_code:'linked_payments_not_selected', reason:'Selected dates exclude linked received payments; matching amounts are unavailable without recomputing the original summary.'});
         planning.yield_on_cost = (planning.yield_on_cost || []).map(row => (!invalid && (!start || start <= row.period.start) && (!end || end >= row.period.end)) ? row : {...row, ratio:null, received_amount:null, status:'unavailable', reason_code:'cost_period_not_fully_selected', reason:'Selected dates do not include the entire declared cost-basis period; no partial-period yield substituted.'});
         sections.income.planning = planning;
       }

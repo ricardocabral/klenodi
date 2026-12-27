@@ -30,8 +30,9 @@ Valuations alone do not establish
 complete transaction history: returns also depend on the supplied activity ledger.
 `valuation_replay` retains the per-position price/FX, source, revisions and
 coverage evidence. `valuation_status` is `complete` only if every requested
-valuation is available. A missing or stale required input leaves return measures
-unavailable; the command does not substitute today's holdings or recorded totals.
+valuation is available. A missing or stale required input leaves selected-period
+returns unavailable. Inspect [calendar rows](../reference/calendar-performance.md)
+for periods whose exact requested bookends have complete replay evidence.
 
 ## Reconcile the period and inspect FIFO gains
 

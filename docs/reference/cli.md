@@ -82,10 +82,12 @@ unknown effective date and need not appear in the cache lock. This option expose
 existing evidence, adds no calculation or completeness check, and writes no
 additional artifacts or source changes. See [agent read contract](agent-read-contract.md#completeness-and-uncertainty).
 
-With `--include-trust --bundle <zip>`, capture first saves the supported compact
-result under `analysis/result.json`; stdout then includes the optional `trust`
-object. The evidence is **stdout-only**, so save stdout separately if needed.
-`replay-export` reproduces the compact result and does not emit that object.
+With `--include-trust --bundle <zip>`, capture saves the compact result in
+`analysis/result.json` and prints the additional `trust` object to stdout.
+To investigate exclusions later, use `replay-export --include-trust` on the
+v3 bundle. Its response keeps `result` compact and adds `recomputed_trust`
+with the same fields. Save the original stdout if you need the exact record
+of what was printed at capture time.
 Bundle v3, method `aggregate/1.0.0`, recorded parameters and equality rules are
 unchanged. Replay still requires the recorded matching environment.
 
@@ -320,7 +322,7 @@ evidence contract, supported input formats and isolation limits.
 | `klenodi verify-export --bundle <zip>`          | —             | Verify checksums without applying.  |
 | `klenodi import-export --bundle <zip>`          | —             | Import a verified bundle.           |
 | `klenodi aggregate --bundle <zip>`             | —             | Capture the aggregate calculation as a v3 aggregate analysis bundle. |
-| `klenodi replay-export --bundle <zip> --restore-dir <new-dir>` | — | Reproduce offline and restore captured inputs/results. |
+| `klenodi replay-export --bundle <zip> --restore-dir <new-dir> [--include-trust]` | — | Reproduce offline and restore captured inputs/results. Only v3 aggregate bundles accept the optional flag. |
 
 Bundle layout and checksum manifest: [export format reference](export-format.md).
 `replay-export` requires a matching installed environment and a nonexistent
@@ -335,7 +337,7 @@ including incomplete/redacted archives that cannot replay.
 
 | Command | Purpose |
 | --- | --- |
-| `klenodi capture-analysis [performance options] --output <new-run>` | Copy the selected calculation inputs and record the financial result. Required CLI inputs must already exist. |
+| `klenodi capture-analysis [performance options] [--analysis-as-of <timestamp>] --output <new-run>` | Copy the selected calculation inputs and record the financial result. Inputs must already exist. Use the same RFC 3339 timestamp with a timezone to hold legacy FX selection fixed across captures. |
 | `klenodi export-analysis --run <run> --output <zip> [--dry-run]` | Preview or write a version 2 analysis bundle. |
 | `klenodi restore-analysis --bundle <zip> --output <new-run>` | Verify and restore into a new directory. |
 | `klenodi replay-analysis --run <run>` | Verify the recorded environment and inputs, then reproduce the financial JSON offline. |

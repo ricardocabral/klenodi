@@ -35,6 +35,22 @@ uv run klenodi import-statement \
 Dry-run prints the merge plan, `import_diagnostics`, and candidate reconciliation
 summary. It leaves the portfolio, run log, and reports untouched.
 
+## Check positions after a statement update
+
+Read `dry_run_diff.position_continuity` alongside the proposed changes. The
+report lists the incoming source and account scopes it can compare. A
+`position_not_listed` finding names a stored holding absent from the visible
+statement scope. Check whether the statement covers that holding and whether
+it has a recorded closure. The import keeps its existing position and value.
+
+For `position_identity_overlap` or `position_identity_ambiguous`, compare the
+candidate holding IDs with the source rows. Check the reported account and
+observation time before using the quantities in a current-position total.
+Use a [reviewed mapping](#preserve-a-reviewed-mapping) when you can verify the
+account and the statement's observation date. See the
+[position comparison contract](../reference/import-diagnostics.md#position-continuity)
+for the evidence limits and finding codes.
+
 ## Preserve a reviewed mapping
 
 Use `--review-file review.json` to bind account, holding, date or coverage

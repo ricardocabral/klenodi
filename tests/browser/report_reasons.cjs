@@ -6,6 +6,11 @@ const {chromium} = require(process.env.KLENODI_PLAYWRIGHT_MODULE || 'playwright'
 (async () => {
   const payload = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
   const planning = payload.sections.income.planning;
+  for (const code of ['linked_payment_correction_incompatible', 'linked_payment_basis_unavailable']) {
+    planning.reconciliation.push({...planning.reconciliation[0], announcement_id:code,
+      status:'unavailable', reason_code:code, reason:'Original payment reason', activity_ids:[],
+      received_amount:null, received_minus_expected:null});
+  }
   // Copy editing the audit message must not change the localized decision.
   planning.yield_on_cost[0].reason = 'Editorially revised audit message!';
   for (const code of ['future_reason', 'toString', '__proto__', null]) {
@@ -30,6 +35,10 @@ const {chromium} = require(process.env.KLENODI_PLAYWRIGHT_MODULE || 'playwright'
     let text = await page.locator('#planning-view').innerText();
     assert.match(text, /A cobertura dos rendimentos não está completa/);
     assert.doesNotMatch(text, /Editorially revised/);
+    assert.match(text, /Revise o vínculo com o anúncio/);
+    assert.match(text, /Confira o pagamento e a retenção/);
+    const balance = page.locator('#planning-view table').filter({hasText:'Recebido menos esperado'}).locator('tr').filter({hasText:'ann-1'}).locator('td').nth(6);
+    assert.match(await balance.innerText(), /0,00/);
     for (const code of ['future_reason', 'toString', '__proto__', null]) {
       assert.ok(text.includes(`Texto original da fonte: <img src=x onerror="window.KLENODI_XSS=true"> ${code} original`));
     }
@@ -41,6 +50,7 @@ const {chromium} = require(process.env.KLENODI_PLAYWRIGHT_MODULE || 'playwright'
     await page.locator('#report-language').selectOption('pt');
     await page.locator('#report-start').fill('2026-02-02');
     text = await page.locator('#planning-view').innerText();
+    assert.doesNotMatch(await balance.innerText(), /0,00/);
     assert.match(text, /As datas selecionadas excluem pagamentos recebidos vinculados/);
     assert.match(text, /As datas selecionadas não abrangem todo o período do custo declarado/);
     await page.locator('#report-reset').click();

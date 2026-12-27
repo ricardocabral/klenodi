@@ -47,7 +47,8 @@ establish whether those workflows solve recurring questions or expose core gaps.
 
 [Saved performance-run comparison](docs/reference/analysis-comparison.md) supplies
 versioned CLI/Python reads, exact input/result references, source/review and coverage
-evidence, compatibility gates and bounded correction/FX isolation. It compares
+evidence, compatibility gates and bounded isolation of corrections, FX revisions
+and reviewed native cash flows. It compares
 recorded answers without replaying them or claiming investment performance.
 
 Remaining comparison and [export](docs/reference/export-format.md) work needs a
@@ -57,7 +58,7 @@ concrete supported consumer:
   numerical summaries when required, retaining each format's scope, dates,
   currency, method, equality and compatibility limits.
 - [ ] Isolate controlled method changes or richer reviewed-source changes beyond
-  the documented correction/FX cases. Keep incompatible methods, multiple drivers
+  the documented isolated cases. Keep incompatible methods, multiple drivers
   and unexplained residuals unresolved; changed recorded facts are not returns.
 
 ## Repeat personal portfolio questions

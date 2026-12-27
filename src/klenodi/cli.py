@@ -518,12 +518,25 @@ def _income_markdown(report: dict[str, Any]) -> str:
                          ('id', 'scenario', 'scope', 'payment_date', 'currency', 'amount_basis', 'estimated_amount', 'source', 'assumptions')) + " |")
         lines.extend(["", "## Payment reconciliation", "",
                       "Only reviewed links establish matches. Unlinked payments do not prove a broker delay.", "",
-                      "| Announcement | Status | Scope | Currency | Basis | Expected | Received | Activities | Reason |",
-                      "| --- | --- | --- | --- | --- | ---: | ---: | --- | --- |"])
+                      "| Announcement | Status | Scope | Currency | Basis | Expected | Received | Known subtotal | Received minus expected | Activities | Reason |",
+                      "| --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | --- | --- |"])
         for row in planning['reconciliation']:
             lines.append("| " + " | ".join(cell(row.get(key)) for key in
                          ('announcement_id', 'status', 'scope', 'currency', 'amount_basis', 'expected_amount',
-                          'received_amount', 'activity_ids', 'reason')) + " |")
+                          'received_amount', 'known_received_subtotal', 'received_minus_expected',
+                          'activity_ids', 'reason')) + " |")
+        if any(row.get('payment_details') for row in planning['reconciliation']):
+            lines.extend(["", "## Linked receipts", "",
+                          "| Announcement | Activity | Account | Source | Currency | Gross | Withholding | Fees | Net | Status |",
+                          "| --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | --- |"])
+            for row in planning['reconciliation']:
+                for payment in row.get('payment_details', []):
+                    values = [cell(row['announcement_id'])]
+                    values.extend(cell(payment.get(key)) for key in (
+                        'activity_id', 'account_id', 'source_system', 'currency',
+                        'gross', 'withholding', 'fees', 'net', 'status',
+                    ))
+                    lines.append("| " + " | ".join(values) + " |")
         lines.extend(["", "## Yield on cost", "",
                       "Received income divided by the declared cost basis for the explicit period; not annualized.",
                       "Gross and net income use their declared basis. Unavailable inputs never become zero.", "",
@@ -1880,7 +1893,9 @@ def cmd_verify_export(args: argparse.Namespace) -> int:
 
 def cmd_replay_export(args: argparse.Namespace) -> int:
     try:
-        response = replay_export_bundle(args.bundle, args.restore_dir)
+        response = replay_export_bundle(
+            args.bundle, args.restore_dir, include_trust=args.include_trust,
+        )
     except (OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile) as exc:
         print(f"Analysis replay failed: {exc}", file=sys.stderr)
         return 1
@@ -2573,6 +2588,10 @@ def build_parser() -> argparse.ArgumentParser:
         help="Capture exact local performance inputs and result for offline replay",
     )
     p_capture.add_argument("--output", required=True, help="New immutable run directory")
+    p_capture.add_argument(
+        "--analysis-as-of",
+        help="Pin the legacy FX selection timestamp across captures (RFC 3339 with timezone)",
+    )
     p_capture.set_defaults(func=cmd_analysis)
     for name in ("replay-analysis", "export-analysis", "restore-analysis"):
         command = sub.add_parser(name)
@@ -2838,6 +2857,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_replay_export.add_argument("--bundle", required=True)
     p_replay_export.add_argument("--restore-dir", required=True)
+    p_replay_export.add_argument(
+        "--include-trust", action="store_true",
+        help="Return recomputed per-holding evidence alongside the verified result (v3 aggregate only)",
+    )
     p_replay_export.set_defaults(func=cmd_replay_export)
 
     p_import_export = sub.add_parser(

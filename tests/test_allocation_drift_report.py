@@ -104,6 +104,77 @@ class AllocationDriftReportTests(unittest.TestCase):
         self.assertEqual(report["valued_holdings_total_base"], 1000)
         self.assertFalse(workspace.exists())
 
+    def test_statement_update_keeps_each_foreign_holding_on_its_observation_date(self):
+        portfolio = load_json(self.portfolio)
+        portfolio["holdings"][0]["market_value"] = {"amount": 700, "currency": "EUR"}
+        save_json(self.portfolio, portfolio)
+        self.assertEqual(self._viz(self.policy)["valued_holdings_total_base"], 1175)
+
+        # Only the stock broker refreshes. Cash remains valued at its April rate.
+        portfolio["holdings"][0]["as_of"] = "2026-04-30T21:30:00-03:00"
+        save_json(self.portfolio, portfolio)
+        updated = self._viz(self.policy)
+        self.assertEqual(updated["valued_holdings_total_base"], 6600)
+        self.assertIsNone(updated["fx_lock"])
+        self.assertEqual(
+            {day: lock["rates_to_base"] for day, lock in updated["fx_locks_by_date"].items()},
+            {"2026-04-30": {"EUR": 1.25}, "2026-05-01": {"EUR": 9}},
+        )
+        cash = updated["holding_valuations"][2]
+        self.assertEqual((cash["holding_id"], cash["fx_rate"], cash["base_amount"]),
+                         ("demo-cash", 1.25, 100))
+        stocks = updated["dimensions"][0]["targets"][0]
+        self.assertAlmostEqual(stocks["drift_pp"], 6300 / 6600 * 100 - 60)
+        self.assertEqual(stocks["band_status"], "unavailable")
+
+        for holding in portfolio["holdings"][1:]:
+            holding["as_of"] = "2026-05-01T12:00:00Z"
+        save_json(self.portfolio, portfolio)
+        aligned = self._viz(self.policy)
+        self.assertEqual(aligned["valued_holdings_total_base"], 7220)
+        self.assertTrue(aligned["observation_window"]["same_utc_date"])
+        classes, region = aligned["dimensions"]
+        self.assertEqual(classes["targets"][0]["band_status"], "above_band")
+        self.assertEqual(region["targets"][0]["band_status"], "unavailable")
+
+    def test_undated_foreign_holding_cannot_borrow_another_holdings_date(self):
+        portfolio = load_json(self.portfolio)
+        cash = portfolio["holdings"][2]
+        del cash["as_of"]
+        save_json(self.portfolio, portfolio)
+        report = self._generate()
+        self.assertEqual(report["valued_holdings_total_base"], 900)
+        self.assertEqual(report["excluded_holdings"][0]["excluded_reason"], "fx_missing")
+        cash["metadata"] = {"fx_rate_to_base": 1.5}
+        save_json(self.portfolio, portfolio)
+        report = self._generate()
+        self.assertEqual(report["valued_holdings_total_base"], 1020)
+        self.assertEqual(report["holding_valuations"][2]["fx_source"], "metadata.fx_rate_to_base")
+        self.assertEqual(report["dimensions"][0]["targets"][0]["band_status"], "unavailable")
+
+    def test_mixed_observation_dates_keep_the_full_activity_ledger(self):
+        from tests.test_quantity_coverage import portfolio as covered_portfolio
+
+        portfolio = load_json(self.portfolio)
+        covered = covered_portfolio()
+        stock = covered["holdings"][0]
+        stock.update(market_value={"currency": "USD", "amount": 700}, asset_type_id="demo_stock")
+        portfolio["holdings"][0] = stock
+        portfolio["extensions"] = covered["extensions"]
+        portfolio["activities"] = covered["activities"] + [{
+            "id": "cash-in", "asset_type_id": "demo_cash", "event_type": "transfer_in",
+            "status": "posted", "money": {"amount": 60, "currency": "USD"},
+            "effective_at": "2026-01-15T00:00:00Z",
+        }]
+        save_json(self.portfolio, portfolio)
+        report = self._generate()
+        self.assertTrue(any("Cash drift" in warning for warning in report["warnings"]))
+        self.assertFalse(any("Quantity drift" in warning for warning in report["warnings"]))
+        self.assertNotIn("RECON_QTY_LEDGER_MISMATCH", report["holding_valuations"][0].get("findings", []))
+        stock["quantity"] = 3
+        save_json(self.portfolio, portfolio)
+        self.assertIn("RECON_QTY_LEDGER_MISMATCH", self._generate()["holding_valuations"][0]["findings"])
+
     def test_missing_fx_marks_all_dimensions_partial(self):
         self.fx.write_text("", encoding="utf-8")
         report = self._generate()
@@ -200,6 +271,6 @@ class AllocationDriftReportTests(unittest.TestCase):
         stocks, debt = classes["targets"]
         self.assertAlmostEqual(stocks["value_base"], 199.64)
         self.assertAlmostEqual(stocks["actual_pct"], 66.54666666667)
-        self.assertEqual(stocks["band_status"], "above_band")
-        self.assertEqual(debt["band_status"], "within_band")
+        self.assertEqual(stocks["band_status"], "unavailable")
+        self.assertEqual(debt["band_status"], "unavailable")
         self.assertEqual(classes["unclassified_pct"], 0)

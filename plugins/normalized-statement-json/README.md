@@ -9,6 +9,13 @@ uv run klenodi import-statement --data-dir data \
   --plugin normalized-statement-json --input statement.json --dry-run
 ```
 
+For a statement update, inspect `dry_run_diff.position_continuity` before
+writing. Check ambiguous instrument matches and positions absent from a
+source and account represented in the new statement. An omitted row does
+not close a holding. Check `unscoped_holding_ids` for missing identity evidence.
+See [import diagnostics](../../docs/reference/import-diagnostics.md) and
+[reviewed imports](../../docs/reference/reviewed-imports.md).
+
 Use `--write` to apply the displayed merge. Preserve stable event and lot IDs,
 source references, and explicit partial-history declarations. Schema validation
 does not prove that external source data or historical coverage is complete.

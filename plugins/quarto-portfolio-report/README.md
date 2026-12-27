@@ -114,6 +114,13 @@ stay visible; yields are not annualized. With no plan, the unavailable state is
 explicit. Raw diagnostics and source assumptions retain their original text;
 interface labels, numeric formatting and dates follow the selected language.
 
+The payment table shows received minus expected in the announcement's
+currency and amount basis. A negative difference can reflect a partial receipt.
+If a corrected payment needs review, a required amount is unknown, or a date
+filter hides a linked receipt, the difference is unavailable. Inspect the
+[linked receipts in the income report](../../docs/how-to/summarize-income.md)
+before changing the plan.
+
 Snapshot chronology follows valid timestamp instants, and all renderers consume
 that same Python order. Snapshot date filters and labels use the calendar day
 written at the source offset, independent of browser timezone. Detailed times

@@ -84,8 +84,8 @@ uv run --offline --no-sync klenodi viz --plugin allocation-drift-report \
 
 Check that stocks total BRL 199.64 of BRL 300.00, or 66.55%. That is
 6.55 percentage points above the example target of 60%. The two imported
-positions lack observation timestamps. Confirm their date against the
-original workbook before using this comparison.
+positions lack observation timestamps, so the policy band status is
+unavailable. Confirm their date against the original workbook.
 
 ## Review your own policy and observations
 
@@ -96,6 +96,10 @@ supported dimensions. The report compares the static targets and their
 optional minimum and maximum values.
 
 Check the holding observation window and the number of positions valued.
+If brokers update on different UTC dates, the report converts each holding at
+the cached rate available for its own date and shows observed drift with band
+status unavailable. Inspect `holding_valuations` and `fx_locks_by_date` in
+the JSON to track which positions and rates changed.
 Excluded positions, such as a holding lacking usable FX, reduce coverage and
 stay outside the denominator. Unclassified positions with a value stay in
 the denominator. The output measures only the positions represented in the

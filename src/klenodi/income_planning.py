@@ -31,6 +31,8 @@ _REASONS = {
     'entitlement_quantity_missing': 'Per-unit announcement has no declared historical entitlement quantity; current holdings are not used.',
     'payment_outside_period': 'Reviewed payment exists outside the selected period; no received payment is counted in this window.',
     'payment_link_missing': 'No reviewed received-payment link in this period; payment coverage is unknown, not evidence of a late or missing payment.',
+    'linked_payment_correction_incompatible': 'An effective payment correction changed facts required by the reviewed link. Review the assignment before comparing totals.',
+    'linked_payment_basis_unavailable': 'A reviewed payment lacks the amount on the announced basis. See the linked receipt and its withholding evidence.',
     'additional_payments_outside_period': 'Additional reviewed payments are outside the selected period; this comparison includes selected received payments only.',
     'cost_basis_unavailable': 'Declared cost basis is unavailable.',
     'income_coverage_incomplete': 'Income coverage for the declared scope, source and period is not complete.',
@@ -130,60 +132,98 @@ def _received(portfolio: dict[str, Any], report: dict[str, Any], start: str | No
     return selected if not (start or end) else build_income_report(unplanned)
 
 
+def _link_conflict(activity: dict[str, Any], row: dict[str, Any] | None, ann: dict[str, Any]) -> str | None:
+    if activity['event_type'] != ann['income_type'] or row is None:
+        return 'Payment link must target the declared dividend/interest type; buy/reinvestment legs are excluded'
+    if _scope_relation(activity, ann['scope']) is not True:
+        return 'Payment link scope is incompatible or missing historical attribution'
+    if row['currency'] != ann['money']['currency']:
+        return 'Payment link currency differs from announced currency; no FX substitution'
+    if 'unknown' in (ann['amount_basis'], row['amount_basis']):
+        return 'Payment link amount basis is unknown'
+    return None
+
+
 def _links(portfolio: dict[str, Any], announcements: list[dict[str, Any]], links: list[dict[str, Any]],
            received: dict[str, Any], start: str | None, end: str | None,
-           diagnostics: list[dict[str, Any]]) -> tuple[dict[str, list[dict[str, Any]]], set[str]]:
+           diagnostics: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
     original = {a['id']: a for a in portfolio.get('activities', [])}
     effective = {a['id']: a for a in effective_activities(portfolio.get('activities', []))}
     successors = {c['supersedes_activity_id']: a['id'] for a in original.values() if (c := correction(a))}
     by_announcement = {a['id']: a for a in announcements}
     rows = {a['activity_id']: a for a in received['events']}
-    assigned = {}
-    matched: dict[str, list[dict[str, Any]]] = {}
-    outside = set()
-    for link in sorted(links, key=lambda row: (row['announcement_id'], row['activity_id'])):
+    assigned: dict[str, tuple[str, dict[str, dict[str, Any]]]] = {}
+    for link in links:
         aid, ann_id = link['activity_id'], link['announcement_id']
         if aid not in original or ann_id not in by_announcement:
             raise ValueError('Payment link references an unknown activity or announcement identity')
         while aid in successors:
             aid = successors[aid]
-        if aid in assigned:
-            if assigned[aid] != ann_id:
-                raise ValueError(f'Effective payment {aid!r} is assigned to multiple announcements')
-            continue
-        assigned[aid] = ann_id
-        activity, ann = effective[aid], by_announcement[ann_id]
+        assigned_id, reviewed = assigned.setdefault(aid, (ann_id, {}))
+        if assigned_id != ann_id:
+            raise ValueError(f'Effective payment {aid!r} is assigned to multiple announcements')
+        reviewed[json.dumps(link, sort_keys=True)] = link
+
+    linked: dict[str, list[dict[str, Any]]] = {}
+    for aid, (ann_id, reviewed) in sorted(assigned.items(), key=lambda item: (item[1][0], item[0])):
+        activity, ann, row = effective[aid], by_announcement[ann_id], rows.get(aid)
+        linked_ids = sorted({link['activity_id'] for link in reviewed.values()})
+        outside = row is not None and not _inside(row['date'], start, end)
+        reason, message = None, None
         if ann['status'] == 'cancelled':
-            diagnostics.append({'id': ann_id, 'message': f'Latest announcement is cancelled; linked activity {aid!r} excluded from entitlement comparison. Actual received income is unchanged.'})
-            continue
-        if activity['status'] != 'posted':
-            diagnostics.append({'id': ann_id, 'message': f"Linked effective activity {aid!r} is {activity['status']}; excluded from received payments."})
-            continue
-        if activity['event_type'] != ann['income_type'] or aid not in rows:
-            raise ValueError('Payment link must target the declared dividend/interest type; buy/reinvestment legs are excluded')
-        row = rows[aid]
-        if _scope_relation(activity, ann['scope']) is not True:
-            raise ValueError('Payment link scope is incompatible or missing historical attribution')
-        if row['currency'] != ann['money']['currency']:
-            raise ValueError('Payment link currency differs from announced currency; no FX substitution')
-        if ann['amount_basis'] == 'unknown' or row[ann['amount_basis']] is None:
-            raise ValueError('Payment link amount basis is unknown or unavailable')
-        if not _inside(row['date'], start, end):
-            outside.add(ann_id)
-            diagnostics.append({'id': ann_id, 'message': f"Linked effective payment {aid!r} dated {row['date']} is outside the selected period; excluded from selected received amount."})
-            continue
-        matched.setdefault(ann_id, []).append(row)
-    return matched, outside
+            status = 'announcement_cancelled'
+            message = f'Latest announcement is cancelled; linked activity {aid!r} excluded from entitlement comparison. Actual received income is unchanged.'
+        elif activity['status'] != 'posted':
+            status = 'not_posted'
+            message = f"Linked effective activity {aid!r} is {activity['status']}; excluded from received payments."
+        else:
+            conflict = _link_conflict(activity, row, ann)
+            if conflict and linked_ids == [aid]:
+                raise ValueError(conflict)
+            if conflict:
+                status, reason = 'review_required', 'linked_payment_correction_incompatible'
+                message = f'Linked effective payment {aid!r} needs review. {conflict}.'
+            elif outside:
+                status = 'outside_period'
+                message = f"Linked effective payment {aid!r} dated {row['date']} is outside the selected period; excluded from selected received amount."
+            elif row[ann['amount_basis']] is None:
+                status, reason = 'basis_unavailable', 'linked_payment_basis_unavailable'
+                message = f"Linked effective payment {aid!r} lacks the announced {ann['amount_basis']} amount."
+            else:
+                status = 'included'
+        payment = {
+            'activity_id': aid, 'linked_activity_ids': linked_ids,
+            'account_id': activity.get('account_id'), 'source_system': _activity_source(activity),
+            'status': status, 'reason_code': reason,
+            'date': row['date'] if row else None, 'currency': row['currency'] if row else None,
+            'amount_basis': row['amount_basis'] if row else None,
+            'reviewed_links': [copy.deepcopy(reviewed[key]) for key in sorted(reviewed)],
+        }
+        payment.update({key: row[key] if row and not outside else None for key in ('gross', 'net', 'withholding', 'fees')})
+        linked.setdefault(ann_id, []).append(payment)
+        if message:
+            diagnostics.append({'id': ann_id, 'message': message})
+    return linked
 
 
-def _reconcile(announcement: dict[str, Any], payments: list[dict[str, Any]], outside: bool) -> dict[str, Any]:
+def _reconcile(announcement: dict[str, Any], payments: list[dict[str, Any]]) -> dict[str, Any]:
     basis = announcement['amount_basis']
-    subtotal = sum((Decimal(str(row[basis])) for row in payments), Decimal(0))
+    included = [row for row in payments if row['status'] == 'included']
+    subtotal = sum((Decimal(str(row[basis])) for row in included), Decimal(0))
     expected = announcement['expected_amount']
-    reason_code = None
+    statuses = {row['status'] for row in payments}
+    outside = 'outside_period' in statuses
+    reason_code, difference = None, None
+    amount = _json_number(subtotal) if included else None
     if announcement['status'] == 'cancelled':
         status, reason_code = 'cancelled', announcement['reason_code']
-    elif not payments:
+    elif 'review_required' in statuses:
+        status, reason_code = 'unavailable', 'linked_payment_correction_incompatible'
+        amount = None
+    elif 'basis_unavailable' in statuses:
+        status, reason_code = 'unavailable', 'linked_payment_basis_unavailable'
+        amount = None
+    elif not included:
         status = 'unlinked'
         reason_code = 'payment_outside_period' if outside else 'payment_link_missing'
     elif expected is None:
@@ -195,10 +235,10 @@ def _reconcile(announcement: dict[str, Any], payments: list[dict[str, Any]], out
             reason_code = 'additional_payments_outside_period'
     return {key: copy.deepcopy(announcement[key]) for key in
             ('scope', 'income_type', 'payment_date', 'currency', 'amount_basis', 'expected_amount')} | {
-        'announcement_id': announcement['id'], 'received_amount': _json_number(subtotal) if payments else None,
-        'known_received_subtotal': _json_number(subtotal),
-        'activity_ids': sorted(row['activity_id'] for row in payments), 'status': status, 'reason_code': reason_code,
-        'reason': _REASONS.get(reason_code)}
+        'announcement_id': announcement['id'], 'received_amount': amount,
+        'known_received_subtotal': _json_number(subtotal), 'received_minus_expected': _json_number(difference),
+        'activity_ids': [row['activity_id'] for row in included], 'payment_details': payments,
+        'status': status, 'reason_code': reason_code, 'reason': _REASONS.get(reason_code)}
 
 
 def _yield(row: dict[str, Any], received: dict[str, Any], effective: list[dict[str, Any]],
@@ -290,7 +330,7 @@ def build_income_planning_report(
     estimates = _unique(plan.get('estimates', []))
     costs = _unique(plan.get('cost_bases', []))
     diagnostics: list[dict[str, Any]] = []
-    matched, outside = _links(portfolio, announcements, plan.get('payment_links', []), received, start, end, diagnostics)
+    linked = _links(portfolio, announcements, plan.get('payment_links', []), received, start, end, diagnostics)
     announced = []
     for row in announcements:
         if not _inside(row['payment_date'], start, end):
@@ -316,6 +356,6 @@ def build_income_planning_report(
             selected_estimates.append(row)
     effective = sorted(effective_activities(portfolio.get('activities', [])), key=lambda activity: activity['id'])
     return {'version': 1, 'start': start, 'end': end, 'announced': announced, 'estimates': selected_estimates,
-            'reconciliation': [_reconcile(row, matched.get(row['id'], []), row['id'] in outside) for row in announced],
+            'reconciliation': [_reconcile(row, linked.get(row['id'], [])) for row in announced],
             'yield_on_cost': [_yield(row, received, effective, start, end) for row in costs],
             'diagnostics': diagnostics}

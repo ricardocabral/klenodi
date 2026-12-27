@@ -115,6 +115,24 @@ and refreshes do not add income; corrections resolve to the effective activity.
 A reinvestment purchase is not another dividend payment. Unlinked or unavailable
 results describe uncertain evidence, not proof of a missing or delayed payment.
 
+For a payment made in installments, add a reviewed link for each receipt as
+its statement becomes available. A USD 50 gross announcement with one linked
+USD 20 gross receipt shows `partial` and USD -30 in
+`received_minus_expected`. If a second broker reports USD 25 net with USD 5
+withheld, linking that receipt brings the comparable gross total to USD 50.
+For a multi-account entitlement, choose an exact historical scope shared by
+the receipts, such as a common asserted instrument. If the entitlement is
+account-specific, keep that account in the scope. Check `payment_details` in
+the reconciliation JSON for the effective activity, account, source and charges
+behind each linked receipt.
+
+After a correction, rerun the command with the same dates and income plan.
+`linked_payment_correction_incompatible` calls for reviewing the assignment
+against the effective activity's changed facts. For
+`linked_payment_basis_unavailable`, check the recorded withholding and fees
+before comparing net and gross. The report shows the subtotal from usable
+linked receipts while the comparison remains unavailable.
+
 Use the plan's `cost_bases` only when the declared method, period, source,
 currency, and statement coverage are supported. The initial method is
 `declared_constant_cost`, with no automatic FX conversion or annualization.

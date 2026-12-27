@@ -77,6 +77,90 @@ class CalendarPerformanceTests(unittest.TestCase):
         self.assertEqual(result['valuation_replay'], replay)
         self.assertIsNone(row['performance'])
 
+    def test_stale_historical_price_only_blocks_rows_that_need_it(self):
+        import io
+        import json
+        from contextlib import redirect_stderr, redirect_stdout
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from klenodi.cli import main
+        from tests.test_historical_valuation import market_document, replay_document
+
+        january, february, march = (f'2026-0{month}-01T00:00:00Z' for month in (1, 2, 3))
+        market = market_document()
+        for series in market['series']:
+            for row, when in zip(series['observations'], (january, february)):
+                row.update(effective_at=when, retrieved_at=when)
+        fx_series = market['series'][1]
+        original = fx_series['observations'][1]
+        fx_series['observations'].append({
+            **original, 'id': 'corrected-february-fx', 'retrieved_at': '2026-02-02T00:00:00Z',
+            'value': 5.5, 'supersedes': original['id'],
+        })
+        config = replay_document()
+        config['return_convention'] = {
+            'version': 1, 'kind': 'total_return', 'source': 'reviewed synthetic NAV',
+        }
+        config['snapshots'] = [
+            {**row, 'as_of': when} for row, when in zip(
+                [*config['snapshots'], config['snapshots'][1]], (january, february, march))
+        ]
+        policy = {
+            'benchmarks': [{'id': 'index', 'kind': 'index', 'currency': 'USD'}],
+            'strategic_allocation': {'targets': [{'benchmark_id': 'index'}]},
+        }
+        with TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            (directory / 'market.json').write_text(json.dumps(market), encoding='utf-8')
+            replay_path = directory / 'replay.json'
+            replay_path.write_text(json.dumps(config), encoding='utf-8')
+            fx_path = directory / 'fx.json'
+            fx_path.write_text(json.dumps({
+                'contract_version': '1.0', 'market_series_file': 'market.json',
+                'series_by_currency': {'USD': 'usd-brl'}, 'max_age_seconds': 86400,
+                'retrieved_before': None,
+            }), encoding='utf-8')
+            (directory / 'index.jsonl').write_text(''.join(json.dumps({
+                'as_of': when, 'level': value, 'currency': 'USD',
+                'return_convention': 'total_return', 'source': 'synthetic index',
+            }) + '\n' for when, value in ((january, 100), (february, 110))), encoding='utf-8')
+            portfolio = json.loads(Path('data-sample/performance-fx/portfolio.json').read_text())
+            portfolio['activities'] = []
+            (directory / 'portfolio.json').write_text(json.dumps(portfolio), encoding='utf-8')
+            (directory / 'policy.json').write_text(json.dumps(policy), encoding='utf-8')
+            (directory / 'snapshots.jsonl').write_text(json.dumps(snapshot(march, 999)) + '\n',
+                                                      encoding='utf-8')
+            stdout, stderr = io.StringIO(), io.StringIO()
+            with redirect_stdout(stdout), redirect_stderr(stderr):
+                status = main([
+                    'performance', '--data-dir', str(directory),
+                    '--historical-valuations', str(replay_path),
+                    '--historical-fx', str(fx_path), '--policy', str(directory / 'policy.json'),
+                    '--benchmarks-dir', str(directory),
+                ])
+        self.assertEqual(status, 0, stderr.getvalue())
+        output = json.loads(stdout.getvalue())
+        self.assertIsNone(output['twr_return_pct'])
+        replay = output['valuation_replay']
+        self.assertEqual(replay['status'], 'unavailable')
+        self.assertEqual(replay['snapshots'], [])
+        self.assertEqual([row['timestamp'] for row in replay['complete_snapshots']],
+                         [january, february])
+        result = output['calendar_performance']
+        self.assertEqual(result['status'], 'partial')
+        first, second = result['monthly']
+        self.assertEqual(first['status'], 'available')
+        self.assertEqual(first['performance']['valuation_status'], 'complete')
+        benchmark = first['performance']['benchmarks'][0]
+        self.assertEqual(benchmark['twr_pct'], 21)
+        self.assertEqual(benchmark['comparison_status'], 'comparable')
+        self.assertEqual(benchmark['fx_evidence'][1]['evidence']['observation']['id'],
+                         'corrected-february-fx')
+        self.assertEqual(second['status'], 'unavailable')
+        self.assertIsNone(second['performance'])
+        self.assertIn('maximum_age_exceeded', ' '.join(second['warnings']))
+        self.assertEqual(result['yearly'][0]['status'], 'unavailable')
+
     def test_invalid_financial_snapshot_is_not_an_available_row(self):
         result = self.compute([snapshot('2024-01-01T00:00:00Z', None),
                                snapshot('2024-02-01T00:00:00Z', 110)])
