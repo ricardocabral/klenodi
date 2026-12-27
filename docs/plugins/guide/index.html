@@ -60,7 +60,7 @@
 <h2 id="plugin-catalog">Plugin catalog</h2>
 <h3 id="statement-importers-sourceinput">Statement importers (<code>source/input</code>)</h3>
 <ul>
-<li><a href="/plugins/b3-consolidado-mensal/">b3-consolidado-mensal</a> imports B3 monthly position and activity reports in Excel. <a href="/docs/how-to/importar-extrato-b3/">Guia em português</a>.</li>
+<li><a href="/plugins/b3-consolidado-mensal/">b3-consolidado-mensal</a> imports B3 monthly position and activity reports in Excel. <a href="/docs/how-to/importar-extrato-b3/">Importar extrato</a> · <a href="/docs/how-to/consolidar-carteira-b3/">Consolidar corretoras</a>.</li>
 <li><a href="/plugins/btg-investment-pdf/">btg-investment-pdf</a> imports holdings and acquisition observations from Brazilian BTG investment PDFs.</li>
 <li><a href="/plugins/btg_wm_conta_internacional/">btg_wm_conta_internacional</a> imports holdings and activities from BTG WM international account statements.</li>
 <li><a href="/plugins/charles-schwab/">charles-schwab</a> imports Charles Schwab CSV statements.</li>
@@ -68,17 +68,18 @@
 <li><a href="/plugins/csv-generic/">csv-generic</a> imports holdings and activities from a generic CSV.</li>
 <li><a href="/plugins/fidelity/">fidelity</a> imports normalized Fidelity-style CSV statements.</li>
 <li><a href="/plugins/ghostfolio_export_json/">ghostfolio_export_json</a> imports holdings and activities from Ghostfolio JSON exports.</li>
-<li><a href="/plugins/ibkr_flex_xml/">ibkr_flex_xml</a> imports activities from Interactive Brokers Flex XML statements.</li>
+<li><a href="/plugins/ibkr_flex_xml/">ibkr_flex_xml</a> imports activities from Interactive Brokers Flex XML statements. <a href="/docs/how-to/import-ibkr-flex-xml/">Import guide</a>.</li>
 <li><a href="/plugins/irpf-xml/">irpf-xml</a> imports holdings from Brazilian IRPF declaration XML.</li>
 <li><a href="/plugins/normalized-statement-json/">normalized-statement-json</a> imports already normalized Klenodi statement JSON.</li>
 <li><a href="/plugins/pluggy/">pluggy</a> imports balances, investments, and available movements from saved MeuPluggy JSON.</li>
 <li><a href="/plugins/portfolio_performance_csv/">portfolio_performance_csv</a> imports activities from English or German Portfolio Performance CSV exports.</li>
 <li><a href="/plugins/robinhood-csv/">robinhood-csv</a> imports trades, cash dividends, and interest from a Robinhood U.S. individual brokerage activity CSV. <a href="/docs/how-to/import-robinhood-activity/">Import guide</a>.</li>
+<li><a href="/plugins/sharesight-trades-csv/">sharesight-trades-csv</a> imports supported buys and sells from a Sharesight All Trades Report saved locally as CSV. <a href="/docs/how-to/migrate-from-sharesight/">Migration guide</a>.</li>
 <li><a href="/plugins/vanguard/">vanguard</a> imports Vanguard CSV and OFX statements.</li>
 <li><a href="/plugins/wealthfolio_activity_csv/">wealthfolio_activity_csv</a> imports activities from a Wealthfolio CSV export.</li>
 <li><a href="/plugins/wealthfolio_export_json/">wealthfolio_export_json</a> imports holdings and activities from supported older Wealthfolio JSON layouts.</li>
 </ul>
-<p>See the <a href="/docs/how-to/migrate-a-portfolio/">portfolio migration guide</a> to choose an export from Ghostfolio, Wealthfolio, or Portfolio Performance.</p>
+<p>See the <a href="/docs/how-to/migrate-a-portfolio/">portfolio migration guide</a> to choose an export from Ghostfolio, Wealthfolio, Portfolio Performance, or Sharesight.</p>
 <h3 id="external-queries-externalconnector">External queries (<code>external/connector</code>)</h3>
 <ul>
 <li><a href="/plugins/brapi/">brapi</a> queries Brazilian market data through the BrAPI REST API.</li>
@@ -197,6 +198,16 @@ uv run klenodi connector query --plugin &#39;&lt;connector&gt;&#39; --operation 
 <td><a href="/plugins/portfolio_performance_csv/">portfolio_performance_csv</a></td>
 <td>Transaction Value is net; Gross Amount fallback is gross in its own currency</td>
 <td>Missing charges remain unreported; source amounts are not converted between currencies.</td>
+</tr>
+<tr>
+<td><a href="/plugins/robinhood-csv/">robinhood-csv</a></td>
+<td>Posted individual brokerage cash dividends and interest; unknown basis</td>
+<td>Options, ACH, and unsupported rows require review. Missing withholding stays unknown.</td>
+</tr>
+<tr>
+<td><a href="/plugins/sharesight-trades-csv/">sharesight-trades-csv</a></td>
+<td>Trade activities</td>
+<td>Check a separate source for dividends and withholding.</td>
 </tr>
 <tr>
 <td><a href="/plugins/vanguard/">vanguard</a></td>

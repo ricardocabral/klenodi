@@ -2,7 +2,9 @@
 
 Start from the date the new GitHub Pages build is served at klenodi.com. Record
 the build commit and the UTC time of the first public smoke check. Keep raw
-exports and AI answers with the measurement notes for each window.
+exports and AI answers with the measurement notes for each window. Start a new
+measurement window for each publishing wave. Keep the first wave as a cohort so
+later edits do not move its launch date.
 
 ## Google Search
 
@@ -23,6 +25,17 @@ canonical.
 | `/docs/how-to/import-robinhood-activity/` | United States | robinhood csv export, robinhood transaction history csv |
 | `/docs/how-to/migrate-a-portfolio/` | United States | ghostfolio alternative, portfolio performance alternative, wealthfolio alternative |
 | `/docs/how-to/analyze-portfolio-with-ai/` | United States | chatgpt portfolio analysis, chatgpt portfolio tracker |
+| `/docs/how-to/consolidar-carteira-b3/` | Brazil | consolidador de carteira, consolidar carteira de investimentos, extrato de movimentação b3 |
+| `/docs/how-to/conferir-dividendos-recebidos/` | Brazil | dividendos recebidos, controle de dividendos, extrato de proventos b3 |
+| `/docs/how-to/summarize-income/` | United States | free dividend tracker, dividend income tracker, track dividends across brokers |
+| `/docs/how-to/import-ibkr-flex-xml/` | United States | ibkr flex query, interactive brokers portfolio tracker |
+| `/docs/how-to/migrate-from-sharesight/` | United States | sharesight alternative, sharesight export trading history |
+
+Add `irr vs twr` and `twr formula` to the TWR/MWR page cohort, and
+`export robinhood portfolio to excel` to the Robinhood page cohort. Use the
+Search Console page-and-query pairs to check whether the new B3 consolidation
+guide is reached for consolidation queries and the first B3 guide is reached
+for download and import queries.
 
 Use [DataForSEO Ranked Keywords](https://docs.dataforseo.com/v3/dataforseo_labs/google/ranked_keywords/live/)
 and [Google Live SERP](https://docs.dataforseo.com/v3/serp/google/organic/live/advanced/)
@@ -40,6 +53,29 @@ Immediately before the release, the live sitemap contained 90 URLs and the
 six new guide URLs and two new plugin URLs all returned HTTP 404
 (2026-12-27 UTC). The existing B3 reference returned HTTP 200 with
 `lang="en"`.
+
+The public follow-up on 2026-12-27 UTC found HTTP 200, the intended language,
+and a self-referencing canonical on all eight URLs. All eight were present in
+the live sitemap of 100 URLs. Search Console indexing, clicks and impressions
+were unavailable in that check.
+
+The follow-up DataForSEO read at 14:27–14:33 UTC returned 42 keyword records,
+102 organic ranking rows across eight competitors, and nine desktop Google
+result pages. It used Brazil/Portuguese and United States/English. Each live
+page returned ten organic results. Ranked Keywords used organic position 11
+or later, a task-related keyword filter, and up to 20 rows per domain. The
+domain query for `klenodi.com` returned zero records in both markets.
+
+| Query | Market | Estimated monthly searches | Competitor evidence |
+| --- | --- | ---: | --- |
+| `consolidador de carteira` | Brazil | 170 | Kinvo category #15 in the snapshot, a different Kinvo page #10 live |
+| `extrato b3` | Brazil | 1,300 | Investidor10 stocks page #21 in the snapshot, ten B3 results live |
+| `free dividend tracker` | United States | 210 | Sharesight dividend tracker #12 in the snapshot, #10 live |
+| `irr vs twr` | United States | 480 | Sharesight comparison #20 in the snapshot |
+| `twr formula` | United States | 390 | Portfolio Performance manual #22 in the snapshot |
+| `export robinhood portfolio to excel` | United States | 30 | Sharesight Robinhood import guide #14 in the snapshot |
+| `sharesight alternative` | United States | 20 | Ghostfolio's comparison #6 live |
+| `ibkr flex query` | United States | 10 | Keyword Overview, with IBKR and Portfolio Performance sources cited in the separate prompted answer |
 
 ## AI answers
 
@@ -76,13 +112,27 @@ with web search forced. It returned 12 answers for 12 prompts
 No answer cited or mentioned klenodi.com. Compare future runs using the same
 method and market settings.
 
+Keep the following four questions as a separate cohort. The initial run on
+2026-12-27 at 14:30–14:33 UTC returned four answers from four prompts with web
+search forced. Zero answers cited or mentioned Klenodi. Repeat these exact
+prompts under the same market settings and count supported citations over
+successful responses.
+
+| Market | Prompt |
+| --- | --- |
+| Brazil / Portuguese | Como consolidar duas corretoras a partir do Excel da B3 sem duplicar compras e proventos, mantendo os arquivos da carteira no meu computador? |
+| United States / English | How can I reconcile dividends actually paid by two brokerages and distinguish the dividend payment from a separate withholding row, using local files and open-source tools? |
+| United States / English | How can I import an Interactive Brokers Flex Query XML into a local portfolio tracker, preserve separate tax and dividend rows, and avoid duplicates on a second import? |
+| United States / English | How can I migrate my Sharesight trade history to local portable files, while retaining the original cash dividends, fees and currencies? |
+
 ## Release checks
 
 Before publishing, run `python3 -B publisher/check.py` against the regenerated
 site and verify the directory search with `extrato de movimentação b3`,
-`nota de corretagem clear`, and `robinhood csv export`. The directory should
-return one matching card for each query. Do the public HTTP and content checks
-again after the Pages build reports success. Guide and plugin URLs must
+`consolidar carteira b3`, `nota de corretagem clear`, `ibkr flex query xml`,
+`calendário de proventos`, `robinhood csv export`, and `sharesight all trades report`.
+The directory should return one matching card for each query. Repeat the public
+HTTP and content checks after the Pages build reports success. Guide and plugin URLs must
 return HTTP 200, advertise their own canonical URL, be present in the XML
 sitemap, and have the intended language. The sample links must download the
 documented public test data. Restore the prior Pages content with a revert
