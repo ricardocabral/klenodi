@@ -65,8 +65,12 @@ def compute_calendar_performance(
     }
     if valuation_replay is not None:
         output['valuation_replay'] = deepcopy(valuation_replay)
-        snapshots = valuation_replay['snapshots']
+        snapshots = (
+            valuation_replay['snapshots'] if valuation_replay['status'] == 'complete'
+            else valuation_replay.get('complete_snapshots', [])
+        )
     by_time = {}
+    replay_valuations = {}
     try:
         if flow_valuations is not None:
             parse_flow_valuations(flow_valuations, base_currency)
@@ -76,9 +80,11 @@ def compute_calendar_performance(
             if timestamp in by_time:
                 raise ValueError('Duplicate calendar valuation timestamp')
             by_time[timestamp] = snap
-        history_times = list(by_time)
-        if valuation_replay is not None and not history_times:
-            history_times = [_instant(row['as_of']) for row in valuation_replay['valuations']]
+        if valuation_replay is not None:
+            replay_valuations = {
+                _instant(row['as_of']): row for row in valuation_replay['valuations']
+            }
+        history_times = by_time.keys() | replay_valuations.keys()
         start = _bound(since)
         end = _bound(until, until=True)
         if not history_times and (start is None or end is None):
@@ -99,12 +105,16 @@ def compute_calendar_performance(
         row = {'label': label, 'period_start': _iso(left), 'period_end': _iso(right),
                'coverage': 'complete' if complete else 'partial',
                'status': 'unavailable', 'performance': None, 'warnings': []}
-        missing = [value for value in (left, right) if value not in by_time]
-        if missing:
-            row['warnings'].append('Missing exact calendar valuation at ' + ', '.join(_iso(value) for value in missing))
-            return row
-        if valuation_replay is not None and valuation_replay['status'] != 'complete':
-            row['warnings'].append('Historical valuation unavailable; no recorded snapshot fallback was used')
+        for boundary in (left, right):
+            if boundary in by_time:
+                continue
+            valuation = replay_valuations.get(boundary)
+            message = f'Missing exact calendar valuation at {_iso(boundary)}'
+            if valuation is not None and valuation.get('diagnostics'):
+                reason = ', '.join(valuation['diagnostics'])
+                message = f'Historical valuation unavailable at {_iso(boundary)} ({reason})'
+            row['warnings'].append(message)
+        if row['warnings']:
             return row
         # Classify against the entire raw ledger before selecting this row.
         # A conflicting replay outside the row can invalidate a leg inside it.
@@ -129,14 +139,23 @@ def compute_calendar_performance(
                 value for value in flow_valuations['valuations']
                 if left < _instant(value['timestamp']) <= right
             ]}
+        bookends = [by_time[left], by_time[right]]
         calculated = compute_performance(
-            [by_time[left], by_time[right]], selected, base_currency=base_currency,
+            bookends, selected, base_currency=base_currency,
             fx_rates_to_base=fx_rates_to_base, historical_fx=historical_fx,
             flow_valuations=row_flow_valuations, policy=policy, benchmark_loader=benchmark_loader,
         )
         calculated.internal_transfers = transfers.provenance
+        row_replay = None
+        if valuation_replay is not None:
+            row_replay = {
+                **valuation_replay, 'status': 'complete', 'snapshots': bookends, 'diagnostics': [],
+                'valuations': [replay_valuations[when] for when in (left, right)
+                               if when in replay_valuations],
+            }
+            row_replay.pop('complete_snapshots', None)
         row['performance'] = performance_to_dict(
-            calculated, historical_fx=historical_fx, valuation_replay=valuation_replay,
+            calculated, historical_fx=historical_fx, valuation_replay=row_replay,
         )
         row['status'] = 'available' if calculated.twr_return_pct is not None else 'unavailable'
         return row

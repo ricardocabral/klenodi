@@ -101,9 +101,11 @@ Weights must be finite nonnegative numbers, excluding booleans, and total
 100% within an absolute tolerance of `1e-6` percentage points. Every declared
 component must have a valid reference and weight. A valid zero-weight
 component can be ignored even when its data is unavailable. If any
-positive-weight component is unavailable, the entire composite return is
-unavailable: there is no partial blend or renormalization. Excess additionally
-requires every active component to be comparable. Cycles are unavailable.
+positive-weight component is unavailable or does not cover the exact requested
+window, the composite return is unavailable. Component results remain visible
+with their actual dates and available returns. The calculation uses the declared
+weights and requires every active component to be comparable for excess.
+Cycles are unavailable.
 
 Without `historical_fx`, existing native-return and legacy composite behavior
 is preserved, with finite-number safeguards. Its `comparison_status` is

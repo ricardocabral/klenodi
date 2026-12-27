@@ -60,13 +60,13 @@ observado menos a meta.
 
 | Classe no relatório | Valor | Peso observado | Meta | Desvio | Faixa da política | Status |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| `stocks` (ações) | R$ 199,64 | 66,55% | 60% | +6,55 p.p. | 50%–65% | Acima da faixa |
-| `debt` (dívida) | R$ 100,36 | 33,45% | 40% | −6,55 p.p. | 30%–50% | Dentro da faixa |
+| `stocks` (ações) | R$ 199,64 | 66,55% | 60% | +6,55 p.p. | 50%–65% | Indisponível |
+| `debt` (dívida) | R$ 100,36 | 33,45% | 40% | −6,55 p.p. | 30%–50% | Indisponível |
 
-Todas as posições valorizadas têm classificação e meta nesse exemplo. O aviso
-sobre dois registros sem data de observação refere-se às posições importadas
-do Excel. Confira o mês de referência no relatório original antes de usar
-esses valores na sua revisão.
+Todas as posições valorizadas têm classificação e meta nesse exemplo. As duas
+posições importadas do Excel estão sem data de observação, por isso o relatório
+deixa o status das faixas indisponível. Confira o mês de referência no
+relatório original.
 
 ## Use os dados da sua carteira
 
@@ -82,11 +82,12 @@ esses valores na sua revisão.
    **classified without targets**, que identifica grupos conhecidos sem meta.
    Um ativo sem valor ou sem câmbio utilizável aparece em **Excluded holdings**
    e fica fora do total valorizado.
-4. Se houver posições excluídas ou valor sem classificação na dimensão, o
-   relatório mostra percentuais sobre os dados disponíveis e marca o status
-   da faixa como indisponível. Para posições em moeda estrangeira, confira
-   as datas efetivas das taxas locais no campo `fx_lock` do JSON. Se o total
-   valorizado for zero, os percentuais e os desvios ficam indisponíveis.
+4. O relatório calcula percentuais sobre os dados disponíveis. O status da
+   faixa fica indisponível se houver posições excluídas, lacunas de classificação
+   na dimensão ou posições sem uma data comum de observação em UTC. Para posições
+   em moeda estrangeira, consulte as taxas aplicadas em `holding_valuations` e as
+   datas efetivas das taxas em `fx_locks_by_date` no JSON. Se o total valorizado
+   for zero, os percentuais e os desvios ficam indisponíveis.
 
 A comparação usa `strategic_allocation` como política estática e considera
 somente as posições salvas, entre elas o caixa registrado como posição. Para

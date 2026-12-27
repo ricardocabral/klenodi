@@ -136,13 +136,15 @@ def ensure_snapshot_fx_lock(
     auto_ingest: bool = False,
     fetcher: FxFetcher | None = None,
     extra_quote_currencies: list[str] | None = None,
+    history_rows: list[dict[str, Any]] | None = None,
 ) -> tuple[dict[str, Any], list[str]]:
     """Lock cached FX rates, acquiring missing rates only with explicit opt-in.
 
     Acquisition requires both ``auto_ingest=True`` and an injected fetcher.
     Fetchers return currency-keyed ``FxRate`` entries with the provider's actual
     effective date and source. Legacy numeric entries use the requested date
-    and the generic ``auto_ingest`` source.
+    and the generic ``auto_ingest`` source. Supply ``history_rows`` to reuse
+    one captured view of the cache across multiple locks.
     """
     settings = portfolio.get("settings") if isinstance(portfolio, dict) else {}
     if not isinstance(settings, dict):
@@ -163,7 +165,7 @@ def ensure_snapshot_fx_lock(
                 merged.add(code)
         quote_currencies = sorted(merged)
 
-    rows = load_jsonl(fx_history_path)
+    rows = load_jsonl(fx_history_path) if history_rows is None else history_rows
     rates_to_base, rate_dates, sources = _best_history_rates(
         rows,
         base_currency=base_currency,

@@ -582,6 +582,18 @@ def _resolve_composite(
                 "Composite positive-weight component unavailable; no partial blend or renormalization"
             )
             return result
+        if any(
+            sub.kind != "composite"
+            and (
+                _parse_as_of(sub.period_start) != period_start
+                or _parse_as_of(sub.period_end) != period_end
+            )
+            for sub, _ in weights
+        ):
+            result.warnings.append(
+                "Composite positive-weight components must cover the exact requested window"
+            )
+            return result
         try:
             blended = math.fsum(sub.twr_pct * (w / 100) for sub, w in weights)
         except OverflowError:

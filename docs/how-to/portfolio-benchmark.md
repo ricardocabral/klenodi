@@ -54,9 +54,14 @@ Its [linked time-weighted return](compare-twr-and-mwr.md) is
 
 Inspect `data_provenance` and `fx_evidence` in the benchmark row. If the
 dates differ, a source is missing or a series covers prices only, expect
-`not_comparable` and a null excess. Missing or stale exchange rates can make
-the conversion `unavailable`. Keep those results distinct from zero.
+`not_comparable` and a null excess for an otherwise available single-series
+return. Missing or stale exchange rates can make the conversion `unavailable`.
+A historical composite also needs the exact requested bookends for every
+positive-weight component. Its component rows remain available for inspection.
+Keep unavailable results distinct from zero.
 
 For your own files, use the [benchmark input contract](../reference/benchmark-fx.md)
 and [dated cash flow workflow](compute-performance.md). Check the source
-methodology before declaring total return. The sample contains no market feed.
+methodology before declaring total return. If you supply historical valuation
+replay, each [calendar row](../reference/calendar-performance.md) needs its own
+exact replayed valuations. Inspect its warnings for any missing prices or FX.

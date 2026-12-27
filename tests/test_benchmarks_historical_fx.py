@@ -251,6 +251,25 @@ class HistoricalBenchmarkTests(unittest.TestCase):
         self.assertIsNone(result.excess_pct)
         self.assertEqual(result.comparison_status, "unavailable")
 
+    def test_historical_composite_does_not_blend_a_partial_component_window(self):
+        partial = points("BRL")
+        partial[1] = BenchmarkPoint(END - timedelta(days=1), 110, "BRL",
+                                    "total_return", "synthetic-index")
+        result = compare(
+            {"usd": points(), "brl": partial},
+            config=policy(
+                [
+                    {"benchmark_id": "brl", "weight_pct": 60},
+                    {"benchmark_id": "usd", "weight_pct": 40},
+                ]
+            ),
+        )
+        self.assertEqual(result.components[0].twr_pct, 10.0)
+        self.assertIsNone(result.twr_pct)
+        self.assertIsNone(result.excess_pct)
+        self.assertEqual(result.comparison_status, "unavailable")
+        self.assertTrue(any("window" in warning for warning in result.warnings))
+
     def test_zero_weight_missing_component_can_be_ignored(self):
         result = compare(
             config=policy(
