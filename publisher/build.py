@@ -12,6 +12,7 @@ from textwrap import shorten
 import directory
 import handbook
 import render
+from localization import language
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "docs"
@@ -22,12 +23,6 @@ FOOTER = re.search(r"<footer>.+?</footer>", HOME, re.S)[0]
 MENU = HOME.partition("<script>")[2].partition("const copy=")[0]
 PROJECT = """<a href="/docs/">Handbook</a><a href="/docs/contributing/">Contributing</a>
 <a href="/docs/roadmap/">Roadmap</a><a href="/docs/changelog/">Changelog</a><a href="/docs/security/">Security</a>"""
-PORTUGUESE_ARTICLES = {
-    "/docs/how-to/calendario-de-proventos/",
-    "/docs/how-to/compare-tesouro-direto-statements/",
-    "/docs/how-to/importar-extrato-b3/",
-    "/plugins/clear-brokerage-notes/",
-}
 
 
 def plain(fragment):
@@ -39,6 +34,7 @@ def metadata(url, title, description):
     canonical = escape(BASE + url, quote=True)
     title = escape(title, quote=True)
     description = escape(description, quote=True)
+    locale = '<meta property="og:locale" content="pt_BR">\n' if language(url) == "pt-BR" else ""
     card = f"{BASE}/assets/social.png"
     card_alt = "Klenodi — Your portfolio in plain files. A sailboat crosses a fjord at sunset."
     return f"""
@@ -50,7 +46,7 @@ def metadata(url, title, description):
 <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <meta property="og:site_name" content="Klenodi">
-<meta property="og:type" content="website">
+{locale}<meta property="og:type" content="website">
 <meta property="og:url" content="{canonical}">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{description}">
@@ -91,22 +87,30 @@ def layout(url, title, body):
     description = shorten(plain(desc[1]), width=180, placeholder="…") if desc else title
     if "klenodi" not in title.lower():
         title += " · Klenodi"
+    lang = language(url)
+    footer = FOOTER
+    skip_label = "Skip to content"
+    if lang == "pt-BR":
+        header = header.replace("<header>", '<header lang="en">', 1)
+        footer = footer.replace("<footer>", '<footer lang="en">', 1)
+        skip_label = "Pular para o conteúdo"
     return f"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 {metadata(url, title, description)}
 <link rel="stylesheet" href="/assets/fonts.css">
 <link rel="stylesheet" href="/assets/site.css">{script}</head>
-<body><a class="skip" href="#content">Skip to content</a>{header}
-<main id="content">{body}</main>{FOOTER}<script>{MENU}</script></body></html>
+<body><a class="skip" href="#content">{skip_label}</a>{header}
+<main id="content">{body}</main>{footer}<script>{MENU}</script></body></html>
 """
 
 
-def contents(fragment, label="On this page"):
+def contents(fragment, lang):
     headings = re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', fragment, re.S)
     if len(headings) < 3:
         return fragment
     links = "".join(f'<li><a href="#{anchor}">{escape(plain(label))}</a></li>' for anchor,label in headings)
-    toc = f'<details class="toc"><summary>{escape(label)}</summary><ol>{links}</ol></details>'
+    label = "Nesta página" if lang == "pt-BR" else "On this page"
+    toc = f'<details class="toc"><summary>{label}</summary><ol>{links}</ol></details>'
     return fragment.replace("</h1>", "</h1>" + toc, 1)
 
 
@@ -124,9 +128,8 @@ def build(root):
         title = titles.get(url) or plain(re.search(r"<h1[^>]*>(.*?)</h1>", fragment, re.S)[1])
         sidebar = (directory if url.startswith("/plugins/") else handbook).sidebar(root,url)
         sidebar = sidebar or f'<nav class="project" aria-label="Project">{PROJECT}</nav>'
-        language, label = (' lang="pt-BR"', "Nesta página") if url in PORTUGUESE_ARTICLES else ("", "On this page")
-        body = f'<article class="prose"{language}>{contents(fragment, label)}</article>'
-        return url, (title, f'<div class="read">{sidebar}{body}</div>')
+        lang = language(url)
+        return url,(title,f'<div class="read">{sidebar}<article class="prose">{contents(fragment, lang)}</article></div>')
 
     with ThreadPoolExecutor(max_workers=4) as pool:
         pages.update(pool.map(article,render.articles(root).items()))

@@ -4,6 +4,8 @@ from pathlib import Path
 from urllib.parse import urljoin, urlsplit, unquote
 from xml.etree import ElementTree as ET
 
+from localization import language
+
 OUT = Path(__file__).resolve().parent.parent / "docs"
 
 class Page(HTMLParser):
@@ -12,11 +14,17 @@ class Page(HTMLParser):
         self.ids = set()
         self.targets = []
         self.headings = 0
+        self.language = None
+        self.canonicals = []
         self.preview_images = []
         self.feed(path.read_text())
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == "html":
+            self.language = attrs.get("lang")
+        if tag == "link" and attrs.get("rel") == "canonical":
+            self.canonicals.append(attrs.get("href"))
         if tag == "h1":
             self.headings += 1
         if "id" in attrs:
@@ -35,6 +43,10 @@ errors = []
 for url,page in pages.items():
     if page.headings != 1:
         errors.append((url,"heading count",page.headings))
+    if page.language != language(url):
+        errors.append((url, "unexpected language", page.language))
+    if page.canonicals != [f"https://klenodi.com{url}"]:
+        errors.append((url, "unexpected canonical", page.canonicals))
     for image in page.preview_images:
         address = urlsplit(image)
         if address.scheme != "https" or address.netloc != "klenodi.com":

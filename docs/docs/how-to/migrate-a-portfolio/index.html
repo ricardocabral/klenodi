@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Migrate Ghostfolio, Wealthfolio, or Portfolio Performance to Klenodi</title>
+<meta name="description" content="Bring supported holdings and transaction history into Klenodi from a Ghostfolio JSON export, Wealthfolio Activities CSV, or Portfolio Performance transaction CSV. Klenodi also…">
+<link rel="canonical" href="https://klenodi.com/docs/how-to/migrate-a-portfolio/">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+<link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="/favicon.ico">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<meta property="og:site_name" content="Klenodi">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://klenodi.com/docs/how-to/migrate-a-portfolio/">
+<meta property="og:title" content="Migrate Ghostfolio, Wealthfolio, or Portfolio Performance to Klenodi">
+<meta property="og:description" content="Bring supported holdings and transaction history into Klenodi from a Ghostfolio JSON export, Wealthfolio Activities CSV, or Portfolio Performance transaction CSV. Klenodi also…">
+<meta property="og:image" content="https://klenodi.com/assets/social.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Klenodi — Your portfolio in plain files. A sailboat crosses a fjord at sunset.">
+<meta property="og:image" content="https://klenodi.com/assets/klenodi-512.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="Klenodi's faceted K logo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Migrate Ghostfolio, Wealthfolio, or Portfolio Performance to Klenodi">
+<meta name="twitter:description" content="Bring supported holdings and transaction history into Klenodi from a Ghostfolio JSON export, Wealthfolio Activities CSV, or Portfolio Performance transaction CSV. Klenodi also…">
+<meta name="twitter:image" content="https://klenodi.com/assets/social.png">
+<meta name="twitter:image:alt" content="Klenodi — Your portfolio in plain files. A sailboat crosses a fjord at sunset.">
+
+<link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" aria-current="true" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read"><aside class="kb-aside"><div class="kb-aside-desktop"><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li class="kb-aside-section"><a href="/docs/how-to/">How-to guides</a><details><summary>Import and maintain your portfolio</summary><ul><li><a href="/docs/how-to/import-a-statement/">Import a broker statement</a></li><li><a href="/docs/how-to/importar-extrato-b3/" lang="pt-BR">Como baixar e importar o extrato da B3</a></li><li><a href="/docs/how-to/compare-tesouro-direto-statements/" lang="pt-BR">Conferir extratos do Tesouro Direto e da B3</a></li><li><a href="/docs/how-to/import-clear-brokerage-notes/" lang="pt-BR">Como importar notas de corretagem da Clear</a></li><li><a href="/docs/how-to/import-robinhood-activity/">Import Robinhood account activity CSV into Klenodi</a></li><li><a href="/docs/how-to/enter-and-correct-activities/">Enter and correct activities</a></li><li><a href="/docs/how-to/work-with-multi-currency/">Work with multi-currency holdings</a></li><li><a href="/docs/how-to/summarize-income/">Summarize received dividends and interest</a></li><li><a href="/docs/how-to/review-personal-workflows/">Review recurring personal portfolio questions</a></li></ul></details><details><summary>Analyze performance</summary><ul><li><a href="/docs/how-to/compute-performance/">Compute portfolio TWR / MWR</a></li><li><a href="/docs/how-to/compare-twr-and-mwr/">Compare time-weighted and money-weighted returns</a></li><li><a href="/docs/how-to/replay-performance-data/">Reproduce historical valuations and profit offline</a></li><li><a href="/docs/how-to/capture-and-replay-analysis/">Capture, export and replay a saved analysis</a></li><li><a href="/docs/how-to/reconcile-profit-fx-and-split-revisions/">Reconcile profit, currency effects and revised splits</a></li><li><a href="/docs/how-to/historical-workflow/">Run the reviewed historical reference workflow</a></li></ul></details><details><summary>Render and check reports</summary><ul><li><a href="/docs/how-to/render-a-report/">Render a portfolio report</a></li><li><a href="/docs/how-to/calendario-de-proventos/" lang="pt-BR">Montar um calendário de proventos da carteira</a></li><li><a href="/docs/how-to/report-browser-qa/">Check reports offline in a browser</a></li></ul></details><details><summary>Connect other tools</summary><ul><li><a href="/docs/how-to/query-external-data/">Query external data through a connector</a></li><li><a href="/docs/how-to/analyze-portfolio-with-ai/">Analyze a portfolio with an AI assistant using local files</a></li><li><a href="/docs/how-to/use-portfolio-context/">Use portfolio context with an external agent</a></li><li><a href="/docs/how-to/read-portfolio-context-example/">Run the read-only portfolio context example</a></li><li><a href="/docs/how-to/measure-core-workflow/">Measure independent completion of the core workflow</a></li></ul></details><details open><summary>Migrate and recover data</summary><ul><li><a href="/docs/how-to/migrate-a-portfolio/" aria-current="page">Migrate Ghostfolio, Wealthfolio, or Portfolio Performance to Klenodi</a></li><li><a href="/docs/how-to/back-up-before-migration/">Back up before a migration</a></li><li><a href="/docs/how-to/run-a-migration/">Run a schema migration</a></li><li><a href="/docs/how-to/author-a-migration/">Author a new migration</a></li><li><a href="/docs/how-to/recover-from-crash/">Recover from a crash or torn write</a></li></ul></details></li><li><a href="/docs/reference/">Reference</a></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></div><details class="kb-aside-mobile"><summary>Browse documentation</summary><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li class="kb-aside-section"><a href="/docs/how-to/">How-to guides</a><details><summary>Import and maintain your portfolio</summary><ul><li><a href="/docs/how-to/import-a-statement/">Import a broker statement</a></li><li><a href="/docs/how-to/importar-extrato-b3/" lang="pt-BR">Como baixar e importar o extrato da B3</a></li><li><a href="/docs/how-to/compare-tesouro-direto-statements/" lang="pt-BR">Conferir extratos do Tesouro Direto e da B3</a></li><li><a href="/docs/how-to/import-clear-brokerage-notes/" lang="pt-BR">Como importar notas de corretagem da Clear</a></li><li><a href="/docs/how-to/import-robinhood-activity/">Import Robinhood account activity CSV into Klenodi</a></li><li><a href="/docs/how-to/enter-and-correct-activities/">Enter and correct activities</a></li><li><a href="/docs/how-to/work-with-multi-currency/">Work with multi-currency holdings</a></li><li><a href="/docs/how-to/summarize-income/">Summarize received dividends and interest</a></li><li><a href="/docs/how-to/review-personal-workflows/">Review recurring personal portfolio questions</a></li></ul></details><details><summary>Analyze performance</summary><ul><li><a href="/docs/how-to/compute-performance/">Compute portfolio TWR / MWR</a></li><li><a href="/docs/how-to/compare-twr-and-mwr/">Compare time-weighted and money-weighted returns</a></li><li><a href="/docs/how-to/replay-performance-data/">Reproduce historical valuations and profit offline</a></li><li><a href="/docs/how-to/capture-and-replay-analysis/">Capture, export and replay a saved analysis</a></li><li><a href="/docs/how-to/reconcile-profit-fx-and-split-revisions/">Reconcile profit, currency effects and revised splits</a></li><li><a href="/docs/how-to/historical-workflow/">Run the reviewed historical reference workflow</a></li></ul></details><details><summary>Render and check reports</summary><ul><li><a href="/docs/how-to/render-a-report/">Render a portfolio report</a></li><li><a href="/docs/how-to/calendario-de-proventos/" lang="pt-BR">Montar um calendário de proventos da carteira</a></li><li><a href="/docs/how-to/report-browser-qa/">Check reports offline in a browser</a></li></ul></details><details><summary>Connect other tools</summary><ul><li><a href="/docs/how-to/query-external-data/">Query external data through a connector</a></li><li><a href="/docs/how-to/analyze-portfolio-with-ai/">Analyze a portfolio with an AI assistant using local files</a></li><li><a href="/docs/how-to/use-portfolio-context/">Use portfolio context with an external agent</a></li><li><a href="/docs/how-to/read-portfolio-context-example/">Run the read-only portfolio context example</a></li><li><a href="/docs/how-to/measure-core-workflow/">Measure independent completion of the core workflow</a></li></ul></details><details open><summary>Migrate and recover data</summary><ul><li><a href="/docs/how-to/migrate-a-portfolio/" aria-current="page">Migrate Ghostfolio, Wealthfolio, or Portfolio Performance to Klenodi</a></li><li><a href="/docs/how-to/back-up-before-migration/">Back up before a migration</a></li><li><a href="/docs/how-to/run-a-migration/">Run a schema migration</a></li><li><a href="/docs/how-to/author-a-migration/">Author a new migration</a></li><li><a href="/docs/how-to/recover-from-crash/">Recover from a crash or torn write</a></li></ul></details></li><li><a href="/docs/reference/">Reference</a></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></details></aside><article class="prose"><h1 id="migrate-ghostfolio-wealthfolio-or-portfolio-performance-to-klenodi">Migrate Ghostfolio, Wealthfolio, or Portfolio Performance to Klenodi</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#choose-the-export-and-importer">Choose the export and importer</a></li><li><a href="#preview-the-import-with-synthetic-files">Preview the import with synthetic files</a></li><li><a href="#review-and-write-the-migration">Review and write the migration</a></li></ol></details>
+<p>Bring supported holdings and transaction history into Klenodi from a Ghostfolio JSON export, Wealthfolio Activities CSV, or Portfolio Performance transaction CSV. Klenodi also reads supported older Wealthfolio JSON layouts. Start with a local preview to find out what the export contains and how Klenodi would merge it. Keep the original file and the source application's backup during migration.</p>
+<h2 id="choose-the-export-and-importer">Choose the export and importer</h2>
+<table>
+<thead>
+<tr>
+<th>Export</th>
+<th>Klenodi importer</th>
+<th>Preserves when present</th>
+<th>Keep separately or supply later</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ghostfolio portfolio JSON</td>
+<td><a href="/plugins/ghostfolio_export_json/"><code>ghostfolio_export_json</code></a></td>
+<td>Supported activities and explicit, valued positions. Preserves signed income and available charge evidence in the declared currencies.</td>
+<td>Account setup, cash balance history, source reports, and valuations that the export does not supply as supported position rows.</td>
+</tr>
+<tr>
+<td>Wealthfolio Activities CSV</td>
+<td><a href="/plugins/wealthfolio_activity_csv/"><code>wealthfolio_activity_csv</code></a></td>
+<td>Activity dates, source statuses, supported cash directions, and reported quantities, fees, and taxes. Drafts and pending entries stay pending. Voided entries stay cancelled.</td>
+<td>Current positions and snapshots. Choose one importer per set of activities, because the CSV and JSON importers use different IDs.</td>
+</tr>
+<tr>
+<td>Older Wealthfolio JSON matching the <a href="https://github.com/ricardocabral/klenodi/blob/main/tests/fixtures/wealthfolio_export_sample.json">sample layout</a></td>
+<td><a href="/plugins/wealthfolio_export_json/"><code>wealthfolio_export_json</code></a></td>
+<td>Supported activities and current positions with quantity, a scalar market value, and currency.</td>
+<td>Profile settings, budgets, and historical valuations. Keep the original Wealthfolio backup for profile restoration.</td>
+</tr>
+<tr>
+<td>Portfolio Performance transaction CSV, English or German</td>
+<td><a href="/plugins/portfolio_performance_csv/"><code>portfolio_performance_csv</code></a></td>
+<td>Supported transaction dates, amounts, shares, instrument references, and reported charges. Income with a transaction value keeps its original cash currency.</td>
+<td>Security master data, quote history, taxonomies, and opening/current holdings. A securities-account export contains buys and sells only. Review overlaps with the deposit-account export before importing both.</td>
+</tr>
+</tbody>
+</table>
+<p>In Ghostfolio, use the portfolio JSON from <strong>Export Data</strong> or the documented <a href="https://github.com/ghostfolio/ghostfolio#export-portfolio-data">export endpoint</a>. In Wealthfolio, go to <strong>Settings → Backup &amp; export → Data export</strong> and download <strong>Activities</strong> as CSV. Save the Holdings export separately for comparison. Keep the combined JSON archive for reference. An archive with a top-level <code>datasets</code> object is outside the Klenodi JSON importer's supported layouts. In Portfolio Performance, go to <strong>File → Export → CSV files</strong> and select the transaction dataset. Start with the deposit account's <strong>Account Transactions</strong> for dates, amounts, and cash events. See the <a href="https://wealthfolio.app/docs/guide/data-export/">Wealthfolio export guide</a> and <a href="https://help.portfolio-performance.info/en/reference/file/export/">Portfolio Performance export manual</a>.</p>
+<h2 id="preview-the-import-with-synthetic-files">Preview the import with synthetic files</h2>
+<p>Run from the Klenodi checkout after <code>make sync</code>. Choose one command from this sample exercise. Every command previews against the same tracked sample portfolio and leaves it intact.</p>
+<pre class="sh"><code>preview() {
+  uv run --offline --no-sync klenodi import-statement \
+    --portfolio data-sample/portfolio.json --plugins-dir plugins \
+    --plugin &quot;$1&quot; --input &quot;$2&quot; --dry-run
+}
+
+preview ghostfolio_export_json tests/fixtures/ghostfolio_export_sample.json
+preview wealthfolio_export_json tests/fixtures/wealthfolio_export_sample.json
+preview wealthfolio_activity_csv plugins/wealthfolio_activity_csv/fixtures/native-activities/input.csv
+preview portfolio_performance_csv tests/fixtures/portfolio_performance_export_de.csv</code></pre>
+<table>
+<thead>
+<tr>
+<th>Sample output</th>
+<th style="text-align: right;">Holdings to create</th>
+<th style="text-align: right;">Activities to create</th>
+<th>Reported history coverage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ghostfolio JSON</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td>Unknown</td>
+</tr>
+<tr>
+<td>Older Wealthfolio JSON layout</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">5</td>
+<td>Unknown</td>
+</tr>
+<tr>
+<td>Current Wealthfolio Activities CSV</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">8</td>
+<td>Unknown</td>
+</tr>
+<tr>
+<td>Portfolio Performance CSV</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+<td>Partial. The standalone <code>Steuern</code> tax row requires review.</td>
+</tr>
+</tbody>
+</table>
+<p>In the current CSV example, the USD 42 cash outflow is recorded as USD 40 of purchase consideration and USD 2 in fees. Only the posted dividend is eligible for received-income summaries. Before writing, verify the status, principal, and charges against the source. For rows rejected because the explicit amount is missing or because the trade or asset transfer needs additional evidence, use the <a href="/plugins/normalized-statement-json/">reviewed normalized input procedure</a>.</p>
+<h2 id="review-and-write-the-migration">Review and write the migration</h2>
+<p>Back up the destination Klenodi workspace before writing. Preview your own file with the importer from the table and your existing workspace path:</p>
+<pre class="sh"><code>uv run --offline --no-sync klenodi import-statement \
+  --data-dir /path/to/your/workspace --plugins-dir plugins \
+  --plugin ghostfolio_export_json --input /path/to/ghostfolio-export.json \
+  --dry-run</code></pre>
+<ol type="1">
+<li>Compare the counts, dates, account labels, quantities, and original currencies in <code>dry_run_diff</code> with the source. A successful preview establishes that the importer can read the file. <code>import_diagnostics</code> shows the supported event types, coverage, and unsupported rows.</li>
+<li>For missing or ambiguous account, holding, date, or coverage evidence, use a <a href="/docs/reference/reviewed-imports/">review file</a> before writing. If multiple CSV files tell the story of the same trade, check whether they repeat that trade before applying more than one import.</li>
+<li>After review, use the same paths and plugin with <code>--write --reconcile</code> in place of <code>--dry-run</code>. Inspect the trust/reconciliation reports and validate the destination with <code>klenodi validate --data-dir /path/to/your/workspace</code>.</li>
+</ol>
+<p>Historical performance needs dated values and cash flows across the calculation window. Follow the <a href="/docs/how-to/compute-performance/">performance workflow</a> to establish those inputs after the migration.</p>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

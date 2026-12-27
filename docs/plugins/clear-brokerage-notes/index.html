@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 
-<title>Clear Brokerage Notes plugin · Klenodi</title>
+<title>Importar notas de corretagem da Clear · Klenodi</title>
 <meta name="description" content="Importa evidências da nota de negociação Bovespa da Clear. O perfil aceita uma nota de uma página com texto selecionável, cabeçalho da Clear, negócios à vista e resumo financeiro.…">
 <link rel="canonical" href="https://klenodi.com/plugins/clear-brokerage-notes/">
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
@@ -9,9 +9,10 @@
 <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <meta property="og:site_name" content="Klenodi">
+<meta property="og:locale" content="pt_BR">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://klenodi.com/plugins/clear-brokerage-notes/">
-<meta property="og:title" content="Clear Brokerage Notes plugin · Klenodi">
+<meta property="og:title" content="Importar notas de corretagem da Clear · Klenodi">
 <meta property="og:description" content="Importa evidências da nota de negociação Bovespa da Clear. O perfil aceita uma nota de uma página com texto selecionável, cabeçalho da Clear, negócios à vista e resumo financeiro.…">
 <meta property="og:image" content="https://klenodi.com/assets/social.png">
 <meta property="og:image:type" content="image/png">
@@ -24,21 +25,21 @@
 <meta property="og:image:height" content="512">
 <meta property="og:image:alt" content="Klenodi's faceted K logo">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Clear Brokerage Notes plugin · Klenodi">
+<meta name="twitter:title" content="Importar notas de corretagem da Clear · Klenodi">
 <meta name="twitter:description" content="Importa evidências da nota de negociação Bovespa da Clear. O perfil aceita uma nota de uma página com texto selecionável, cabeçalho da Clear, negócios à vista e resumo financeiro.…">
 <meta name="twitter:image" content="https://klenodi.com/assets/social.png">
 <meta name="twitter:image:alt" content="Klenodi — Your portfolio in plain files. A sailboat crosses a fjord at sunset.">
 
 <link rel="stylesheet" href="/assets/fonts.css">
 <link rel="stylesheet" href="/assets/site.css"></head>
-<body><a class="skip" href="#content">Skip to content</a><header>
+<body><a class="skip" href="#content">Pular para o conteúdo</a><header lang="en">
   <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
   <nav aria-label="Resources" id="resources"><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" aria-current="true" href="/plugins/">Plugins</a></nav>
   <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
   <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
 </header>
 <main id="content"><div class="read">
-<div class="kd-plugin-sidebar">
+<div class="kd-plugin-sidebar" lang="en">
 
 <p class="kd-plugin-sidebar-heading">Plugin manifest</p>
 <dl>
@@ -52,10 +53,11 @@
     <ul role="list"><li><a href="/plugins/">Plugin directory</a></li><li><a href="/plugins/guide/">Plugin quickstart</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li></ul>
   </nav>
 </div>
-<article class="prose" lang="pt-BR"><h1 id="notas-de-corretagem-da-clear">Notas de corretagem da Clear</h1>
+<article class="prose"><h1 id="notas-de-corretagem-da-clear">Notas de corretagem da Clear</h1>
 <p>Importa evidências da nota de negociação Bovespa da Clear. O perfil aceita uma nota de uma página com texto selecionável, cabeçalho da Clear, negócios à vista e resumo financeiro. Requer o <code>pdftotext</code> do Poppler para ler PDFs. Para auditoria da extração, também aceita um <code>.txt</code> UTF-8 gerado com <code>pdftotext -layout</code>.</p>
+<p>O <a href="/docs/how-to/import-clear-brokerage-notes/">guia de importação da Clear</a> mostra como conferir cada negócio e os totais antes de salvar a observação.</p>
 <h2 id="baixar-e-importar">Baixar e importar</h2>
-<p>No app da Clear, abra <strong>Explorar → Serviços → Notas de Corretagem</strong>, escolha o pregão e baixe a nota Bovespa. Escolha o arquivo original em PDF. Use um nome de arquivo sem dados pessoais, pois o comando registra o caminho no log local. Consulte o <a href="https://portal-rs.xpi.com.br/arquivos/Manual_APP_Clear.pdf#page=68">Manual do App Clear, páginas 68–73</a>.</p>
+<p>O <a href="/docs/how-to/import-clear-brokerage-notes/">guia de importação da nota da Clear</a> mostra onde obter a nota Bovespa e como conferir os valores extraídos antes de gravar. O comando registra o caminho de entrada no log local.</p>
 <p>Faça uma prévia com o PDF sintético incluído no repositório:</p>
 <pre class="sh"><code>uv run klenodi import-statement \
   --plugin clear-brokerage-notes \
@@ -69,10 +71,10 @@
 <li>A seção <strong>Negócios realizados</strong> preserva o dia do pregão, compra ou venda, descrição do ativo, quantidade, preço, valor bruto e código de observação de cada execução à vista. Linhas idênticas continuam separadas. O nome do título é copiado da tabela e pode vir sem ticker.</li>
 <li>O <strong>Resumo Financeiro</strong> preserva valores reportados como taxa de liquidação, taxa de registro, emolumentos, total de custos e líquido da nota. O dia de liquidação é registrado quando aparece ao lado do líquido. Esses valores descrevem a nota inteira. Tarifas e impostos por execução exigem evidência adicional. O valor líquido da nota indica o valor a liquidar.</li>
 <li>A importação guarda observações para comparar com a B3 e revisar separadamente. Ela preserva posições, atividades e lotes da carteira. O código de cliente contribui para a identidade da nota sem entrar como vínculo a uma conta na carteira. O mesmo arquivo mantém uma única observação. Se os bytes mudarem para a mesma identidade, a importação bloqueia a substituição para revisão.</li>
-<li>Uma nota mista guarda operações à vista reconhecidas e sinaliza linhas de outros mercados ou do agente qualificado. Quando todas as execuções foram reconhecidas, as somas de compras e vendas precisam bater com o resumo. Notas BM&amp;F, PDFs digitalizados, arquivos protegidos por senha e notas de múltiplas páginas ficam fora do perfil.</li>
+<li>Uma nota mista guarda operações à vista reconhecidas e sinaliza linhas de outros mercados ou do agente qualificado. Quando todas as execuções foram reconhecidas, as somas de compras e vendas precisam bater com o resumo. A leitura aceita o cabeçalho de colunas em uma linha ou com a quebra entre <code>Obs.</code> e <code>(*)</code>. Notas BM&amp;F, PDFs digitalizados, arquivos protegidos por senha e notas de múltiplas páginas ficam fora do perfil.</li>
 </ul>
 <p>O layout da Clear foi conferido no manual e em uma <a href="https://www.fulljoin.com.br/posts/2020-06-17-leitura-de-notas-de-corretagem/">extração pública com dados mascarados</a>. A <a href="https://portal-rs.xpi.com.br/arquivos/Nova%20-%20Conhe%C3%A7a%20a%20nota%20de%20corretagem%20Bovespa%20vnova.pdf">nota didática da XP</a> documenta colunas semelhantes. A validação de um PDF de emissão da XP ainda é necessária para ampliar o suporte. Os arquivos versionados deste plugin são inteiramente sintéticos.</p>
-</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+</article></div></main><footer lang="en"><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
 const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
 function toggle(open){
   menu.setAttribute('aria-expanded',String(open))
