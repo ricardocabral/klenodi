@@ -88,3 +88,5 @@ uv run --offline --no-sync klenodi import-statement \
 Historical performance needs dated values and cash flows across the calculation
 window. Follow the [performance workflow](compute-performance.md) to establish
 those inputs after the migration.
+
+After confirming the balances and cash flows, [compare your portfolio with an index](portfolio-benchmark.md) using matching valuation dates.

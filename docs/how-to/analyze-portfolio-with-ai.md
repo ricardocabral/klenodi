@@ -68,3 +68,5 @@ For performance questions requiring repeatable calculations, follow the
 [captured context example](read-portfolio-context-example.md). Use the
 [review workflow](enter-and-correct-activities.md) if an answer uncovers a record
 that needs changing.
+
+Use the [offline compatibility guide](offline-portfolio-tracker.md) to choose a local file for your broker.

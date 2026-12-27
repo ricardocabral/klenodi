@@ -4,17 +4,22 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import math
 import re
 import sys
+from collections import Counter, defaultdict
+from dataclasses import dataclass
 from datetime import datetime, timezone
+from decimal import Decimal
 from functools import partial
 from pathlib import Path
-from typing import Any
+from typing import Any, TextIO
 
 from klenodi.import_normalization import (
     normalize_currency,
     normalize_datetime as _normalize_datetime,
     parse_decimal as _parse_decimal,
+    with_import_diagnostics,
 )
 
 # This export dialect uses ISO dates and UTC for dates without a zone.
@@ -72,21 +77,18 @@ def _norm_header(value: str) -> str:
     return normalized
 
 
-def _read_rows(path: Path) -> list[dict[str, str]]:
-    with path.open("r", encoding="utf-8-sig", newline="") as f:
-        reader = csv.DictReader(f)
-        if not reader.fieldnames:
-            raise ValueError("Fidelity CSV is missing header row")
-        rows: list[dict[str, str]] = []
-        for raw in reader:
-            normalized_row: dict[str, str] = {}
-            for key, value in raw.items():
-                if key is None:
-                    continue
-                normalized_row[_norm_header(key)] = (value or "").strip()
-            if any(v for v in normalized_row.values()):
-                rows.append(normalized_row)
-        return rows
+def _read_normalized_rows(stream: TextIO) -> list[dict[str, str]]:
+    reader = csv.DictReader(stream)
+    rows: list[dict[str, str]] = []
+    for raw in reader:
+        normalized_row = {
+            _norm_header(key): (value or "").strip()
+            for key, value in raw.items()
+            if key is not None
+        }
+        if any(normalized_row.values()):
+            rows.append(normalized_row)
+    return rows
 
 
 def _required(row: dict[str, str], field: str, *, context: str) -> str:
@@ -343,11 +345,7 @@ def _parse_transaction(
     return activity
 
 
-def parse_statement(path: Path) -> dict[str, Any]:
-    if not path.exists():
-        raise ValueError(f"input file does not exist: {path}")
-
-    rows = _read_rows(path)
+def _parse_normalized_statement(path: Path, rows: list[dict[str, str]]) -> dict[str, Any]:
     if not rows:
         raise ValueError("Fidelity CSV contains no rows")
 
@@ -447,6 +445,349 @@ def parse_statement(path: Path) -> dict[str, Any]:
         **({"holdings": holdings} if holdings else {}),
         **({"activities": activities} if activities else {}),
     }
+
+
+_HISTORY_REQUIRED = {"run_date", "action", "symbol", "description", "quantity", "amount"}
+_HISTORY_ALIASES = {
+    "security_description": "description",
+    "security_type": "type",
+}
+_HISTORY_FOOTERS = (
+    "the data and information",
+    "data and information shown",
+    "brokerage services are provided",
+    "date downloaded",
+)
+_HISTORY_ACTIONS = {
+    "buy": ("you bought", "reinvestment"),
+    "sell": ("you sold",),
+    "dividend": ("dividend received",),
+    "interest": ("interest earned",),
+    "fee": ("annual fee", "advisory fee", "advisor fee", "fee charged"),
+    "transfer_in": ("electronic funds transfer received", "direct deposit"),
+    "transfer_out": ("electronic funds transfer paid", "direct debit"),
+    "tax_withheld": (
+        "non-resident tax", "adj non-resident tax", "foreign tax paid",
+        "foreign tax withheld", "tax withheld", "tax refund",
+    ),
+}
+_UNVERIFIED_HISTORY_ACCOUNT = "fidelity:history:unverified-account"
+_OPTION_CONTRACT = re.compile(r"-?[A-Z0-9]{1,6} *[0-9]{6}[CP][0-9.]+")
+_TRADE_TYPES = {"buy", "sell"}
+_INCOME_TYPES = {"dividend", "interest"}
+
+
+@dataclass(frozen=True)
+class _HistoryRecord:
+    day: str
+    signature: str
+    evidence: str
+    payload: dict[str, Any]
+    supported: bool
+
+
+def _history_digest(data: Any) -> str:
+    return hashlib.sha256(json.dumps(data, sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def _history_day(value: str, field: str, line: int) -> str:
+    try:
+        return datetime.strptime(value, "%m/%d/%Y").date().isoformat()
+    except ValueError:
+        raise ValueError(f"Fidelity History CSV has invalid {field} at line {line}") from None
+
+
+def _history_number(
+    row: dict[str, str], field: str, line: int, *, required: bool = False
+) -> float | None:
+    raw = row.get(field, "")
+    if not raw and not required:
+        return None
+    if raw.startswith("(") and raw.endswith(")"):
+        inner = raw[1:-1].strip().removeprefix("$").strip()
+        raw = "" if inner.startswith(("+", "-")) else "-" + inner
+    raw = raw.replace("-$", "-", 1) if raw.startswith("-$") else raw
+    value = parse_decimal(raw)
+    if value is None:
+        raise ValueError(f"Fidelity History CSV has invalid {field} at line {line}")
+    return value
+
+
+def _history_unsupported(
+    row: dict[str, str], line: int, scope: str, day: str, reason: str
+) -> _HistoryRecord:
+    evidence = _history_digest([scope, row])
+    return _HistoryRecord(
+        day, evidence, evidence,
+        payload={
+            "scope": scope,
+            "source_ref": f"fidelity:history#line:{line}",
+            "source_event": row["action"],
+            "reason": reason,
+            "affects_quantity": bool(row["symbol"] or parse_decimal(row["quantity"])),
+            "affects_cash": True,
+        },
+        supported=False,
+    )
+
+
+def _history_record(row: dict[str, str], line: int, scope: str) -> _HistoryRecord:
+    day = _history_day(row["run_date"], "Run Date", line)
+    action = " ".join(row["action"].lower().split())
+    if not action:
+        raise ValueError(f"Fidelity History CSV has missing Action at line {line}")
+    event_type = next(
+        (kind for kind, prefixes in _HISTORY_ACTIONS.items()
+         if any(action == prefix or action.startswith(prefix + " ") for prefix in prefixes)),
+        None,
+    )
+    if event_type is None:
+        return _history_unsupported(
+            row, line, scope, day, "source_event_has_no_supported_taxonomy_mapping"
+        )
+
+    ticker = row["symbol"].upper()
+    if (
+        _OPTION_CONTRACT.fullmatch(ticker)
+        or "opening transaction" in action
+        or "closing transaction" in action
+        or row.get("type", "").lower() in {"option", "options"}
+    ):
+        return _history_unsupported(row, line, scope, day, "option_contract_requires_review")
+    if action.startswith(("you sold short", "you bought short cover", "you bought to cover")):
+        return _history_unsupported(row, line, scope, day, "short_position_requires_review")
+    if ticker in {"USD", "CASH"}:
+        ticker = ""
+    if (ticker and not re.fullmatch(r"[A-Z][A-Z0-9./-]{0,19}", ticker)) or (
+        not ticker and event_type in {"buy", "sell", "dividend"}
+    ):
+        return _history_unsupported(
+            row, line, scope, day, "missing_or_unsupported_instrument"
+        )
+
+    currency = row.get("currency", "").upper()
+    exchange_currency = row.get("exchange_currency", "").upper()
+    exchange_quantity = _history_number(row, "exchange_quantity", line)
+    exchange_rate = _history_number(row, "exchange_rate", line)
+    if (
+        currency not in ("", "USD")
+        or exchange_currency not in ("", "USD")
+        or exchange_quantity not in (None, 0)
+        or exchange_rate not in (None, 0, 1)
+    ):
+        return _history_unsupported(row, line, scope, day, "currency_or_exchange_requires_review")
+    if _history_number(row, "accrued_interest", line):
+        return _history_unsupported(row, line, scope, day, "accrued_interest_requires_review")
+
+    amount = _history_number(row, "amount", line, required=True)
+    quantity = _history_number(row, "quantity", line)
+    trade = event_type in _TRADE_TYPES
+    if trade and not quantity:
+        return _history_unsupported(row, line, scope, day, "missing_trade_quantity")
+    if not trade and quantity:
+        return _history_unsupported(row, line, scope, day, "unexpected_quantity_for_cash_event")
+    if (
+        (event_type in {"buy", "fee", "transfer_out"} and amount >= 0)
+        or (event_type in {"sell", "transfer_in"} and amount <= 0)
+    ):
+        return _history_unsupported(row, line, scope, day, "amount_sign_requires_review")
+
+    metadata: dict[str, Any] = {
+        "action": row["action"],
+        "description": row["description"],
+        "date_basis": "source_run_date",
+        "date_precision": "day",
+    }
+    if row.get("settlement_date"):
+        metadata["reported_settlement_date"] = _history_day(
+            row["settlement_date"], "Settlement Date", line
+        )
+    if row.get("price"):
+        metadata["reported_unit_price"] = _history_number(row, "price", line)
+    charges = []
+    for field in ("commission", "fees"):
+        if (charge := _history_number(row, field, line)) is not None:
+            metadata[f"reported_{field}"] = charge
+            charges.append(Decimal(str(charge)))
+    fee_total = sum(charges, Decimal(0))
+    if not math.isfinite(float(fee_total)):
+        raise ValueError(f"Fidelity History CSV fees overflow at line {line}")
+    if trade:
+        if any(charge < 0 for charge in charges):
+            return _history_unsupported(row, line, scope, day, "trade_charge_sign_requires_review")
+        # History Amount is signed settlement cash. Klenodi applies canonical
+        # fees separately, so recover the signed principal for the trade.
+        metadata["reported_cash_amount"] = amount
+        amount = float(Decimal(str(amount)) + fee_total)
+        if not math.isfinite(amount) or (event_type == "buy" and amount >= 0):
+            return _history_unsupported(row, line, scope, day, "trade_principal_requires_review")
+    elif event_type not in _INCOME_TYPES and any(charges):
+        return _history_unsupported(row, line, scope, day, "cash_event_charges_require_review")
+
+    activity: dict[str, Any] = {
+        "status": "posted",
+        "event_type": event_type,
+        "effective_at": f"{day}T00:00:00Z",
+        "money": {"amount": amount, "currency": "USD"},
+        "metadata": metadata,
+    }
+    if ticker:
+        activity["instrument"] = {"ticker": ticker, "country": "US"}
+    if trade:
+        activity["quantity"] = abs(quantity)
+    if event_type in _INCOME_TYPES:
+        metadata["rikdom_income"] = {"version": 1, "amount_basis": "unknown"}
+    if charges:
+        activity["fees"] = {"amount": float(fee_total), "currency": "USD"}
+
+    # Same-day occurrences distinguish identical payments. Excluding amounts
+    # and quantities from the signature lets preflight catch changed evidence.
+    signature = _history_digest([scope, day, event_type, ticker])
+    return _HistoryRecord(day, signature, _history_digest(activity), activity, supported=True)
+
+
+def _history_column(value: str) -> str:
+    column = _norm_header(value.strip().removesuffix("($)"))
+    return _HISTORY_ALIASES.get(column, column)
+
+
+def _read_history_rows(
+    reader: Any, columns: list[str]
+) -> tuple[dict[str, list[_HistoryRecord]], set[str]]:
+    records: dict[str, list[_HistoryRecord]] = defaultdict(list)
+    account_numbers: set[str] = set()
+    account_labels_without_number: set[str] = set()
+    saw_footer = False
+    for values in reader:
+        line = reader.line_num
+        parts = [part.strip() for part in values]
+        nonempty = [part for part in parts if part]
+        if not nonempty:
+            continue
+        if len(nonempty) == 1 and nonempty[0].lower().startswith(_HISTORY_FOOTERS):
+            saw_footer = True
+            continue
+        if saw_footer or len(parts) != len(columns):
+            raise ValueError(f"Malformed Fidelity History CSV at line {line}")
+        row = dict(zip(columns, parts, strict=True))
+        scope = _UNVERIFIED_HISTORY_ACCOUNT
+        if "account_number" in row:
+            account_number = row["account_number"].upper()
+            if not re.fullmatch(r"[A-Z0-9][A-Z0-9-]*", account_number):
+                raise ValueError(f"Fidelity History CSV has invalid Account Number at line {line}")
+            account_numbers.add(account_number)
+            scope = f"fidelity:history:account:{account_number}"
+        elif row.get("account"):
+            account_labels_without_number.add(row["account"])
+            if len(account_labels_without_number) > 1:
+                raise ValueError("Fidelity History CSV has multiple accounts without Account Number")
+        records[scope].append(_history_record(row, line, scope))
+
+    if not records:
+        raise ValueError("Fidelity History CSV contains no activity rows")
+
+    return records, account_numbers
+
+
+def _parse_history_statement(
+    path: Path, reader: Any, columns: list[str]
+) -> dict[str, Any]:
+    columns = [_history_column(column) for column in columns]
+    if len(set(columns)) != len(columns) or not _HISTORY_REQUIRED.issubset(columns):
+        raise ValueError("Fidelity History CSV has missing or duplicate columns")
+
+    records, account_numbers = _read_history_rows(reader, columns)
+    activities, unsupported, history = [], [], []
+    documents = {}
+    for scope, rows in sorted(records.items()):
+        # Preserve multiplicity but ignore row order, filename, and account label.
+        document = _history_digest(sorted(record.evidence for record in rows))
+        documents[scope] = document
+        occurrences: Counter[str] = Counter()
+        event_types: set[str] = set()
+        partial = False
+        for record in sorted(rows, key=lambda item: (item.day, item.signature, item.evidence)):
+            if not record.supported:
+                partial = True
+                unsupported.append(record.payload)
+                continue
+            activity = record.payload
+            occurrence = occurrences[record.signature]
+            occurrences[record.signature] += 1
+            source_ref = f"fidelity:history:{record.signature[:24]}:{occurrence}"
+            activity.update(id=source_ref, idempotency_key=source_ref, source_ref=source_ref)
+            activity["metadata"]["rikdom_source_identity"] = {
+                "version": 1,
+                "scope": scope,
+                "signature": record.signature,
+                "document_fingerprint": document,
+                "occurrence": occurrence,
+                "kind": "anonymous",
+            }
+            if scope != _UNVERIFIED_HISTORY_ACCOUNT:
+                ticker = activity.get("instrument", {}).get("ticker", "")
+                activity["metadata"]["rikdom_source_identity"]["unscoped_signature"] = _history_digest(
+                    [_UNVERIFIED_HISTORY_ACCOUNT, record.day, activity["event_type"], ticker]
+                )
+            event_types.add(activity["event_type"])
+            activities.append(activity)
+
+        reasons = ["source_does_not_declare_complete_history"]
+        if scope == _UNVERIFIED_HISTORY_ACCOUNT:
+            reasons.append("account_id_not_reported")
+        if partial:
+            reasons.append("unsupported_source_events")
+        history.append({
+            "scope": scope,
+            "status": "partial" if partial else "unknown",
+            "event_types": sorted(event_types),
+            "reasons": reasons,
+        })
+
+    generated_day = max(record.day for rows in records.values() for record in rows)
+    payload = with_import_diagnostics(
+        {
+            "provider": PROVIDER,
+            "generated_at": f"{generated_day}T00:00:00Z",
+            "base_currency": _DEFAULT_CURRENCY,
+            "metadata": {
+                "input_format": "csv",
+                "csv_layout": "activity_and_orders_history",
+                "source_file": path.name,
+                "accounts": [
+                    {"account_number": number, "currency": _DEFAULT_CURRENCY}
+                    for number in sorted(account_numbers)
+                ],
+            },
+            "activities": activities,
+        },
+        history_coverage=history,
+        unsupported_events=unsupported,
+    )
+    payload["metadata"]["rikdom_import_diagnostics"]["document_fingerprint"] = (
+        _history_digest(documents)
+    )
+    return payload
+
+
+def parse_statement(path: Path) -> dict[str, Any]:
+    if not path.exists():
+        raise ValueError(f"input file does not exist: {path}")
+    with path.open("r", encoding="utf-8-sig", newline="") as stream:
+        reader = csv.reader(stream, strict=True)
+        try:
+            columns = next((row for row in reader if any(part.strip() for part in row)), [])
+            if not columns:
+                raise ValueError("Fidelity CSV is missing header row")
+            header = {_norm_header(part) for part in columns}
+            if "run_date" in header and "record_type" not in header:
+                return _parse_history_statement(path, reader, columns)
+            if "record_type" not in header:
+                raise ValueError("Expected a Fidelity Activity & Orders History or normalized record_type CSV")
+        except (csv.Error, UnicodeError) as error:
+            raise ValueError(f"Malformed Fidelity CSV near line {max(reader.line_num, 1)}") from error
+        stream.seek(0)
+        return _parse_normalized_statement(path, _read_normalized_rows(stream))
 
 
 def main() -> int:

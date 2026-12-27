@@ -1,6 +1,6 @@
 # vanguard
 
-Pluggy `source/input` plugin that imports Vanguard CSV statement exports into Klenodi canonical statement JSON.
+Pluggy `source/input` plugin that imports Vanguard investment OFX/QFX and normalized CSV into Klenodi canonical statement JSON.
 
 ## Supported Input (v1)
 
@@ -28,6 +28,8 @@ Supports OFX investment statement sections used by Vanguard exports, including:
   - buys/sells (`BUY*`, `SELL*`)
   - income (`INCOME` with `DIV`/`INTEREST`)
   - expenses (`INVEXPENSE`)
+
+Use one account per OFX/QFX file. See the [offline Vanguard import guide](../../docs/how-to/import-vanguard-ofx.md) for a preview, repeat import, and income report.
 
 ## Mapping Notes
 

@@ -21,16 +21,17 @@ Canonical docs:
 - [charles-schwab](charles-schwab/README.md) imports Charles Schwab CSV statements.
 - [clear-brokerage-notes](clear-brokerage-notes/README.md) records spot executions and note-level costs from single-page Clear Bovespa notes as source observations. [Guia em português](../docs/how-to/import-clear-brokerage-notes.md).
 - [csv-generic](csv-generic/README.md) imports holdings and activities from a generic CSV.
-- [fidelity](fidelity/README.md) imports normalized Fidelity-style CSV statements.
+- [fidelity](fidelity/README.md) imports supported [Activity & Orders CSV exports](../docs/how-to/import-fidelity-csv.md) and normalized Fidelity statements.
 - [ghostfolio_export_json](ghostfolio_export_json/README.md) imports holdings and activities from Ghostfolio JSON exports.
 - [ibkr_flex_xml](ibkr_flex_xml/README.md) imports activities from Interactive Brokers Flex XML statements. [Import guide](../docs/how-to/import-ibkr-flex-xml.md).
+- [Inter](inter-brokerage-notes/README.md), [Nubank](nubank-brokerage-notes/README.md), [Rico](rico-brokerage-notes/README.md) and [XP](xp-brokerage-notes/README.md) preserve spot executions and note totals from supported single-page PDFs. [Guia de notas de corretagem](../docs/how-to/import-notas-de-corretagem.md).
 - [irpf-xml](irpf-xml/README.md) imports holdings from Brazilian IRPF declaration XML.
 - [normalized-statement-json](normalized-statement-json/README.md) imports already normalized Klenodi statement JSON.
 - [pluggy](pluggy/README.md) imports balances, investments, and available movements from saved MeuPluggy JSON.
 - [portfolio_performance_csv](portfolio_performance_csv/README.md) imports activities from English or German Portfolio Performance CSV exports.
 - [robinhood-csv](robinhood-csv/README.md) imports trades, cash dividends, and interest from a Robinhood U.S. individual brokerage activity CSV. [Import guide](../docs/how-to/import-robinhood-activity.md).
 - [sharesight-trades-csv](sharesight-trades-csv/README.md) imports supported buys and sells from a Sharesight All Trades Report saved locally as CSV. [Migration guide](../docs/how-to/migrate-from-sharesight.md).
-- [vanguard](vanguard/README.md) imports Vanguard CSV and OFX statements.
+- [vanguard](vanguard/README.md) imports Vanguard CSV and [OFX investment statements](../docs/how-to/import-vanguard-ofx.md).
 - [wealthfolio_activity_csv](wealthfolio_activity_csv/README.md) imports activities from a Wealthfolio CSV export.
 - [wealthfolio_export_json](wealthfolio_export_json/README.md) imports holdings and activities from supported older Wealthfolio JSON layouts.
 
@@ -54,6 +55,7 @@ choose an export from Ghostfolio, Wealthfolio, Portfolio Performance, or Sharesi
 
 ### Reports (`output`)
 
+- [allocation-drift-report](allocation-drift-report/README.md) compares observed weights with the selected policy. [Worked example](../docs/how-to/portfolio-rebalancing-example.md) · [Guia de rebalanceamento](../docs/how-to/rebalanceamento-de-carteira.md).
 - [quarto-portfolio-report](quarto-portfolio-report/README.md) renders a portfolio report with Quarto, with an optional offline calendar of BrAPI payment dates.
 
 ### Storage mirrors (`state/storage`)
@@ -134,8 +136,9 @@ generic `income` stays outside those totals.
 | [btg-investment-pdf](btg-investment-pdf/README.md) | No posted-income activities | Positions, receivables, acquisition observations and movement section evidence do not establish received income. |
 | [btg_wm_conta_internacional](btg_wm_conta_internacional/README.md) | `DIV` dividend, unknown basis; `DIVNRA` separate signed tax | Unknown activity codes remain `other` with diagnostics. Accrued interest headings and synthetic openings are not received income. |
 | [charles-schwab](charles-schwab/README.md) | Dividend/interest amounts have unknown basis; signed tax/refund events stay separate | No automatic linkage of tax rows or complete-history assertion. |
+| Clear, Inter, Nubank, Rico and XP brokerage notes | No posted income | Note observations only. Check payments against a separate statement. |
 | [csv-generic](csv-generic/README.md) | Caller-normalized canonical activities; gross by canonical default, or explicit gross/net/unknown | Caller must supply event type, currency, basis and charges correctly; no provider label interpretation. |
-| [fidelity](fidelity/README.md) | CSV dividends/interest have unknown basis; signed tax/refund events stay separate | Normalized export rows required; no tax linkage or tax-lot reconstruction. |
+| [fidelity](fidelity/README.md) | CSV dividends/interest have unknown basis; signed tax/refund events stay separate | Supported history or normalized rows required; no tax linkage or tax-lot reconstruction. |
 | [ghostfolio_export_json](ghostfolio_export_json/README.md) | Explicit net/gross aliases establish basis; ambiguous amount/value aliases stay unknown | Attached charges retain their own evidence/currencies; generic income and tax events are separate. |
 | [ibkr_flex_xml](ibkr_flex_xml/README.md) | CashTransaction dividends/interest have unknown basis; withholding/refunds stay separate | Cash amount alone does not establish gross/net or tax linkage. |
 | [irpf-xml](irpf-xml/README.md) | No posted-income activities | Annual asset declarations and receivables establish holdings only. |
@@ -148,6 +151,6 @@ generic `income` stays outside those totals.
 | [wealthfolio_activity_csv](wealthfolio_activity_csv/README.md) | Explicit amount is net; quantity × price fallback has unknown basis | Generic income is not reclassified as dividends; attached tax/fee evidence is preserved. |
 | [wealthfolio_export_json](wealthfolio_export_json/README.md) | Explicit amount/net_amount is net; quantity × price fallback has unknown basis | Generic income is not reclassified as dividends; attached tax/fee evidence is preserved. |
 
-The other first-party plugins (`asset-types-br-catalog`, `brapi`,
+The other first-party plugins (`allocation-drift-report`, `asset-types-br-catalog`, `brapi`,
 `duckdb-storage`, `frankfurter`, `quarto-portfolio-report`) provide catalogs,
 external queries, storage or output. They do not import posted source income.

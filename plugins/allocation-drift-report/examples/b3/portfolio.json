@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.7.0",
+  "schema_uri": "https://example.org/rikdom/schema/portfolio.schema.json",
+  "profile": {
+    "portfolio_id": "allocation-b3-demo",
+    "owner_kind": "person",
+    "display_name": "Carteira fictícia de duas corretoras",
+    "country": "BR"
+  },
+  "settings": {"base_currency": "BRL", "timezone": "America/Sao_Paulo"},
+  "asset_type_catalog": [
+    {"id": "stock", "label": "Ação", "asset_class": "stocks"},
+    {"id": "demo_bond", "label": "Título fictício", "asset_class": "debt"}
+  ],
+  "holdings": [
+    {
+      "id": "demo-bond",
+      "asset_type_id": "demo_bond",
+      "label": "Título fictício",
+      "market_value": {"amount": 100.36, "currency": "BRL"},
+      "as_of": "2026-04-30T20:00:00Z"
+    }
+  ]
+}

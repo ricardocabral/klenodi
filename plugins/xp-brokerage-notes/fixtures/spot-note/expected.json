@@ -1,0 +1,184 @@
+{
+  "provider": "xp-brokerage-notes",
+  "generated_at": "2026-03-26T03:00:00Z",
+  "statement_observations": [
+    {
+      "id": "xp-brokerage-notes-19f288e99fb0139c9c4a13b1e60bd087c9556f62d23e086c91964727f3d537c5",
+      "provider": "xp-brokerage-notes",
+      "period_start": "2026-03-26",
+      "period_end": "2026-03-26",
+      "currency": "BRL",
+      "source": {
+        "path": "[redacted]",
+        "sha256": "ce70bbc26fc65e1033b135f9cd3c8a603433616e6165cfd1c88df9cd1a309b6b",
+        "page_count": 1
+      },
+      "sections": [
+        {
+          "name": "Negócios realizados",
+          "page": 1,
+          "text": "",
+          "rows": [
+            {
+              "source_ref": "page:1:line:13",
+              "side": "buy",
+              "market": "spot",
+              "reported_security": "ALVORADA SINTÉTICA ON",
+              "quantity": 3,
+              "unit_price": {
+                "amount": 18.72,
+                "currency": "BRL"
+              },
+              "gross_value": {
+                "amount": 56.16,
+                "currency": "BRL"
+              },
+              "debit_credit": "D",
+              "remarks": ""
+            },
+            {
+              "source_ref": "page:1:line:14",
+              "side": "buy",
+              "market": "spot",
+              "reported_security": "ALVORADA SINTÉTICA ON",
+              "quantity": 3,
+              "unit_price": {
+                "amount": 18.72,
+                "currency": "BRL"
+              },
+              "gross_value": {
+                "amount": 56.16,
+                "currency": "BRL"
+              },
+              "debit_credit": "D",
+              "remarks": ""
+            },
+            {
+              "source_ref": "page:1:line:15",
+              "side": "sell",
+              "market": "spot",
+              "reported_security": "CAMINHO DEMONSTRAÇÃO PN",
+              "quantity": 7,
+              "unit_price": {
+                "amount": 37.11,
+                "currency": "BRL"
+              },
+              "gross_value": {
+                "amount": 259.77,
+                "currency": "BRL"
+              },
+              "debit_credit": "C",
+              "remarks": "H"
+            }
+          ]
+        },
+        {
+          "name": "Resumo Financeiro",
+          "page": 1,
+          "text": "",
+          "rows": [
+            {
+              "source_ref": "page:1:line:18",
+              "field": "clearing_gross_trade_balance",
+              "money": {
+                "amount": 147.45,
+                "currency": "BRL"
+              },
+              "debit_credit": "C"
+            },
+            {
+              "source_ref": "page:1:line:19",
+              "field": "settlement_fee",
+              "money": {
+                "amount": 0.14,
+                "currency": "BRL"
+              },
+              "debit_credit": "D"
+            },
+            {
+              "source_ref": "page:1:line:20",
+              "field": "registration_fee",
+              "money": {
+                "amount": 0.02,
+                "currency": "BRL"
+              },
+              "debit_credit": "D"
+            },
+            {
+              "source_ref": "page:1:line:22",
+              "field": "exchange_fee",
+              "money": {
+                "amount": 0.03,
+                "currency": "BRL"
+              },
+              "debit_credit": "D"
+            },
+            {
+              "source_ref": "page:1:line:24",
+              "field": "operational_fee",
+              "money": {
+                "amount": 0.5,
+                "currency": "BRL"
+              },
+              "debit_credit": "D"
+            },
+            {
+              "source_ref": "page:1:line:25",
+              "field": "withheld_income_tax",
+              "money": {
+                "amount": 0.01,
+                "currency": "BRL"
+              },
+              "reported_tax_base": {
+                "amount": 259.77,
+                "currency": "BRL"
+              }
+            },
+            {
+              "source_ref": "page:1:line:26",
+              "field": "operational_costs_total",
+              "money": {
+                "amount": 0.5,
+                "currency": "BRL"
+              },
+              "debit_credit": "D"
+            },
+            {
+              "source_ref": "page:1:line:27",
+              "field": "note_net_settlement",
+              "money": {
+                "amount": 146.75,
+                "currency": "BRL"
+              },
+              "debit_credit": "C",
+              "reported_settlement_date": "2026-03-30"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "layout_profile": "bovespa-sinacor-single-page-v1",
+        "reported_trade_date": "2026-03-26"
+      }
+    }
+  ],
+  "metadata": {
+    "rikdom_import_diagnostics": {
+      "version": 1,
+      "history_coverage": [
+        {
+          "scope": "xp-brokerage-notes-19f288e99fb0139c9c4a13b1e60bd087c9556f62d23e086c91964727f3d537c5",
+          "status": "partial",
+          "from": "2026-03-26",
+          "through": "2026-03-26",
+          "event_types": [],
+          "reasons": [
+            "brokerage_note_observations_only"
+          ]
+        }
+      ],
+      "unsupported_events": [],
+      "document_fingerprint": "ce70bbc26fc65e1033b135f9cd3c8a603433616e6165cfd1c88df9cd1a309b6b"
+    }
+  }
+}

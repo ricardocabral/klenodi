@@ -1,0 +1,233 @@
+{
+  "provider": "fidelity",
+  "generated_at": "2026-03-20T00:00:00Z",
+  "base_currency": "USD",
+  "metadata": {
+    "input_format": "csv",
+    "csv_layout": "activity_and_orders_history",
+    "source_file": "input.csv",
+    "accounts": [
+      {
+        "account_number": "Z408570126",
+        "currency": "USD"
+      }
+    ],
+    "rikdom_import_diagnostics": {
+      "version": 1,
+      "history_coverage": [
+        {
+          "scope": "fidelity:history:account:Z408570126",
+          "status": "partial",
+          "event_types": [
+            "buy",
+            "dividend",
+            "tax_withheld"
+          ],
+          "reasons": [
+            "source_does_not_declare_complete_history",
+            "unsupported_source_events"
+          ]
+        }
+      ],
+      "unsupported_events": [
+        {
+          "scope": "fidelity:history:account:Z408570126",
+          "source_ref": "fidelity:history#line:8",
+          "source_event": "YOU SOLD OPENING TRANSACTION CALL (XDEM) (Margin)",
+          "reason": "option_contract_requires_review",
+          "affects_quantity": true,
+          "affects_cash": true
+        }
+      ],
+      "document_fingerprint": "8f286dc33da9fefaaaf775b2374303899f273c0b7538503d9dd0cf4f0e2fca8d"
+    }
+  },
+  "activities": [
+    {
+      "status": "posted",
+      "event_type": "buy",
+      "effective_at": "2026-03-05T00:00:00Z",
+      "money": {
+        "amount": -100.0,
+        "currency": "USD"
+      },
+      "metadata": {
+        "action": "YOU BOUGHT EXAMPLE EQUITY (XDEM) (Cash)",
+        "description": "Example Equity, Class A",
+        "date_basis": "source_run_date",
+        "date_precision": "day",
+        "reported_settlement_date": "2026-03-06",
+        "reported_unit_price": 40.0,
+        "reported_commission": 0.1,
+        "reported_fees": 0.2,
+        "reported_cash_amount": -100.3,
+        "rikdom_source_identity": {
+          "version": 1,
+          "scope": "fidelity:history:account:Z408570126",
+          "signature": "73b1175d39494967218845b17178570bedb6c7317ee5e69d460222c6b847f7bf",
+          "document_fingerprint": "c205e1422cdfc63b5a36eb6ba521b7d0a1f5990b4af90d9d43f32b6cf2b9b5a8",
+          "occurrence": 0,
+          "kind": "anonymous",
+          "unscoped_signature": "aa992fdbc75fd8259765f9abb502ef6b7955363cf2944a13168c1411d729f0bb"
+        }
+      },
+      "instrument": {
+        "ticker": "XDEM",
+        "country": "US"
+      },
+      "quantity": 2.5,
+      "fees": {
+        "amount": 0.3,
+        "currency": "USD"
+      },
+      "id": "fidelity:history:73b1175d39494967218845b1:0",
+      "idempotency_key": "fidelity:history:73b1175d39494967218845b1:0",
+      "source_ref": "fidelity:history:73b1175d39494967218845b1:0"
+    },
+    {
+      "status": "posted",
+      "event_type": "buy",
+      "effective_at": "2026-03-16T00:00:00Z",
+      "money": {
+        "amount": -9.25,
+        "currency": "USD"
+      },
+      "metadata": {
+        "action": "REINVESTMENT EXAMPLE EQUITY (XDEM) (Cash)",
+        "description": "Example Equity, Class A",
+        "date_basis": "source_run_date",
+        "date_precision": "day",
+        "reported_unit_price": 40.0,
+        "reported_cash_amount": -9.25,
+        "rikdom_source_identity": {
+          "version": 1,
+          "scope": "fidelity:history:account:Z408570126",
+          "signature": "5e638c737295f64128a4d876ea99f64b1505872b29bff6884700b2c94edb2b89",
+          "document_fingerprint": "c205e1422cdfc63b5a36eb6ba521b7d0a1f5990b4af90d9d43f32b6cf2b9b5a8",
+          "occurrence": 0,
+          "kind": "anonymous",
+          "unscoped_signature": "3125dee86277c4e529c7732d07b28516cd3f95890470b26fb55181809ee51db2"
+        }
+      },
+      "instrument": {
+        "ticker": "XDEM",
+        "country": "US"
+      },
+      "quantity": 0.23125,
+      "id": "fidelity:history:5e638c737295f64128a4d876:0",
+      "idempotency_key": "fidelity:history:5e638c737295f64128a4d876:0",
+      "source_ref": "fidelity:history:5e638c737295f64128a4d876:0"
+    },
+    {
+      "status": "posted",
+      "event_type": "dividend",
+      "effective_at": "2026-03-16T00:00:00Z",
+      "money": {
+        "amount": 9.25,
+        "currency": "USD"
+      },
+      "metadata": {
+        "action": "DIVIDEND RECEIVED EXAMPLE EQUITY (XDEM) (Cash)",
+        "description": "Example Equity, Class A",
+        "date_basis": "source_run_date",
+        "date_precision": "day",
+        "reported_fees": 0.0,
+        "rikdom_income": {
+          "version": 1,
+          "amount_basis": "unknown"
+        },
+        "rikdom_source_identity": {
+          "version": 1,
+          "scope": "fidelity:history:account:Z408570126",
+          "signature": "b58f15b84ff342ddc377d29826fd2a969743305a4da0850fc441a163a8ff690d",
+          "document_fingerprint": "c205e1422cdfc63b5a36eb6ba521b7d0a1f5990b4af90d9d43f32b6cf2b9b5a8",
+          "occurrence": 0,
+          "kind": "anonymous",
+          "unscoped_signature": "75176552291eecaff2c331319fe3afc8254d7ac220bfdcf5e757f97118cfa4dc"
+        }
+      },
+      "instrument": {
+        "ticker": "XDEM",
+        "country": "US"
+      },
+      "fees": {
+        "amount": 0.0,
+        "currency": "USD"
+      },
+      "id": "fidelity:history:b58f15b84ff342ddc377d298:0",
+      "idempotency_key": "fidelity:history:b58f15b84ff342ddc377d298:0",
+      "source_ref": "fidelity:history:b58f15b84ff342ddc377d298:0"
+    },
+    {
+      "status": "posted",
+      "event_type": "dividend",
+      "effective_at": "2026-03-16T00:00:00Z",
+      "money": {
+        "amount": 9.25,
+        "currency": "USD"
+      },
+      "metadata": {
+        "action": "DIVIDEND RECEIVED EXAMPLE EQUITY (XDEM) (Cash)",
+        "description": "Example Equity, Class A",
+        "date_basis": "source_run_date",
+        "date_precision": "day",
+        "reported_fees": 0.0,
+        "rikdom_income": {
+          "version": 1,
+          "amount_basis": "unknown"
+        },
+        "rikdom_source_identity": {
+          "version": 1,
+          "scope": "fidelity:history:account:Z408570126",
+          "signature": "b58f15b84ff342ddc377d29826fd2a969743305a4da0850fc441a163a8ff690d",
+          "document_fingerprint": "c205e1422cdfc63b5a36eb6ba521b7d0a1f5990b4af90d9d43f32b6cf2b9b5a8",
+          "occurrence": 1,
+          "kind": "anonymous",
+          "unscoped_signature": "75176552291eecaff2c331319fe3afc8254d7ac220bfdcf5e757f97118cfa4dc"
+        }
+      },
+      "instrument": {
+        "ticker": "XDEM",
+        "country": "US"
+      },
+      "fees": {
+        "amount": 0.0,
+        "currency": "USD"
+      },
+      "id": "fidelity:history:b58f15b84ff342ddc377d298:1",
+      "idempotency_key": "fidelity:history:b58f15b84ff342ddc377d298:1",
+      "source_ref": "fidelity:history:b58f15b84ff342ddc377d298:1"
+    },
+    {
+      "status": "posted",
+      "event_type": "tax_withheld",
+      "effective_at": "2026-03-16T00:00:00Z",
+      "money": {
+        "amount": -1.42,
+        "currency": "USD"
+      },
+      "metadata": {
+        "action": "NON-RESIDENT TAX EXAMPLE EQUITY (XDEM) (Cash)",
+        "description": "Example Equity, Class A",
+        "date_basis": "source_run_date",
+        "date_precision": "day",
+        "rikdom_source_identity": {
+          "version": 1,
+          "scope": "fidelity:history:account:Z408570126",
+          "signature": "ef4642d4e45e2b766fe1015b7e5def4258fa9b5c58cb081a48f3b9111ef22b91",
+          "document_fingerprint": "c205e1422cdfc63b5a36eb6ba521b7d0a1f5990b4af90d9d43f32b6cf2b9b5a8",
+          "occurrence": 0,
+          "kind": "anonymous",
+          "unscoped_signature": "dba61db3d14ffc1c4a22e274c10218d771845e3a093f6302f99c60776f246c0b"
+        }
+      },
+      "instrument": {
+        "ticker": "XDEM",
+        "country": "US"
+      },
+      "id": "fidelity:history:ef4642d4e45e2b766fe1015b:0",
+      "idempotency_key": "fidelity:history:ef4642d4e45e2b766fe1015b:0",
+      "source_ref": "fidelity:history:ef4642d4e45e2b766fe1015b:0"
+    }
+  ]
+}

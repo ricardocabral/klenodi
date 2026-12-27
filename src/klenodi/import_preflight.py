@@ -708,7 +708,14 @@ def identity_conflicts(portfolio: dict[str, Any], imported: dict[str, Any]) -> l
         identity = metadata.get("rikdom_source_identity") if isinstance(metadata, dict) else None
         if identity is None:
             continue
-        if not isinstance(identity, dict) or identity.get("version") != 1 or not all(isinstance(identity.get(k), str) and identity[k] for k in ("scope", "document_fingerprint", "signature")) or not isinstance(identity.get("occurrence"), int) or isinstance(identity.get("occurrence"), bool) or identity["occurrence"] < 0 or identity.get("kind") not in ("anonymous", "source", "reviewed"):
+        if (
+            not isinstance(identity, dict) or identity.get("version") != 1
+            or not all(isinstance(identity.get(key), str) and identity[key].strip()
+                       for key in ("scope", "document_fingerprint", "signature", "unscoped_signature")
+                       if key != "unscoped_signature" or key in identity)
+            or not isinstance(identity.get("occurrence"), int) or isinstance(identity.get("occurrence"), bool)
+            or identity["occurrence"] < 0 or identity.get("kind") not in ("anonymous", "source", "reviewed")
+        ):
             errors.append(f"Invalid source identity for activity {activity.get('id')}")
             continue
         if identity["kind"] in ("anonymous", "source"):
@@ -745,7 +752,16 @@ def identity_conflicts(portfolio: dict[str, Any], imported: dict[str, Any]) -> l
         overlaps = []
         for previous in existing.values():
             old = (previous.get("metadata") or {}).get("rikdom_source_identity", {})
-            if old.get("scope") == identity["scope"] and old.get("signature") == identity["signature"]:
+            # A plugin may recognize the same anonymous row in a less specific
+            # export. Never compare two fallback signatures to each other.
+            if old.get("scope") != identity["scope"]:
+                if identity["kind"] == old.get("kind") == "anonymous" and (
+                    old.get("unscoped_signature") == identity["signature"]
+                    or (identity.get("unscoped_signature") and identity["unscoped_signature"] == old.get("signature"))
+                ):
+                    overlaps.append(previous.get("id"))
+                continue
+            if old.get("signature") == identity["signature"]:
                 if old.get("document_fingerprint") == identity["document_fingerprint"] and old.get("occurrence") == identity["occurrence"]:
                     if previous.get("id") != activity.get("id") or previous.get("idempotency_key") != activity.get("idempotency_key"):
                         errors.append("A source occurrence must retain its existing ID and idempotency key")

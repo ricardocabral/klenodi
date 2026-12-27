@@ -1,0 +1,25 @@
+                                         NOTA DE NEGOCIAÇÃO | AMOSTRA FICTÍCIA
+                                                                                                                Nr. nota       Folha          Data pregão
+                                                                                                                955107         1              07/05/2026
+INTER DISTRIBUIDORA DE TÍTULOS E VALORES MOBILIÁRIOS LTDA.
+
+
+Cliente                                                                                                C.P.F./C.N.P.J/C.V.M./C.O.B.
+    73793860              EXEMPLO SEM TITULAR
+
+
+Negócios realizados
+Q    Negociação       C/V     Tipo mercado        Prazo    Especificação do título             Obs. (*)     Quantidade     Preço / Ajuste       Valor Operação / Ajuste   D/C
+     1-BOVESPA        C       VISTA                        FUNDO TESTE HORIZONTE CI                              9                 50,12                     451,08       D
+     1-BOVESPA        V       FRACIONÁRIO                  PEDRA FIRME FICTÍCIA PN                               4                 28,09                     112,36       C
+Resumo dos Negócios                                                              Resumo Financeiro
+Debêntures                                      0,00                             Clearing
+Vendas à vista                                  112,36                           Valor líquido das operações                           338,72           D
+Compras à vista                                 451,08                           Taxa de liquidação                                    0,22             D
+Opções - compras                                0,00                             Taxa de Registro                                      0,04             D
+Opções - vendas                                 0,00                             Bolsa
+Operações à termo                               0,00                             Emolumentos                                           0,04             D
+Especificações diversas                                                          Custos Operacionais
+                                                                                 Total corretagem / Despesas                           0,00             D
+(*) Observações                                                                  Líquido para 11/05/2026                               339,02           D
+D - Day Trade                                                                    Observação: operações a termo têm tratamento específico.

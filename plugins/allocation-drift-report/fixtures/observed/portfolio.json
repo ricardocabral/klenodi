@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.7.0",
+  "schema_uri": "https://example.org/rikdom/schema/portfolio.schema.json",
+  "profile": {
+    "portfolio_id": "allocation-us-demo",
+    "owner_kind": "person",
+    "display_name": "Synthetic allocation example"
+  },
+  "settings": {"base_currency": "USD"},
+  "asset_type_catalog": [
+    {
+      "id": "demo_stock",
+      "label": "Stock",
+      "asset_class": "stocks",
+      "economic_exposure": {"breakdown": [{"weight_pct": 100, "region": "US"}]}
+    },
+    {
+      "id": "demo_bond",
+      "label": "Bond",
+      "asset_class": "debt",
+      "economic_exposure": {"breakdown": [{"weight_pct": 100, "region": "US"}]}
+    },
+    {"id": "demo_cash", "label": "Cash", "asset_class": "cash_equivalents"}
+  ],
+  "holdings": [
+    {
+      "id": "demo-stocks",
+      "asset_type_id": "demo_stock",
+      "label": "Synthetic stock position",
+      "market_value": {"amount": 700, "currency": "USD"},
+      "as_of": "2026-04-30T20:00:00Z"
+    },
+    {
+      "id": "demo-bonds",
+      "asset_type_id": "demo_bond",
+      "label": "Synthetic bond position",
+      "market_value": {"amount": 200, "currency": "USD"},
+      "as_of": "2026-04-30T20:00:00Z"
+    },
+    {
+      "id": "demo-cash",
+      "asset_type_id": "demo_cash",
+      "label": "Synthetic EUR cash",
+      "market_value": {
+        "amount": 80,
+        "currency": "EUR",
+        "fx_ref": {
+          "as_of_date": "2026-04-30",
+          "base_currency": "USD",
+          "quote_currency": "EUR",
+          "rate_to_base": 1.25,
+          "source": "synthetic-fixture"
+        }
+      },
+      "as_of": "2026-04-30T20:00:00Z"
+    }
+  ]
+}

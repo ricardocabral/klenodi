@@ -1064,7 +1064,12 @@ def cmd_viz(args: argparse.Namespace) -> int:
         'historical_fx', 'flow_valuations', 'historical_valuations', 'profit_basis',
         'policy', 'since', 'until',
     ) if getattr(args, name, None) is not None}
-    if getattr(args, '_fx_history_explicit', False) or getattr(args, 'command', None) == 'viz':
+    if getattr(args, "_allocation_report", False):
+        # Let the hook preflight the final copy as well as its own artifacts.
+        report_options["dashboard_path"] = args.out
+        if args._fx_history_explicit or args.portfolio_name:
+            report_options["fx_history"] = args.fx_history
+    elif getattr(args, '_fx_history_explicit', False) or getattr(args, 'command', None) == 'viz':
         preferences = load_json(args.portfolio).get('extensions', {}).get('rikdom_report', {})
         embedded_performance = preferences.get('performance') if isinstance(preferences, dict) else None
         embedded_fx = isinstance(embedded_performance, dict) and 'fx_history_path' in embedded_performance
@@ -1113,7 +1118,10 @@ def cmd_viz(args: argparse.Namespace) -> int:
 
     print(f"Dashboard written to {target_dashboard}")
     deep_dive = Path(output_dir) / "portfolio-report.html"
-    if deep_dive.exists():
+    if deep_dive.exists() and any(
+        item.get('type') == 'html' and item.get('path') == str(deep_dive)
+        for item in payload.get('artifacts', [])
+    ):
         print(f"Deep-dive report written to {deep_dive}")
     return 0
 
@@ -3009,6 +3017,14 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     try:
+        args._allocation_report = (
+            args.command in ("viz", "visualize", "render-report")
+            and args.plugin == "allocation-drift-report"
+        )
+        if args._allocation_report:
+            if args.include_current:
+                raise ValueError("Allocation drift already uses saved holdings. Omit --include-current.")
+            args._fx_history_explicit = args.fx_history is not None
         _resolve_workspace_args(args)
     except FileNotFoundError as exc:
         print(str(exc), file=sys.stderr)
@@ -3018,7 +3034,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     try:
         preview = args.command in ("import-statement", "activity") and (not getattr(args, "write", False) or getattr(args, "dry_run", False))
-        if not preview and args.command not in ("income", "market-events", "capture-analysis", "replay-analysis", "export-analysis", "restore-analysis", "compare-analysis", "import-export"):
+        if not preview and not args._allocation_report and args.command not in ("income", "market-events", "capture-analysis", "replay-analysis", "export-analysis", "restore-analysis", "compare-analysis", "import-export"):
             _bootstrap_default_workspace(args)
         return args.func(args)
     except (ValueError, OSError) as exc:

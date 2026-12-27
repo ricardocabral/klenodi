@@ -79,3 +79,5 @@ Para reconciliar quantidades, confirme também o período, as datas relevantes e
 base de negociação ou de liquidação conforme a
 [referência do importador](../../plugins/b3-consolidado-mensal/README.md).
 Com os eventos gravados, veja como [conferir os dividendos recebidos](conferir-dividendos-recebidos.md).
+
+Confira também [desdobramentos e grupamentos](desdobramento-e-grupamento-de-acoes.md) e [compare os pesos da carteira com suas metas](rebalanceamento-de-carteira.md).
