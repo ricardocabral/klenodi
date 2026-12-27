@@ -22,14 +22,18 @@
 <url><loc>https://klenodi.com/docs/how-to/compare-tesouro-direto-statements/</loc></url>
 <url><loc>https://klenodi.com/docs/how-to/compare-twr-and-mwr/</loc></url>
 <url><loc>https://klenodi.com/docs/how-to/compute-performance/</loc></url>
+<url><loc>https://klenodi.com/docs/how-to/conferir-dividendos-recebidos/</loc></url>
+<url><loc>https://klenodi.com/docs/how-to/consolidar-carteira-b3/</loc></url>
 <url><loc>https://klenodi.com/docs/how-to/enter-and-correct-activities/</loc></url>
 <url><loc>https://klenodi.com/docs/how-to/historical-workflow/</loc></url>
 <url><loc>https://klenodi.com/docs/how-to/import-a-statement/</loc></url>
 <url><loc>https://klenodi.com/docs/how-to/import-clear-brokerage-notes/</loc></url>
+<url><loc>https://klenodi.com/docs/how-to/import-ibkr-flex-xml/</loc></url>
 <url><loc>https://klenodi.com/docs/how-to/import-robinhood-activity/</loc></url>
 <url><loc>https://klenodi.com/docs/how-to/importar-extrato-b3/</loc></url>
 <url><loc>https://klenodi.com/docs/how-to/measure-core-workflow/</loc></url>
 <url><loc>https://klenodi.com/docs/how-to/migrate-a-portfolio/</loc></url>
+<url><loc>https://klenodi.com/docs/how-to/migrate-from-sharesight/</loc></url>
 <url><loc>https://klenodi.com/docs/how-to/query-external-data/</loc></url>
 <url><loc>https://klenodi.com/docs/how-to/read-portfolio-context-example/</loc></url>
 <url><loc>https://klenodi.com/docs/how-to/reconcile-profit-fx-and-split-revisions/</loc></url>
@@ -96,6 +100,7 @@
 <url><loc>https://klenodi.com/plugins/portfolio_performance_csv/</loc></url>
 <url><loc>https://klenodi.com/plugins/quarto-portfolio-report/</loc></url>
 <url><loc>https://klenodi.com/plugins/robinhood-csv/</loc></url>
+<url><loc>https://klenodi.com/plugins/sharesight-trades-csv/</loc></url>
 <url><loc>https://klenodi.com/plugins/vanguard/</loc></url>
 <url><loc>https://klenodi.com/plugins/wealthfolio_activity_csv/</loc></url>
 <url><loc>https://klenodi.com/plugins/wealthfolio_export_json/</loc></url>

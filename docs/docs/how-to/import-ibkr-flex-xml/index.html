@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Import an Interactive Brokers Activity Flex Query XML · Klenodi</title>
+<meta name="description" content="Download an Activity Flex Query XML from Interactive Brokers (IBKR) and use ibkr_flex_xml to import trades and cash activity into a local Klenodi workspace. After download, the…">
+<link rel="canonical" href="https://klenodi.com/docs/how-to/import-ibkr-flex-xml/">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+<link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="/favicon.ico">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<meta property="og:site_name" content="Klenodi">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://klenodi.com/docs/how-to/import-ibkr-flex-xml/">
+<meta property="og:title" content="Import an Interactive Brokers Activity Flex Query XML · Klenodi">
+<meta property="og:description" content="Download an Activity Flex Query XML from Interactive Brokers (IBKR) and use ibkr_flex_xml to import trades and cash activity into a local Klenodi workspace. After download, the…">
+<meta property="og:image" content="https://klenodi.com/assets/social.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Klenodi — Your portfolio in plain files. A sailboat crosses a fjord at sunset.">
+<meta property="og:image" content="https://klenodi.com/assets/klenodi-512.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="Klenodi's faceted K logo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Import an Interactive Brokers Activity Flex Query XML · Klenodi">
+<meta name="twitter:description" content="Download an Activity Flex Query XML from Interactive Brokers (IBKR) and use ibkr_flex_xml to import trades and cash activity into a local Klenodi workspace. After download, the…">
+<meta name="twitter:image" content="https://klenodi.com/assets/social.png">
+<meta name="twitter:image:alt" content="Klenodi — Your portfolio in plain files. A sailboat crosses a fjord at sunset.">
+
+<link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" aria-current="true" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read"><aside class="kb-aside"><div class="kb-aside-desktop"><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li class="kb-aside-section"><a href="/docs/how-to/">How-to guides</a><details open><summary>Import and maintain your portfolio</summary><ul><li><a href="/docs/how-to/import-a-statement/">Import a broker statement</a></li><li><a href="/docs/how-to/importar-extrato-b3/" lang="pt-BR">Como baixar e importar o extrato da B3</a></li><li><a href="/docs/how-to/consolidar-carteira-b3/" lang="pt-BR">Consolidar duas corretoras com o Excel da B3</a></li><li><a href="/docs/how-to/compare-tesouro-direto-statements/" lang="pt-BR">Conferir extratos do Tesouro Direto e da B3</a></li><li><a href="/docs/how-to/import-clear-brokerage-notes/" lang="pt-BR">Como importar notas de corretagem da Clear</a></li><li><a href="/docs/how-to/import-ibkr-flex-xml/" aria-current="page">Import Interactive Brokers Flex Query XML</a></li><li><a href="/docs/how-to/import-robinhood-activity/">Import Robinhood account activity CSV into Klenodi</a></li><li><a href="/docs/how-to/enter-and-correct-activities/">Enter and correct activities</a></li><li><a href="/docs/how-to/work-with-multi-currency/">Work with multi-currency holdings</a></li><li><a href="/docs/how-to/summarize-income/">Summarize received dividends and interest</a></li><li><a href="/docs/how-to/conferir-dividendos-recebidos/" lang="pt-BR">Conferir dividendos recebidos por corretora</a></li><li><a href="/docs/how-to/review-personal-workflows/">Review recurring personal portfolio questions</a></li></ul></details><details><summary>Analyze performance</summary><ul><li><a href="/docs/how-to/compute-performance/">Compute portfolio TWR / MWR</a></li><li><a href="/docs/how-to/compare-twr-and-mwr/">Compare time-weighted and money-weighted returns</a></li><li><a href="/docs/how-to/replay-performance-data/">Reproduce historical valuations and profit offline</a></li><li><a href="/docs/how-to/capture-and-replay-analysis/">Capture, export and replay a saved analysis</a></li><li><a href="/docs/how-to/reconcile-profit-fx-and-split-revisions/">Reconcile profit, currency effects and revised splits</a></li><li><a href="/docs/how-to/historical-workflow/">Run the reviewed historical reference workflow</a></li></ul></details><details><summary>Render and check reports</summary><ul><li><a href="/docs/how-to/render-a-report/">Render a portfolio report</a></li><li><a href="/docs/how-to/calendario-de-proventos/" lang="pt-BR">Montar um calendário de proventos da carteira</a></li><li><a href="/docs/how-to/report-browser-qa/">Check reports offline in a browser</a></li></ul></details><details><summary>Connect other tools</summary><ul><li><a href="/docs/how-to/query-external-data/">Query external data through a connector</a></li><li><a href="/docs/how-to/analyze-portfolio-with-ai/">Analyze a portfolio with an AI assistant using local files</a></li><li><a href="/docs/how-to/use-portfolio-context/">Use portfolio context with an external agent</a></li><li><a href="/docs/how-to/read-portfolio-context-example/">Run the read-only portfolio context example</a></li><li><a href="/docs/how-to/measure-core-workflow/">Measure independent completion of the core workflow</a></li></ul></details><details><summary>Migrate and recover data</summary><ul><li><a href="/docs/how-to/migrate-a-portfolio/">Migrate Ghostfolio, Wealthfolio, or Portfolio Performance to Klenodi</a></li><li><a href="/docs/how-to/migrate-from-sharesight/">Migrate trades from Sharesight</a></li><li><a href="/docs/how-to/back-up-before-migration/">Back up before a migration</a></li><li><a href="/docs/how-to/run-a-migration/">Run a schema migration</a></li><li><a href="/docs/how-to/author-a-migration/">Author a new migration</a></li><li><a href="/docs/how-to/recover-from-crash/">Recover from a crash or torn write</a></li></ul></details></li><li><a href="/docs/reference/">Reference</a></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></div><details class="kb-aside-mobile"><summary>Browse documentation</summary><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li class="kb-aside-section"><a href="/docs/how-to/">How-to guides</a><details open><summary>Import and maintain your portfolio</summary><ul><li><a href="/docs/how-to/import-a-statement/">Import a broker statement</a></li><li><a href="/docs/how-to/importar-extrato-b3/" lang="pt-BR">Como baixar e importar o extrato da B3</a></li><li><a href="/docs/how-to/consolidar-carteira-b3/" lang="pt-BR">Consolidar duas corretoras com o Excel da B3</a></li><li><a href="/docs/how-to/compare-tesouro-direto-statements/" lang="pt-BR">Conferir extratos do Tesouro Direto e da B3</a></li><li><a href="/docs/how-to/import-clear-brokerage-notes/" lang="pt-BR">Como importar notas de corretagem da Clear</a></li><li><a href="/docs/how-to/import-ibkr-flex-xml/" aria-current="page">Import Interactive Brokers Flex Query XML</a></li><li><a href="/docs/how-to/import-robinhood-activity/">Import Robinhood account activity CSV into Klenodi</a></li><li><a href="/docs/how-to/enter-and-correct-activities/">Enter and correct activities</a></li><li><a href="/docs/how-to/work-with-multi-currency/">Work with multi-currency holdings</a></li><li><a href="/docs/how-to/summarize-income/">Summarize received dividends and interest</a></li><li><a href="/docs/how-to/conferir-dividendos-recebidos/" lang="pt-BR">Conferir dividendos recebidos por corretora</a></li><li><a href="/docs/how-to/review-personal-workflows/">Review recurring personal portfolio questions</a></li></ul></details><details><summary>Analyze performance</summary><ul><li><a href="/docs/how-to/compute-performance/">Compute portfolio TWR / MWR</a></li><li><a href="/docs/how-to/compare-twr-and-mwr/">Compare time-weighted and money-weighted returns</a></li><li><a href="/docs/how-to/replay-performance-data/">Reproduce historical valuations and profit offline</a></li><li><a href="/docs/how-to/capture-and-replay-analysis/">Capture, export and replay a saved analysis</a></li><li><a href="/docs/how-to/reconcile-profit-fx-and-split-revisions/">Reconcile profit, currency effects and revised splits</a></li><li><a href="/docs/how-to/historical-workflow/">Run the reviewed historical reference workflow</a></li></ul></details><details><summary>Render and check reports</summary><ul><li><a href="/docs/how-to/render-a-report/">Render a portfolio report</a></li><li><a href="/docs/how-to/calendario-de-proventos/" lang="pt-BR">Montar um calendário de proventos da carteira</a></li><li><a href="/docs/how-to/report-browser-qa/">Check reports offline in a browser</a></li></ul></details><details><summary>Connect other tools</summary><ul><li><a href="/docs/how-to/query-external-data/">Query external data through a connector</a></li><li><a href="/docs/how-to/analyze-portfolio-with-ai/">Analyze a portfolio with an AI assistant using local files</a></li><li><a href="/docs/how-to/use-portfolio-context/">Use portfolio context with an external agent</a></li><li><a href="/docs/how-to/read-portfolio-context-example/">Run the read-only portfolio context example</a></li><li><a href="/docs/how-to/measure-core-workflow/">Measure independent completion of the core workflow</a></li></ul></details><details><summary>Migrate and recover data</summary><ul><li><a href="/docs/how-to/migrate-a-portfolio/">Migrate Ghostfolio, Wealthfolio, or Portfolio Performance to Klenodi</a></li><li><a href="/docs/how-to/migrate-from-sharesight/">Migrate trades from Sharesight</a></li><li><a href="/docs/how-to/back-up-before-migration/">Back up before a migration</a></li><li><a href="/docs/how-to/run-a-migration/">Run a schema migration</a></li><li><a href="/docs/how-to/author-a-migration/">Author a new migration</a></li><li><a href="/docs/how-to/recover-from-crash/">Recover from a crash or torn write</a></li></ul></details></li><li><a href="/docs/reference/">Reference</a></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></details></aside><article class="prose"><h1 id="import-an-interactive-brokers-activity-flex-query-xml">Import an Interactive Brokers Activity Flex Query XML</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#export-one-account-as-activity-flex-xml">Export one account as Activity Flex XML</a></li><li><a href="#preview-and-repeat-a-synthetic-import">Preview and repeat a synthetic import</a></li><li><a href="#review-your-own-xml-before-saving">Review your own XML before saving</a></li></ol></details>
+<p>Download an Activity Flex Query XML from Interactive Brokers (IBKR) and use <code>ibkr_flex_xml</code> to import trades and cash activity into a local Klenodi workspace. After download, the import needs only the XML file and works offline.</p>
+<h2 id="export-one-account-as-activity-flex-xml">Export one account as Activity Flex XML</h2>
+<ol type="1">
+<li>In Client Portal, open <strong>Performance &amp; Reports → Flex Queries</strong>. Add an <strong>Activity Flex Query</strong> and select one account.</li>
+<li>Enable <strong>Trades</strong> and choose <strong>Executions</strong>. Enable <strong>Cash Transactions</strong> with <strong>Detail</strong> so the file includes individual dividends, interest, and withholding entries. Select the detailed fields listed below.</li>
+<li>Set the delivery format to <strong>XML</strong> and choose compact dates and times such as <code>YYYYMMDD;HHMMSS</code>. Save the query, run it for the desired period, and keep the downloaded XML as your source record.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>IBKR section</th>
+<th>Fields to include</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Trades</td>
+<td>Trade ID, symbol, currency, date/time (or Trade Date and Trade Time), buy/sell, quantity, trade price, proceeds, IB commission, and IB commission currency. Include Transaction ID if offered. The importer reads <code>Trade</code> rows.</td>
+</tr>
+<tr>
+<td>Cash Transactions</td>
+<td>Date/time, currency, amount, type, and description. Include Transaction ID and symbol when available. The importer reads <code>CashTransaction</code> rows.</td>
+</tr>
+</tbody>
+</table>
+<p>Use one IBKR account per destination portfolio for this workflow. The importer uses the first statement account for its source references. Keep a multi-account export separate, and run the query again for each account you want to import. <a href="https://www.ibkrguides.com/clientportal/performanceandstatements/activityflex.htm">Create a query</a> · <a href="https://www.ibkrguides.com/reportingreference/reportguide/activity%20flex%20query%20reference.htm">IBKR field reference</a> · <a href="https://www.ibkrguides.com/clientportal/performanceandstatements/runflex.htm">Run a query</a></p>
+<h2 id="preview-and-repeat-a-synthetic-import">Preview and repeat a synthetic import</h2>
+<p>Run this from the Klenodi checkout after <code>make sync</code>. The <a href="https://raw.githubusercontent.com/ricardocabral/klenodi/main/data-sample/ibkr-flex/activity.xml">synthetic Activity Flex XML</a> contains a buy, a cash dividend, and a separate withholding entry. The example copies the sample portfolio to a temporary directory for the write steps.</p>
+<pre class="sh"><code>demo=$(mktemp -d)
+cp data-sample/portfolio.json &quot;$demo/portfolio.json&quot;
+
+import_ibkr() {
+  uv run --offline --no-sync klenodi import-statement \
+    --data-dir &quot;$demo&quot; --out-root &quot;$demo/out&quot; --plugins-dir plugins \
+    --plugin ibkr_flex_xml --input data-sample/ibkr-flex/activity.xml &quot;$1&quot;
+}
+
+import_ibkr --dry-run</code></pre>
+<p>The preview shows <code>activities.inserted: 3</code> and <code>holdings.inserted: 0</code>. <code>import_diagnostics.history_coverage</code> reports <code>unknown</code> for account history. Write to the temporary portfolio, then repeat the import.</p>
+<pre class="sh"><code>import_ibkr --write
+import_ibkr --write</code></pre>
+<p>The first write inserts three activities. The second inserts zero, updates zero, and skips three. In the temporary <code>portfolio.json</code>, the buy is USD −134.61, the dividend row reports USD 23.70, and <code>tax_withheld</code> reports USD −3.55 as a separate activity. The dividend's amount basis is <code>unknown</code>. The importer preserves each row's source reference and leaves the link between dividend and withholding unestablished, so <a href="/docs/how-to/summarize-income/">the income report</a> leaves the dividend's gross, net, and withholding amounts unavailable.</p>
+<h2 id="review-your-own-xml-before-saving">Review your own XML before saving</h2>
+<p>Repeat the preview with paths to your own workspace and downloaded XML. Check <code>preflight</code>, <code>dry_run_diff</code>, and <code>import_diagnostics</code> against the original file. Compare IDs, dates, signs, currencies, and amounts before rerunning with <code>--write</code>. Review the statement for missing periods before using the imported activities to calculate returns. For supported rows and income handling, see the <a href="/plugins/ibkr_flex_xml/">IBKR Flex XML plugin reference</a>.</p>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

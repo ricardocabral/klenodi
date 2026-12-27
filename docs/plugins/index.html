@@ -51,16 +51,16 @@
       <label for="kd-plugin-query">Search plugins</label>
       <input id="kd-plugin-query" type="search" placeholder="Name, format, or capability" autocomplete="off">
     </div>
-    <p class="kd-directory-status" role="status" aria-atomic="true">23 plugins</p>
+    <p class="kd-directory-status" role="status" aria-atomic="true">24 plugins</p>
   </div>
   <div class="kd-directory-content">
     <div class="kd-directory-filters" role="group" aria-label="Filter by plugin capability" hidden>
       <p aria-hidden="true">Capabilities</p>
-      <button type="button" data-kd-filter="" aria-pressed="true">All plugins<span aria-hidden="true">23</span></button><button type="button" data-kd-filter="source/input" aria-pressed="false">Statement importers<span aria-hidden="true">17</span></button><button type="button" data-kd-filter="external/connector" aria-pressed="false">External connectors<span aria-hidden="true">3</span></button><button type="button" data-kd-filter="enrichment" aria-pressed="false">Market data enrichment<span aria-hidden="true">1</span></button><button type="button" data-kd-filter="asset-type/catalog" aria-pressed="false">Asset type catalogs<span aria-hidden="true">2</span></button><button type="button" data-kd-filter="output" aria-pressed="false">Reports<span aria-hidden="true">1</span></button><button type="button" data-kd-filter="state/storage" aria-pressed="false">Storage mirrors<span aria-hidden="true">1</span></button>
+      <button type="button" data-kd-filter="" aria-pressed="true">All plugins<span aria-hidden="true">24</span></button><button type="button" data-kd-filter="source/input" aria-pressed="false">Statement importers<span aria-hidden="true">18</span></button><button type="button" data-kd-filter="external/connector" aria-pressed="false">External connectors<span aria-hidden="true">3</span></button><button type="button" data-kd-filter="enrichment" aria-pressed="false">Market data enrichment<span aria-hidden="true">1</span></button><button type="button" data-kd-filter="asset-type/catalog" aria-pressed="false">Asset type catalogs<span aria-hidden="true">2</span></button><button type="button" data-kd-filter="output" aria-pressed="false">Reports<span aria-hidden="true">1</span></button><button type="button" data-kd-filter="state/storage" aria-pressed="false">Storage mirrors<span aria-hidden="true">1</span></button>
     </div>
     <div class="kd-directory-results">
       <ul class="kd-plugin-grid" role="list">
-      <li class="kd-plugin-card" data-kd-category="source/input" data-kd-search="b3-consolidado-mensal B3 Consolidado Mensal Imports monthly positions or Movimentação activity history from B3 spreadsheets. XLSX source/input Statement importer extrato de movimentação B3 área do investidor relatório consolidado mensal posição Excel">
+      <li class="kd-plugin-card" data-kd-category="source/input" data-kd-search="b3-consolidado-mensal B3 Consolidado Mensal Imports monthly positions or Movimentação activity history from B3 spreadsheets. XLSX source/input Statement importer extrato de movimentação B3 área do investidor relatório consolidado mensal posição Excel consolidar carteira de investimentos corretoras">
         <ul class="kd-plugin-tags" aria-label="Capabilities" role="list"><li>Statement importer</li></ul>
         <h2><a href="/plugins/b3-consolidado-mensal/" hreflang="pt-BR">B3 Consolidado Mensal<span aria-hidden="true">→</span></a></h2>
         <p>Imports monthly positions or Movimentação activity history from B3 spreadsheets.</p>
@@ -132,7 +132,7 @@
         <p>Imports holdings and activities from a Ghostfolio JSON export.</p>
         <div class="kd-plugin-card-meta"><code>ghostfolio_export_json</code><span>JSON</span></div>
       </li>
-      <li class="kd-plugin-card" data-kd-category="source/input" data-kd-search="ibkr_flex_xml Interactive Brokers Flex Imports trades and cash transactions from Interactive Brokers Flex statements. XML source/input Statement importer">
+      <li class="kd-plugin-card" data-kd-category="source/input" data-kd-search="ibkr_flex_xml Interactive Brokers Flex Imports trades and cash transactions from Interactive Brokers Flex statements. XML source/input Statement importer IBKR Flex Query XML Interactive Brokers download offline">
         <ul class="kd-plugin-tags" aria-label="Capabilities" role="list"><li>Statement importer</li></ul>
         <h2><a href="/plugins/ibkr_flex_xml/">Interactive Brokers Flex<span aria-hidden="true">→</span></a></h2>
         <p>Imports trades and cash transactions from Interactive Brokers Flex statements.</p>
@@ -168,17 +168,23 @@
         <p>Imports activity exports with English or German headers and the corresponding number formats.</p>
         <div class="kd-plugin-card-meta"><code>portfolio_performance_csv</code><span>CSV</span></div>
       </li>
-      <li class="kd-plugin-card" data-kd-category="output" data-kd-search="quarto-portfolio-report Quarto Portfolio Report Renders a portfolio report and dashboard with an HTML fallback and an optional dividend calendar from saved BrAPI data. HTML output Report calendário de proventos calendário de dividendos">
+      <li class="kd-plugin-card" data-kd-category="output" data-kd-search="quarto-portfolio-report Quarto Portfolio Report Renders a portfolio report and dashboard with an HTML fallback and an optional dividend calendar from saved BrAPI data. HTML output Report calendário de proventos calendário de dividendos dividend calendar">
         <ul class="kd-plugin-tags" aria-label="Capabilities" role="list"><li>Report</li></ul>
         <h2><a href="/plugins/quarto-portfolio-report/">Quarto Portfolio Report<span aria-hidden="true">→</span></a></h2>
         <p>Renders a portfolio report and dashboard with an HTML fallback and an optional dividend calendar from saved BrAPI data.</p>
         <div class="kd-plugin-card-meta"><code>quarto-portfolio-report</code><span>HTML</span></div>
       </li>
-      <li class="kd-plugin-card" data-kd-category="source/input" data-kd-search="robinhood-csv Robinhood U.S. Activity Imports supported trades and cash income from a U.S. Robinhood individual brokerage activity CSV. CSV source/input Statement importer Robinhood CSV export transaction history account activity">
+      <li class="kd-plugin-card" data-kd-category="source/input" data-kd-search="robinhood-csv Robinhood U.S. Activity Imports supported trades and cash income from a U.S. Robinhood individual brokerage activity CSV. CSV source/input Statement importer Robinhood CSV export transaction history account activity Excel">
         <ul class="kd-plugin-tags" aria-label="Capabilities" role="list"><li>Statement importer</li></ul>
         <h2><a href="/plugins/robinhood-csv/">Robinhood U.S. Activity<span aria-hidden="true">→</span></a></h2>
         <p>Imports supported trades and cash income from a U.S. Robinhood individual brokerage activity CSV.</p>
         <div class="kd-plugin-card-meta"><code>robinhood-csv</code><span>CSV</span></div>
+      </li>
+      <li class="kd-plugin-card" data-kd-category="source/input" data-kd-search="sharesight-trades-csv Sharesight All Trades Report Imports supported buys and sells from a Sharesight All Trades Report saved as CSV. CSV source/input Statement importer Sharesight alternative migrate export trading history spreadsheet CSV">
+        <ul class="kd-plugin-tags" aria-label="Capabilities" role="list"><li>Statement importer</li></ul>
+        <h2><a href="/plugins/sharesight-trades-csv/">Sharesight All Trades Report<span aria-hidden="true">→</span></a></h2>
+        <p>Imports supported buys and sells from a Sharesight All Trades Report saved as CSV.</p>
+        <div class="kd-plugin-card-meta"><code>sharesight-trades-csv</code><span>CSV</span></div>
       </li>
       <li class="kd-plugin-card" data-kd-category="source/input" data-kd-search="vanguard Vanguard Imports holdings and activities from Vanguard CSV and OFX investment statements. CSV · OFX · QFX source/input Statement importer">
         <ul class="kd-plugin-tags" aria-label="Capabilities" role="list"><li>Statement importer</li></ul>

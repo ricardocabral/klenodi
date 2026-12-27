@@ -120,6 +120,11 @@ CATALOG_COPY = {
         "Imports supported trades and cash income from a U.S. Robinhood individual brokerage activity CSV.",
         "CSV",
     ),
+    "sharesight-trades-csv": (
+        "Sharesight All Trades Report",
+        "Imports supported buys and sells from a Sharesight All Trades Report saved as CSV.",
+        "CSV",
+    ),
     "vanguard": (
         "Vanguard",
         "Imports holdings and activities from Vanguard CSV and OFX investment statements.",
@@ -138,10 +143,15 @@ CATALOG_COPY = {
 }
 
 SEARCH_TERMS = {
-    "b3-consolidado-mensal": "extrato de movimentação B3 área do investidor relatório consolidado mensal posição Excel",
+    "b3-consolidado-mensal": (
+        "extrato de movimentação B3 área do investidor relatório consolidado mensal posição Excel "
+        "consolidar carteira de investimentos corretoras"
+    ),
     "clear-brokerage-notes": "nota de corretagem Clear nota de negociação notas Bovespa",
-    "quarto-portfolio-report": "calendário de proventos calendário de dividendos",
-    "robinhood-csv": "Robinhood CSV export transaction history account activity",
+    "ibkr_flex_xml": "IBKR Flex Query XML Interactive Brokers download offline",
+    "quarto-portfolio-report": "calendário de proventos calendário de dividendos dividend calendar",
+    "robinhood-csv": "Robinhood CSV export transaction history account activity Excel",
+    "sharesight-trades-csv": "Sharesight alternative migrate export trading history spreadsheet CSV",
 }
 
 ARTICLE_TITLES = {
