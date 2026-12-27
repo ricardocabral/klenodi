@@ -1,8 +1,8 @@
 # Import a broker statement
 
-Use this guide to ingest a provider statement into your `data/portfolio.json`
-through a `source/input` plugin. For the full plugin model, see
-[plugin architecture](../explanation/plugin-architecture.md).
+Use a statement importer to update `data/portfolio.json`.
+
+![Choose the importer and preview the merge. If the preview finds issues, review the source mapping and preview again. When the proposed changes look right, write the import, then validate the portfolio.](../assets/statement-import-workflow.png)
 
 ## Discover available importers
 
@@ -10,42 +10,19 @@ through a `source/input` plugin. For the full plugin model, see
 uv run klenodi plugins list --plugins-dir plugins
 ```
 
-Statement importers shipped in this repo:
+Find supported file formats in the [plugin directory](../../plugins/README.md).
+See the walkthroughs for [B3 Excel](importar-extrato-b3.md),
+[Clear brokerage notes](import-clear-brokerage-notes.md),
+[Robinhood activity](import-robinhood-activity.md), and
+[portfolio migration](migrate-a-portfolio.md) from Ghostfolio, Wealthfolio,
+or Portfolio Performance.
 
-- `csv-generic` — generic CSV statements.
-- `ghostfolio_export_json` — Ghostfolio JSON exports.
-- `ibkr_flex_xml` — Interactive Brokers Flex XML.
-- `charles-schwab` — Charles Schwab CSV exports.
-- [Robinhood U.S. activity CSV](../../plugins/robinhood-csv/README.md) — trades, cash dividends, and interest.
-- `b3-consolidado-mensal` — B3 monthly holdings or `Movimentação` XLSX history.
-- [Clear Bovespa brokerage notes](../../plugins/clear-brokerage-notes/README.md) — source observations of spot executions and note-level costs.
-- `irpf-xml` — Brazilian IRPF declaration XML (year-end holdings).
-
-Additional shipped statement importers include `btg-investment-pdf`,
-`btg_wm_conta_internacional`, `fidelity`, `vanguard`,
-`normalized-statement-json`, `portfolio_performance_csv`,
-`wealthfolio_activity_csv`, and `wealthfolio_export_json`.
-Each plugin's README documents its expected file format.
-
-For provider-specific walkthroughs, see the [B3 Excel guide](importar-extrato-b3.md),
-[Clear brokerage notes guide](import-clear-brokerage-notes.md), and
-[Robinhood activity guide](import-robinhood-activity.md). If you already use
-Ghostfolio, Wealthfolio, or Portfolio Performance, see the
-[portfolio migration guide](migrate-a-portfolio.md).
-
-For a complete sample exercise with no broker account, follow
-[your first portfolio](../tutorials/first-portfolio.md). It previews and imports
-`data-sample/sample_statement.csv`, replays the import, and checks native-currency
-income, trust evidence, a local-FX snapshot, and fallback HTML.
-
-Use `make bootstrap DATA_DIR=data OUT_DIR=out` only when you want the tracked
-sample portfolio, policy, history, and FX files. Existing files are preserved.
-After `make sync`, the sample workflow runs without network access using
-`uv run --offline --no-sync klenodi ...`.
+To practice offline with synthetic data, follow
+[your first portfolio](../tutorials/first-portfolio.md).
 
 ## Dry-run an import
 
-Always preview first:
+Preview the proposed changes.
 
 ```bash
 uv run klenodi import-statement \
@@ -55,8 +32,8 @@ uv run klenodi import-statement \
   --dry-run
 ```
 
-Dry-run prints the merge plan without writing to `data/portfolio.json` or
-appending to `data/import_log.jsonl`.
+Dry-run prints the merge plan, `import_diagnostics`, and candidate reconciliation
+summary. It leaves the portfolio, run log, and reports untouched.
 
 ## Preserve a reviewed mapping
 
@@ -76,18 +53,10 @@ uv run klenodi import-statement \
   --write --reconcile
 ```
 
-Behavior:
-
-- `data/portfolio.json` is updated using atomic write (see
-  [storage durability](../explanation/storage-durability.md)).
-- One row is appended to `data/import_log.jsonl` with `source_system`,
-  `plugin`, `input`, `import_run_id`, `ingested_at`, merge counts,
-  diagnostics, and reconciliation results. Entity-level provenance carries
-  source references and idempotency keys; these are not run-log fields.
-- Stable entity identities prevent duplicate rows on repeat imports;
-  unchanged content is skipped and changed source facts can update existing
-  rows. Each successful `--write` run still saves the portfolio and records
-  an import-log entry, even when no entities change.
+Each successful write saves the portfolio atomically, retains source coverage,
+and appends an [import log entry](../reference/storage-layout.md#workspace-files).
+Reimports skip unchanged entities but still record the run. `--reconcile`
+writes four [trust and reconciliation artifacts](../explanation/calculation-trust.md).
 
 ## Validate the result
 
@@ -95,8 +64,7 @@ Behavior:
 uv run klenodi validate --data-dir data --out-root out
 ```
 
-Inspect any reconciliation findings — see
-[reconciliation codes reference](../reference/reconciliation-codes.md).
+Look up findings in the [reconciliation codes reference](../reference/reconciliation-codes.md).
 
 ## Write your own importer
 
@@ -110,24 +78,9 @@ See [author your first plugin](../tutorials/first-plugin.md).
 
 ## Check history and identity evidence
 
-Import output includes `import_diagnostics` and a reconciliation summary for the
-merged candidate. Unknown history is explicit. Successful writes retain source
-coverage for future reports; previews leave the portfolio, run log, and artifacts
-unchanged. `--reconcile` writes four JSON/Markdown trust artifacts after applying.
-
-Canonical instrument keys come from source/regional plugins. Optional
-`--collapse-canonical` requires an explicit matching account and unique candidate;
-a shared ticker/key does not establish that two positions are the same holding.
-Existing stored keys are preserved and never reminted automatically.
-
-Anonymous overlapping source rows can block writing. Follow the
-[reviewed identity recovery](../reference/import-diagnostics.md#reviewed-recovery)
-path rather than assigning new IDs to every row. For manual events and immutable
-corrections, see [enter and correct activities](enter-and-correct-activities.md).
-
-B3 `Movimentação` history is supported alongside monthly holdings. Follow the
-[Portuguese download and import guide](importar-extrato-b3.md). The synthetic
-fixture reproduces the verified layout without any private source values. Movement
-dates and institution names do not establish execution/settlement timing, account
-identity, or complete history. Those gaps remain explicit; see the
-[B3 plugin guide](../../plugins/b3-consolidado-mensal/README.md).
+Review any history gaps before writing. `--collapse-canonical` requires a
+unique holding with the same explicit key and account. See
+[cross-importer deduplication](../explanation/cross-importer-dedup.md).
+If overlapping rows lack identities, follow the
+[reviewed recovery procedure](../reference/import-diagnostics.md#reviewed-recovery).
+Use [activity corrections](enter-and-correct-activities.md) to fix manual events.
