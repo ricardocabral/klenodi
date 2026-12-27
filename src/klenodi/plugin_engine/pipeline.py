@@ -4,11 +4,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
+from .catalog import build_asset_type_catalog as build_asset_type_catalog
+from .catalog import build_asset_type_catalog_with_warnings as build_asset_type_catalog_with_warnings
 from .connectors import CONNECTOR_CONTRACT_VERSION, describe_connector, json_object, query_connector
 from .contracts import OutputRequest, PhaseName, PluginContext
 from .enrichment import enrich_market_series, validate_enrichment_request
 from .errors import PluginEngineError, PluginLoadError, PluginTypeError
-from .loader import discover_plugins_with_warnings, plugin_index
+from .loader import plugin_index
 from .runtime import build_manager, load_plugin_instance
 
 
@@ -160,73 +162,3 @@ def run_storage_health_pipeline(
     if not isinstance(result, dict):
         raise PluginEngineError("state/storage health plugin must return an object")
     return result
-
-
-def build_asset_type_catalog_with_warnings(plugins_dir: str | Path) -> tuple[list[dict], list[str]]:
-    ctx = PluginContext(run_id=_new_run_id("asset-catalog"), plugin_name="catalog")
-
-    merged: list[dict] = []
-    seen: set[str] = set()
-    warnings: list[str] = []
-
-    try:
-        manifests, discovery_warnings = discover_plugins_with_warnings(plugins_dir)
-    except Exception as exc:  # noqa: BLE001
-        warnings.append(f"Asset type catalog discovery failed: {exc}")
-        return merged, warnings
-    warnings.extend(discovery_warnings)
-
-    for manifest in manifests:
-        if PhaseName.ASSET_TYPE_CATALOG not in manifest.plugin_types:
-            continue
-        if not manifest.module or not manifest.class_name:
-            warnings.append(
-                f"Skipping catalog plugin '{manifest.name}': missing module/class_name in manifest"
-            )
-            continue
-
-        try:
-            plugin_obj = load_plugin_instance(Path(plugins_dir) / manifest.name, manifest)
-        except Exception as exc:  # noqa: BLE001
-            warnings.append(
-                f"Skipping catalog plugin '{manifest.name}': failed to load ({exc})"
-            )
-            continue
-
-        hook = getattr(plugin_obj, "asset_type_catalog", None)
-        if not callable(hook):
-            warnings.append(
-                f"Skipping catalog plugin '{manifest.name}': missing asset_type_catalog hook"
-            )
-            continue
-
-        try:
-            chunk = hook(ctx=ctx)
-        except Exception as exc:  # noqa: BLE001
-            warnings.append(
-                f"Skipping catalog plugin '{manifest.name}': hook error ({exc})"
-            )
-            continue
-
-        if not isinstance(chunk, list):
-            warnings.append(
-                f"Skipping catalog plugin '{manifest.name}': hook returned non-list payload"
-            )
-            continue
-
-        for item in chunk:
-            if not isinstance(item, dict):
-                continue
-            item_id = str(item.get("id", "")).strip()
-            if not item_id or item_id in seen:
-                continue
-            merged.append(item)
-            seen.add(item_id)
-
-    return merged, warnings
-
-
-def build_asset_type_catalog(plugins_dir: str | Path) -> list[dict]:
-    catalog, _warnings = build_asset_type_catalog_with_warnings(plugins_dir)
-    return catalog
-

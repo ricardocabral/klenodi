@@ -9,9 +9,10 @@ from typing import Any
 import jsonschema
 from jsonschema import Draft202012Validator
 
+from .catalog import invoke_catalog_hook
 from .connectors import describe_connector, query_connector
-from .contracts import OutputRequest, PluginContext
-from .errors import PluginEngineError
+from .contracts import OutputRequest, PhaseName, PluginContext
+from .errors import PluginEngineError, PluginTypeError
 from .loader import discover_plugins
 from .manifest import PluginManifest
 from .pipeline import run_enrichment_pipeline
@@ -20,8 +21,7 @@ from .runtime import build_manager, load_plugin_instance
 
 # Hooks exposed by the v1 plugin API that are eligible for contract testing.
 # Keys map to dispatch style: "firstresult" (single plugin result) or "fanout"
-# (pluggy returns a list of per-plugin results that we unwrap for the sole
-# registered plugin under test).
+# (Pluggy returns a list of results from registered implementations).
 HOOK_DISPATCH: dict[str, str] = {
     "enrichment": "firstresult",
     "connector_describe": "firstresult",
@@ -253,9 +253,8 @@ def _invoke_hook(pm, hook: str, case: FixtureCase, tmp_dir: Path) -> Any:
         return pm.hook.source_input(ctx=ctx, input_path=str(input_path))
 
     if hook == "asset_type_catalog":
-        results = pm.hook.asset_type_catalog(ctx=ctx)
-        # Fan-out: the only registered plugin contributes the first list.
-        return results[0] if results else None
+        entries, _warning = invoke_catalog_hook(pm, ctx)
+        return entries
 
     if hook == "output":
         portfolio_path = fixture_dir / spec.get("portfolio", "portfolio.json")
@@ -307,7 +306,11 @@ def run_case(case: FixtureCase, plugins_dir: Path, tmp_dir: Path) -> CaseResult:
 
     pm = None
     if case.hook != "enrichment":
-        pm, _, _ = _load_plugin(case.plugin_name, plugins_dir)
+        pm, manifest, _ = _load_plugin(case.plugin_name, plugins_dir)
+        if case.hook == "asset_type_catalog" and PhaseName.ASSET_TYPE_CATALOG not in manifest.plugin_types:
+            return CaseResult(error=PluginTypeError(
+                f"Plugin '{manifest.name}' must declare {PhaseName.ASSET_TYPE_CATALOG} for catalog fixtures"
+            ))
     env_overrides = case.spec.get("env") or {}
     previous: dict[str, str | None] = {}
     for key, value in env_overrides.items():

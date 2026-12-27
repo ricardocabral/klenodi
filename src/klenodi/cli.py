@@ -56,10 +56,10 @@ from .policy import (
     CURRENT_POLICY_SCHEMA_VERSION,
     validate_policy,
 )
+from .plugin_engine.catalog import sync_asset_type_catalog
 from .plugin_engine.errors import PluginEngineError
 from .plugin_engine.loader import discover_plugins
 from .plugin_engine.pipeline import (
-    build_asset_type_catalog_with_warnings,
     run_connector_describe_pipeline,
     run_connector_query_pipeline,
     run_import_pipeline,
@@ -1006,38 +1006,10 @@ def _counts_dict(counts: MergeCounts) -> dict[str, Any]:
 def _sync_asset_type_catalog_from_plugins(
     portfolio: dict[str, Any], plugins_dir: str
 ) -> dict[str, int]:
-    existing = portfolio.get("asset_type_catalog")
-    if not isinstance(existing, list):
-        existing = []
-        portfolio["asset_type_catalog"] = existing
-
-    existing_ids: set[str] = set()
-    for item in existing:
-        if isinstance(item, dict):
-            item_id = str(item.get("id", "")).strip()
-            if item_id:
-                existing_ids.add(item_id)
-
-    try:
-        discovered, warnings = build_asset_type_catalog_with_warnings(plugins_dir)
-    except Exception as exc:  # noqa: BLE001
-        print(f"Warning: asset type catalog sync failed: {exc}", file=sys.stderr)
-        return {"added": 0, "total": len(existing_ids)}
+    counts, warnings = sync_asset_type_catalog(portfolio, plugins_dir)
     for warning in warnings:
         print(f"Warning: {warning}", file=sys.stderr)
-
-    added = 0
-    for item in discovered:
-        if not isinstance(item, dict):
-            continue
-        item_id = str(item.get("id", "")).strip()
-        if not item_id or item_id in existing_ids:
-            continue
-        existing.append(item)
-        existing_ids.add(item_id)
-        added += 1
-
-    return {"added": added, "total": len(existing_ids)}
+    return counts
 
 
 def cmd_import_statement(args: argparse.Namespace) -> int:

@@ -7,6 +7,7 @@ from argparse import Namespace
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from textwrap import dedent
 from unittest import mock
 
 from klenodi.cli import cmd_import_statement, main
@@ -131,105 +132,79 @@ class CliImportStatementTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("preflight validation found", stderr.getvalue())
 
-    def test_cmd_import_statement_auto_syncs_asset_type_catalog_from_plugins(self) -> None:
-        args = Namespace(
-            portfolio="tests/fixtures/portfolio.json",
-            plugin="csv-generic",
-            input="tests/fixtures/sample_statement.csv",
-            plugins_dir="plugins",
-            write=False,
-            dry_run=False,
-            import_log=None,
-            import_run_id="run-test",
-            ingested_at="2026-04-20T00:00:00Z",
-        )
-        imported = {
-            "holdings": [
-                {
-                    "id": "new-cdb",
-                    "asset_type_id": "cdb",
-                    "label": "CDB Test",
-                    "market_value": {"amount": 1000.0, "currency": "BRL"},
-                }
-            ],
-            "activities": [],
-        }
+    def test_cli_syncs_successful_catalog_entries_despite_hook_failure(self) -> None:
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            plugins = root / "plugins"
+            plugin_types = ["asset-type/catalog"]
+            for name, types, code in (
+                ("broken-plugin", plugin_types, """
+                    class Plugin:
+                        @hookimpl
+                        def asset_type_catalog(self, ctx):
+                            raise RuntimeError("boom")
+                    """),
+                ("test-source", ["source/input", *plugin_types], """
+                    class Plugin:
+                        @hookimpl(specname="asset_type_catalog")
+                        def entries(self, ctx):
+                            return [{"id": "cdb", "asset_class": "debt", "label": "CDB"}]
 
-        with (
-            mock.patch(
-                "klenodi.cli.load_json",
-                return_value={
-                    "asset_type_catalog": [{"id": "stock", "asset_class": "stocks"}],
-                    "holdings": [],
-                    "activities": [],
-                },
-            ),
-            mock.patch(
-                "klenodi.cli.build_asset_type_catalog_with_warnings",
-                return_value=([{"id": "cdb", "asset_class": "debt"}], []),
-            ),
-            mock.patch("klenodi.cli.run_import_pipeline", return_value=imported),
-        ):
-            stdout = io.StringIO()
-            with redirect_stdout(stdout):
-                code = cmd_import_statement(args)
+                        @hookimpl
+                        def source_input(self, ctx, input_path):
+                            return {
+                                "provider": "test-source",
+                                "generated_at": "2026-04-20T00:00:00Z",
+                                "holdings": [{
+                                    "id": "new-cdb", "asset_type_id": "cdb", "label": "CDB Test",
+                                    "market_value": {"amount": 1000, "currency": "BRL"},
+                                }],
+                            }
+                    """),
+            ):
+                plugin_dir = plugins / name
+                plugin_dir.mkdir(parents=True)
+                (plugin_dir / "plugin.json").write_text(json.dumps({
+                    "name": name, "version": "1.0.0", "api_version": "1.0",
+                    "plugin_types": types, "module": "plugin", "class_name": "Plugin",
+                }), encoding="utf-8")
+                (plugin_dir / "plugin.py").write_text(
+                    "from klenodi.plugin_engine.hookspecs import hookimpl\n" + dedent(code),
+                    encoding="utf-8",
+                )
 
-        self.assertEqual(code, 0)
-        payload = json.loads(stdout.getvalue())
-        self.assertEqual(payload["catalog_sync"], {"added": 1, "total": 2})
-        self.assertTrue(payload["preflight"]["ok"])
+            local_stock = {"id": "stock", "asset_class": "stocks", "label": "Local stock"}
+            portfolio = root / "portfolio.json"
+            portfolio.write_text(json.dumps({
+                "asset_type_catalog": [local_stock], "holdings": [], "activities": [],
+            }), encoding="utf-8")
+            statement = root / "statement.json"
+            statement.write_text("{}", encoding="utf-8")
+            args = [
+                "import-statement", "--portfolio", str(portfolio), "--plugin", "test-source",
+                "--plugins-dir", str(plugins), "--input", str(statement), "--write",
+                "--import-run-id", "run-test", "--ingested-at", "2026-04-20T00:00:00Z",
+            ]
+            for expected_added in (1, 0):
+                with self.subTest(expected_added=expected_added):
+                    stdout = io.StringIO()
+                    stderr = io.StringIO()
+                    with redirect_stdout(stdout), redirect_stderr(stderr):
+                        code = main(args)
 
-    def test_cmd_import_statement_catalog_sync_partial_failure_still_applies_successful_entries(self) -> None:
-        args = Namespace(
-            portfolio="tests/fixtures/portfolio.json",
-            plugin="csv-generic",
-            input="tests/fixtures/sample_statement.csv",
-            plugins_dir="plugins",
-            write=False,
-            dry_run=False,
-            import_log=None,
-            import_run_id="run-test",
-            ingested_at="2026-04-20T00:00:00Z",
-        )
-        imported = {
-            "holdings": [
-                {
-                    "id": "new-aapl",
-                    "asset_type_id": "stock",
-                    "label": "Apple Inc.",
-                    "market_value": {"amount": 1000.0, "currency": "USD"},
-                }
-            ],
-            "activities": [],
-        }
-
-        with (
-            mock.patch(
-                "klenodi.cli.load_json",
-                return_value={
-                    "asset_type_catalog": [{"id": "stock", "asset_class": "stocks"}],
-                    "holdings": [],
-                    "activities": [],
-                },
-            ),
-            mock.patch(
-                "klenodi.cli.build_asset_type_catalog_with_warnings",
-                return_value=(
-                    [{"id": "cdb", "asset_class": "debt"}],
-                    ["Skipping catalog plugin 'broken-plugin': hook error (boom)"],
-                ),
-            ),
-            mock.patch("klenodi.cli.run_import_pipeline", return_value=imported),
-        ):
-            stdout = io.StringIO()
-            stderr = io.StringIO()
-            with redirect_stdout(stdout), redirect_stderr(stderr):
-                code = cmd_import_statement(args)
-
-        self.assertEqual(code, 0)
-        self.assertIn("Warning: Skipping catalog plugin 'broken-plugin': hook error (boom)", stderr.getvalue())
-        payload = json.loads(stdout.getvalue())
-        self.assertEqual(payload["catalog_sync"], {"added": 1, "total": 2})
+                    self.assertEqual(code, 0, stderr.getvalue())
+                    self.assertIn(
+                        "Warning: Skipping catalog plugin 'broken-plugin': hook error (boom)",
+                        stderr.getvalue(),
+                    )
+                    payload = json.loads(stdout.getvalue())
+                    self.assertTrue(payload["preflight"]["ok"])
+                    self.assertEqual(payload["catalog_sync"], {"added": expected_added, "total": 2})
+                    saved = json.loads(portfolio.read_text(encoding="utf-8"))
+                    self.assertEqual(saved["asset_type_catalog"], [
+                        local_stock, {"id": "cdb", "asset_class": "debt", "label": "CDB"},
+                    ])
+                    self.assertEqual(saved["holdings"][0]["asset_type_id"], "cdb")
 
     def test_cmd_import_statement_catalog_sync_exception_is_non_fatal(self) -> None:
         args = Namespace(
@@ -265,8 +240,8 @@ class CliImportStatementTests(unittest.TestCase):
                 },
             ),
             mock.patch(
-                "klenodi.cli.build_asset_type_catalog_with_warnings",
-                side_effect=RuntimeError("malformed plugin.json"),
+                "klenodi.plugin_engine.catalog._discover_catalog_entries",
+                side_effect=RuntimeError("catalog boom"),
             ),
             mock.patch("klenodi.cli.run_import_pipeline", return_value=imported),
         ):
@@ -276,7 +251,7 @@ class CliImportStatementTests(unittest.TestCase):
                 code = cmd_import_statement(args)
 
         self.assertEqual(code, 0)
-        self.assertIn("asset type catalog sync failed: malformed plugin.json", stderr.getvalue())
+        self.assertIn("asset type catalog sync failed: catalog boom", stderr.getvalue())
         payload = json.loads(stdout.getvalue())
         self.assertEqual(payload["catalog_sync"], {"added": 0, "total": 1})
         self.assertTrue(payload["preflight"]["ok"])

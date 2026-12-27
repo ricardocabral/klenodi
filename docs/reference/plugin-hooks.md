@@ -67,6 +67,26 @@ contract](enrichment.md) for strict request/response shapes and the offline prov
 | `connector_query` | `dict` containing provider-native JSON |
 | `observability` / `audit_trail` | side-effect; return ignored |
 
+### `asset_type_catalog` precedence
+
+Declare `asset-type/catalog` in `plugin.json` and register a conventional method
+with `@hookimpl` or an alias with `@hookimpl(specname="asset_type_catalog")`.
+The engine uses every list returned by registered implementations in Pluggy
+order. Contract fixtures compare the combined entries in that order, including
+duplicates.
+
+During portfolio sync, existing entries keep their order and take precedence.
+Plugins are visited in directory name order, and the first entry for each unseen
+ID is appended. IDs are nonblank strings compared after trimming whitespace.
+Counts reflect distinct IDs, and running sync again with the same entries adds
+none.
+
+Malformed manifests, load failures, missing implementations, hook exceptions,
+and non-list results produce warnings. Other plugins can still supply entries,
+and a valid list from a plugin can contribute alongside a non-list result.
+An empty list is valid. Items without a nonblank string ID are skipped. The
+statement import CLI prints catalog warnings to stderr.
+
 ### `source_input` payload shape
 
 Consumed by `run_import_pipeline` and `cmd_import_statement` (see
