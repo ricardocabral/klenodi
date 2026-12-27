@@ -16,7 +16,9 @@ Statement importers shipped in this repo:
 - `ghostfolio_export_json` — Ghostfolio JSON exports.
 - `ibkr_flex_xml` — Interactive Brokers Flex XML.
 - `charles-schwab` — Charles Schwab CSV exports.
+- [Robinhood U.S. activity CSV](../../plugins/robinhood-csv/README.md) — trades, cash dividends, and interest.
 - `b3-consolidado-mensal` — B3 monthly holdings or `Movimentação` XLSX history.
+- [Clear Bovespa brokerage notes](../../plugins/clear-brokerage-notes/README.md) — source observations of spot executions and note-level costs.
 - `irpf-xml` — Brazilian IRPF declaration XML (year-end holdings).
 
 Additional shipped statement importers include `btg-investment-pdf`,
