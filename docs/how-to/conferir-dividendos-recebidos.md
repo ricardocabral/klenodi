@@ -58,6 +58,21 @@ No exemplo, o anúncio de R$ 32,15 aparece em **Announced income**. O estado
 revisada a um pagamento. Esse anúncio não soma ao bruto recebido de R$ 86,40
 e seu estado não prova atraso da corretora.
 
+## Confira um pagamento em parcelas
+
+Imagine um anúncio de US$ 50 brutos com dois pagamentos vinculados. Com o
+primeiro crédito de US$ 20 brutos, a diferença em **Payment reconciliation**
+é −US$ 30. Se a outra corretora registrar US$ 25 líquidos e US$ 5 de retenção
+no mesmo lançamento, a segunda parcela bruta é US$ 30 e a diferença passa a
+zero. Confira as duas linhas em **Linked receipts** no `income.md`.
+
+No JSON, consulte `planning.reconciliation[].payment_details` e
+`received_minus_expected`. Quando faltar a retenção necessária para comparar
+as bases, ou uma correção mudar a conta exigida pelo vínculo, confira
+`reason_code`. O subtotal conhecido pode continuar disponível mesmo quando
+a diferença fica indefinida. Uma diferença negativa, por si só, não comprova
+atraso.
+
 Use o [calendário de proventos](calendario-de-proventos.md) para consultar datas
 publicadas e o relatório `income` para conferir os lançamentos. O
 [guia do relatório de rendimentos](summarize-income.md) detalha os diagnósticos

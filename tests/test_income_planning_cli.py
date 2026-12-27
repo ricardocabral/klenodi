@@ -86,6 +86,8 @@ class IncomePlanningCliTests(unittest.TestCase):
                          'Yield on cost', 'ann-1', 'matched', 'declared_constant_cost', '5.00%',
                          'holding-1', 'sample-broker', 'complete', 'Reviewed sample evidence'):
                 self.assertIn(text, markdown)
+            self.assertIn('| ann-1 | payment-1 | Unavailable | sample-broker | USD | 50.0 | 0.0 |', markdown)
+            self.assertIn('| 50.0 | 50.0 | 50.0 | 0.0 | ["payment-1"] |', markdown)
             self.assertEqual(report['monthly'][0]['gross']['total'], 50)
             self.assertEqual((canonical.read_bytes(), plan_path.read_bytes()), before)
 

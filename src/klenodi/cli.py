@@ -518,12 +518,25 @@ def _income_markdown(report: dict[str, Any]) -> str:
                          ('id', 'scenario', 'scope', 'payment_date', 'currency', 'amount_basis', 'estimated_amount', 'source', 'assumptions')) + " |")
         lines.extend(["", "## Payment reconciliation", "",
                       "Only reviewed links establish matches. Unlinked payments do not prove a broker delay.", "",
-                      "| Announcement | Status | Scope | Currency | Basis | Expected | Received | Activities | Reason |",
-                      "| --- | --- | --- | --- | --- | ---: | ---: | --- | --- |"])
+                      "| Announcement | Status | Scope | Currency | Basis | Expected | Received | Known subtotal | Received minus expected | Activities | Reason |",
+                      "| --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | --- | --- |"])
         for row in planning['reconciliation']:
             lines.append("| " + " | ".join(cell(row.get(key)) for key in
                          ('announcement_id', 'status', 'scope', 'currency', 'amount_basis', 'expected_amount',
-                          'received_amount', 'activity_ids', 'reason')) + " |")
+                          'received_amount', 'known_received_subtotal', 'received_minus_expected',
+                          'activity_ids', 'reason')) + " |")
+        if any(row.get('payment_details') for row in planning['reconciliation']):
+            lines.extend(["", "## Linked receipts", "",
+                          "| Announcement | Activity | Account | Source | Currency | Gross | Withholding | Fees | Net | Status |",
+                          "| --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | --- |"])
+            for row in planning['reconciliation']:
+                for payment in row.get('payment_details', []):
+                    values = [cell(row['announcement_id'])]
+                    values.extend(cell(payment.get(key)) for key in (
+                        'activity_id', 'account_id', 'source_system', 'currency',
+                        'gross', 'withholding', 'fees', 'net', 'status',
+                    ))
+                    lines.append("| " + " | ".join(values) + " |")
         lines.extend(["", "## Yield on cost", "",
                       "Received income divided by the declared cost basis for the explicit period; not annualized.",
                       "Gross and net income use their declared basis. Unavailable inputs never become zero.", "",

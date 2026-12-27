@@ -360,7 +360,10 @@ def build_import_diff(
     *,
     collapse_canonical: bool = False,
 ) -> dict[str, Any]:
+    from .position_continuity import build_position_continuity
+
     rows: list[dict[str, Any]] = []
+    position_observations: list[tuple[dict[str, Any], dict[str, Any] | None]] = []
     holdings_counts = DiffCounts()
     activities_counts = DiffCounts()
 
@@ -376,6 +379,7 @@ def build_import_diff(
         if hid and hid not in holding_index:
             holding_index[hid] = i
 
+    stored_holdings = [holding for holding in existing_holdings if isinstance(holding, dict)]
     for entry in imported.get("holdings", []) or []:
         if not isinstance(entry, dict):
             continue
@@ -390,6 +394,7 @@ def build_import_diff(
             if ckey and match is not None:
                 target_pos = match
                 collapsed_via_key = ckey
+        position_observations.append((entry, existing_holdings[target_pos] if target_pos is not None else None))
         if target_pos is None:
             rows.append(
                 {
@@ -582,6 +587,9 @@ def build_import_diff(
     return {
         "summary": summary,
         "rows": rows,
+        "position_continuity": build_position_continuity(
+            stored_holdings, position_observations, provider=imported.get("provider"),
+        ),
     }
 
 
