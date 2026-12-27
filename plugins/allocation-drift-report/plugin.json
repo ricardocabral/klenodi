@@ -1,0 +1,9 @@
+{
+  "name": "allocation-drift-report",
+  "version": "0.1.0",
+  "api_version": "1.0",
+  "plugin_types": ["output"],
+  "module": "plugin",
+  "class_name": "Plugin",
+  "description": "Compare observed portfolio allocation with local policy targets and bands"
+}

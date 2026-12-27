@@ -187,6 +187,24 @@ class ReportInputProtectionTests(unittest.TestCase):
                 self.assertIn('overwrite', errors.getvalue().lower())
                 target.unlink()
 
+    def test_allocation_dashboard_cannot_replace_input_or_companion_json(self):
+        policy = self.inputs / 'policy.json'
+        shutil.copyfile('data-sample/portfolio-benchmark/policy.json', policy)
+        target = self.output / 'custom.html'
+        os.link(policy, target)
+        before = policy.read_bytes()
+        for path in (self.portfolio, self.snapshots, policy, target, self.output / 'allocation-drift.json'):
+            with self.subTest(path=path):
+                errors = io.StringIO()
+                with redirect_stderr(errors), redirect_stdout(io.StringIO()):
+                    status = main(['viz', '--plugin', 'allocation-drift-report',
+                                   '--portfolio', str(self.portfolio), '--snapshots', str(self.snapshots),
+                                   '--out', str(path)])
+                self.assertEqual(status, 1)
+                self.assertIn('overwrite', errors.getvalue().lower())
+                self.assertEqual(policy.read_bytes(), before)
+                self.assertEqual(list(self.output.iterdir()), [target])
+
     def test_supported_colocation_and_separate_output_keep_valid_evidence_unchanged(self):
         for colocated in (False, True):
             with self.subTest(colocated=colocated):

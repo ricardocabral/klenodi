@@ -5,5 +5,5 @@
   "plugin_types": ["source/input"],
   "module": "plugin",
   "class_name": "Plugin",
-  "description": "Import Fidelity CSV statement exports into canonical Klenodi statement JSON"
+  "description": "Import Fidelity Activity & Orders History and normalized statement CSVs into canonical Klenodi statement JSON"
 }

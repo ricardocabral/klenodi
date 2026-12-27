@@ -79,3 +79,5 @@ To apply this to your records, follow the [performance calculation guide](comput
 See the [methodology](../explanation/performance-methodology.md) for the equations
 and the [output reference](../reference/performance-output.md#explicit-cashflow-valuation-evidence)
 for the evidence required by linked TWR.
+
+Use the selected period TWR to [compare your portfolio with a benchmark in the same currency](portfolio-benchmark.md).

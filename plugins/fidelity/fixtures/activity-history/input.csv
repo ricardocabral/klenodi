@@ -1,0 +1,11 @@
+
+Run Date,Account,Account Number,Action,Symbol,Description,Type,Price ($),Quantity,Commission ($),Fees ($),Accrued Interest ($),Amount ($),Settlement Date
+03/05/2026,Demo Brokerage,Z408570126,YOU BOUGHT EXAMPLE EQUITY (XDEM) (Cash),XDEM,"Example Equity, Class A",Cash,40.00,2.5,0.10,0.20,,-100.30,03/06/2026
+03/16/2026,Demo Brokerage,Z408570126,DIVIDEND RECEIVED EXAMPLE EQUITY (XDEM) (Cash),XDEM,"Example Equity, Class A",Cash,,0.000,,0.00,,9.25,
+03/16/2026,Demo Brokerage,Z408570126,DIVIDEND RECEIVED EXAMPLE EQUITY (XDEM) (Cash),XDEM,"Example Equity, Class A",Cash,,0.000,,0.00,,9.25,
+03/16/2026,Demo Brokerage,Z408570126,NON-RESIDENT TAX EXAMPLE EQUITY (XDEM) (Cash),XDEM,"Example Equity, Class A",Cash,,0.000,,,,($1.42),
+03/16/2026,Demo Brokerage,Z408570126,REINVESTMENT EXAMPLE EQUITY (XDEM) (Cash),XDEM,"Example Equity, Class A",Cash,40.00,0.23125,,,,-9.25,
+03/20/2026,Demo Brokerage,Z408570126,YOU SOLD OPENING TRANSACTION CALL (XDEM) (Margin),-XDEM260417C42,Example Equity April 42 Call,Margin,0.56,-1,,,,56.00,03/23/2026
+
+The data and information shown here is for this synthetic example.
+Date downloaded 03/31/2026 10:00 AM ET

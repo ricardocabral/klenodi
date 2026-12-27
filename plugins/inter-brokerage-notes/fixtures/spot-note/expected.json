@@ -1,0 +1,146 @@
+{
+  "provider": "inter-brokerage-notes",
+  "generated_at": "2026-05-07T03:00:00Z",
+  "statement_observations": [
+    {
+      "id": "inter-brokerage-notes-fb065ea6073da8d99c8cc22effa4c2fe55336435d5cd08b3fd85eebbadf50b5d",
+      "provider": "inter-brokerage-notes",
+      "period_start": "2026-05-07",
+      "period_end": "2026-05-07",
+      "currency": "BRL",
+      "source": {
+        "path": "[redacted]",
+        "sha256": "f774bf9e7a3c9911617956dd716991d6bbe2630f747856c97bdf6313d9e4b5bc",
+        "page_count": 1
+      },
+      "sections": [
+        {
+          "name": "Negócios realizados",
+          "page": 1,
+          "text": "",
+          "rows": [
+            {
+              "source_ref": "page:1:line:13",
+              "side": "buy",
+              "market": "spot",
+              "reported_security": "FUNDO TESTE HORIZONTE CI",
+              "quantity": 9,
+              "unit_price": {
+                "amount": 50.12,
+                "currency": "BRL"
+              },
+              "gross_value": {
+                "amount": 451.08,
+                "currency": "BRL"
+              },
+              "debit_credit": "D",
+              "remarks": ""
+            },
+            {
+              "source_ref": "page:1:line:14",
+              "side": "sell",
+              "market": "fractional",
+              "reported_security": "PEDRA FIRME FICTÍCIA PN",
+              "quantity": 4,
+              "unit_price": {
+                "amount": 28.09,
+                "currency": "BRL"
+              },
+              "gross_value": {
+                "amount": 112.36,
+                "currency": "BRL"
+              },
+              "debit_credit": "C",
+              "remarks": ""
+            }
+          ]
+        },
+        {
+          "name": "Resumo Financeiro",
+          "page": 1,
+          "text": "",
+          "rows": [
+            {
+              "source_ref": "page:1:line:17",
+              "field": "clearing_gross_trade_balance",
+              "money": {
+                "amount": 338.72,
+                "currency": "BRL"
+              },
+              "debit_credit": "D"
+            },
+            {
+              "source_ref": "page:1:line:18",
+              "field": "settlement_fee",
+              "money": {
+                "amount": 0.22,
+                "currency": "BRL"
+              },
+              "debit_credit": "D"
+            },
+            {
+              "source_ref": "page:1:line:19",
+              "field": "registration_fee",
+              "money": {
+                "amount": 0.04,
+                "currency": "BRL"
+              },
+              "debit_credit": "D"
+            },
+            {
+              "source_ref": "page:1:line:21",
+              "field": "exchange_fee",
+              "money": {
+                "amount": 0.04,
+                "currency": "BRL"
+              },
+              "debit_credit": "D"
+            },
+            {
+              "source_ref": "page:1:line:23",
+              "field": "operational_costs_total",
+              "money": {
+                "amount": 0.0,
+                "currency": "BRL"
+              },
+              "debit_credit": "D"
+            },
+            {
+              "source_ref": "page:1:line:24",
+              "field": "note_net_settlement",
+              "money": {
+                "amount": 339.02,
+                "currency": "BRL"
+              },
+              "debit_credit": "D",
+              "reported_settlement_date": "2026-05-11"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "layout_profile": "bovespa-sinacor-single-page-v1",
+        "reported_trade_date": "2026-05-07"
+      }
+    }
+  ],
+  "metadata": {
+    "rikdom_import_diagnostics": {
+      "version": 1,
+      "history_coverage": [
+        {
+          "scope": "inter-brokerage-notes-fb065ea6073da8d99c8cc22effa4c2fe55336435d5cd08b3fd85eebbadf50b5d",
+          "status": "partial",
+          "from": "2026-05-07",
+          "through": "2026-05-07",
+          "event_types": [],
+          "reasons": [
+            "brokerage_note_observations_only"
+          ]
+        }
+      ],
+      "unsupported_events": [],
+      "document_fingerprint": "f774bf9e7a3c9911617956dd716991d6bbe2630f747856c97bdf6313d9e4b5bc"
+    }
+  }
+}

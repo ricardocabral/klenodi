@@ -13,6 +13,8 @@ Portable, local-first wealth portfolio schema + storage toolkit.
 
 `klenodi` is designed so your portfolio data can last for years as plain JSON files, independent of any broker app or SaaS dashboard.
 
+See [which files work offline](docs/how-to/offline-portfolio-tracker.md) and try a synthetic portfolio.
+
 ## Why klenodi?
 
 [Klenodi](https://ordnet.dk/ods/ordbog/Klenodi) is an older Danish word for a

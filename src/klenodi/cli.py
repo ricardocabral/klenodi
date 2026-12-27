@@ -89,7 +89,7 @@ from .performance import (
     performance_period_bounds,
 )
 from .performance_report import (
-    performance_to_dict, load_performance_inputs, protect_report_inputs,
+    performance_to_dict, load_performance_inputs, protect_report_inputs, reject_report_collisions,
 )
 from .snapshot import snapshot_from_aggregate
 from .storage import append_jsonl, default_db_path, load_json, load_jsonl, save_json
@@ -1079,6 +1079,19 @@ def cmd_viz(args: argparse.Namespace) -> int:
                 output_dir=output_dir, options=report_options, dashboard_path=args.out,
                 additional_inputs=(args.fx_history,) if args.include_current else (),
             )
+        elif plugin_name == 'allocation-drift-report':
+            # The hook sees only the directory. The host also copies the HTML to --out.
+            directory = Path(output_dir)
+            companion = directory / 'allocation-drift.json'
+            targets = [Path(args.out), directory / 'allocation-drift.html', companion]
+            portfolio_path = Path(args.portfolio)
+            policy = Path(args.policy) if args.policy else portfolio_path.with_name('policy.json')
+            fx = Path(report_options.get('fx_history') or portfolio_path.with_name('fx_rates.jsonl'))
+            selected = [portfolio_path, Path(args.snapshots), policy, fx]
+            if args.include_current:
+                selected.append(Path(args.fx_history))
+            reject_report_collisions(targets, selected)
+            reject_report_collisions([Path(args.out)], [companion])
         payload = run_output_pipeline(
             plugin_name=plugin_name,
             plugins_dir=plugins_dir,
@@ -1113,7 +1126,10 @@ def cmd_viz(args: argparse.Namespace) -> int:
 
     print(f"Dashboard written to {target_dashboard}")
     deep_dive = Path(output_dir) / "portfolio-report.html"
-    if deep_dive.exists():
+    if deep_dive.exists() and any(
+        item.get('type') == 'html' and item.get('path') == str(deep_dive)
+        for item in payload.get('artifacts', [])
+    ):
         print(f"Deep-dive report written to {deep_dive}")
     return 0
 

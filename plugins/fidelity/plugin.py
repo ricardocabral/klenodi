@@ -26,9 +26,10 @@ importer_impl = _load_importer_module()
 class Plugin:
     @hookimpl
     def source_input(self, ctx, input_path):
-        skipped_events = []
         payload = importer_impl.parse_statement(Path(input_path))
-        unsupported = list(skipped_events)
+        if "rikdom_import_diagnostics" in payload["metadata"]:
+            return payload
+        unsupported = []
         for activity in payload.get("activities", []):
             if activity.get("event_type") == "other":
                 unsupported.append({

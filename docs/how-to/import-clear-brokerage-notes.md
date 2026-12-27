@@ -93,3 +93,5 @@ como fonte dos movimentos reportados pela depositária. Datas, contas e valores
 de cada fonte precisam ser conferidos antes de vinculá-los.
 
 Consulte os [formatos e limites do plugin](../../plugins/clear-brokerage-notes/README.md).
+
+Para outras instituições, consulte os [perfis de XP, Nubank, Inter e Rico](import-notas-de-corretagem.md).

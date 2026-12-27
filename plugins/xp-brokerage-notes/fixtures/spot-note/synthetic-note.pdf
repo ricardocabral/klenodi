@@ -1,0 +1,59 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 720 590] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Length 3216 >>
+stream
+BT /F1 6 Tf 20 570 Td
+(                                     NOTA DE NEGOCIAÇÃO | AMOSTRA FICTÍCIA) Tj 0 -10 Td
+(                                                                                                         Nr. nota       Folha       Data pregão) Tj 0 -10 Td
+(                                                                                                         00074168       1           26/03/2026) Tj 0 -10 Td
+(XP INVESTIMENTOS CCTVM S/A) Tj 0 -10 Td
+() Tj 0 -10 Td
+(Cliente                                                                                         C.P.F./C.N.P.J/C.V.M./C.O.B.) Tj 0 -10 Td
+(  69425178            EXEMPLO SEM TITULAR) Tj 0 -10 Td
+() Tj 0 -10 Td
+(Negócios realizados) Tj 0 -10 Td
+(Q  Negociação       C/V   Tipo mercado    Prazo     Especificação do título          Obs. \(*\)    Quantidade     Preço / Ajuste    Valor Operação / Ajuste     D/C) Tj 0 -10 Td
+(   1-BOVESPA        C     VISTA                     ALVORADA SINTÉTICA ON                             3                18,72                     56,16        D) Tj 0 -10 Td
+(   1-BOVESPA        C     VISTA                     ALVORADA SINTÉTICA ON                             3                18,72                     56,16        D) Tj 0 -10 Td
+(   1-BOVESPA        V     VISTA                     CAMINHO DEMONSTRAÇÃO PN          H                7                37,11                    259,77        C) Tj 0 -10 Td
+(Resumo dos Negócios                                                    Resumo Financeiro) Tj 0 -10 Td
+(Debêntures                                  0,00                       Clearing) Tj 0 -10 Td
+(Vendas à vista                              259,77                     Valor líquido das operações                            147,45          C) Tj 0 -10 Td
+(Compras à vista                             112,32                     Taxa de liquidação                                     0,14            D) Tj 0 -10 Td
+(Opções - compras                            0,00                       Taxa de Registro                                       0,02            D) Tj 0 -10 Td
+(Opções - vendas                             0,00                       Bolsa) Tj 0 -10 Td
+(Operações à termo                           0,00                       Emolumentos                                            0,03            D) Tj 0 -10 Td
+(Especificações diversas                                                Custos Operacionais) Tj 0 -10 Td
+(                                                                       Taxa Operacional                                       0,50            D) Tj 0 -10 Td
+(                                                                       I.R.R.F. s/ operações, base R$259,77                   0,01) Tj 0 -10 Td
+(                                                                       Total Custos / Despesas                                0,50            D) Tj 0 -10 Td
+(\(*\) Observações                                                        Líquido para 30/03/2026                                146,75          C) Tj 0 -10 Td
+(D - Day Trade                                                          Observação: operações a termo têm tratamento específico.) Tj 0 -10 Td
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000336 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+3604
+%%EOF

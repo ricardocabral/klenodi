@@ -1,0 +1,129 @@
+{
+  "provider": "nubank-brokerage-notes",
+  "generated_at": "2026-04-14T03:00:00Z",
+  "statement_observations": [
+    {
+      "id": "nubank-brokerage-notes-1e593d938e61816a3bd556719b0adf350a4ecf29469b772de3636690fb36fdcf",
+      "provider": "nubank-brokerage-notes",
+      "period_start": "2026-04-14",
+      "period_end": "2026-04-14",
+      "currency": "BRL",
+      "source": {
+        "path": "[redacted]",
+        "sha256": "01afda1f9ec291d9ebf74a18348cf1aa8a400e5a6f69223be064fc52e292d0ac",
+        "page_count": 1
+      },
+      "sections": [
+        {
+          "name": "Negócios realizados",
+          "page": 1,
+          "text": "",
+          "rows": [
+            {
+              "source_ref": "page:1:line:13",
+              "side": "buy",
+              "market": "fractional",
+              "reported_security": "JATOBÁ SIMULAÇÃO ON NM",
+              "quantity": 41,
+              "unit_price": {
+                "amount": 12.13,
+                "currency": "BRL"
+              },
+              "gross_value": {
+                "amount": 497.33,
+                "currency": "BRL"
+              },
+              "debit_credit": "D",
+              "remarks": "H"
+            }
+          ]
+        },
+        {
+          "name": "Resumo Financeiro",
+          "page": 1,
+          "text": "",
+          "rows": [
+            {
+              "source_ref": "page:1:line:16",
+              "field": "clearing_gross_trade_balance",
+              "money": {
+                "amount": 497.33,
+                "currency": "BRL"
+              },
+              "debit_credit": "D"
+            },
+            {
+              "source_ref": "page:1:line:17",
+              "field": "settlement_fee",
+              "money": {
+                "amount": 0.16,
+                "currency": "BRL"
+              },
+              "debit_credit": "D"
+            },
+            {
+              "source_ref": "page:1:line:18",
+              "field": "registration_fee",
+              "money": {
+                "amount": 0.0,
+                "currency": "BRL"
+              },
+              "debit_credit": "D"
+            },
+            {
+              "source_ref": "page:1:line:20",
+              "field": "exchange_fee",
+              "money": {
+                "amount": 0.03,
+                "currency": "BRL"
+              },
+              "debit_credit": "D"
+            },
+            {
+              "source_ref": "page:1:line:22",
+              "field": "operational_costs_total",
+              "money": {
+                "amount": 0.0,
+                "currency": "BRL"
+              },
+              "debit_credit": "D"
+            },
+            {
+              "source_ref": "page:1:line:23",
+              "field": "note_net_settlement",
+              "money": {
+                "amount": 497.52,
+                "currency": "BRL"
+              },
+              "debit_credit": "D",
+              "reported_settlement_date": "2026-04-16"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "layout_profile": "bovespa-sinacor-single-page-v1",
+        "reported_trade_date": "2026-04-14"
+      }
+    }
+  ],
+  "metadata": {
+    "rikdom_import_diagnostics": {
+      "version": 1,
+      "history_coverage": [
+        {
+          "scope": "nubank-brokerage-notes-1e593d938e61816a3bd556719b0adf350a4ecf29469b772de3636690fb36fdcf",
+          "status": "partial",
+          "from": "2026-04-14",
+          "through": "2026-04-14",
+          "event_types": [],
+          "reasons": [
+            "brokerage_note_observations_only"
+          ]
+        }
+      ],
+      "unsupported_events": [],
+      "document_fingerprint": "01afda1f9ec291d9ebf74a18348cf1aa8a400e5a6f69223be064fc52e292d0ac"
+    }
+  }
+}

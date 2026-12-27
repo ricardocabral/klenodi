@@ -1,0 +1,22 @@
+{
+  "schema_version": "0.3.0",
+  "schema_uri": "https://example.org/rikdom/schema/policy.schema.json",
+  "identity": {
+    "portfolio_id": "allocation-us-demo",
+    "policy_id": "allocation-us-demo-policy",
+    "owner_kind": "person",
+    "policy_base_currency": "USD"
+  },
+  "investor_profile": {"risk_tolerance": "moderate"},
+  "strategic_allocation": {
+    "dimensions": ["asset_class", "region"],
+    "targets": [
+      {"dimension": "asset_class", "bucket": "stocks", "weight_pct": 60, "min_pct": 55, "max_pct": 65},
+      {"dimension": "asset_class", "bucket": "debt", "weight_pct": 40, "min_pct": 30, "max_pct": 50},
+      {"dimension": "region", "bucket": "US", "weight_pct": 80, "min_pct": 75, "max_pct": 85},
+      {"dimension": "region", "bucket": "EU", "weight_pct": 20, "min_pct": 10, "max_pct": 30}
+    ]
+  },
+  "rebalancing_policy": {"method": "calendar"},
+  "review_policy": {"cadence": {"frequency": "yearly"}}
+}

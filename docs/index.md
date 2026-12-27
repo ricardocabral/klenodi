@@ -13,6 +13,10 @@ Hands-on lessons for newcomers. Start here.
 
 Goal-oriented recipes for users who already know the basics.
 
+- [Track an investment portfolio offline](how-to/offline-portfolio-tracker.md) — choose a supported file and check the results.
+- [Importar notas de corretagem de XP, Nubank, Inter e Rico](how-to/import-notas-de-corretagem.md)
+- [Import Fidelity activity history CSV](how-to/import-fidelity-csv.md)
+- [Import a Vanguard OFX statement](how-to/import-vanguard-ofx.md)
 - [Import a broker statement](how-to/import-a-statement.md)
 - [Como baixar e importar o extrato da B3](how-to/importar-extrato-b3.md)
 - [Consolidar duas corretoras com o Excel da B3](how-to/consolidar-carteira-b3.md)
@@ -31,6 +35,11 @@ Goal-oriented recipes for users who already know the basics.
 - [Author a new migration](how-to/author-a-migration.md)
 - [Back up before a migration](how-to/back-up-before-migration.md)
 - [Summarize received dividends and interest](how-to/summarize-income.md)
+- [Conferir desdobramento e grupamento de ações](how-to/desdobramento-e-grupamento-de-acoes.md)
+- [Record stock splits and reverse splits](how-to/track-stock-splits.md)
+- [Benchmark a portfolio in your own currency](how-to/portfolio-benchmark.md)
+- [Conferir o rebalanceamento da carteira](how-to/rebalanceamento-de-carteira.md)
+- [Compare portfolio allocation with target weights](how-to/portfolio-rebalancing-example.md)
 - [Compute portfolio TWR / MWR](how-to/compute-performance.md)
 - [Compare time-weighted and money-weighted returns](how-to/compare-twr-and-mwr.md) — reproduce both measures with two contribution schedules.
 - [Reproduce historical valuations and profit offline](how-to/replay-performance-data.md)

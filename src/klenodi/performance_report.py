@@ -120,6 +120,11 @@ def protect_report_inputs(
         for directory in asset_dirs:
             if source.resolve().is_relative_to(directory.resolve()):
                 raise ValueError(f'Report assets {directory} would overwrite input {source}')
+    reject_report_collisions(targets, inputs)
+
+
+def reject_report_collisions(targets: list[Path], inputs: list[Path]) -> None:
+    """Check report destinations before invoking a writer, including hard links."""
     for target in targets:
         for source in inputs:
             if target.resolve() == source.resolve() or (
