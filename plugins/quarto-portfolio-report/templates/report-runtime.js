@@ -40,7 +40,7 @@
   };
   const labels = {
     en: {
-      dates: 'Dates narrow recorded snapshots, contributions and income records only. Current valuation and allocation always describe current holdings.',
+      dates: 'Dates narrow snapshots, contributions, income, and payment dates in the dividend calendar when available. Valuation and allocation describe current holdings.',
       scoped: 'Historical breakdown and performance unavailable for this scope: snapshots lack asserted attribution. Unattributed income is excluded from dimension scopes.',
       artifacts: 'Trust artifact links retain the full portfolio context.',
       all: 'Recorded historical portfolio facts; valuation changes are not investment returns. Snapshot dates use the source calendar day and explicit offset, independent of browser timezone.',
@@ -56,7 +56,7 @@
       estimateNote: 'Scenario estimates are separate from announced and received income.', planDates: 'Planning rows retain their declared dates and periods. Date filters select payment dates; yield is unavailable when the declared period is not fully included. No automatic annualization.',
     },
     pt: {
-      dates: 'As datas limitam apenas avaliações históricas, aportes e registros de rendimentos. A avaliação e a alocação atuais sempre descrevem as posições atuais.',
+      dates: 'As datas filtram avaliações históricas, aportes, rendimentos e datas de pagamento no calendário de proventos, quando disponível. A avaliação e a alocação refletem as posições atuais.',
       scoped: 'Distribuição histórica e rentabilidade indisponíveis neste escopo: as avaliações não têm atribuição declarada. Rendimentos sem atribuição ficam fora dos escopos por dimensão.',
       artifacts: 'Os arquivos de verificação mantêm o contexto da carteira completa.',
       all: 'Fatos históricos registrados da carteira; variações de avaliação não são rentabilidade. As datas de avaliação usam o dia e o fuso declarados na origem, independentemente do fuso do navegador.',
@@ -127,7 +127,25 @@
       <section class="report-panel" id="contributions-view"><h2>${escapeHtml(l.contributions)}</h2>${table([l.date, l.source, l.kind, l.amount], contributions, l.contributions)}</section>
       ${performancePanel(sections)}
       <section class="report-panel" id="planning-view">${plan}</section>
+      ${dividendCalendarPanel(sections.dividend_calendar)}
       ${diagnostics.length ? `<details class="report-panel"><summary>${escapeHtml(l.original)}</summary><ul data-source-text>${diagnostics.map(row => `<li>${escapeHtml(row.activity_id || row.id || '')}: ${escapeHtml(row.message || JSON.stringify(row))}</li>`).join('')}</ul></details>` : ''}`;
+  }
+  function dividendCalendarPanel(calendar) {
+    if (!calendar) return '';
+    const label = (en, pt) => language === 'pt' ? pt : en;
+    const title = label('BrAPI dividend calendar', 'Calendário de proventos · BrAPI');
+    const note = label('Dates reported by BrAPI for the listed holdings. Confirm eligibility and actual payments against your statements.', 'Datas informadas pela BrAPI para as posições listadas. Confirme o direito aos proventos e os pagamentos pelos seus extratos.');
+    const incomplete = label('Some selected files were unreadable, unsupported, or contained provider warnings. Review the BrAPI responses.', 'Houve arquivos ilegíveis, sem suporte ou com avisos do provedor. Confira as respostas da BrAPI.');
+    const skipped = label('Entries without a verified payment date were omitted.', 'Registros sem data de pagamento verificada foram omitidos.');
+    const empty = label('No BrAPI dates available for the selected holdings and period.', 'Sem datas da BrAPI para as posições e o período selecionados.');
+    const rows = calendar.rows.map(row => [row.symbol, row.label, date(row.last_with_rights), date(row.ex_date),
+      date(row.payment_date) + (row.payment_deadline ? label(' (deadline)', ' (prazo)') : ''), sourceDateTime(row.retrieved_at)]
+      .map(escapeHtml));
+    const headers = [label('Ticker', 'Código'), labels[language].kind, label('Last day with rights', 'Data-com'), label('Ex-date', 'Data ex'), label('Payment date', 'Pagamento'), label('Retrieved (UTC)', 'Consulta (UTC)')];
+    return `<section class="report-panel" id="dividend-calendar"><h2>${escapeHtml(title)}</h2><p>${escapeHtml(note)}</p>
+      ${calendar.inputs_with_issues ? `<p>${escapeHtml(incomplete)}</p>` : ''}
+      ${calendar.unverified_rows ? `<p>${escapeHtml(skipped)}</p>` : ''}
+      ${rows.length ? table(headers, rows, title) : `<p>${escapeHtml(empty)}</p>`}</section>`;
   }
   function performancePanel(sections) {
     const p = sections.performance, context = sections.performance_context || {}, l = labels[language];
@@ -304,6 +322,9 @@
       sections.timeline = (sections.timeline || []).filter(within);
       sections.income = {...sections.income, events: (sections.income?.events || []).filter(within)};
       sections.contributions = (sections.contributions || []).filter(within);
+      if (sections.dividend_calendar) {
+        sections.dividend_calendar = {...sections.dividend_calendar, rows: sections.dividend_calendar.rows.filter(row => within({date:row.payment_date}))};
+      }
       if (start || end) {
         sections.performance = null;
         sections.performance_context = {status:'unavailable_for_dates'};

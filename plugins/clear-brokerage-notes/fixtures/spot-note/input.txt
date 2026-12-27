@@ -1,0 +1,20 @@
+                                                  NOTA DE CORRETAGEM
+                                                                                                        Nr. nota          Folha       Data pregão
+                                                                                                        00028614           1          11/05/2026
+CLEAR CORRETORA - GRUPO XP
+
+Cliente                                                                                                  C.P.F./C.N.P.J/C.V.M./C.O.B.
+  84597271                EXEMPLO FICTÍCIO
+
+Negócios realizados
+Q   Negociação       C/V  Tipo mercado       Prazo      Especificação do título               Obs. (*)      Quantidade    Preço / Ajuste       Valor Operação / Ajuste     D/C
+    1-BOVESPA        C    VISTA                         ATIVO FICTICIO ON NM                                  7               26,15                     183,05              D
+    1-BOVESPA        C    VISTA                         ATIVO FICTICIO ON NM                                  7               26,15                     183,05              D
+    1-BOVESPA        V    VISTA                         ATIVO FICTICIO ON NM                   D#             4               42,18                     168,72              C
+Resumo dos Negócios                                                                       Resumo Financeiro
+Vendas à vista                                                  168,72                    Valor líquido das operações                                   197,38              D
+Compras à vista                                                 366,10                    Taxa de liquidação                                            0,18                D
+                                                                                          Taxa de Registro                                              0,09                D
+                                                                                          Emolumentos                                                   0,12                D
+                                                                                          Total Custos / Despesas                                       0,42                D
+                                                                                          Líquido para 13/05/2026                                       198,19              D

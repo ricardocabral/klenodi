@@ -1,0 +1,160 @@
+{
+  "provider": "clear-brokerage-notes",
+  "generated_at": "2026-05-11T03:00:00Z",
+  "statement_observations": [
+    {
+      "id": "clear-brokerage-notes-b9ec867f3d037583cc4ab8e0d052625ded8e84fe4a967aff4c37a2e906c8f6f3",
+      "provider": "clear-brokerage-notes",
+      "period_start": "2026-05-11",
+      "period_end": "2026-05-11",
+      "currency": "BRL",
+      "source": {
+        "path": "[redacted]",
+        "sha256": "eb31ceb086ff72b4e8053f659fb760232a77e80ae3c5ac921bc524a8d0be9677",
+        "page_count": 1
+      },
+      "sections": [
+        {
+          "name": "Negócios realizados",
+          "page": 1,
+          "text": "",
+          "rows": [
+            {
+              "source_ref": "page:1:line:11",
+              "side": "buy",
+              "reported_security": "ATIVO FICTICIO ON NM",
+              "quantity": 7,
+              "unit_price": {
+                "amount": 26.15,
+                "currency": "BRL"
+              },
+              "gross_value": {
+                "amount": 183.05,
+                "currency": "BRL"
+              },
+              "debit_credit": "D",
+              "remarks": ""
+            },
+            {
+              "source_ref": "page:1:line:12",
+              "side": "buy",
+              "reported_security": "ATIVO FICTICIO ON NM",
+              "quantity": 7,
+              "unit_price": {
+                "amount": 26.15,
+                "currency": "BRL"
+              },
+              "gross_value": {
+                "amount": 183.05,
+                "currency": "BRL"
+              },
+              "debit_credit": "D",
+              "remarks": ""
+            },
+            {
+              "source_ref": "page:1:line:13",
+              "side": "sell",
+              "reported_security": "ATIVO FICTICIO ON NM",
+              "quantity": 4,
+              "unit_price": {
+                "amount": 42.18,
+                "currency": "BRL"
+              },
+              "gross_value": {
+                "amount": 168.72,
+                "currency": "BRL"
+              },
+              "debit_credit": "C",
+              "remarks": "D#"
+            }
+          ]
+        },
+        {
+          "name": "Resumo Financeiro",
+          "page": 1,
+          "text": "",
+          "rows": [
+            {
+              "source_ref": "page:1:line:15",
+              "field": "clearing_gross_trade_balance",
+              "money": {
+                "amount": 197.38,
+                "currency": "BRL"
+              },
+              "debit_credit": "D"
+            },
+            {
+              "source_ref": "page:1:line:16",
+              "field": "settlement_fee",
+              "money": {
+                "amount": 0.18,
+                "currency": "BRL"
+              },
+              "debit_credit": "D"
+            },
+            {
+              "source_ref": "page:1:line:17",
+              "field": "registration_fee",
+              "money": {
+                "amount": 0.09,
+                "currency": "BRL"
+              },
+              "debit_credit": "D"
+            },
+            {
+              "source_ref": "page:1:line:18",
+              "field": "exchange_fee",
+              "money": {
+                "amount": 0.12,
+                "currency": "BRL"
+              },
+              "debit_credit": "D"
+            },
+            {
+              "source_ref": "page:1:line:19",
+              "field": "operational_costs_total",
+              "money": {
+                "amount": 0.42,
+                "currency": "BRL"
+              },
+              "debit_credit": "D"
+            },
+            {
+              "source_ref": "page:1:line:20",
+              "field": "note_net_settlement",
+              "money": {
+                "amount": 198.19,
+                "currency": "BRL"
+              },
+              "debit_credit": "D",
+              "reported_settlement_date": "2026-05-13"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "layout_profile": "clear-bovespa-single-page-v1",
+        "reported_trade_date": "2026-05-11"
+      }
+    }
+  ],
+  "metadata": {
+    "rikdom_import_diagnostics": {
+      "version": 1,
+      "history_coverage": [
+        {
+          "scope": "clear-brokerage-notes-b9ec867f3d037583cc4ab8e0d052625ded8e84fe4a967aff4c37a2e906c8f6f3",
+          "status": "partial",
+          "from": "2026-05-11",
+          "through": "2026-05-11",
+          "event_types": [],
+          "reasons": [
+            "brokerage_note_observations_only"
+          ]
+        }
+      ],
+      "unsupported_events": [],
+      "document_fingerprint": "eb31ceb086ff72b4e8053f659fb760232a77e80ae3c5ac921bc524a8d0be9677"
+    }
+  }
+}

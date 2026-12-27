@@ -30,6 +30,11 @@ uv run klenodi viz \
   --out out/reports/dashboard.html
 ```
 
+For an optional offline calendar of BrAPI payment dates for current Brazilian
+holdings, see [montar um calendário de proventos](../../docs/how-to/calendario-de-proventos.md).
+The report reads local `dividend_calendar_paths` selected in `extensions.rikdom_report`.
+Its input protection includes these saved connector responses.
+
 
 ## Current values and trust artifacts
 

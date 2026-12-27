@@ -21,11 +21,12 @@ from klenodi.fx import ensure_snapshot_fx_lock
 from klenodi.income import build_income_report
 from klenodi.performance_report import (
     performance_to_dict, recorded_contributions, load_performance_inputs,
-    protect_report_inputs, REPORT_PERFORMANCE_PATH_OPTIONS,
+    protect_report_inputs, report_dividend_calendar_paths, REPORT_PERFORMANCE_PATH_OPTIONS,
 )
 from klenodi.performance import (
     compute_performance, external_cashflow_currencies, performance_period_bounds,
 )
+from klenodi.plugin_engine.connectors import CONNECTOR_CONTRACT_VERSION
 from klenodi.plugin_engine.hookspecs import hookimpl
 from klenodi.reconciliation.reports import build_trust_reports, write_trust_reports
 from klenodi.storage import load_json, load_jsonl
@@ -281,6 +282,94 @@ def _build_performance_section(
         return None, context
 
 
+def _brazilian_tickers(holdings: list[dict[str, Any]]) -> set[str]:
+    tickers = set()
+    for holding in holdings:
+        identifiers = holding.get("identifiers")
+        jurisdiction = holding.get("jurisdiction")
+        market_value = holding.get("market_value")
+        if not all(isinstance(value, dict) for value in (identifiers, jurisdiction, market_value)):
+            continue
+        ticker = identifiers.get("ticker")
+        if (jurisdiction.get("country") == "BR" and market_value.get("currency") == "BRL"
+                and holding.get("quantity") != 0 and isinstance(ticker, str) and ticker.strip()):
+            tickers.add(ticker.strip().upper())
+    return tickers
+
+
+def _provider_date(value: Any) -> str | None:
+    if not isinstance(value, str):
+        return None
+    timestamp = value.replace("Z", "+00:00")
+    if len(timestamp) > 10:
+        # BrAPI also uses PostgreSQL short offsets; Python 3.10 expects minutes.
+        timestamp = re.sub(r"([+-]\d{2})$", r"\1:00", timestamp)
+    try:
+        return datetime.fromisoformat(timestamp).date().isoformat()
+    except ValueError:
+        return None
+
+
+def _brapi_dividend_records(envelope: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
+    if envelope["contractVersion"] != CONNECTOR_CONTRACT_VERSION or envelope["plugin"]["name"] != "brapi":
+        raise ValueError("Expected a supported BrAPI connector envelope")
+    operation = envelope["operation"]
+    data = envelope["data"]
+    if operation == "dividends":
+        return [(group["symbol"], row) for group in data["results"]
+                for row in group["data"]["cashDividends"]]
+    if operation == "fii-dividends":
+        return [(row["symbol"], row) for row in data["dividends"]]
+    raise ValueError("Expected a BrAPI dividend operation")
+
+
+def _build_dividend_calendar(
+    config: Any, source_dir: Path, holdings: list[dict[str, Any]],
+) -> dict[str, Any]:
+    paths = report_dividend_calendar_paths(config, source_dir)
+    failed = len(config) - len(paths) if isinstance(config, list) and config else 1
+    skipped = 0
+    tickers = _brazilian_tickers(holdings)
+    rows = {}
+    for path in paths:
+        try:
+            envelope = load_json(path)
+            captured_at = datetime.fromisoformat(envelope["retrievedAt"].replace("Z", "+00:00"))
+            if captured_at.utcoffset() is None:
+                raise ValueError("Expected a connector retrieval timestamp with offset")
+            captured = captured_at.astimezone(timezone.utc).isoformat()
+            records = _brapi_dividend_records(envelope)
+            if envelope["data"].get("errors") or envelope["data"].get("warnings"):
+                failed += 1
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            failed += 1
+            continue
+        for symbol, item in records:
+            if not isinstance(symbol, str) or symbol.upper() not in tickers:
+                continue
+            if not isinstance(item, dict):
+                skipped += 1
+                continue
+            label = item.get("label")
+            if label not in ("DIVIDENDO", "JCP", "RENDIMENTO"):
+                continue
+            payment = _provider_date(item.get("paymentDate"))
+            if item.get("verified") is not True or not payment:
+                skipped += 1
+                continue
+            last_with_rights = _provider_date(item.get("lastDatePrior"))
+            ex_date = _provider_date(item.get("exDate"))
+            deadline = item.get("paymentDateIsDeadline") is True
+            key = (payment, symbol.upper(), label, last_with_rights or "", ex_date or "", deadline)
+            if key not in rows or rows[key]["retrieved_at"] < captured:
+                rows[key] = {
+                    "symbol": symbol.upper(), "label": label, "payment_date": payment,
+                    "last_with_rights": last_with_rights, "ex_date": ex_date,
+                    "payment_deadline": deadline, "retrieved_at": captured,
+                }
+    return {"rows": [rows[key] for key in sorted(rows)], "inputs_with_issues": failed, "unverified_rows": skipped}
+
+
 def _build_report_payload(
     portfolio: dict[str, Any], snapshots: list[dict[str, Any]], *, generated_at: str | None = None,
     _include_views: bool = True, source_dir: Path | None = None, performance_options: dict[str, Any] | None = None,
@@ -494,6 +583,12 @@ def _build_report_payload(
         contributions = recorded_contributions(portfolio.get('activities', []))
         account_contributions = recorded_contributions(portfolio.get('activities', []), include_internal_transfers=True)
         payload["sections"].update(income=income, contributions=contributions, historical_status="recorded")
+        calendar = None
+        if "dividend_calendar_paths" in report_preferences:
+            calendar = _build_dividend_calendar(
+                report_preferences["dividend_calendar_paths"], source_dir or Path("."), normalized_holdings,
+            )
+            payload["sections"]["dividend_calendar"] = calendar
         # A single asserted dimension per view keeps the artifact linear in the
         # number of accounts/types/currencies. Today's holdings never attribute
         # historical snapshots or activities to a scope.
@@ -536,6 +631,11 @@ def _build_report_payload(
                     contributions=[row for row in view_contributions if row.get(dimension) == value],
                     historical_status="unavailable_for_scope",
                 )
+                if calendar is not None:
+                    tickers = _brazilian_tickers(scoped["holdings"])
+                    scoped_sections["dividend_calendar"] = {
+                        **calendar, "rows": [row for row in calendar["rows"] if row["symbol"] in tickers],
+                    }
                 views.append({"dimension": dimension, "value": value, "sections": scoped_sections})
         payload["report_views"] = views
     return payload

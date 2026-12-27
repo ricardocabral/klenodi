@@ -66,6 +66,7 @@ checks, optional browser tests, and the current English/Portuguese limitations.
 ## See also
 
 - [Received-income JSON/Markdown reports](summarize-income.md) — separate artifacts generated with `klenodi income`.
+- [Montar um calendário de proventos da carteira](calendario-de-proventos.md)
 - [CLI reference: visualization](../reference/cli.md#visualization)
 - [Plugin architecture](../explanation/plugin-architecture.md)
 

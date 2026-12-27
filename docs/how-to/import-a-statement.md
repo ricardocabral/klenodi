@@ -16,7 +16,9 @@ Statement importers shipped in this repo:
 - `ghostfolio_export_json` — Ghostfolio JSON exports.
 - `ibkr_flex_xml` — Interactive Brokers Flex XML.
 - `charles-schwab` — Charles Schwab CSV exports.
+- [Robinhood U.S. activity CSV](../../plugins/robinhood-csv/README.md) — trades, cash dividends, and interest.
 - `b3-consolidado-mensal` — B3 monthly holdings or `Movimentação` XLSX history.
+- [Clear Bovespa brokerage notes](../../plugins/clear-brokerage-notes/README.md) — source observations of spot executions and note-level costs.
 - `irpf-xml` — Brazilian IRPF declaration XML (year-end holdings).
 
 Additional shipped statement importers include `btg-investment-pdf`,
@@ -117,7 +119,8 @@ Anonymous overlapping source rows can block writing. Follow the
 path rather than assigning new IDs to every row. For manual events and immutable
 corrections, see [enter and correct activities](enter-and-correct-activities.md).
 
-B3 `Movimentação` history is supported alongside monthly holdings. Its synthetic
+B3 `Movimentação` history is supported alongside monthly holdings. Follow the
+[Portuguese download and import guide](importar-extrato-b3.md). The synthetic
 fixture reproduces the verified layout without any private source values. Movement
 dates and institution names do not establish execution/settlement timing, account
 identity, or complete history. Those gaps remain explicit; see the
