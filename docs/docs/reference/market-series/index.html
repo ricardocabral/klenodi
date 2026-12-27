@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Local market series contract and replay · Klenodi</title><link rel="canonical" href="https://klenodi.com/docs/reference/market-series/"><meta name="description" content="klenodi market-series reads one user-supplied JSON file and prints a historical price or FX lookup as stable JSON. It uses no network, keys, account, current clock, portfolio, or l">
+<link rel="icon" href="/assets/facets.svg"><link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" aria-current="true" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read"><aside class="kb-aside"><div class="kb-aside-desktop"><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li class="kb-aside-section"><a href="/docs/reference/">Reference</a><details><summary>Commands and storage</summary><ul><li><a href="/docs/reference/cli/">CLI commands</a></li><li><a href="/docs/reference/schemas/">Schemas</a></li><li><a href="/docs/reference/storage-layout/">Storage layout</a></li><li><a href="/docs/reference/export-format/">Export bundle format</a></li><li><a href="/docs/reference/migrations/">Migration version history</a></li></ul></details><details><summary>Import and reconcile</summary><ul><li><a href="/docs/reference/import-diagnostics/">Import diagnostics and identity recovery</a></li><li><a href="/docs/reference/reviewed-imports/">Reviewed recurring imports</a></li><li><a href="/docs/reference/reconciliation-codes/">Reconciliation issue codes</a></li><li><a href="/docs/reference/internal-transfers/">Explicit internal cash transfers</a></li><li><a href="/docs/reference/enrichment/">Normalized local enrichment</a></li></ul></details><details><summary>Performance and income</summary><ul><li><a href="/docs/reference/performance-output/">Performance output</a></li><li><a href="/docs/reference/calendar-performance/">Calendar performance</a></li><li><a href="/docs/reference/analysis-comparison/">Saved performance-run comparison</a></li><li><a href="/docs/reference/historical-valuation/">Historical position valuation</a></li><li><a href="/docs/reference/profit-attribution/">Reviewed FIFO profit attribution</a></li><li><a href="/docs/reference/income-plan/">Income plan version 1</a></li><li><a href="/docs/reference/fii-history/">Instrument history and cost basis</a></li></ul></details><details open><summary>Prices and currency</summary><ul><li><a href="/docs/reference/market-series/" aria-current="page">Offline price and FX market series</a></li><li><a href="/docs/reference/market-events/">Local market events</a></li><li><a href="/docs/reference/historical-fx/">Historical FX configuration</a></li><li><a href="/docs/reference/benchmark-fx/">Benchmark currency comparison</a></li><li><a href="/docs/reference/fx-snapshot-fields/">FX snapshot fields</a></li></ul></details><details><summary>Plugins and external agents</summary><ul><li><a href="/plugins/">Bundled plugin catalog</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest fields</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li><li><a href="/docs/reference/agent-read-contract/">External-agent read contract</a></li></ul></details></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></div><details class="kb-aside-mobile"><summary>Browse documentation</summary><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li class="kb-aside-section"><a href="/docs/reference/">Reference</a><details><summary>Commands and storage</summary><ul><li><a href="/docs/reference/cli/">CLI commands</a></li><li><a href="/docs/reference/schemas/">Schemas</a></li><li><a href="/docs/reference/storage-layout/">Storage layout</a></li><li><a href="/docs/reference/export-format/">Export bundle format</a></li><li><a href="/docs/reference/migrations/">Migration version history</a></li></ul></details><details><summary>Import and reconcile</summary><ul><li><a href="/docs/reference/import-diagnostics/">Import diagnostics and identity recovery</a></li><li><a href="/docs/reference/reviewed-imports/">Reviewed recurring imports</a></li><li><a href="/docs/reference/reconciliation-codes/">Reconciliation issue codes</a></li><li><a href="/docs/reference/internal-transfers/">Explicit internal cash transfers</a></li><li><a href="/docs/reference/enrichment/">Normalized local enrichment</a></li></ul></details><details><summary>Performance and income</summary><ul><li><a href="/docs/reference/performance-output/">Performance output</a></li><li><a href="/docs/reference/calendar-performance/">Calendar performance</a></li><li><a href="/docs/reference/analysis-comparison/">Saved performance-run comparison</a></li><li><a href="/docs/reference/historical-valuation/">Historical position valuation</a></li><li><a href="/docs/reference/profit-attribution/">Reviewed FIFO profit attribution</a></li><li><a href="/docs/reference/income-plan/">Income plan version 1</a></li><li><a href="/docs/reference/fii-history/">Instrument history and cost basis</a></li></ul></details><details open><summary>Prices and currency</summary><ul><li><a href="/docs/reference/market-series/" aria-current="page">Offline price and FX market series</a></li><li><a href="/docs/reference/market-events/">Local market events</a></li><li><a href="/docs/reference/historical-fx/">Historical FX configuration</a></li><li><a href="/docs/reference/benchmark-fx/">Benchmark currency comparison</a></li><li><a href="/docs/reference/fx-snapshot-fields/">FX snapshot fields</a></li></ul></details><details><summary>Plugins and external agents</summary><ul><li><a href="/plugins/">Bundled plugin catalog</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest fields</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li><li><a href="/docs/reference/agent-read-contract/">External-agent read contract</a></li></ul></details></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></details></aside><article class="prose"><h1 id="local-market-series-contract-and-replay">Local market series contract and replay</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#version-10-input">Version 1.0 input</a></li><li><a href="#corrections-and-historical-knowledge">Corrections and historical knowledge</a></li><li><a href="#cli-recipe">CLI recipe</a></li><li><a href="#python-recipe">Python recipe</a></li></ol></details>
+<p><code>klenodi market-series</code> reads one user-supplied JSON file and prints a historical price or FX lookup as stable JSON. It uses no network, keys, account, current clock, portfolio, or ledger. It never writes files. This bounded file/manual fallback also supplies the <a href="/docs/reference/enrichment/">normalized enrichment hook</a> and <a href="/docs/reference/historical-valuation/">explicit historical valuation replay</a>. The replay command itself does not modify the portfolio schema or canonical files. Existing connectors return provider-native JSON; convert it explicitly to this contract before replay. Local plugins remain trusted in-process Python.</p>
+<h2 id="version-10-input">Version 1.0 input</h2>
+<p>See the complete sanitized <a href="https://github.com/ricardocabral/klenodi/blob/main/data-sample/market-series.json">manual sample</a>. Its invented prices and FX rates demonstrate replay, not market coverage. The sample data is dedicated under CC0-1.0; provider data needs its own license.</p>
+<p>The top-level object has exactly <code>contract_version: "1.0"</code> and <code>series</code>, an array. An empty array is valid and every query then reports <code>unknown_series</code>. Every series has exactly these fields, plus the identity appropriate to its kind:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>Non-blank exact lookup identity, unique within the file.</td>
+</tr>
+<tr>
+<td><code>kind</code></td>
+<td><code>price</code> or <code>fx</code>.</td>
+</tr>
+<tr>
+<td><code>instrument</code></td>
+<td>Price only: object with <code>namespace</code>, <code>id</code>, <code>currency</code>. Namespace and id are non-blank strings; use exchange + ticker, ISIN, or another explicit namespace. No cross-provider identity resolution is attempted.</td>
+</tr>
+<tr>
+<td><code>currency_pair</code></td>
+<td>FX only: object with distinct <code>base</code> and <code>quote</code> currencies. Value means <strong>quote units per one base unit</strong> (USD/BRL 5.25 means BRL 5.25 per USD 1). No automatic inversion or triangulation.</td>
+</tr>
+<tr>
+<td><code>currency</code></td>
+<td>Uppercase three-letter code; must match instrument currency or FX quote currency and every observation currency. Codes are checked syntactically, without an ISO registry lookup.</td>
+</tr>
+<tr>
+<td><code>adjustment</code></td>
+<td>Price: <code>unadjusted</code>, <code>split_adjusted</code>, or <code>total_return_adjusted</code>; FX: <code>not_applicable</code>. One convention applies to the entire series. No adjustment calculation is performed.</td>
+</tr>
+<tr>
+<td><code>coverage</code></td>
+<td>Object with inclusive UTC <code>start</code> and <code>end</code>; start &lt;= end. Declares the supported effective-time query interval, not a promise of continuous observations. Queries outside return missing, never extrapolate.</td>
+</tr>
+<tr>
+<td><code>license</code></td>
+<td>Object with non-blank <code>name</code> and <code>uri</code>. The URI is declared metadata, never fetched or independently verified. No default provider license is assumed.</td>
+</tr>
+<tr>
+<td><code>observations</code></td>
+<td>Array, possibly empty; each observation has exactly the fields below.</td>
+</tr>
+</tbody>
+</table>
+<p>Every observation contains:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>Non-blank identity, unique within its series.</td>
+</tr>
+<tr>
+<td><code>effective_at</code></td>
+<td>UTC timestamp within declared coverage: when the value applies.</td>
+</tr>
+<tr>
+<td><code>retrieved_at</code></td>
+<td>UTC timestamp at or after effective time: when this vintage was acquired or entered manually.</td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td>Non-blank provenance, e.g. <code>manual:example</code> or a provider identifier.</td>
+</tr>
+<tr>
+<td><code>value</code></td>
+<td>Positive finite JSON number. Booleans, strings, NaN, infinity and values outside finite float range are rejected. Original numeric JSON values are retained in output.</td>
+</tr>
+<tr>
+<td><code>currency</code></td>
+<td>Must equal the series currency.</td>
+</tr>
+<tr>
+<td><code>supersedes</code></td>
+<td><code>null</code> for an original observation, otherwise the id of the immediately previous vintage.</td>
+</tr>
+</tbody>
+</table>
+<p>All timestamps require a real calendar date, seconds, and explicit UTC (<code>Z</code> or <code>+00:00</code>); optional fractional seconds have 1–6 digits. Date-only, naive and non-UTC timestamps are rejected. Output normalizes timestamps to <code>Z</code>. Non-blank strings cannot have surrounding whitespace. Unknown versions, extra/missing fields, duplicate JSON keys, duplicate series/observation ids, malformed numbers and any invalid observation reject the entire file with a diagnostic. Nothing is silently dropped or coerced.</p>
+<h2 id="corrections-and-historical-knowledge">Corrections and historical knowledge</h2>
+<p>At each effective timestamp there is exactly one original observation. Later vintages must explicitly reference the prior observation through <code>supersedes</code>, keep the same effective timestamp, and have strictly increasing retrieval times. Missing references, two roots, self references, cycles, forks, and identical unlinked duplicates are invalid. All vintages stay in the input. File order has no meaning; conflicting revisions never win by appearing last.</p>
+<p>Lookup first filters to effective time &lt;= <code>--as-of</code> and, if supplied, retrieval time &lt;= <code>--retrieved-before</code>. It then selects the latest effective timestamp, then the latest eligible vintage for that timestamp. Both comparisons are inclusive. A later correction of an older effective observation cannot displace a newer effective observation. <code>superseded</code> in the result lists earlier eligible vintages of the selected observation, oldest first.</p>
+<p>Without <code>--retrieved-before</code>, replay uses all knowledge in the file, including corrections acquired after the historical as-of. Supply that cutoff to reproduce what was known at a historical instant. These are distinct time dimensions: as-of controls market time; retrieved-before controls knowledge time.</p>
+<h2 id="cli-recipe">CLI recipe</h2>
+<p>From a checkout with dependencies installed, these commands need no paid service or network. Repeat the first command to get the same JSON and provenance:</p>
+<pre class="bash"><code>uv run klenodi market-series --input data-sample/market-series.json \
+  --series example-price --as-of 2026-01-03T16:00:00Z --max-age-seconds 86400
+
+# Original vintage (100), before the correction was acquired:
+uv run klenodi market-series --input data-sample/market-series.json \
+  --series example-price --as-of 2026-01-03T16:00:00Z --max-age-seconds 86400 \
+  --retrieved-before 2026-01-02T17:00:00Z
+
+# FX quote 5.25 BRL per USD, available at an age of one day:
+uv run klenodi market-series --input data-sample/market-series.json \
+  --series example-fx --as-of 2026-01-03T16:00:00Z --max-age-seconds 86400
+
+# Stale (172800 seconds old); retains the selected observation for inspection:
+uv run klenodi market-series --input data-sample/market-series.json \
+  --series example-price --as-of 2026-01-04T16:00:00Z --max-age-seconds 86400
+
+# Missing: no effective observation yet, with no future-price fallback:
+uv run klenodi market-series --input data-sample/market-series.json \
+  --series example-price --as-of 2026-01-01T00:00:00Z --max-age-seconds 86400</code></pre>
+<p><code>--input</code>, <code>--series</code>, <code>--as-of</code> and <code>--max-age-seconds</code> are mandatory. Maximum age is a finite nonnegative number of seconds, inclusive; zero requires an exact effective timestamp. Age uses effective time, never retrieval time or today.</p>
+<p>Results include <code>status</code>, <code>reason</code>, query parameters, <code>age_seconds</code>, <code>series</code> metadata (identity, currency, adjustment, coverage, license), the selected <code>observation</code> (including effective/retrieved/source), and <code>superseded</code> provenance. <code>available</code> has a null reason; <code>stale</code> has <code>maximum_age_exceeded</code>. <code>missing</code> uses <code>unknown_series</code>, <code>outside_declared_coverage</code>, or <code>no_eligible_observation</code> and has null observation/age. Successful lookups, including missing/stale, exit 0; invalid files or queries exit 1 with stderr and no JSON; argument errors exit 2. Consumers must check status before using a value. There are no output artifacts or implicit workspace sample files.</p>
+<h2 id="python-recipe">Python recipe</h2>
+<pre class="python"><code>from klenodi.market_series import load_market_series
+
+store = load_market_series(&quot;data-sample/market-series.json&quot;)
+query = dict(as_of=&quot;2026-01-03T16:00:00Z&quot;, max_age_seconds=86400)
+result = store.lookup(&quot;example-price&quot;, **query)
+assert result[&quot;status&quot;] == &quot;available&quot;
+assert result[&quot;observation&quot;][&quot;value&quot;] == 101
+assert result[&quot;superseded&quot;][0][&quot;value&quot;] == 100
+assert result == store.lookup(&quot;example-price&quot;, **query)
+original = store.lookup(&quot;example-price&quot;, **query,
+                        retrieved_before=&quot;2026-01-02T17:00:00Z&quot;)
+assert original[&quot;observation&quot;][&quot;value&quot;] == 100</code></pre>
+<p>The store validates once and returns detached JSON objects. Editing a returned result cannot change subsequent lookups. It never modifies the supplied file or canonical portfolio/activities. Source/license declarations are not independent authenticity checks; this contract neither enforces redistribution rights nor promises exchange calendars, regional provider coverage, split processing, live acquisition, credential handling or scheduling.</p>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

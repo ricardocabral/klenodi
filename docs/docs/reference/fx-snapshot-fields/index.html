@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FX Snapshot Fields · Klenodi</title><link rel="canonical" href="https://klenodi.com/docs/reference/fx-snapshot-fields/"><meta name="description" content="Every snapshot row written by klenodi snapshot carries a metadata.fx_lock block recording the conversion context used to compute base-currency totals. This page documents the field">
+<link rel="icon" href="/assets/facets.svg"><link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" aria-current="true" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read"><aside class="kb-aside"><div class="kb-aside-desktop"><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li class="kb-aside-section"><a href="/docs/reference/">Reference</a><details><summary>Commands and storage</summary><ul><li><a href="/docs/reference/cli/">CLI commands</a></li><li><a href="/docs/reference/schemas/">Schemas</a></li><li><a href="/docs/reference/storage-layout/">Storage layout</a></li><li><a href="/docs/reference/export-format/">Export bundle format</a></li><li><a href="/docs/reference/migrations/">Migration version history</a></li></ul></details><details><summary>Import and reconcile</summary><ul><li><a href="/docs/reference/import-diagnostics/">Import diagnostics and identity recovery</a></li><li><a href="/docs/reference/reviewed-imports/">Reviewed recurring imports</a></li><li><a href="/docs/reference/reconciliation-codes/">Reconciliation issue codes</a></li><li><a href="/docs/reference/internal-transfers/">Explicit internal cash transfers</a></li><li><a href="/docs/reference/enrichment/">Normalized local enrichment</a></li></ul></details><details><summary>Performance and income</summary><ul><li><a href="/docs/reference/performance-output/">Performance output</a></li><li><a href="/docs/reference/calendar-performance/">Calendar performance</a></li><li><a href="/docs/reference/analysis-comparison/">Saved performance-run comparison</a></li><li><a href="/docs/reference/historical-valuation/">Historical position valuation</a></li><li><a href="/docs/reference/profit-attribution/">Reviewed FIFO profit attribution</a></li><li><a href="/docs/reference/income-plan/">Income plan version 1</a></li><li><a href="/docs/reference/fii-history/">Instrument history and cost basis</a></li></ul></details><details open><summary>Prices and currency</summary><ul><li><a href="/docs/reference/market-series/">Offline price and FX market series</a></li><li><a href="/docs/reference/market-events/">Local market events</a></li><li><a href="/docs/reference/historical-fx/">Historical FX configuration</a></li><li><a href="/docs/reference/benchmark-fx/">Benchmark currency comparison</a></li><li><a href="/docs/reference/fx-snapshot-fields/" aria-current="page">FX snapshot fields</a></li></ul></details><details><summary>Plugins and external agents</summary><ul><li><a href="/plugins/">Bundled plugin catalog</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest fields</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li><li><a href="/docs/reference/agent-read-contract/">External-agent read contract</a></li></ul></details></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></div><details class="kb-aside-mobile"><summary>Browse documentation</summary><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li class="kb-aside-section"><a href="/docs/reference/">Reference</a><details><summary>Commands and storage</summary><ul><li><a href="/docs/reference/cli/">CLI commands</a></li><li><a href="/docs/reference/schemas/">Schemas</a></li><li><a href="/docs/reference/storage-layout/">Storage layout</a></li><li><a href="/docs/reference/export-format/">Export bundle format</a></li><li><a href="/docs/reference/migrations/">Migration version history</a></li></ul></details><details><summary>Import and reconcile</summary><ul><li><a href="/docs/reference/import-diagnostics/">Import diagnostics and identity recovery</a></li><li><a href="/docs/reference/reviewed-imports/">Reviewed recurring imports</a></li><li><a href="/docs/reference/reconciliation-codes/">Reconciliation issue codes</a></li><li><a href="/docs/reference/internal-transfers/">Explicit internal cash transfers</a></li><li><a href="/docs/reference/enrichment/">Normalized local enrichment</a></li></ul></details><details><summary>Performance and income</summary><ul><li><a href="/docs/reference/performance-output/">Performance output</a></li><li><a href="/docs/reference/calendar-performance/">Calendar performance</a></li><li><a href="/docs/reference/analysis-comparison/">Saved performance-run comparison</a></li><li><a href="/docs/reference/historical-valuation/">Historical position valuation</a></li><li><a href="/docs/reference/profit-attribution/">Reviewed FIFO profit attribution</a></li><li><a href="/docs/reference/income-plan/">Income plan version 1</a></li><li><a href="/docs/reference/fii-history/">Instrument history and cost basis</a></li></ul></details><details open><summary>Prices and currency</summary><ul><li><a href="/docs/reference/market-series/">Offline price and FX market series</a></li><li><a href="/docs/reference/market-events/">Local market events</a></li><li><a href="/docs/reference/historical-fx/">Historical FX configuration</a></li><li><a href="/docs/reference/benchmark-fx/">Benchmark currency comparison</a></li><li><a href="/docs/reference/fx-snapshot-fields/" aria-current="page">FX snapshot fields</a></li></ul></details><details><summary>Plugins and external agents</summary><ul><li><a href="/plugins/">Bundled plugin catalog</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest fields</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li><li><a href="/docs/reference/agent-read-contract/">External-agent read contract</a></li></ul></details></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></details></aside><article class="prose"><h1 id="fx-snapshot-fields">FX Snapshot Fields</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#metadatafx_lock">metadata.fx_lock</a></li><li><a href="#fx-history-file">FX history file</a></li><li><a href="#acquisition-boundary">Acquisition boundary</a></li><li><a href="#resolution-order">Resolution order</a></li><li><a href="#see-also">See also</a></li></ol></details>
+<p>Every snapshot row written by <code>klenodi snapshot</code> carries a <code>metadata.fx_lock</code> block recording the conversion context used to compute base-currency totals. This page documents the fields. For the operational recipe see <a href="/docs/how-to/work-with-multi-currency/">work with multi-currency holdings</a>; for the rationale see <a href="/docs/explanation/multi-currency-engine/">multi-currency engine</a>.</p>
+<h2 id="metadatafx_lock"><code>metadata.fx_lock</code></h2>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rates_to_base</code></td>
+<td><code>{currency: number}</code></td>
+<td>Rate used to convert each foreign currency to <code>base_currency</code>.</td>
+</tr>
+<tr>
+<td><code>rate_dates</code></td>
+<td><code>{currency: ISO-8601 date}</code></td>
+<td>Actual effective date of the selected rate in <code>fx_rates.jsonl</code>.</td>
+</tr>
+<tr>
+<td><code>sources</code></td>
+<td><code>{currency: string}</code></td>
+<td>Original history or acquisition source (e.g. provider name); <code>history</code> for legacy cached rows without a source.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="fx-history-file">FX history file</h2>
+<p><code>data/fx_rates.jsonl</code> is append-only JSONL, one rate per line:</p>
+<pre class="json"><code>{&quot;as_of_date&quot;: &quot;2026-04-30&quot;, &quot;base_currency&quot;: &quot;BRL&quot;, &quot;quote_currency&quot;: &quot;USD&quot;, &quot;rate_to_base&quot;: 5.21, &quot;source&quot;: &quot;ecb&quot;}</code></pre>
+<p>The same shape is referenced by <code>Money.fx_ref</code> (schema 1.5.0+) for line-item FX provenance on activities and holdings.</p>
+<h2 id="acquisition-boundary">Acquisition boundary</h2>
+<p>Core selects the latest cached rate on or before the snapshot date. It does not select a provider or make HTTP requests. <code>ensure_snapshot_fx_lock</code> defaults to <code>auto_ingest=False</code>; acquisition requires both <code>auto_ingest=True</code> and an explicitly injected fetcher.</p>
+<p>The fetcher receives keyword arguments <code>base_currency</code>, <code>quote_currencies</code>, and <code>as_of_date</code>, and returns entries keyed by quote currency:</p>
+<pre class="json"><code>{&quot;USD&quot;:{&quot;rate_to_base&quot;:5.21,&quot;as_of_date&quot;:&quot;2026-04-30&quot;,&quot;source&quot;:&quot;custom-provider&quot;}}</code></pre>
+<p>Core retains the supplied effective date and source in both history and the snapshot lock. A response without a valid effective date, or with a future date or nonpositive/nonfinite rate, is ignored and produces a missing-rate warning. Legacy numeric entries such as <code>{"USD":5.21}</code> remain supported for injected fetchers; their date is the requested date and their source is the generic <code>auto_ingest</code>. New integrations should supply dated entries.</p>
+<p>The optional <a href="/plugins/frankfurter/">Frankfurter connector</a> implements this dated contract through the existing <code>daily-rates</code> query operation. It preserves the provider's actual effective date, including weekends and holidays, rather than labeling it with the requested date.</p>
+<h2 id="resolution-order">Resolution order</h2>
+<p>For a holding or activity in currency <code>CCY</code>:</p>
+<ol type="1">
+<li><code>fx_rates_to_base[CCY]</code> from the snapshot FX lock.</li>
+<li><code>metadata.fx_rate_to_base</code> on the record itself (compatibility fallback, emits <code>TRUST_FX_FALLBACK_USED</code>).</li>
+<li>None resolves → emit <code>RECON_FX_MISSING</code>; record excluded from totals (or raised as error in strict mode).</li>
+</ol>
+<h2 id="see-also">See also</h2>
+<ul>
+<li><a href="/docs/how-to/work-with-multi-currency/">Work with multi-currency holdings</a></li>
+<li><a href="/docs/explanation/multi-currency-engine/">Multi-currency engine</a></li>
+<li><a href="/docs/reference/reconciliation-codes/">Reconciliation codes reference</a></li>
+</ul>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

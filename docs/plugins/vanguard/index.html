@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vanguard · Klenodi</title><link rel="canonical" href="https://klenodi.com/plugins/vanguard/"><meta name="description" content="Pluggy source/input plugin that imports Vanguard CSV statement exports into Klenodi canonical statement JSON.">
+<link rel="icon" href="/assets/facets.svg"><link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" aria-current="true" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read">
+<div class="kd-plugin-sidebar">
+
+<p class="kd-plugin-sidebar-heading">Plugin manifest</p>
+<dl>
+  <dt>Plugin ID</dt><dd><code>vanguard</code></dd>
+  <dt>Plugin version</dt><dd><code>0.1.0</code></dd>
+  <dt>API version</dt><dd><code>1.0</code></dd>
+  <dt>Capabilities</dt><dd><code>source/input</code></dd>
+</dl>
+  <nav aria-label="Plugin documentation">
+    <p class="kd-plugin-sidebar-heading">Plugin documentation</p>
+    <ul role="list"><li><a href="/plugins/">Plugin directory</a></li><li><a href="/plugins/guide/">Plugin quickstart</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li></ul>
+  </nav>
+</div>
+<article class="prose"><h1 id="vanguard">vanguard</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#supported-input-v1">Supported Input (v1)</a></li><li><a href="#mapping-notes">Mapping Notes</a></li><li><a href="#known-gaps-v1">Known Gaps (v1)</a></li><li><a href="#cli-example">CLI Example</a></li><li><a href="#received-income-and-replay">Received income and replay</a></li></ol></details>
+<p>Pluggy <code>source/input</code> plugin that imports Vanguard CSV statement exports into Klenodi canonical statement JSON.</p>
+<h2 id="supported-input-v1">Supported Input (v1)</h2>
+<h3 id="1-csv-mixed-record-export">1) CSV (mixed record export)</h3>
+<p>Single CSV containing mixed record types with this header set:</p>
+<ul>
+<li><code>record_type</code> (<code>account</code>, <code>position</code>, <code>cash</code>, <code>transaction</code>)</li>
+<li><code>account_number</code>, <code>account_name</code>, <code>account_type</code>, <code>statement_date</code>, <code>currency</code></li>
+<li>Position rows: <code>security_type</code>, <code>symbol</code>, <code>isin</code>, <code>description</code>, <code>quantity</code>, <code>market_value</code></li>
+<li>Cash rows: <code>cash_balance</code></li>
+<li>Transaction rows: <code>date</code>, <code>activity_type</code>, <code>symbol</code>, <code>description</code>, <code>quantity</code>, <code>amount</code>, <code>fees</code>, <code>reference_id</code></li>
+</ul>
+<p>Header matching is case-insensitive and tolerant of spaces/punctuation.</p>
+<h3 id="2-ofxqfx-investment-statement">2) OFX/QFX (investment statement)</h3>
+<p>Supports OFX investment statement sections used by Vanguard exports, including:</p>
+<ul>
+<li>account metadata (<code>INVACCTFROM</code>, <code>CURDEF</code>)</li>
+<li>securities (<code>SECLIST</code> / <code>SECINFO</code>)</li>
+<li>positions (<code>POSMF</code>, <code>POSSTOCK</code>, <code>POSDEBT</code>, <code>POSOTHER</code>)</li>
+<li>cash (<code>INVBAL/AVAILCASH</code>)</li>
+<li>transactions in <code>INVTRANLIST</code>:
+<ul>
+<li>buys/sells (<code>BUY*</code>, <code>SELL*</code>)</li>
+<li>income (<code>INCOME</code> with <code>DIV</code>/<code>INTEREST</code>)</li>
+<li>expenses (<code>INVEXPENSE</code>)</li>
+</ul></li>
+</ul>
+<h2 id="mapping-notes">Mapping Notes</h2>
+<ul>
+<li><code>provider</code> is always <code>vanguard</code></li>
+<li><code>metadata.accounts</code> captures account metadata discovered in the file</li>
+<li>Position + cash rows map to canonical <code>holdings</code></li>
+<li>Transaction rows map to canonical <code>activities</code></li>
+<li>Supported transaction mappings: <code>buy</code>, <code>sell</code>, <code>dividend</code>, <code>interest</code>, <code>fee</code>, <code>transfer_in</code>, <code>transfer_out</code> (fallback <code>other</code>)</li>
+<li>Deterministic <code>id</code>/<code>idempotency_key</code> values are generated for idempotent re-runs</li>
+</ul>
+<h2 id="known-gaps-v1">Known Gaps (v1)</h2>
+<ul>
+<li>No PDF parsing</li>
+<li>OFX support is focused on common Vanguard investment sections (not every OFX variant/corporate-action type)</li>
+<li>No tax-lot/cost-basis reconstruction</li>
+<li>Assumes U.S. jurisdiction defaults for instruments unless additional fields are provided</li>
+</ul>
+<h2 id="cli-example">CLI Example</h2>
+<pre class="bash"><code>uv run klenodi import-statement \
+  --plugin vanguard \
+  --plugins-dir plugins \
+  --input plugins/vanguard/fixtures/etf-heavy/input.csv \
+  --portfolio tests/fixtures/portfolio.json
+
+# OFX example
+uv run klenodi import-statement \
+  --plugin vanguard \
+  --plugins-dir plugins \
+  --input plugins/vanguard/fixtures/ofx-brokerage/input.ofx \
+  --portfolio tests/fixtures/portfolio.json</code></pre>
+<h2 id="received-income-and-replay">Received income and replay</h2>
+<p>CSV dividend/interest and OFX <code>INCOME</code> (<code>DIV</code>/<code>INTEREST</code>) amounts preserve source signs, including corrections and explicit zero. Neither format's supported cash amount establishes gross/net, so income declares <code>metadata.rikdom_income = {"version": 1, "amount_basis": "unknown"}</code>. CSV income fees retain signs and explicit zero in the transaction currency; missing charges remain unreported. Explicit invalid CSV transaction currencies are rejected; omitted CSV currencies retain the existing USD default. An explicit invalid OFX <code>CURDEF</code> currency is also rejected; omitted <code>CURDEF</code> retains the USD default.</p>
+<p>CSV withholding, <code>Tax</code>, <code>Taxes</code>, <code>Tax Withheld</code> and <code>Tax Refund</code> actions map to separate signed <code>tax_withheld</code> events before dividend/interest matching. No tax rows are linked to dividends. Richer attached tax/fee-currency or explicit net/gross evidence requires reviewed <code>normalized-statement-json</code> input. Unsupported OFX income types/transactions remain in diagnostics; this importer does not recover tax payments from arbitrary OFX expense/memo text. Explicit malformed OFX income <code>TOTAL</code> values raise rather than disappear from mixed input.</p>
+<p>Existing IDs and idempotency keys retain their legacy calculation even where old versions normalized negative income to positive. Conflicting CSV identities or OFX FITIDs fail rather than silently discard signed corrections. Anonymous legacy fingerprint collisions also fail. Source identity metadata lets preflight require review of a conflicting stored legacy event; record an auditable canonical correction instead of overwriting it. Unchanged output replays without inserting or updating events.</p>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

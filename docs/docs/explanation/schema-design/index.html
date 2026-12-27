@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Schema Design · Klenodi</title><link rel="canonical" href="https://klenodi.com/docs/explanation/schema-design/"><meta name="description" content="This page explains why the klenodi schema is shaped the way it is and the evolution rules that keep portfolios readable for years. For the field-level contracts, see schemas refere">
+<link rel="icon" href="/assets/facets.svg"><link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" aria-current="true" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read"><aside class="kb-aside"><div class="kb-aside-desktop"><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li><a href="/docs/reference/">Reference</a></li><li class="kb-aside-section"><a href="/docs/explanation/">Explanation</a><details open><summary>Architecture and extensions</summary><ul><li><a href="/docs/explanation/product-scope/">Product scope and extension ownership</a></li><li><a href="/docs/explanation/schema-design/" aria-current="page">Schema design</a></li><li><a href="/docs/explanation/plugin-architecture/">Plugin architecture</a></li><li><a href="/docs/explanation/plugin-compatibility/">Plugin compatibility &amp; stability</a></li></ul></details><details><summary>Calculations and data integrity</summary><ul><li><a href="/docs/explanation/calculation-trust/">Calculation trust &amp; reconciliation</a></li><li><a href="/docs/explanation/cross-importer-dedup/">Cross-importer deduplication</a></li><li><a href="/docs/explanation/storage-durability/">Storage durability</a></li><li><a href="/docs/explanation/multi-currency-engine/">Multi-currency engine</a></li><li><a href="/docs/explanation/performance-methodology/">Performance methodology</a></li></ul></details></li></ul></nav></div><details class="kb-aside-mobile"><summary>Browse documentation</summary><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li><a href="/docs/reference/">Reference</a></li><li class="kb-aside-section"><a href="/docs/explanation/">Explanation</a><details open><summary>Architecture and extensions</summary><ul><li><a href="/docs/explanation/product-scope/">Product scope and extension ownership</a></li><li><a href="/docs/explanation/schema-design/" aria-current="page">Schema design</a></li><li><a href="/docs/explanation/plugin-architecture/">Plugin architecture</a></li><li><a href="/docs/explanation/plugin-compatibility/">Plugin compatibility &amp; stability</a></li></ul></details><details><summary>Calculations and data integrity</summary><ul><li><a href="/docs/explanation/calculation-trust/">Calculation trust &amp; reconciliation</a></li><li><a href="/docs/explanation/cross-importer-dedup/">Cross-importer deduplication</a></li><li><a href="/docs/explanation/storage-durability/">Storage durability</a></li><li><a href="/docs/explanation/multi-currency-engine/">Multi-currency engine</a></li><li><a href="/docs/explanation/performance-methodology/">Performance methodology</a></li></ul></details></li></ul></nav></details></aside><article class="prose"><h1 id="schema-design">Schema Design</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#goals">Goals</a></li><li><a href="#modeling-strategy">Modeling strategy</a></li><li><a href="#evolution-rules">Evolution rules</a></li><li><a href="#see-also">See also</a></li></ol></details>
+<p>This page explains <em>why</em> the klenodi schema is shaped the way it is and the evolution rules that keep portfolios readable for years. For the field-level contracts, see <a href="/docs/reference/schemas/">schemas reference</a>. For migration mechanics, see <a href="/docs/how-to/run-a-migration/">run a migration</a> and <a href="/docs/reference/migrations/">migration version history</a>.</p>
+<h2 id="goals">Goals</h2>
+<ul>
+<li>Long-term portable data model in plain JSON.</li>
+<li>Readable by humans and LLMs.</li>
+<li>Country-aware asset-type extensibility.</li>
+<li>Deterministic imports through event idempotency and provenance.</li>
+<li>Additive evolution over time with low migration burden.</li>
+</ul>
+<p>The schema follows the <a href="/docs/explanation/product-scope/">core/extension ownership boundary</a>. Canonical records preserve accepted observations, reviewed decisions, and declared user intent with their evidence. Derived calculations and agent proposals remain distinct. Adding a strategy, UI, tax pack, or LLM integration does not require moving its changing rules or dependencies into the portfolio core.</p>
+<h2 id="modeling-strategy">Modeling strategy</h2>
+<h3 id="1-stable-core--extension-slots">1. Stable core + extension slots</h3>
+<p><code>portfolio.json</code> has a strict core:</p>
+<ul>
+<li><code>profile</code></li>
+<li><code>settings</code></li>
+<li><code>asset_type_catalog</code></li>
+<li><code>holdings</code></li>
+</ul>
+<p>Extensibility slots:</p>
+<ul>
+<li><code>extensions</code> at portfolio and holding levels</li>
+<li><code>metadata</code> at asset-type and holding levels</li>
+</ul>
+<p>This keeps baseline interoperability while allowing local customization without forks.</p>
+<h3 id="optional-income-planning-evidence">Optional income planning evidence</h3>
+<p>The <a href="/docs/reference/income-plan/">income plan contract</a> is a separate, optional document validated by <code>schema/income-plan.schema.json</code>, also shipped as a package resource. Its integer <code>version: 1</code> evolves independently of the portfolio's <code>schema_version</code>; supplying a plan does not migrate the portfolio contract.</p>
+<p>The same object can live in a user-selected JSON file passed with <code>income --income-plan</code>, or under <code>portfolio.extensions.rikdom_income_plan</code>. An explicit file takes precedence. The income calculation validates the supported plan version before producing artifacts; the ordinary portfolio schema preserves extension data without interpreting that separate financial contract.</p>
+<p>Announcements, scenario estimates, reviewed payment links and declared cost evidence are distinct from actual activities and holdings. Plan revision selection and payment matching derive report results without creating or rewriting ledger events. Actual corrections still use the correction-aware portfolio contract described below. See <a href="/docs/reference/storage-layout/">storage layout</a> for the optional file and embedded forms.</p>
+<h3 id="11-contract-identity">1.1 Contract identity</h3>
+<p>Top-level schema contract fields:</p>
+<ul>
+<li><code>schema_version</code> — semantic version <code>MAJOR.MINOR.PATCH</code>.</li>
+<li><code>schema_uri</code> — canonical URI of the portfolio contract. Currently <code>https://example.org/rikdom/schema/portfolio.schema.json</code>.</li>
+</ul>
+<h3 id="12-compatibility-policy">1.2 Compatibility policy</h3>
+<p>Klenodi follows a deliberate semver-based compatibility contract so long-lived portfolios stay readable across years of tooling evolution.</p>
+<p><strong>Writer obligations</strong></p>
+<ul>
+<li>Emit the current <code>schema_version</code> (see <code>CURRENT_SCHEMA_VERSION</code> in <code>src/klenodi/validate.py</code>).</li>
+<li>Emit the canonical <code>schema_uri</code>.</li>
+<li>Never remove required fields from a stored portfolio. Prefer additive evolution.</li>
+<li>Preserve unknown <code>metadata</code>/<code>extensions</code> on round-trips (read-modify-write must not drop them).</li>
+</ul>
+<p><strong>Reader obligations</strong></p>
+<ul>
+<li>Accept the supported legacy 1.x contracts through 1.7.0 and the correction-aware 2.0.0 contract. Legacy migration defaults remain 1.7.0.</li>
+<li>Reject (or warn loudly on) payloads from a different major: a major bump signals intentional breakage.</li>
+<li>Preserve unknown fields under <code>metadata</code>/<code>extensions</code>; structural preservation does not imply support for unknown financial semantics.</li>
+<li>Reject unsupported contract versions before first-party financial calculations.</li>
+</ul>
+<p><strong>Version-bump rules</strong></p>
+<ul>
+<li>PATCH: doc-only, clarifications, or validator-only improvements. No shape change.</li>
+<li>MINOR: additive fields, new optional enums, new optional top-level sections.</li>
+<li>MAJOR: removals, renames, required-field changes, or breaking semantic shifts.</li>
+</ul>
+<h3 id="2-country-specific-asset-types">2. Country-specific asset types</h3>
+<p>Asset types are first-class records in <code>asset_type_catalog</code>:</p>
+<ul>
+<li><code>id</code>, <code>label</code>, <code>asset_class</code></li>
+<li><code>availability.countries</code></li>
+<li>optional domain metadata</li>
+<li>optional <code>instrument_attributes[]</code> for per-type attribute definitions</li>
+</ul>
+<p>Holdings only reference <code>asset_type_id</code>, so users can add country-specific instrument classes without changing the holding format. This keeps the core holding shape minimal while pushing variation into a typed catalog.</p>
+<p>For instrument-specific fields, define a typed contract in <code>asset_type_catalog[].instrument_attributes</code> and store values in <code>holdings[].instrument_attributes</code> keyed by attribute <code>id</code>.</p>
+<p>Example for Brazilian sovereign bonds:</p>
+<ul>
+<li><code>index</code> (<code>string</code>, required)</li>
+<li><code>expiration_year</code> (<code>integer</code>, required)</li>
+<li><code>semestral_payments</code> (<code>boolean</code>, required)</li>
+</ul>
+<h3 id="3-currency-handling">3. Currency handling</h3>
+<p>Each holding carries <code>market_value.amount</code> + <code>currency</code>. When non-base currency values are present, the snapshot-time FX lock provides deterministic aggregation — see <a href="/docs/explanation/multi-currency-engine/">multi-currency engine</a>.</p>
+<h3 id="4-time-dimension">4. Time dimension</h3>
+<ul>
+<li>Current state fixture: <code>data-sample/portfolio.json</code> (often copied to local <code>data/portfolio.json</code>).</li>
+<li>Historical trend fixture: <code>data-sample/snapshots.jsonl</code> (often copied to local <code>data/snapshots.jsonl</code>).</li>
+</ul>
+<p>Snapshots avoid rewriting full history and remain append-only.</p>
+<h3 id="5-event-ledger--projections">5. Event ledger + projections</h3>
+<ul>
+<li><code>activities[]</code> stores source events (<code>buy</code>, <code>sell</code>, <code>dividend</code>, etc.). Ordinary source imports may refresh an event with the same identity. Auditable corrections preserve the original event and append a linked replacement; correction chains are protected from source-import rewrites.</li>
+<li><code>projections</code> stores derived views such as computed positions/performance.</li>
+</ul>
+<p>Financial readers project the effective correction chain before calculating. See <a href="/docs/how-to/enter-and-correct-activities/">enter and correct activities</a> for the distinction between a source refresh and an immutable correction. Projections can be recomputed from the effective ledger.</p>
+<h3 id="6-recurring-operational-tasks">6. Recurring operational tasks</h3>
+<p>Wealth and portfolio management usually include recurring non-trade operations (monthly, quarterly, yearly):</p>
+<ul>
+<li><code>operations.task_catalog[]</code>: task definitions and cadence rules.</li>
+<li><code>operations.task_catalog[].cadence.frequency</code>: <code>monthly</code>, <code>quarterly</code>, <code>yearly</code>, or <code>custom</code>.</li>
+<li><code>operations.task_catalog[].last_completed_at</code>: direct "last done" pointer.</li>
+<li><code>operations.task_catalog[].last_event_id</code>: optional reference to the ledger occurrence that closed the task.</li>
+<li><code>operations.task_events[]</code>: immutable occurrences with required <code>occurred_at</code>.</li>
+</ul>
+<p>The recommended pattern is to update <code>last_completed_at</code> and append a new <code>task_events[]</code> entry whenever a recurring task is completed or skipped.</p>
+<h3 id="7-import-provenance-and-idempotency">7. Import provenance and idempotency</h3>
+<p>Both holdings and activities can include provenance fields:</p>
+<ul>
+<li><code>source_system</code></li>
+<li><code>source_ref</code></li>
+<li><code>import_run_id</code></li>
+<li><code>idempotency_key</code></li>
+<li><code>ingested_at</code></li>
+</ul>
+<p>These fields reduce duplicate imports and make reconciliation auditable.</p>
+<h2 id="evolution-rules">Evolution rules</h2>
+<ol type="1">
+<li>Prefer additive fields over renames/removals.</li>
+<li>Bump <code>schema_version</code> on model changes — see <a href="/docs/reference/migrations/">migration version history</a>.</li>
+<li>Preserve unknown <code>metadata</code>/<code>extensions</code> during transforms.</li>
+<li>If a breaking change is unavoidable, ship a migration and a converter script — see <a href="/docs/how-to/author-a-migration/">author a new migration</a>.</li>
+</ol>
+<h2 id="see-also">See also</h2>
+<ul>
+<li><a href="/docs/reference/schemas/">Schemas reference</a></li>
+<li><a href="/docs/reference/migrations/">Migration version history</a></li>
+<li><a href="/docs/explanation/calculation-trust/">Calculation trust</a></li>
+</ul>
+<h3 id="correction-aware-contract-200">Correction-aware contract 2.0.0</h3>
+<p>Klenodi 0.2.0 is the first correction-aware application version. Uncorrected 1.x portfolios remain supported without forced migration. The first successful manual or normalized-input correction writes <code>schema_version: "2.0.0"</code> and its linked replacement in the same atomic update; previews show the transition without writing. Existing 1.x schema-migration paths/defaults remain unchanged.</p>
+<p>A correction is a complete activity with its own ID/key and <code>extensions.rikdom_correction = {version: 1, supersedes_activity_id, reason}</code>. The original remains stored. Only the unsuperseded event participates in financial calculations; cancellation uses a cancelled replacement. A 1.x file containing correction links is invalid. Unknown correction versions, forks, cycles, missing references, and colliding immutable identities fail before writing/calculating.</p>
+<p>Updated financial readers check portfolio contracts; activity-list APIs validate and project correction chains. Raw exports retain the ledger/version. A major stamp cannot retroactively change old code: older or third-party readers that bypass version validation may double-count corrections. They are unsupported for corrected data. No automatic downgrade or backward-calculation guarantee is made.</p>
+<h3 id="neutral-core-and-source-interpretation">Neutral core and source interpretation</h3>
+<p>Core consumes explicit normalized numbers, dates, identities, currencies, coverage, and policy parameters. Source plugins select locale/timezone conventions, account mappings, and regional instrument identity rules. Regional catalog definitions and constants remain with their plugins. A reporting currency is required, and monetary calculation precision is retained rather than forcing two decimal places for every currency. Output plugins choose display formatting.</p>
+<p>Canonical instrument keys are opaque, source-produced metadata. Stored keys are preserved; core no longer invents Brazilian/US identities or defaults unknown markets to the US. Optional canonical collapse also requires an explicit matching account and unique candidate. Different accounts remain separate positions.</p>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

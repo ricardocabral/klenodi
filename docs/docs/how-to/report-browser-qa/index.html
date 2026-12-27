@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Check reports offline in a browser · Klenodi</title><link rel="canonical" href="https://klenodi.com/docs/how-to/report-browser-qa/"><meta name="description" content="Use only the repository&#x27;s sample portfolio for screenshots and shared test logs. Reports, report-data.js, and the trust artifacts contain portfolio data. Keep real portfolios and t">
+<link rel="icon" href="/assets/facets.svg"><link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" aria-current="true" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read"><aside class="kb-aside"><div class="kb-aside-desktop"><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li class="kb-aside-section"><a href="/docs/how-to/">How-to guides</a><details><summary>Maintain your portfolio</summary><ul><li><a href="/docs/how-to/import-a-statement/">Import a broker statement</a></li><li><a href="/docs/how-to/enter-and-correct-activities/">Enter and correct activities</a></li><li><a href="/docs/how-to/work-with-multi-currency/">Work with multi-currency holdings</a></li><li><a href="/docs/how-to/summarize-income/">Summarize received dividends and interest</a></li><li><a href="/docs/how-to/review-personal-workflows/">Review recurring personal portfolio questions</a></li></ul></details><details><summary>Analyze performance</summary><ul><li><a href="/docs/how-to/compute-performance/">Compute portfolio TWR / MWR</a></li><li><a href="/docs/how-to/replay-performance-data/">Reproduce historical valuations and profit offline</a></li><li><a href="/docs/how-to/capture-and-replay-analysis/">Capture, export and replay a saved analysis</a></li><li><a href="/docs/how-to/reconcile-profit-fx-and-split-revisions/">Reconcile profit, currency effects and revised splits</a></li><li><a href="/docs/how-to/historical-workflow/">Run the reviewed historical reference workflow</a></li></ul></details><details open><summary>Render and check reports</summary><ul><li><a href="/docs/how-to/render-a-report/">Render a portfolio report</a></li><li><a href="/docs/how-to/report-browser-qa/" aria-current="page">Check reports offline in a browser</a></li></ul></details><details><summary>Connect other tools</summary><ul><li><a href="/docs/how-to/query-external-data/">Query external data through a connector</a></li><li><a href="/docs/how-to/use-portfolio-context/">Use portfolio context with an external agent</a></li><li><a href="/docs/how-to/read-portfolio-context-example/">Run the read-only portfolio context example</a></li><li><a href="/docs/how-to/measure-core-workflow/">Measure independent completion of the core workflow</a></li></ul></details><details><summary>Migrate and recover data</summary><ul><li><a href="/docs/how-to/back-up-before-migration/">Back up before a migration</a></li><li><a href="/docs/how-to/run-a-migration/">Run a schema migration</a></li><li><a href="/docs/how-to/author-a-migration/">Author a new migration</a></li><li><a href="/docs/how-to/recover-from-crash/">Recover from a crash or torn write</a></li></ul></details></li><li><a href="/docs/reference/">Reference</a></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></div><details class="kb-aside-mobile"><summary>Browse documentation</summary><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li class="kb-aside-section"><a href="/docs/how-to/">How-to guides</a><details><summary>Maintain your portfolio</summary><ul><li><a href="/docs/how-to/import-a-statement/">Import a broker statement</a></li><li><a href="/docs/how-to/enter-and-correct-activities/">Enter and correct activities</a></li><li><a href="/docs/how-to/work-with-multi-currency/">Work with multi-currency holdings</a></li><li><a href="/docs/how-to/summarize-income/">Summarize received dividends and interest</a></li><li><a href="/docs/how-to/review-personal-workflows/">Review recurring personal portfolio questions</a></li></ul></details><details><summary>Analyze performance</summary><ul><li><a href="/docs/how-to/compute-performance/">Compute portfolio TWR / MWR</a></li><li><a href="/docs/how-to/replay-performance-data/">Reproduce historical valuations and profit offline</a></li><li><a href="/docs/how-to/capture-and-replay-analysis/">Capture, export and replay a saved analysis</a></li><li><a href="/docs/how-to/reconcile-profit-fx-and-split-revisions/">Reconcile profit, currency effects and revised splits</a></li><li><a href="/docs/how-to/historical-workflow/">Run the reviewed historical reference workflow</a></li></ul></details><details open><summary>Render and check reports</summary><ul><li><a href="/docs/how-to/render-a-report/">Render a portfolio report</a></li><li><a href="/docs/how-to/report-browser-qa/" aria-current="page">Check reports offline in a browser</a></li></ul></details><details><summary>Connect other tools</summary><ul><li><a href="/docs/how-to/query-external-data/">Query external data through a connector</a></li><li><a href="/docs/how-to/use-portfolio-context/">Use portfolio context with an external agent</a></li><li><a href="/docs/how-to/read-portfolio-context-example/">Run the read-only portfolio context example</a></li><li><a href="/docs/how-to/measure-core-workflow/">Measure independent completion of the core workflow</a></li></ul></details><details><summary>Migrate and recover data</summary><ul><li><a href="/docs/how-to/back-up-before-migration/">Back up before a migration</a></li><li><a href="/docs/how-to/run-a-migration/">Run a schema migration</a></li><li><a href="/docs/how-to/author-a-migration/">Author a new migration</a></li><li><a href="/docs/how-to/recover-from-crash/">Recover from a crash or torn write</a></li></ul></details></li><li><a href="/docs/reference/">Reference</a></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></details></aside><article class="prose"><h1 id="check-reports-offline-in-a-browser">Check reports offline in a browser</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#generate-both-report-modes">Generate both report modes</a></li><li><a href="#manual-desktop-and-mobile-checks">Manual desktop and mobile checks</a></li><li><a href="#optional-automated-browser-regression">Optional automated browser regression</a></li><li><a href="#english-and-portuguese-checks">English and Portuguese checks</a></li><li><a href="#source-calendar-and-identifier-regressions">Source-calendar and identifier regressions</a></li></ol></details>
+<p>Use only the repository's sample portfolio for screenshots and shared test logs. Reports, <code>report-data.js</code>, and the trust artifacts contain portfolio data. Keep real portfolios and their output private.</p>
+<h2 id="generate-both-report-modes">Generate both report modes</h2>
+<p>From the repository root, with dependencies installed:</p>
+<pre class="bash"><code>uv run klenodi viz \
+  --portfolio tests/fixtures/portfolio.json \
+  --snapshots tests/fixtures/snapshots.jsonl \
+  --out /tmp/klenodi-report-qa/full/dashboard.html
+
+KLENODI_DISABLE_QUARTO=1 uv run klenodi viz \
+  --portfolio tests/fixtures/portfolio.json \
+  --snapshots tests/fixtures/snapshots.jsonl \
+  --out /tmp/klenodi-report-qa/fallback/dashboard.html</code></pre>
+<p>The full run requires Quarto (<code>quarto --version</code>); a rendering failure produces fallback HTML with the reason displayed on the page. A successful CLI exit by itself does not establish that Quarto rendered successfully. Check that the full page displays the charts and does <strong>not</strong> say “Fallback Portfolio Report”.</p>
+<p>Copy each <strong>whole output directory</strong> to a different location, then open its <code>dashboard.html</code> directly using a <code>file://</code> URL. The bundle includes <code>portfolio-report.html</code>, <code>report-data.js</code> (data plus the shared local runtime), <code>quarto-input.json</code>, four trust artifacts, and any Quarto-generated <code>*_files/</code> directories. Keep these together; copying a single HTML page is insufficient. No local web server is required.</p>
+<h2 id="manual-desktop-and-mobile-checks">Manual desktop and mobile checks</h2>
+<p>Disconnect networking or configure the browser to deny remote requests. Use a fresh browser context so cached remote assets cannot hide dependencies. Repeat these checks at 1440×900, 390×900, and 320×900, with mobile emulation enabled for the narrow sizes. Also inspect both light and dark system themes.</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Acceptance criterion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Identity and loading</td>
+<td>The tab has a meaningful title; valuation and data quality are visible. No blank screen, missing stylesheet, or framework error overlay.</td>
+</tr>
+<tr>
+<td>Offline resources</td>
+<td>All scripts/styles load locally after moving the bundle. No remote requests, missing local resources, JavaScript errors, or relevant console warnings.</td>
+</tr>
+<tr>
+<td>Current and historical values</td>
+<td>Sample current valuation is BRL 165,830.00. Valid source-dated historical snapshots render as a chronological trend; the chart is separate from current holdings valuation.</td>
+</tr>
+<tr>
+<td>Allocation</td>
+<td>Full output shows asset and currency charts with readable labels and legends. No single-letter vertical currency codes at 320px.</td>
+</tr>
+<tr>
+<td>Navigation</td>
+<td>Tab to “Open deep-dive report”, check visible focus, press Enter, and reach <code>portfolio-report.html</code>. Tab to “Open dashboard quickview” and return.</td>
+</tr>
+<tr>
+<td>Trust artifacts</td>
+<td>Activate all four JSON/Markdown links. Each opens a local artifact with substantive content; Back returns to the report.</td>
+</tr>
+<tr>
+<td>Mobile overflow</td>
+<td>The page itself does not scroll horizontally. Panels, text, and navigation remain visible.</td>
+</tr>
+<tr>
+<td>Holdings table</td>
+<td>All five holdings columns remain reachable by horizontal scroll. Tab to the named “Top holdings table” region, check visible focus, and use Right/Left arrows to scroll on narrow screens. Check touch/swipe scrolling on a real device when available.</td>
+</tr>
+<tr>
+<td>Filters and languages</td>
+<td>Select English/Português, account/type/currency and inclusive dates. Current values use the chosen scope; dates leave current valuation unchanged. Source rows and planning payment dates narrow honestly. Inverted dates show a validation message and no matching source rows. Language survives sibling navigation.</td>
+</tr>
+<tr>
+<td>Fallback</td>
+<td>Clearly says “Fallback Portfolio Report” and gives the rendering reason. Shows valuation, latest historical total, coverage, exclusions, warnings, and working local links. Charts and the detailed holdings table are intentionally unavailable; filters, locale selection and income/planning tables remain available.</td>
+</tr>
+</tbody>
+</table>
+<p>Both modes have a language selector, a single-dimension scope selector, recorded start/end date inputs and a reset button. Test scope selection before and after date selection. Dates narrow source records and historical charts while current valuation/allocation stay current. For account/type/currency scopes, historical snapshot attribution and investment performance remain explicitly unavailable. Test an empty result and inverted dates; neither may display unfiltered income.</p>
+<p>Planning output keeps announced income, scenario estimates, reviewed matching and declared-cost yield in separate tables. Scope/payment-date filters select asserted planning rows. A yield's original period is preserved; selecting only part of the period makes the yield unavailable. Test both available and unknown coverage, plus an explicit reviewed link. No automatic payment inference or annualization belongs in the browser.</p>
+<p>For richer data states, repeat with locally constructed anonymous portfolios: no holdings, no history, missing FX, excluded holdings, long holding names, and untrusted text. Unknown coverage and missing evidence must remain explicit. Never interpret zero findings as complete history.</p>
+<h2 id="optional-automated-browser-regression">Optional automated browser regression</h2>
+<p>The standard Python suite adds no Playwright runtime dependency. For browser QA, use an already installed Node.js Playwright module and its installed Chromium. Set the module name (<code>playwright</code>, if resolvable by Node) or its absolute module path:</p>
+<pre class="bash"><code>KLENODI_PLAYWRIGHT_MODULE=/absolute/path/to/node_modules/playwright \
+KLENODI_QA_SCREENSHOTS=/tmp/klenodi-report-qa/screenshots \
+uv run python -m unittest tests.test_quarto_report_browser -v</code></pre>
+<p>The opt-in test renders both modes, moves each bundle after render-workspace cleanup, opens it using <code>file://</code>, and aborts every remote browser request. It checks desktop/mobile loading, real chart geometry, sample current valuation, all local trust links, keyboard navigation and table scrolling, visible focus, page overflow, and console health. A full-render failure fails this opt-in test instead of silently accepting fallback. Without <code>KLENODI_PLAYWRIGHT_MODULE</code>, the browser test is explicitly skipped. The ordinary alias tests still exercise real fallback generation through <code>viz</code>, <code>visualize</code>, and <code>render-report</code>, including legacy output-directory routing and custom output-file precedence.</p>
+<p>The browser check uses Chromium only. Native mobile touch, Safari, Firefox, screen readers, zoom, and the richer data states above require separate manual checks; screenshot or DOM assertions do not establish full accessibility.</p>
+<h2 id="english-and-portuguese-checks">English and Portuguese checks</h2>
+<p>The report has complete English/Portuguese interface labels and explicit <code>en-US</code>/<code>pt-BR</code> formatting, independent of the browser's default locale. Select Português, verify dates, decimal/group separators, percentages, control names, quality labels, empty states, holdings headings and all planning columns. Select English and verify the original labels and amounts return. Preserve source IDs, user holding names, source assumptions and raw diagnostics as text. Original provider diagnostics are labelled “Raw source text” / “Texto original da fonte”; translation must not alter their meaning.</p>
+<p>The initial language defaults to English. To test a Portuguese default, use a synthetic canonical extension <code>extensions.rikdom_report.locale = "pt"</code>. The sibling link carries <code>?lang=pt</code>, so locale survives navigation without storage. No new <code>settings</code> property or CLI language flag is required.</p>
+<p>The automated regression creates anonymous income and planning records, tests both languages at every viewport in both report modes, and checks a 5% Python computed yield, unknown coverage, separate scenario estimates, exact payment links, unavailable partial-period yield, empty scopes, invalid dates and escaped untrusted assumptions. It preserves checks for real chart geometry, current valuation, local links, keyboard navigation/scrolling, page overflow, missing resources and runtime/console errors. Saved screenshots include <code>-pt.png</code> views.</p>
+<p>An optional screenshot directory is local QA evidence, not a shared artifact containing real portfolio data. Native date-input chrome can follow the browser or operating-system locale; report date labels use the selected report locale.</p>
+<h2 id="source-calendar-and-identifier-regressions">Source-calendar and identifier regressions</h2>
+<p>The browser suite also generates reversed source snapshots and checks both UTC and <code>America/Sao_Paulo</code> contexts. It selects a UTC-midnight date and a near-midnight <code>+03:00</code> source date. Every renderer must show the selected source calendar day; the detailed report must retain the source clock/offset. Browser timezone must not shift a selected February 1 source record to January 31. Python orders valid instants before both plotting and deriving historical changes. Missing, invalid, impossible and offsetless timestamps stay available as raw audit evidence and quality warnings, outside chronological charts and summaries. The repository sample's <code>2026-02-29</code> is invalid; browser QA corrects only its synthetic copy to February 28, while separate tests verify invalid-source exclusion.</p>
+<p>A custom canonical <code>stock_options</code> asset ID must remain <code>stock_options</code> in the selector and allocation chart in both languages. Exact known <code>stock</code> may render as <code>ação</code>; substring translation must never turn a custom ID into <code>ação_options</code>.</p>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

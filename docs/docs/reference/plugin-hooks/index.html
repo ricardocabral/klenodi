@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plugin Hooks Reference · Klenodi</title><link rel="canonical" href="https://klenodi.com/docs/reference/plugin-hooks/"><meta name="description" content="Hook specs are defined in src/klenodi/plugin_engine/hookspecs.py. Stability tiers are in HOOK_STABILITY in the same module.">
+<link rel="icon" href="/assets/facets.svg"><link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" aria-current="true" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read"><aside class="kb-aside"><div class="kb-aside-desktop"><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li class="kb-aside-section"><a href="/docs/reference/">Reference</a><details><summary>Commands and storage</summary><ul><li><a href="/docs/reference/cli/">CLI commands</a></li><li><a href="/docs/reference/schemas/">Schemas</a></li><li><a href="/docs/reference/storage-layout/">Storage layout</a></li><li><a href="/docs/reference/export-format/">Export bundle format</a></li><li><a href="/docs/reference/migrations/">Migration version history</a></li></ul></details><details><summary>Import and reconcile</summary><ul><li><a href="/docs/reference/import-diagnostics/">Import diagnostics and identity recovery</a></li><li><a href="/docs/reference/reviewed-imports/">Reviewed recurring imports</a></li><li><a href="/docs/reference/reconciliation-codes/">Reconciliation issue codes</a></li><li><a href="/docs/reference/internal-transfers/">Explicit internal cash transfers</a></li><li><a href="/docs/reference/enrichment/">Normalized local enrichment</a></li></ul></details><details><summary>Performance and income</summary><ul><li><a href="/docs/reference/performance-output/">Performance output</a></li><li><a href="/docs/reference/calendar-performance/">Calendar performance</a></li><li><a href="/docs/reference/analysis-comparison/">Saved performance-run comparison</a></li><li><a href="/docs/reference/historical-valuation/">Historical position valuation</a></li><li><a href="/docs/reference/profit-attribution/">Reviewed FIFO profit attribution</a></li><li><a href="/docs/reference/income-plan/">Income plan version 1</a></li><li><a href="/docs/reference/fii-history/">Instrument history and cost basis</a></li></ul></details><details><summary>Prices and currency</summary><ul><li><a href="/docs/reference/market-series/">Offline price and FX market series</a></li><li><a href="/docs/reference/market-events/">Local market events</a></li><li><a href="/docs/reference/historical-fx/">Historical FX configuration</a></li><li><a href="/docs/reference/benchmark-fx/">Benchmark currency comparison</a></li><li><a href="/docs/reference/fx-snapshot-fields/">FX snapshot fields</a></li></ul></details><details open><summary>Plugins and external agents</summary><ul><li><a href="/plugins/">Bundled plugin catalog</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest fields</a></li><li><a href="/docs/reference/plugin-hooks/" aria-current="page">Plugin hooks</a></li><li><a href="/docs/reference/agent-read-contract/">External-agent read contract</a></li></ul></details></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></div><details class="kb-aside-mobile"><summary>Browse documentation</summary><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li class="kb-aside-section"><a href="/docs/reference/">Reference</a><details><summary>Commands and storage</summary><ul><li><a href="/docs/reference/cli/">CLI commands</a></li><li><a href="/docs/reference/schemas/">Schemas</a></li><li><a href="/docs/reference/storage-layout/">Storage layout</a></li><li><a href="/docs/reference/export-format/">Export bundle format</a></li><li><a href="/docs/reference/migrations/">Migration version history</a></li></ul></details><details><summary>Import and reconcile</summary><ul><li><a href="/docs/reference/import-diagnostics/">Import diagnostics and identity recovery</a></li><li><a href="/docs/reference/reviewed-imports/">Reviewed recurring imports</a></li><li><a href="/docs/reference/reconciliation-codes/">Reconciliation issue codes</a></li><li><a href="/docs/reference/internal-transfers/">Explicit internal cash transfers</a></li><li><a href="/docs/reference/enrichment/">Normalized local enrichment</a></li></ul></details><details><summary>Performance and income</summary><ul><li><a href="/docs/reference/performance-output/">Performance output</a></li><li><a href="/docs/reference/calendar-performance/">Calendar performance</a></li><li><a href="/docs/reference/analysis-comparison/">Saved performance-run comparison</a></li><li><a href="/docs/reference/historical-valuation/">Historical position valuation</a></li><li><a href="/docs/reference/profit-attribution/">Reviewed FIFO profit attribution</a></li><li><a href="/docs/reference/income-plan/">Income plan version 1</a></li><li><a href="/docs/reference/fii-history/">Instrument history and cost basis</a></li></ul></details><details><summary>Prices and currency</summary><ul><li><a href="/docs/reference/market-series/">Offline price and FX market series</a></li><li><a href="/docs/reference/market-events/">Local market events</a></li><li><a href="/docs/reference/historical-fx/">Historical FX configuration</a></li><li><a href="/docs/reference/benchmark-fx/">Benchmark currency comparison</a></li><li><a href="/docs/reference/fx-snapshot-fields/">FX snapshot fields</a></li></ul></details><details open><summary>Plugins and external agents</summary><ul><li><a href="/plugins/">Bundled plugin catalog</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest fields</a></li><li><a href="/docs/reference/plugin-hooks/" aria-current="page">Plugin hooks</a></li><li><a href="/docs/reference/agent-read-contract/">External-agent read contract</a></li></ul></details></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></details></aside><article class="prose"><h1 id="plugin-hooks-reference">Plugin Hooks Reference</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#hookspec-surface">Hookspec surface</a></li><li><a href="#dispatch-and-stability">Dispatch and stability</a></li><li><a href="#shared-runtime-objects">Shared runtime objects</a></li><li><a href="#result-shapes">Result shapes</a></li><li><a href="#contract-test-fixtures">Contract test fixtures</a></li><li><a href="#see-also">See also</a></li><li><a href="#source-evidence-and-shared-calculations">Source evidence and shared calculations</a></li></ol></details>
+<p>Hook specs are defined in <code>src/klenodi/plugin_engine/hookspecs.py</code>. Stability tiers are in <code>HOOK_STABILITY</code> in the same module.</p>
+<h2 id="hookspec-surface">Hookspec surface</h2>
+<pre class="python"><code>class KlenodiHookSpecs:
+    def source_input(self, ctx, input_path): ...
+    def asset_type_catalog(self, ctx): ...
+    def output(self, ctx, request): ...
+    def state_storage_sync(self, ctx, portfolio_path, snapshots_path, options): ...
+    def state_storage_query(self, ctx, query_name, params): ...
+    def state_storage_health(self, ctx, options): ...
+    def enrichment(self, ctx, request) -&gt; dict: ...
+    def connector_describe(self, ctx) -&gt; dict: ...
+    def connector_query(self, ctx, operation: str, params: dict) -&gt; dict: ...
+    def observability(self, ctx, event, payload): ...
+    def audit_trail(self, ctx, event, payload): ...</code></pre>
+<h2 id="dispatch-and-stability">Dispatch and stability</h2>
+<table>
+<thead>
+<tr>
+<th>Hook</th>
+<th>Dispatch</th>
+<th>Stability (v1)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>source_input</code></td>
+<td>firstresult</td>
+<td>Stable</td>
+</tr>
+<tr>
+<td><code>asset_type_catalog</code></td>
+<td>fan-out (merged by <code>id</code>)</td>
+<td>Stable</td>
+</tr>
+<tr>
+<td><code>output</code></td>
+<td>firstresult</td>
+<td>Stable</td>
+</tr>
+<tr>
+<td><code>state_storage_sync</code></td>
+<td>firstresult</td>
+<td>Stable</td>
+</tr>
+<tr>
+<td><code>state_storage_query</code></td>
+<td>firstresult</td>
+<td>Stable</td>
+</tr>
+<tr>
+<td><code>state_storage_health</code></td>
+<td>firstresult</td>
+<td>Stable</td>
+</tr>
+<tr>
+<td><code>enrichment</code></td>
+<td>firstresult</td>
+<td>Experimental (API 1.2)</td>
+</tr>
+<tr>
+<td><code>connector_describe</code></td>
+<td>firstresult</td>
+<td>Experimental</td>
+</tr>
+<tr>
+<td><code>connector_query</code></td>
+<td>firstresult</td>
+<td>Experimental</td>
+</tr>
+<tr>
+<td><code>observability</code></td>
+<td>fan-out</td>
+<td>Stable</td>
+</tr>
+<tr>
+<td><code>audit_trail</code></td>
+<td>fan-out</td>
+<td>Stable</td>
+</tr>
+</tbody>
+</table>
+<p>See <a href="/docs/explanation/plugin-compatibility/">plugin compatibility</a> for the deprecation window applied to Stable hooks.</p>
+<p>Connector hooks are additive in plugin API <code>1.1</code>; existing <code>1.0</code> plugins and Stable hook contracts remain unchanged. Connectors use the <code>external/connector</code> plugin type.</p>
+<p>Enrichment is additive in API <code>1.2</code> and returns validated MarketSeries 1.0 inputs with host-derived historical lookups. See the <a href="/docs/reference/enrichment/">normalized enrichment contract</a> for strict request/response shapes and the offline provider.</p>
+<h2 id="shared-runtime-objects">Shared runtime objects</h2>
+<ul>
+<li><code>ctx</code>: <code>PluginContext(run_id, plugin_name, metadata={})</code></li>
+<li><code>request</code> (output hook): <code>OutputRequest(portfolio_path, snapshots_path, output_dir, options={})</code></li>
+</ul>
+<h2 id="result-shapes">Result shapes</h2>
+<table>
+<thead>
+<tr>
+<th>Hook</th>
+<th>Return shape</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>source_input</code></td>
+<td><code>dict</code> — normalized statement payload (see below)</td>
+</tr>
+<tr>
+<td><code>asset_type_catalog</code></td>
+<td><code>list[dict]</code> — entries merged by unique <code>id</code></td>
+</tr>
+<tr>
+<td><code>output</code></td>
+<td><code>dict</code> with <code>plugin</code>, <code>artifacts</code>, optional <code>warnings</code></td>
+</tr>
+<tr>
+<td><code>state_storage_sync</code></td>
+<td><code>dict</code> with <code>rows_written</code>, backend path, hashes, <code>warnings</code></td>
+</tr>
+<tr>
+<td><code>state_storage_query</code></td>
+<td><code>dict</code> query result payload</td>
+</tr>
+<tr>
+<td><code>state_storage_health</code></td>
+<td><code>dict</code> health status payload</td>
+</tr>
+<tr>
+<td><code>enrichment</code></td>
+<td>Versioned MarketSeries document (see <a href="/docs/reference/enrichment/">enrichment</a>)</td>
+</tr>
+<tr>
+<td><code>connector_describe</code></td>
+<td>Versioned read-only capability <code>dict</code> (see below)</td>
+</tr>
+<tr>
+<td><code>connector_query</code></td>
+<td><code>dict</code> containing provider-native JSON</td>
+</tr>
+<tr>
+<td><code>observability</code> / <code>audit_trail</code></td>
+<td>side-effect; return ignored</td>
+</tr>
+</tbody>
+</table>
+<h3 id="source_input-payload-shape"><code>source_input</code> payload shape</h3>
+<p>Consumed by <code>run_import_pipeline</code> and <code>cmd_import_statement</code> (see <code>src/klenodi/cli.py</code> and <code>plugins/csv-generic/</code> for the richest reference):</p>
+<p><code>provider</code> and <code>generated_at</code> are required, along with at least one of <code>holdings</code>, <code>activities</code>, <code>tax_lots</code>, or <code>statement_observations</code>.</p>
+<ul>
+<li><code>provider</code> (string): default <code>source_system</code> for the import log.</li>
+<li><code>generated_at</code> (ISO-8601 string): statement generation timestamp.</li>
+<li><code>holdings</code> (optional list of dicts): each requires <code>id</code>, <code>asset_type_id</code>, <code>label</code>, <code>market_value.amount</code>, <code>market_value.currency</code>; optional <code>quantity</code>, <code>identifiers</code>, <code>metadata</code>.</li>
+<li><code>activities</code> (optional list): ledger events if the source exposes them.</li>
+<li><code>tax_lots</code> (optional list): source-supported lots and cost-basis evidence.</li>
+<li><code>statement_observations</code> (optional list): reported source observations, independent of transactions and current holdings.</li>
+</ul>
+<p>See <a href="/docs/reference/schemas/">schemas</a> for the payload contract.</p>
+<h3 id="connector-hooks">Connector hooks</h3>
+<p><code>connector_describe(ctx)</code> must return an offline, credential-free description:</p>
+<pre class="json"><code>{
+  &quot;contractVersion&quot;: &quot;1.0&quot;,
+  &quot;readOnly&quot;: true,
+  &quot;operations&quot;: {
+    &quot;lookup&quot;: {&quot;parameters&quot;: [&quot;ids&quot;], &quot;requiredParameters&quot;: [&quot;ids&quot;]}
+  }
+}</code></pre>
+<p>The host requires exactly the supported <code>contractVersion</code>, <code>readOnly: true</code>, and a non-empty <code>operations</code> object mapping non-blank names to objects. Extra description fields and operation details are provider-defined JSON; the host does not interpret fields such as <code>parameters</code> or <code>requiredParameters</code>. Plugins validate their own operation parameters. <code>readOnly</code> declares the plugin's contract; it is not a sandbox or enforceable access permission.</p>
+<p><code>connector_query(ctx, operation, params)</code> executes one declared operation. The host checks the descriptor before dispatch, rejects undeclared operations, and gives the plugin a detached copy of the caller's JSON parameters. Parameters, descriptions, and results must be strict JSON objects: nested arrays, objects, strings, booleans, finite numbers, and <code>null</code> are accepted; non-string keys, NaN, Infinity, cycles, and arbitrary Python values are rejected.</p>
+<p>The core does not interpret provider symbols, credentials, or transport. REST clients and MCP clients belong inside individual plugins. A future MCP plugin must expose its approved read operations through this contract; this interface does not provide a general-purpose remote tool executor. No concrete MCP transport is included yet.</p>
+<pre class="bash"><code>uv run klenodi connector describe --plugin &#39;&lt;connector&gt;&#39; --plugins-dir plugins
+uv run klenodi connector query --plugin &#39;&lt;connector&gt;&#39; --operation lookup \
+  --params &#39;{&quot;ids&quot;:[&quot;example-1&quot;,&quot;example-2&quot;]}&#39; --plugins-dir plugins</code></pre>
+<p>Replace <code>&lt;connector&gt;</code> with an installed plugin. <code>lookup</code> and <code>ids</code> illustrate the contract; use the operation and parameters declared by that plugin.</p>
+<p>The hook returns raw provider JSON. <code>run_connector_query_pipeline</code> and the CLI wrap it in a host-owned acquisition envelope:</p>
+<pre class="json"><code>{
+  &quot;contractVersion&quot;: &quot;1.0&quot;,
+  &quot;plugin&quot;: {&quot;name&quot;: &quot;example&quot;, &quot;version&quot;: &quot;0.1.0&quot;, &quot;apiVersion&quot;: &quot;1.1&quot;},
+  &quot;operation&quot;: &quot;lookup&quot;,
+  &quot;retrievedAt&quot;: &quot;2026-10-26T12:00:00+00:00&quot;,
+  &quot;data&quot;: {&quot;results&quot;: [{&quot;id&quot;: &quot;example-1&quot;, &quot;value&quot;: null}]}
+}</code></pre>
+<p><code>retrievedAt</code> records when the host received a validated result, not the market observation's effective time. Provider fields, including <code>null</code>, error objects, and warnings, are preserved under <code>data</code>; they cannot overwrite host metadata. An envelope records retrieval, not financial validity or complete coverage. The host does not echo request parameters or credentials into the envelope. Plugins must keep credentials out of their descriptions, results, and errors.</p>
+<p>These results do not conform to the statement import schema. The connector pipeline receives no canonical file paths and does not merge holdings, import ledger events, or write portfolio files. Local plugins remain trusted Python with process-level access, so these are interface guarantees, not isolation. Provider operations and authentication rules belong in each plugin's README.</p>
+<h2 id="contract-test-fixtures">Contract test fixtures</h2>
+<p>Every Pluggy plugin that declares a v1 data hook (<code>source_input</code>, <code>asset_type_catalog</code>, <code>output</code>, <code>state_storage_sync</code>, <code>state_storage_query</code>, <code>state_storage_health</code>, <code>connector_describe</code>, <code>connector_query</code>, <code>enrichment</code>) must ship at least one contract-test fixture. CI fails when a plugin declares a data hook with zero fixtures.</p>
+<h3 id="fixture-layout">Fixture layout</h3>
+<pre><code>plugins/&lt;plugin-name&gt;/fixtures/&lt;case&gt;/
+  case.json           # required — describes hook + inputs
+  input.*             # required for source_input hooks
+  portfolio.json      # required for output / state_storage_sync hooks
+  snapshots.jsonl     # required for output / state_storage_sync hooks
+  expected.json       # canonical expected payload
+  expected.jsonl      # alternative line-delimited form
+  expected_error.json # alternative — for failure-mode fixtures</code></pre>
+<h3 id="casejson-keys"><code>case.json</code> keys</h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hook</code></td>
+<td>yes</td>
+<td>One of the v1 hook names above.</td>
+</tr>
+<tr>
+<td><code>input</code></td>
+<td>source_input</td>
+<td>Filename inside the fixture dir (defaults to first <code>input.*</code> match).</td>
+</tr>
+<tr>
+<td><code>portfolio</code> / <code>snapshots</code></td>
+<td>output, sync</td>
+<td>Filenames inside the fixture dir. Default <code>portfolio.json</code> / <code>snapshots.jsonl</code>.</td>
+</tr>
+<tr>
+<td><code>options</code></td>
+<td>optional</td>
+<td><code>dict</code> passed through to hooks that accept options.</td>
+</tr>
+<tr>
+<td><code>query_name</code> / <code>params</code></td>
+<td>query</td>
+<td>Inputs for <code>state_storage_query</code>.</td>
+</tr>
+<tr>
+<td><code>operation</code> / <code>params</code></td>
+<td>connector_query</td>
+<td>Provider operation string and JSON object passed to <code>connector_query</code>.</td>
+</tr>
+<tr>
+<td><code>request</code></td>
+<td>enrichment</td>
+<td>Versioned enrichment request; local <code>source.path</code> resolves relative to the case directory.</td>
+</tr>
+<tr>
+<td><code>env</code></td>
+<td>optional</td>
+<td>Env vars set for the duration of the invocation (e.g. <code>KLENODI_DISABLE_QUARTO=1</code>).</td>
+</tr>
+<tr>
+<td><code>requires</code></td>
+<td>optional</td>
+<td>Importable modules that must be available — case skipped if any is missing (e.g. <code>["duckdb"]</code>).</td>
+</tr>
+<tr>
+<td><code>ignore_fields</code></td>
+<td>optional</td>
+<td>Keys to strip <em>anywhere</em> in the payload tree before equality/determinism compare. <code>generated_at</code> is always stripped.</td>
+</tr>
+<tr>
+<td><code>validate_schema</code></td>
+<td>optional</td>
+<td>Canonical JSON Schema alias: <code>plugin-statement</code>, <code>portfolio</code>, or <code>snapshot</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="determinism-contract">Determinism contract</h3>
+<p>For each case the runner invokes the hook twice in fresh tmpdirs and asserts byte-identical canonical JSON after <code>ignore_fields</code> are stripped. The contract uses a fixed <code>PluginContext.run_id</code> (<code>contract-&lt;plugin&gt;-&lt;case&gt;</code>) so any hook that seeds IDs from the context produces identical output. Hooks that pull <code>datetime.now()</code> should list the offending field name in <code>ignore_fields</code>; <code>generated_at</code> is stripped by default.</p>
+<p>Connector fixtures must run offline with deterministic results. The runner uses the same descriptor, operation, and JSON validation as the runtime; query fixtures compare the validated raw payload, before the CLI adds its retrieval timestamp. A <code>connector_describe</code> case needs only its hook name and expected result. A query case supplies <code>operation</code> and <code>params</code> and may exercise invalid input with an <code>expected_error.json</code> fixture. Cover successful offline dispatch as well as rejected operations. Mock external I/O in transport tests to exercise successful responses, authentication, and rate limits without provider access. This does not implement cached response replay or an enforced network sandbox.</p>
+<h3 id="failure-mode-fixtures">Failure-mode fixtures</h3>
+<p>Drop an <code>expected_error.json</code> (instead of <code>expected.json</code>) with <code>{"type": "&lt;ExceptionClassName&gt;", "message_contains": "&lt;substring&gt;"}</code> to assert that a given input causes the hook to raise a specific error.</p>
+<h3 id="running-the-contract-suite">Running the contract suite</h3>
+<pre class="bash"><code>uv run python -m unittest tests.test_plugin_contracts -v</code></pre>
+<p>CI runs the same command in a dedicated job.</p>
+<h2 id="see-also">See also</h2>
+<ul>
+<li><a href="/docs/reference/plugin-manifest/">Plugin manifest reference</a></li>
+<li><a href="/docs/explanation/plugin-architecture/">Plugin architecture</a></li>
+</ul>
+<h2 id="source-evidence-and-shared-calculations">Source evidence and shared calculations</h2>
+<p>First-party source hooks return explicit diagnostics in statement metadata; third-party hooks without these fields retain unknown history coverage. See <a href="/docs/reference/import-diagnostics/">import diagnostics and identity recovery</a> for the versioned shape, anonymous occurrence identity, and reviewed-overlap workflow. Source hooks continue receiving only <code>ctx</code> and <code>input_path</code>; core compares their normalized facts against prior stored events.</p>
+<p>Source plugins must provide explicit canonical instrument keys when they can prove identity. Core reads them as opaque values; it does not derive country-specific keys. Optional same-instrument collapse also needs an explicit matching account. Brazilian regex/indexer constants live with <code>asset-types-br-catalog</code>, not the engine. New source code must specify parser separators/formats/timezones explicitly.</p>
+<p>Report plugins should consume <code>AggregateResult</code> and holding trust records rather than recalculate conversions or exclusions. <code>build_trust_reports</code> and <code>write_trust_reports</code> in <code>klenodi.reconciliation.reports</code> expose the same artifacts used by the CLI. They do not acquire market data.</p>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Back up before a migration · Klenodi</title><link rel="canonical" href="https://klenodi.com/docs/how-to/back-up-before-migration/"><meta name="description" content="Migrations rewrite long-lived JSON state in place. Klenodi&#x27;s automatic backup keeps you one mv away from the previous file. This guide covers the rules and how to roll back.">
+<link rel="icon" href="/assets/facets.svg"><link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" aria-current="true" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read"><aside class="kb-aside"><div class="kb-aside-desktop"><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li class="kb-aside-section"><a href="/docs/how-to/">How-to guides</a><details><summary>Maintain your portfolio</summary><ul><li><a href="/docs/how-to/import-a-statement/">Import a broker statement</a></li><li><a href="/docs/how-to/enter-and-correct-activities/">Enter and correct activities</a></li><li><a href="/docs/how-to/work-with-multi-currency/">Work with multi-currency holdings</a></li><li><a href="/docs/how-to/summarize-income/">Summarize received dividends and interest</a></li><li><a href="/docs/how-to/review-personal-workflows/">Review recurring personal portfolio questions</a></li></ul></details><details><summary>Analyze performance</summary><ul><li><a href="/docs/how-to/compute-performance/">Compute portfolio TWR / MWR</a></li><li><a href="/docs/how-to/replay-performance-data/">Reproduce historical valuations and profit offline</a></li><li><a href="/docs/how-to/capture-and-replay-analysis/">Capture, export and replay a saved analysis</a></li><li><a href="/docs/how-to/reconcile-profit-fx-and-split-revisions/">Reconcile profit, currency effects and revised splits</a></li><li><a href="/docs/how-to/historical-workflow/">Run the reviewed historical reference workflow</a></li></ul></details><details><summary>Render and check reports</summary><ul><li><a href="/docs/how-to/render-a-report/">Render a portfolio report</a></li><li><a href="/docs/how-to/report-browser-qa/">Check reports offline in a browser</a></li></ul></details><details><summary>Connect other tools</summary><ul><li><a href="/docs/how-to/query-external-data/">Query external data through a connector</a></li><li><a href="/docs/how-to/use-portfolio-context/">Use portfolio context with an external agent</a></li><li><a href="/docs/how-to/read-portfolio-context-example/">Run the read-only portfolio context example</a></li><li><a href="/docs/how-to/measure-core-workflow/">Measure independent completion of the core workflow</a></li></ul></details><details open><summary>Migrate and recover data</summary><ul><li><a href="/docs/how-to/back-up-before-migration/" aria-current="page">Back up before a migration</a></li><li><a href="/docs/how-to/run-a-migration/">Run a schema migration</a></li><li><a href="/docs/how-to/author-a-migration/">Author a new migration</a></li><li><a href="/docs/how-to/recover-from-crash/">Recover from a crash or torn write</a></li></ul></details></li><li><a href="/docs/reference/">Reference</a></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></div><details class="kb-aside-mobile"><summary>Browse documentation</summary><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li class="kb-aside-section"><a href="/docs/how-to/">How-to guides</a><details><summary>Maintain your portfolio</summary><ul><li><a href="/docs/how-to/import-a-statement/">Import a broker statement</a></li><li><a href="/docs/how-to/enter-and-correct-activities/">Enter and correct activities</a></li><li><a href="/docs/how-to/work-with-multi-currency/">Work with multi-currency holdings</a></li><li><a href="/docs/how-to/summarize-income/">Summarize received dividends and interest</a></li><li><a href="/docs/how-to/review-personal-workflows/">Review recurring personal portfolio questions</a></li></ul></details><details><summary>Analyze performance</summary><ul><li><a href="/docs/how-to/compute-performance/">Compute portfolio TWR / MWR</a></li><li><a href="/docs/how-to/replay-performance-data/">Reproduce historical valuations and profit offline</a></li><li><a href="/docs/how-to/capture-and-replay-analysis/">Capture, export and replay a saved analysis</a></li><li><a href="/docs/how-to/reconcile-profit-fx-and-split-revisions/">Reconcile profit, currency effects and revised splits</a></li><li><a href="/docs/how-to/historical-workflow/">Run the reviewed historical reference workflow</a></li></ul></details><details><summary>Render and check reports</summary><ul><li><a href="/docs/how-to/render-a-report/">Render a portfolio report</a></li><li><a href="/docs/how-to/report-browser-qa/">Check reports offline in a browser</a></li></ul></details><details><summary>Connect other tools</summary><ul><li><a href="/docs/how-to/query-external-data/">Query external data through a connector</a></li><li><a href="/docs/how-to/use-portfolio-context/">Use portfolio context with an external agent</a></li><li><a href="/docs/how-to/read-portfolio-context-example/">Run the read-only portfolio context example</a></li><li><a href="/docs/how-to/measure-core-workflow/">Measure independent completion of the core workflow</a></li></ul></details><details open><summary>Migrate and recover data</summary><ul><li><a href="/docs/how-to/back-up-before-migration/" aria-current="page">Back up before a migration</a></li><li><a href="/docs/how-to/run-a-migration/">Run a schema migration</a></li><li><a href="/docs/how-to/author-a-migration/">Author a new migration</a></li><li><a href="/docs/how-to/recover-from-crash/">Recover from a crash or torn write</a></li></ul></details></li><li><a href="/docs/reference/">Reference</a></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></details></aside><article class="prose"><h1 id="back-up-before-a-migration">Back up before a migration</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#automatic-sibling-backup">Automatic sibling backup</a></li><li><a href="#when-backups-are-skipped">When backups are skipped</a></li><li><a href="#belt-and-braces-version-control">Belt-and-braces: version control</a></li><li><a href="#see-also">See also</a></li></ol></details>
+<p>Migrations rewrite long-lived JSON state in place. Klenodi's automatic backup keeps you one <code>mv</code> away from the previous file. This guide covers the rules and how to roll back.</p>
+<h2 id="automatic-sibling-backup">Automatic sibling backup</h2>
+<p>Before overwriting a portfolio in place, <code>migrate</code> writes a sibling backup named <code>&lt;portfolio&gt;.bak-YYYYMMDDTHHMMSSZ</code> (UTC). The same applies to <code>migrate-policy</code>.</p>
+<p>To roll back, replace the file with the backup:</p>
+<pre class="bash"><code>mv data/portfolio.json.bak-20260420T153000Z data/portfolio.json</code></pre>
+<h2 id="when-backups-are-skipped">When backups are skipped</h2>
+<p>Backups are skipped when:</p>
+<ul>
+<li><code>--no-backup</code> is passed (use only when the file is under version control), or</li>
+<li><code>--output &lt;path&gt;</code> is passed (the source file is not modified).</li>
+</ul>
+<h2 id="belt-and-braces-version-control">Belt-and-braces: version control</h2>
+<p>On top of automatic backups, keep portfolio and policy files under version control (git) so every migration lands as an auditable commit with a diff you can review before it leaves your machine.</p>
+<h3 id="one-time-setup">One-time setup</h3>
+<p>If your portfolio lives outside an existing repo, initialise one alongside it:</p>
+<pre class="bash"><code>cd data
+git init
+git add portfolio.json policy.json
+git commit -m &quot;Initial portfolio and policy snapshot&quot;</code></pre>
+<p>Add an ignore rule for the sibling backups so they don't pollute history (the JSON files themselves are the record of truth; the <code>.bak-*</code> files are just a short-lived safety net):</p>
+<pre class="bash"><code>echo &#39;*.bak-*&#39; &gt;&gt; .gitignore
+git add .gitignore
+git commit -m &quot;Ignore migration sibling backups&quot;</code></pre>
+<h3 id="migration-workflow-with-git">Migration workflow with git</h3>
+<ol type="1">
+<li><p><strong>Start clean.</strong> Run <code>git status</code> and confirm there are no unstaged changes to <code>portfolio.json</code> or <code>policy.json</code>. A migration on top of a dirty working tree mixes hand edits with schema rewrites in the same diff.</p></li>
+<li><p><strong>Run the migration.</strong> For example:</p>
+<pre class="bash"><code>uv run klenodi migrate --portfolio data/portfolio.json</code></pre></li>
+<li><p><strong>Review the diff.</strong> Inspect exactly what the migration changed before committing:</p>
+<pre class="bash"><code>git diff -- data/portfolio.json</code></pre>
+<p>For large rewrites, <code>git diff --stat</code> gives a per-file summary first.</p></li>
+<li><p><strong>Commit the result.</strong> Reference the schema version in the message so the history doubles as a migration log:</p>
+<pre class="bash"><code>git add data/portfolio.json
+git commit -m &quot;migrate portfolio.json to schema vX.Y&quot;</code></pre></li>
+</ol>
+<h3 id="rolling-back-with-git">Rolling back with git</h3>
+<p>If something looks wrong after a migration, you have two git-based options in addition to the sibling <code>.bak-*</code> file:</p>
+<ul>
+<li><p><strong>Discard uncommitted changes</strong> (migration not yet committed):</p>
+<pre class="bash"><code>git checkout -- data/portfolio.json</code></pre></li>
+<li><p><strong>Revert a committed migration</strong> (history preserved):</p>
+<pre class="bash"><code>git revert &lt;migration-commit-sha&gt;</code></pre>
+<p>Use <code>git log -- data/portfolio.json</code> to find the commit SHA.</p></li>
+</ul>
+<p>For a hard reset to a known-good commit, prefer <code>git revert</code> over <code>git reset --hard</code> — revert keeps the bad migration in history, which is useful when reproducing the issue or filing a bug.</p>
+<h2 id="see-also">See also</h2>
+<ul>
+<li><a href="/docs/how-to/run-a-migration/">Run a schema migration</a></li>
+<li><a href="/docs/reference/migrations/">Migration version history reference</a></li>
+</ul>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

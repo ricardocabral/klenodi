@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enter and correct activities · Klenodi</title><link rel="canonical" href="https://klenodi.com/docs/how-to/enter-and-correct-activities/"><meta name="description" content="Use normalized JSON for a manually verified event. Bootstrap a workspace first; preview commands do not create a missing workspace.">
+<link rel="icon" href="/assets/facets.svg"><link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" aria-current="true" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read"><aside class="kb-aside"><div class="kb-aside-desktop"><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li class="kb-aside-section"><a href="/docs/how-to/">How-to guides</a><details open><summary>Maintain your portfolio</summary><ul><li><a href="/docs/how-to/import-a-statement/">Import a broker statement</a></li><li><a href="/docs/how-to/enter-and-correct-activities/" aria-current="page">Enter and correct activities</a></li><li><a href="/docs/how-to/work-with-multi-currency/">Work with multi-currency holdings</a></li><li><a href="/docs/how-to/summarize-income/">Summarize received dividends and interest</a></li><li><a href="/docs/how-to/review-personal-workflows/">Review recurring personal portfolio questions</a></li></ul></details><details><summary>Analyze performance</summary><ul><li><a href="/docs/how-to/compute-performance/">Compute portfolio TWR / MWR</a></li><li><a href="/docs/how-to/replay-performance-data/">Reproduce historical valuations and profit offline</a></li><li><a href="/docs/how-to/capture-and-replay-analysis/">Capture, export and replay a saved analysis</a></li><li><a href="/docs/how-to/reconcile-profit-fx-and-split-revisions/">Reconcile profit, currency effects and revised splits</a></li><li><a href="/docs/how-to/historical-workflow/">Run the reviewed historical reference workflow</a></li></ul></details><details><summary>Render and check reports</summary><ul><li><a href="/docs/how-to/render-a-report/">Render a portfolio report</a></li><li><a href="/docs/how-to/report-browser-qa/">Check reports offline in a browser</a></li></ul></details><details><summary>Connect other tools</summary><ul><li><a href="/docs/how-to/query-external-data/">Query external data through a connector</a></li><li><a href="/docs/how-to/use-portfolio-context/">Use portfolio context with an external agent</a></li><li><a href="/docs/how-to/read-portfolio-context-example/">Run the read-only portfolio context example</a></li><li><a href="/docs/how-to/measure-core-workflow/">Measure independent completion of the core workflow</a></li></ul></details><details><summary>Migrate and recover data</summary><ul><li><a href="/docs/how-to/back-up-before-migration/">Back up before a migration</a></li><li><a href="/docs/how-to/run-a-migration/">Run a schema migration</a></li><li><a href="/docs/how-to/author-a-migration/">Author a new migration</a></li><li><a href="/docs/how-to/recover-from-crash/">Recover from a crash or torn write</a></li></ul></details></li><li><a href="/docs/reference/">Reference</a></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></div><details class="kb-aside-mobile"><summary>Browse documentation</summary><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li class="kb-aside-section"><a href="/docs/how-to/">How-to guides</a><details open><summary>Maintain your portfolio</summary><ul><li><a href="/docs/how-to/import-a-statement/">Import a broker statement</a></li><li><a href="/docs/how-to/enter-and-correct-activities/" aria-current="page">Enter and correct activities</a></li><li><a href="/docs/how-to/work-with-multi-currency/">Work with multi-currency holdings</a></li><li><a href="/docs/how-to/summarize-income/">Summarize received dividends and interest</a></li><li><a href="/docs/how-to/review-personal-workflows/">Review recurring personal portfolio questions</a></li></ul></details><details><summary>Analyze performance</summary><ul><li><a href="/docs/how-to/compute-performance/">Compute portfolio TWR / MWR</a></li><li><a href="/docs/how-to/replay-performance-data/">Reproduce historical valuations and profit offline</a></li><li><a href="/docs/how-to/capture-and-replay-analysis/">Capture, export and replay a saved analysis</a></li><li><a href="/docs/how-to/reconcile-profit-fx-and-split-revisions/">Reconcile profit, currency effects and revised splits</a></li><li><a href="/docs/how-to/historical-workflow/">Run the reviewed historical reference workflow</a></li></ul></details><details><summary>Render and check reports</summary><ul><li><a href="/docs/how-to/render-a-report/">Render a portfolio report</a></li><li><a href="/docs/how-to/report-browser-qa/">Check reports offline in a browser</a></li></ul></details><details><summary>Connect other tools</summary><ul><li><a href="/docs/how-to/query-external-data/">Query external data through a connector</a></li><li><a href="/docs/how-to/use-portfolio-context/">Use portfolio context with an external agent</a></li><li><a href="/docs/how-to/read-portfolio-context-example/">Run the read-only portfolio context example</a></li><li><a href="/docs/how-to/measure-core-workflow/">Measure independent completion of the core workflow</a></li></ul></details><details><summary>Migrate and recover data</summary><ul><li><a href="/docs/how-to/back-up-before-migration/">Back up before a migration</a></li><li><a href="/docs/how-to/run-a-migration/">Run a schema migration</a></li><li><a href="/docs/how-to/author-a-migration/">Author a new migration</a></li><li><a href="/docs/how-to/recover-from-crash/">Recover from a crash or torn write</a></li></ul></details></li><li><a href="/docs/reference/">Reference</a></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></details></aside><article class="prose"><h1 id="enter-and-correct-activities">Enter and correct activities</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#enter-an-event">Enter an event</a></li><li><a href="#correct-an-existing-event">Correct an existing event</a></li><li><a href="#declare-the-evidence-for-a-quantity-comparison">Declare the evidence for a quantity comparison</a></li><li><a href="#review-b3-movimentação-evidence">Review B3 Movimentação evidence</a></li></ol></details>
+<p>Use normalized JSON for a manually verified event. Bootstrap a workspace first; preview commands do not create a missing workspace.</p>
+<h2 id="enter-an-event">Enter an event</h2>
+<p>Save this as <code>manual.json</code>, replacing the holding/account IDs with your own:</p>
+<pre class="json"><code>{
+  &quot;provider&quot;: &quot;manual&quot;,
+  &quot;generated_at&quot;: &quot;2026-10-26T12:00:00Z&quot;,
+  &quot;activities&quot;: [{
+    &quot;id&quot;: &quot;manual-buy-001&quot;,
+    &quot;idempotency_key&quot;: &quot;manual-buy-001&quot;,
+    &quot;event_type&quot;: &quot;buy&quot;,
+    &quot;status&quot;: &quot;posted&quot;,
+    &quot;effective_at&quot;: &quot;2026-10-20T12:00:00Z&quot;,
+    &quot;holding_id&quot;: &quot;my-holding&quot;,
+    &quot;account_id&quot;: &quot;my-account&quot;,
+    &quot;quantity&quot;: 2,
+    &quot;money&quot;: {&quot;amount&quot;: 100, &quot;currency&quot;: &quot;EUR&quot;},
+    &quot;source_ref&quot;: &quot;manual-note-001&quot;
+  }]
+}</code></pre>
+<p>Preview, then apply:</p>
+<pre class="bash"><code>uv run klenodi import-statement --plugin normalized-statement-json \
+  --input manual.json --data-dir data --out-root out --dry-run
+uv run klenodi import-statement --plugin normalized-statement-json \
+  --input manual.json --data-dir data --out-root out --write --reconcile</code></pre>
+<p>Keep IDs and keys stable when repeating an import. A changed event with the same identity is an update under ordinary source-import semantics; use the correction workflow below when the original must remain in the ledger. Entry does not revalue holdings, create tax lots, or rewrite snapshots automatically.</p>
+<h2 id="correct-an-existing-event">Correct an existing event</h2>
+<p>Create <code>replacement.json</code> with a complete replacement activity, a new ID, and the corrected fields. For the example above:</p>
+<pre class="json"><code>{
+  &quot;id&quot;: &quot;manual-buy-001-correction-1&quot;,
+  &quot;event_type&quot;: &quot;buy&quot;,
+  &quot;status&quot;: &quot;posted&quot;,
+  &quot;effective_at&quot;: &quot;2026-10-20T12:00:00Z&quot;,
+  &quot;holding_id&quot;: &quot;my-holding&quot;,
+  &quot;account_id&quot;: &quot;my-account&quot;,
+  &quot;quantity&quot;: 3,
+  &quot;money&quot;: {&quot;amount&quot;: 150, &quot;currency&quot;: &quot;EUR&quot;}
+}</code></pre>
+<pre class="bash"><code>uv run klenodi activity correct manual-buy-001 --input replacement.json \
+  --reason &quot;Quantity and consideration verified against source&quot; --data-dir data
+uv run klenodi activity correct manual-buy-001 --input replacement.json \
+  --reason &quot;Quantity and consideration verified against source&quot; --data-dir data \
+  --write --reconcile</code></pre>
+<p>The command generates a stable correction key when omitted. Do not copy the original's idempotency key. A supplied key colliding with another event is rejected. Preview shows the transition to portfolio schema <code>2.0.0</code>; the write records the new contract and replacement together in one atomic portfolio update. The original event remains unchanged. Calculations select the latest replacement once.</p>
+<p>Repeat the same command for a no-op. For a later correction, target the current replacement ID. Replaying an earlier exact correction also remains a no-op after a newer correction. Conflicting replays, forks, cycles, and missing targets fail. For cancellation, use a complete linked replacement with <code>status: "cancelled"</code>.</p>
+<p>Apply one new correction at a time. Corrections involving tax-lot dependencies or corporate actions require separate review and are rejected by this workflow; Klenodi does not rebuild dependent lots. Existing snapshots retain their original observations.</p>
+<p>Correction-bearing data requires a correction-aware reader. Older software that ignores schema versions can double-count the stored events. Preserve the raw audit ledger when exporting; do not downgrade it for an older calculator.</p>
+<h2 id="declare-the-evidence-for-a-quantity-comparison">Declare the evidence for a quantity comparison</h2>
+<p>An importer cannot infer complete history from the first transaction it sees. When you have verified that the initial quantity was zero and all quantity events are present, a normalized statement may supply:</p>
+<pre class="json"><code>{
+  &quot;metadata&quot;: {
+    &quot;rikdom_import_diagnostics&quot;: {
+      &quot;version&quot;: 1,
+      &quot;document_fingerprint&quot;: &quot;your-stable-document-reference&quot;,
+      &quot;history_coverage&quot;: [{
+        &quot;scope&quot;: &quot;your-opaque-account-scope&quot;,
+        &quot;account_id&quot;: &quot;my-account&quot;,
+        &quot;holding_id&quot;: &quot;my-holding&quot;,
+        &quot;status&quot;: &quot;complete&quot;,
+        &quot;event_types&quot;: [&quot;buy&quot;, &quot;sell&quot;, &quot;transfer_in&quot;, &quot;transfer_out&quot;, &quot;split&quot;, &quot;merger&quot;],
+        &quot;from&quot;: &quot;2026-01-01&quot;,
+        &quot;through&quot;: &quot;2026-10-26&quot;,
+        &quot;timezone&quot;: &quot;Europe/Paris&quot;,
+        &quot;history_origin&quot;: &quot;inception&quot;,
+        &quot;opening_quantity&quot;: 0,
+        &quot;position_basis&quot;: &quot;trade&quot;,
+        &quot;effective_at_basis&quot;: &quot;trade&quot;,
+        &quot;evidence&quot;: {&quot;kind&quot;: &quot;user_declaration&quot;, &quot;source_ref&quot;: &quot;reviewed-source-note&quot;}
+      }],
+      &quot;unsupported_events&quot;: []
+    }
+  }
+}</code></pre>
+<p>This is a metadata fragment: place it in a valid normalized statement containing the existing holding with its stable ID, required fields, explicit <code>account_id</code>, and actual timestamped <code>as_of</code>. Preview and write through the normalized importer. Use source evidence for the date and accounting basis; never substitute import time. Coverage dates include the whole local calendar day and must reach the position timestamp. Equivalent <code>effective_at</code> timing must be declared explicitly.</p>
+<p>Comparisons support trade or settled positions with complete, zero-opening history. Set <code>position_basis</code> to the basis established for the holding's <code>as_of</code>. Trade positions use <code>trade_at</code>; settled positions use <code>settled_at</code>. A movement with a settlement after the position is excluded even if its trade precedes the position. A settlement exactly at the position is included. Timestamps must include a timezone offset or <code>Z</code>.</p>
+<p>When the matching timestamp is absent, <code>effective_at</code> may be used only with an explicit matching <code>effective_at_basis</code> (<code>trade</code> or <code>settled</code>). A settled comparison never substitutes <code>trade_at</code>; a malformed or timezone-naive <code>settled_at</code> blocks the comparison even when a compatible <code>effective_at</code> exists. Unknown basis, missing scope/date/timezone, nonzero opening positions, unsupported movements, and contradictory pre-inception events produce <code>not_computable</code>. No findings does not establish complete history.</p>
+<h2 id="review-b3-movimentação-evidence">Review B3 Movimentação evidence</h2>
+<p>Raw B3 <code>Movimentação</code> supplies observed movement dates and institution scopes. It does not establish a portfolio account, complete lifetime history, or whether <code>Data</code> means trade or settlement. Importing that file alone therefore leaves a quantity comparison <code>not_computable</code>.</p>
+<ol type="1">
+<li>Import the original workbook with <code>b3-consolidado-mensal</code> and <code>--write --reconcile</code>. Keep the workbook and inspect its unsupported-event diagnostics.</li>
+<li>Prepare <code>reviewed-b3.json</code> as a normalized statement with <code>provider: "b3-consolidado-mensal"</code> and its required <code>generated_at</code>. Copy the relevant full activities from <code>data/portfolio.json</code>, preserving their IDs, idempotency keys, source identity, and provenance. Include the full existing holding with its stable ID.</li>
+<li>Verify the account and holding against source records. Add their actual <code>account_id</code> and <code>holding_id</code> to each applicable movement. An institution name alone does not prove this binding. Give the holding its verified position timestamp in <code>as_of</code> and establish whether that position is trade or settled.</li>
+<li>Add source-backed <code>trade_at</code> or <code>settled_at</code> timestamps as needed. If independent review confirms the existing <code>effective_at</code> is the matching date, declare that <code>effective_at_basis</code> explicitly instead. Do not infer settlement from a trade date, a label containing “Liquidação”, or an assumed settlement delay. A date without evidence for a usable timestamp remains insufficient.</li>
+<li>Copy the statement diagnostics from <code>extensions.rikdom_import_diagnostics.statements</code> into the normalized statement's <code>metadata.rikdom_import_diagnostics</code>. Retain its original document fingerprint, source scope, and unsupported events. Replace coverage only for the reviewed holding/account, using the fragment above with the verified basis, source timezone, inclusive dates, and evidence reference. Declare <code>complete</code>, <code>inception</code>, and <code>opening_quantity: 0</code> only after checking all quantity movements since a verified zero opening. Do not turn a nonzero opening position into zero or drop unsupported events to obtain a match.</li>
+</ol>
+<p>Preview the reviewed evidence, then write it:</p>
+<pre class="bash"><code>uv run klenodi import-statement --plugin normalized-statement-json \
+  --input reviewed-b3.json --data-dir data --out-root out --dry-run --reconcile
+uv run klenodi import-statement --plugin normalized-statement-json \
+  --input reviewed-b3.json --data-dir data --out-root out --write --reconcile</code></pre>
+<p>A settled position can now match the movements settled by its timestamp while excluding trades still awaiting settlement. Missing evidence remains <code>not_computable</code>; a computable quantity difference is reported as a mismatch. The reviewed import updates the existing events when their IDs/keys are retained; repeating it does not add duplicate movements. Keep the reviewed file for reuse: reimporting the raw workbook can replace enriched fields with the raw observations.</p>
+<p>See <a href="/docs/explanation/calculation-trust/">calculation trust</a> for totals and <a href="/docs/reference/import-diagnostics/">import diagnostics</a> for identity recovery.</p>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

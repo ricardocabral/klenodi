@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Income plan version 1 · Klenodi</title><link rel="canonical" href="https://klenodi.com/docs/reference/income-plan/"><meta name="description" content="An income plan records reviewed announcements, separate scenario estimates, explicit payment links, and declared cost evidence. It never creates activities, holdings, entitlements ">
+<link rel="icon" href="/assets/facets.svg"><link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" aria-current="true" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read"><aside class="kb-aside"><div class="kb-aside-desktop"><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li class="kb-aside-section"><a href="/docs/reference/">Reference</a><details><summary>Commands and storage</summary><ul><li><a href="/docs/reference/cli/">CLI commands</a></li><li><a href="/docs/reference/schemas/">Schemas</a></li><li><a href="/docs/reference/storage-layout/">Storage layout</a></li><li><a href="/docs/reference/export-format/">Export bundle format</a></li><li><a href="/docs/reference/migrations/">Migration version history</a></li></ul></details><details><summary>Import and reconcile</summary><ul><li><a href="/docs/reference/import-diagnostics/">Import diagnostics and identity recovery</a></li><li><a href="/docs/reference/reviewed-imports/">Reviewed recurring imports</a></li><li><a href="/docs/reference/reconciliation-codes/">Reconciliation issue codes</a></li><li><a href="/docs/reference/internal-transfers/">Explicit internal cash transfers</a></li><li><a href="/docs/reference/enrichment/">Normalized local enrichment</a></li></ul></details><details open><summary>Performance and income</summary><ul><li><a href="/docs/reference/performance-output/">Performance output</a></li><li><a href="/docs/reference/calendar-performance/">Calendar performance</a></li><li><a href="/docs/reference/analysis-comparison/">Saved performance-run comparison</a></li><li><a href="/docs/reference/historical-valuation/">Historical position valuation</a></li><li><a href="/docs/reference/profit-attribution/">Reviewed FIFO profit attribution</a></li><li><a href="/docs/reference/income-plan/" aria-current="page">Income plan version 1</a></li><li><a href="/docs/reference/fii-history/">Instrument history and cost basis</a></li></ul></details><details><summary>Prices and currency</summary><ul><li><a href="/docs/reference/market-series/">Offline price and FX market series</a></li><li><a href="/docs/reference/market-events/">Local market events</a></li><li><a href="/docs/reference/historical-fx/">Historical FX configuration</a></li><li><a href="/docs/reference/benchmark-fx/">Benchmark currency comparison</a></li><li><a href="/docs/reference/fx-snapshot-fields/">FX snapshot fields</a></li></ul></details><details><summary>Plugins and external agents</summary><ul><li><a href="/plugins/">Bundled plugin catalog</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest fields</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li><li><a href="/docs/reference/agent-read-contract/">External-agent read contract</a></li></ul></details></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></div><details class="kb-aside-mobile"><summary>Browse documentation</summary><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li class="kb-aside-section"><a href="/docs/reference/">Reference</a><details><summary>Commands and storage</summary><ul><li><a href="/docs/reference/cli/">CLI commands</a></li><li><a href="/docs/reference/schemas/">Schemas</a></li><li><a href="/docs/reference/storage-layout/">Storage layout</a></li><li><a href="/docs/reference/export-format/">Export bundle format</a></li><li><a href="/docs/reference/migrations/">Migration version history</a></li></ul></details><details><summary>Import and reconcile</summary><ul><li><a href="/docs/reference/import-diagnostics/">Import diagnostics and identity recovery</a></li><li><a href="/docs/reference/reviewed-imports/">Reviewed recurring imports</a></li><li><a href="/docs/reference/reconciliation-codes/">Reconciliation issue codes</a></li><li><a href="/docs/reference/internal-transfers/">Explicit internal cash transfers</a></li><li><a href="/docs/reference/enrichment/">Normalized local enrichment</a></li></ul></details><details open><summary>Performance and income</summary><ul><li><a href="/docs/reference/performance-output/">Performance output</a></li><li><a href="/docs/reference/calendar-performance/">Calendar performance</a></li><li><a href="/docs/reference/analysis-comparison/">Saved performance-run comparison</a></li><li><a href="/docs/reference/historical-valuation/">Historical position valuation</a></li><li><a href="/docs/reference/profit-attribution/">Reviewed FIFO profit attribution</a></li><li><a href="/docs/reference/income-plan/" aria-current="page">Income plan version 1</a></li><li><a href="/docs/reference/fii-history/">Instrument history and cost basis</a></li></ul></details><details><summary>Prices and currency</summary><ul><li><a href="/docs/reference/market-series/">Offline price and FX market series</a></li><li><a href="/docs/reference/market-events/">Local market events</a></li><li><a href="/docs/reference/historical-fx/">Historical FX configuration</a></li><li><a href="/docs/reference/benchmark-fx/">Benchmark currency comparison</a></li><li><a href="/docs/reference/fx-snapshot-fields/">FX snapshot fields</a></li></ul></details><details><summary>Plugins and external agents</summary><ul><li><a href="/plugins/">Bundled plugin catalog</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest fields</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li><li><a href="/docs/reference/agent-read-contract/">External-agent read contract</a></li></ul></details></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></details></aside><article class="prose"><h1 id="income-plan-version-1">Income plan version 1</h1>
+<p>An income plan records reviewed announcements, separate scenario estimates, explicit payment links, and declared cost evidence. It never creates activities, holdings, entitlements from current positions, FX conversions, or realized returns. Use a local JSON file or <code>portfolio.extensions.rikdom_income_plan</code>. The standalone contract is <a href="https://github.com/ricardocabral/klenodi/blob/main/schema/income-plan.schema.json">income-plan.schema.json</a>.</p>
+<h2 id="input">Input</h2>
+<p><code>version</code> must be the integer <code>1</code>. The optional arrays <code>announcements</code>, <code>estimates</code>, <code>payment_links</code>, and <code>cost_bases</code> default to empty. Unknown fields fail validation. Numbers must be finite JSON numbers, not booleans. Dates are real ISO calendar dates (<code>YYYY-MM-DD</code>). IDs and evidence references must contain non-whitespace text.</p>
+<p>A <code>source</code> or <code>entitlement_source</code> is explicit evidence:</p>
+<pre class="json"><code>{&quot;kind&quot;: &quot;manual&quot;, &quot;reference&quot;: &quot;Reviewed statement 2026-01&quot;, &quot;as_of&quot;: &quot;2026-01-31&quot;}</code></pre>
+<p><code>kind</code> is <code>manual</code>, <code>file</code>, or <code>provider</code>. A reference can be a local file identifier, a source URL, or a written manual declaration. The calculator never retrieves it. <code>as_of</code> describes the evidence date; it is not an inferred payment date or coverage end. Record revised evidence explicitly.</p>
+<p>A <code>scope</code> contains one or more of <code>account_id</code>, <code>asset_type_id</code>, <code>holding_id</code>, <code>instrument</code> (a nonempty JSON object), and <code>source_system</code>. All supplied dimensions must exactly match historical activity dimensions. The instrument object is compared as a whole; a ticker alone does not match a richer object. Current holdings never fill missing activity dimensions. <code>source_system</code> matches an activity's top-level <code>source_system</code> or <code>provenance.source_system</code>; conflicting assertions make the source unknown. Scope references are assertions about historical events and do not require a current holding to still exist.</p>
+<p>Money is <code>{"amount": 50, "currency": "USD"}</code>. Currency is a three-letter uppercase code. All plan money amounts are nonnegative; cost money must be strictly positive or explicitly <code>null</code> when unknown. Signed actual ledger adjustments remain signed. <code>amount_basis</code> is <code>gross</code>, <code>net</code>, or <code>unknown</code>. Unknown bases never become zero.</p>
+<h3 id="announcements">Announcements</h3>
+<pre class="json"><code>{
+  &quot;id&quot;: &quot;ann-1&quot;, &quot;revision&quot;: 1, &quot;status&quot;: &quot;announced&quot;,
+  &quot;source&quot;: {&quot;kind&quot;: &quot;manual&quot;, &quot;reference&quot;: &quot;Reviewed issuer notice&quot;, &quot;as_of&quot;: &quot;2026-01-01&quot;},
+  &quot;scope&quot;: {&quot;holding_id&quot;: &quot;holding-1&quot;}, &quot;income_type&quot;: &quot;dividend&quot;,
+  &quot;payment_date&quot;: &quot;2026-02-01&quot;, &quot;ex_date&quot;: &quot;2026-01-15&quot;, &quot;record_date&quot;: &quot;2026-01-16&quot;,
+  &quot;money&quot;: {&quot;amount&quot;: 50, &quot;currency&quot;: &quot;USD&quot;}, &quot;amount_basis&quot;: &quot;gross&quot;, &quot;amount_kind&quot;: &quot;total&quot;
+}</code></pre>
+<p>All shown fields except <code>ex_date</code> and <code>record_date</code> are required. <code>income_type</code> is <code>dividend</code> or <code>interest</code>. Preserve source ex, record and payment dates explicitly; no calendar ordering or eligibility rules are inferred. <code>status</code> is <code>announced</code> or <code>cancelled</code>. Repeated identical <code>(id, revision)</code> rows deduplicate; conflicting rows at the same revision fail. The largest positive integer revision wins, regardless of input order. A cancellation is a full replacement row, with the same required fields. It produces no expected entitlement, and historical links to it are excluded from comparisons with a diagnostic. Actual received income is unaffected.</p>
+<p><code>amount_kind: "total"</code> means the source declares a total for the exact scope. <code>amount_kind: "per_unit"</code> multiplies the amount only when an explicit <code>entitlement_quantity</code> and <code>entitlement_source</code> are both present. Quantity must be nonnegative and is valid only for <code>per_unit</code>. The evidence should identify the historical entitlement and source record date. Without it the expected amount is unavailable. Present-day quantity and market value are never substituted.</p>
+<h3 id="scenario-estimates">Scenario estimates</h3>
+<p>Each estimate requires <code>id</code>, <code>scenario</code>, <code>assumptions</code> (nonempty text), <code>source</code>, <code>scope</code>, <code>income_type</code>, <code>payment_date</code>, <code>money</code>, and <code>amount_basis</code>. Estimates describe a total amount for their scope. They have no revision or entitlement mechanism. Duplicate identical IDs deduplicate; conflicting IDs fail. They appear only in <code>estimates</code>, never in matching or yield calculations.</p>
+<h3 id="reviewed-payment-links">Reviewed payment links</h3>
+<pre class="json"><code>{
+  &quot;announcement_id&quot;: &quot;ann-1&quot;, &quot;activity_id&quot;: &quot;payment-1&quot;,
+  &quot;source&quot;: {&quot;kind&quot;: &quot;manual&quot;, &quot;reference&quot;: &quot;Reviewed payment allocation&quot;, &quot;as_of&quot;: &quot;2026-02-02&quot;}
+}</code></pre>
+<p>These three fields are required. A link is a reviewed whole-payment assignment; v1 does not split or allocate an activity among announcements. Dates and amount resemblance never create links. Unknown IDs fail. Original activity IDs follow all correction successors before any filtering. Repeated assignments to the same effective activity/announcement deduplicate, even when both an original and its replacement are linked. Assignments of one effective activity to different announcements fail. Links to pending or cancelled effective activities are ignored with diagnostics. Links to buys or reinvestment buy legs fail; only posted declared dividend/interest events can match. Scope, native currency, event type and requested gross/net availability must agree. Gross can be derived from net (or vice versa) only under the received engine's explicit withholding and fee rules.</p>
+<p>Links are checked against the entire effective history. Payments outside selected start/end dates are excluded from the selected comparison and explained in the row reason and diagnostics. A payment may legitimately have a different source date than an announcement; the reviewed link provides that allocation.</p>
+<h3 id="declared-cost-bases">Declared cost bases</h3>
+<pre class="json"><code>{
+  &quot;id&quot;: &quot;cost-1&quot;, &quot;scope&quot;: {&quot;holding_id&quot;: &quot;holding-1&quot;},
+  &quot;source&quot;: {&quot;kind&quot;: &quot;manual&quot;, &quot;reference&quot;: &quot;Reviewed constant acquisition cost and complete broker statement&quot;, &quot;as_of&quot;: &quot;2026-12-31&quot;},
+  &quot;method&quot;: &quot;declared_constant_cost&quot;, &quot;period&quot;: {&quot;start&quot;: &quot;2026-01-01&quot;, &quot;end&quot;: &quot;2026-12-31&quot;},
+  &quot;money&quot;: {&quot;amount&quot;: 1000, &quot;currency&quot;: &quot;USD&quot;}, &quot;amount_basis&quot;: &quot;gross&quot;,
+  &quot;coverage&quot;: &quot;complete&quot;, &quot;income_source_system&quot;: &quot;sample-broker&quot;
+}</code></pre>
+<p>All fields except <code>income_source_system</code> are required; an absent income source makes yield unavailable. <code>coverage</code> is <code>complete</code>, <code>partial</code>, or <code>unknown</code>. The source evidence must explicitly support constant cost and received-income coverage for the stated source, scope and inclusive period. <code>complete</code> is a user or provider assertion, not a conclusion from seeing some payments. The calculator does not prove the truth of supplied evidence. Identical cost IDs deduplicate; conflicting IDs fail. Period start must be on or before end.</p>
+<p>The supported method is deliberately narrow:</p>
+<p><code>ratio = sum(actual received gross-or-net dividend and interest during period) / declared constant native-currency cost</code></p>
+<p>It is a period ratio, never automatically annualized. A result of <code>0.05</code> is 5%. It is not total return, a forward yield, or a denominator reconstructed from tax lots. No current market value or FX conversion enters either side. Gross and net use the received engine's source amounts and explicit charge rules. There is no extra deduction of unrelated tax events.</p>
+<p>Yield is unavailable with a reason when cost, coverage, source, attribution, requested income basis, or currency is unknown or incompatible. Known matching income from a different source makes a scoped result unavailable rather than silently dropping it. Missing dimensions that could belong to the scope also make it unavailable. A source scope and <code>income_source_system</code> must agree. A complete source declaration with no candidate payments can yield zero.</p>
+<p>Posted buys, sells, transfers, contributions, withdrawals, deposits, splits, amortization, corporate actions, and explicit cost-basis adjustments during the period make constant-cost yield unavailable. Capital changes with missing historical attribution that could belong to the declared scope also make it unavailable; known unrelated accounts or explicitly different source scopes remain excluded. v1 does not establish that account cash is outside the declared cost, and cannot assume a constant denominator after those changes. Unclassified generic income also prevents a complete numerator. Corrections are applied before these checks. v1 has no changing-cost denominator method. A selected date window must include the entire declared cost period; a shorter window yields unavailable instead of relabeling the basis or annualizing a partial numerator.</p>
+<h2 id="python-result-contract">Python result contract</h2>
+<pre class="python"><code>build_income_planning_report(portfolio, received_report, plan, *, start=None, end=None)</code></pre>
+<p><code>received_report</code> must contain the canonical received events for the same portfolio and requested dates. The function verifies these events with the received engine, suppressing the embedded plan while doing so. It never mutates inputs and returns independent JSON-safe objects. Invalid contracts raise <code>ValueError</code>.</p>
+<p>The result contains <code>version: 1</code>, <code>start</code>, <code>end</code>, and these lists:</p>
+<table>
+<thead>
+<tr>
+<th>List</th>
+<th>Row contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>announced</code></td>
+<td>Latest selected input row, plus <code>currency</code>, <code>expected_amount</code> (number or null), <code>reason</code> (text or null), and <code>reason_code</code> (text or null). Cancelled revisions remain visible with null expected amount.</td>
+</tr>
+<tr>
+<td><code>estimates</code></td>
+<td>Selected input row, plus <code>currency</code> and <code>estimated_amount</code>. Always visibly separate from actual income.</td>
+</tr>
+<tr>
+<td><code>reconciliation</code></td>
+<td><code>announcement_id</code>, <code>scope</code>, <code>income_type</code>, <code>payment_date</code>, <code>currency</code>, <code>amount_basis</code>, <code>expected_amount</code>, <code>received_amount</code>, <code>known_received_subtotal</code>, <code>activity_ids</code>, <code>status</code>, <code>reason</code>, <code>reason_code</code>.</td>
+</tr>
+<tr>
+<td><code>yield_on_cost</code></td>
+<td><code>id</code>, <code>scope</code>, <code>source</code>, <code>method</code>, <code>period</code>, <code>currency</code>, <code>amount_basis</code>, <code>coverage</code>, <code>income_source_system</code> (text or null), <code>cost_basis</code>, <code>received_amount</code>, <code>activity_ids</code>, <code>ratio</code>, <code>status</code>, <code>reason</code>, <code>reason_code</code>.</td>
+</tr>
+<tr>
+<td><code>diagnostics</code></td>
+<td><code>id</code> (announcement ID or null) and <code>message</code> (source-aware explanatory text).</td>
+</tr>
+</tbody>
+</table>
+<p><code>reason_code</code> is an additive, machine-stable result field on <code>announced</code>, <code>reconciliation</code>, and <code>yield_on_cost</code> rows. It is null exactly when <code>reason</code> is null. Consumers should use the code for decisions and localization; English <code>reason</code> remains human-readable audit and fallback text, and its wording may change independently. These are output fields, not accepted plan input fields; the plan and result versions remain <code>1</code>. Reconciliation preserves an announcement's reason code when cancellation or unavailable entitlement causes its decision.</p>
+<table>
+<thead>
+<tr>
+<th>Reason code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>announcement_cancelled</code></td>
+<td>Latest announcement revision is cancelled.</td>
+</tr>
+<tr>
+<td><code>announced_amount_basis_unknown</code></td>
+<td>Announced amount basis is unknown.</td>
+</tr>
+<tr>
+<td><code>entitlement_quantity_missing</code></td>
+<td>Per-unit announcement lacks historical entitlement quantity.</td>
+</tr>
+<tr>
+<td><code>payment_link_missing</code></td>
+<td>No reviewed payment link in the selected period; coverage is unknown.</td>
+</tr>
+<tr>
+<td><code>payment_outside_period</code></td>
+<td>Reviewed payments are outside the selected period.</td>
+</tr>
+<tr>
+<td><code>additional_payments_outside_period</code></td>
+<td>Comparison includes selected payments; additional reviewed payments are outside the period.</td>
+</tr>
+<tr>
+<td><code>cost_basis_unavailable</code></td>
+<td>Declared cost is unavailable.</td>
+</tr>
+<tr>
+<td><code>income_coverage_incomplete</code></td>
+<td>Declared income coverage is not complete.</td>
+</tr>
+<tr>
+<td><code>requested_amount_basis_unknown</code></td>
+<td>Requested income basis is unknown.</td>
+</tr>
+<tr>
+<td><code>income_source_unknown</code></td>
+<td>Declared income source system is unknown.</td>
+</tr>
+<tr>
+<td><code>scope_source_incompatible</code></td>
+<td>Declared scope and income source disagree.</td>
+</tr>
+<tr>
+<td><code>cost_period_not_fully_selected</code></td>
+<td>Selected dates do not include the entire cost period.</td>
+</tr>
+<tr>
+<td><code>income_unclassified</code></td>
+<td>Unclassified income prevents a complete numerator.</td>
+</tr>
+<tr>
+<td><code>cost_activity_in_period</code></td>
+<td>A cost-affecting activity occurs in the cost period.</td>
+</tr>
+<tr>
+<td><code>cost_activity_scope_unknown</code></td>
+<td>A cost-affecting activity has ambiguous historical scope.</td>
+</tr>
+<tr>
+<td><code>received_scope_unknown</code></td>
+<td>Received income has ambiguous historical scope.</td>
+</tr>
+<tr>
+<td><code>received_source_incompatible</code></td>
+<td>Received source is unknown or disagrees with the declaration.</td>
+</tr>
+<tr>
+<td><code>received_currency_incompatible</code></td>
+<td>Received and declared cost currencies differ.</td>
+</tr>
+<tr>
+<td><code>received_amount_basis_unavailable</code></td>
+<td>Received income lacks the requested amount basis.</td>
+</tr>
+</tbody>
+</table>
+<p>The offline report uses these same codes for Portuguese reasons. Its date filter also uses <code>linked_payments_not_selected</code> when linked receipts are excluded and the saved summary cannot be recomputed; it shares <code>cost_period_not_fully_selected</code> with the calculator for incomplete cost periods. Unknown codes and legacy rows without a code display escaped original reason text, labeled as source text in Portuguese. English audit text is preserved. Filtering never rewrites the saved planning evidence.</p>
+<p>Reconciliation <code>activity_ids</code> are unique effective IDs, sorted lexically. Status is <code>matched</code>, <code>partial</code>, <code>overpaid</code>, <code>unlinked</code>, <code>unavailable</code>, or <code>cancelled</code>. Partial/overpaid compares only explicitly linked received amounts against the explicit expectation. It does not assert complete payment coverage. With no selected payment, <code>received_amount</code> is null and <code>known_received_subtotal</code> is zero; <code>unlinked</code> never alleges a late or missing payment. Yield status is <code>available</code> or <code>unavailable</code>; an unavailable result has null <code>ratio</code> and <code>received_amount</code> plus a reason. Every yield row retains its declared <code>coverage</code> and <code>income_source_system</code> (null when absent), including unavailable results, so exported results preserve the evidence behind the decision. Lists are deterministic by ID, diagnostics by announcement/activity link.</p>
+<p>Inclusive date filters use each activity's source-local calendar day, preserving the received engine's explicit timestamp offset. Announcements and estimates use their declared payment date. Filtering never creates historical holdings or changes the period on a declared cost row.</p>
+<p>The synthetic <a href="https://github.com/ricardocabral/klenodi/blob/main/tests/fixtures/income_plan.json">sample plan</a> matches <code>ann-1</code>, <code>payment-1</code>, <code>holding-1</code> and source <code>sample-broker</code>: a received gross payment of USD 50 against declared constant cost USD 1000 yields <code>0.05</code>. Its USD 999 scenario never enters that numerator.</p>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

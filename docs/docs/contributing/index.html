@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contributing to klenodi · Klenodi</title><link rel="canonical" href="https://klenodi.com/docs/contributing/"><meta name="description" content="Thanks for contributing to klenodi.">
+<link rel="icon" href="/assets/facets.svg"><link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" aria-current="true" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read"><nav class="project" aria-label="Project"><a href="/docs/">Handbook</a><a href="/docs/contributing/">Contributing</a>
+<a href="/docs/roadmap/">Roadmap</a><a href="/docs/changelog/">Changelog</a><a href="/docs/security/">Security</a></nav><article class="prose"><h1 id="contributing-to-klenodi">Contributing to klenodi</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#ways-to-contribute">Ways to contribute</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#choose-the-right-scope">Choose the right scope</a></li><li><a href="#development-setup">Development setup</a></li><li><a href="#development-workflow">Development workflow</a></li><li><a href="#pull-request-guidelines">Pull request guidelines</a></li><li><a href="#coding-standards">Coding standards</a></li><li><a href="#testing-expectations">Testing expectations</a></li><li><a href="#schema-and-storage-changes">Schema and storage changes</a></li><li><a href="#plugin-contributions">Plugin contributions</a></li><li><a href="#reporting-bugs-and-requesting-features">Reporting bugs and requesting features</a></li><li><a href="#security">Security</a></li><li><a href="#communication-and-review-etiquette">Communication and review etiquette</a></li><li><a href="#license">License</a></li></ol></details>
+<p>Thanks for contributing to <code>klenodi</code>.</p>
+<p>This guide explains how to propose changes, set up a local environment, and submit high-quality pull requests.</p>
+<h2 id="ways-to-contribute">Ways to contribute</h2>
+<ul>
+<li>Fix bugs.</li>
+<li>Propose or implement features.</li>
+<li>Improve docs and examples.</li>
+<li>Add or improve plugins in <code>plugins/</code>.</li>
+<li>Improve tests and developer tooling.</li>
+</ul>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>Check existing issues and pull requests to avoid duplicate work.</li>
+<li>For large changes, open an issue first to align on scope and design.</li>
+<li>Keep changes focused. Smaller PRs are reviewed and merged faster.</li>
+</ul>
+<h2 id="choose-the-right-scope">Choose the right scope</h2>
+<p>Read <a href="/docs/explanation/product-scope/">product scope and extension ownership</a> before proposing a feature. Core changes should improve durable records, validation, shared deterministic calculations, or reliable local evidence access. Keep independently changing provider, regional, strategy, presentation, AI, and service behavior in plugins, extension libraries, or separate repositories.</p>
+<p>Prefer existing files and Python/CLI contracts over a new hook or service. A plugin taxonomy label is not a commitment to implement a runtime stage. Preserve supported APIs and calculations when introducing an extension.</p>
+<h2 id="development-setup">Development setup</h2>
+<p>Prerequisites:</p>
+<ul>
+<li>Python 3.10+</li>
+<li><code>uv</code>: <a href="https://docs.astral.sh/uv/getting-started/installation/">https://docs.astral.sh/uv/getting-started/installation/</a></li>
+</ul>
+<p>Dependency freshness guard:</p>
+<ul>
+<li>This repository enforces <code>exclude-newer = "7 days"</code> via <code>uv.toml</code>.</li>
+<li><code>uv add</code>, <code>uv lock</code>, and <code>uv sync</code> will reject package versions published in the last 7 days.</li>
+</ul>
+<p>Install dependencies:</p>
+<pre class="bash"><code>uv sync --extra schema --extra dev</code></pre>
+<p>Run a quick sanity check:</p>
+<pre class="bash"><code>uv run klenodi validate --portfolio tests/fixtures/portfolio.json</code></pre>
+<p>Run a focused test module relevant to your change, for example:</p>
+<pre class="bash"><code>uv run python -m unittest tests.test_cli_reconcile -v</code></pre>
+<p>Run lint checks:</p>
+<pre class="bash"><code>make lint</code></pre>
+<h2 id="development-workflow">Development workflow</h2>
+<ol type="1">
+<li>Create a branch from <code>main</code>.</li>
+<li>Make focused commits with clear messages.</li>
+<li>Add or update tests for behavioral changes.</li>
+<li>Run focused validation and tests locally.</li>
+<li>Open a pull request with context and rationale, then monitor its CI run for full-suite results.</li>
+</ol>
+<p>Recommended branch naming:</p>
+<ul>
+<li><code>fix/&lt;short-description&gt;</code></li>
+<li><code>feat/&lt;short-description&gt;</code></li>
+<li><code>docs/&lt;short-description&gt;</code></li>
+<li><code>refactor/&lt;short-description&gt;</code></li>
+</ul>
+<h2 id="pull-request-guidelines">Pull request guidelines</h2>
+<p>A good PR includes:</p>
+<ul>
+<li>Problem statement and why the change is needed.</li>
+<li>Summary of the approach and key tradeoffs.</li>
+<li>Linked issue(s), if applicable.</li>
+<li>Test evidence (commands run and results).</li>
+<li>Notes on backward compatibility and migration impact, if any.</li>
+</ul>
+<p>PR checklist:</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />Change is scoped and self-contained.</label></li>
+<li><label><input type="checkbox" />Tests added/updated for new behavior.</label></li>
+<li><label><input type="checkbox" /><code>make lint</code> passes.</label></li>
+<li><label><input type="checkbox" /><code>uv run klenodi validate --portfolio tests/fixtures/portfolio.json</code> passes.</label></li>
+<li><label><input type="checkbox" />Focused tests pass locally and the pull request's full CI run passes.</label></li>
+<li><label><input type="checkbox" />Docs updated when behavior, schema, or CLI changes.</label></li>
+<li><label><input type="checkbox" />Added/updated fixtures are sanitized (no real PII or real statement exports).</label></li>
+</ul>
+<h2 id="coding-standards">Coding standards</h2>
+<ul>
+<li>Follow existing project style and module patterns.</li>
+<li>Prefer small, composable functions and explicit types/structures.</li>
+<li>Avoid unrelated refactors in the same PR.</li>
+<li>Keep public behavior deterministic and local-first.</li>
+<li>Add comments only where intent is not obvious from code.</li>
+</ul>
+<h2 id="testing-expectations">Testing expectations</h2>
+<ul>
+<li>Run only relevant test modules locally; the <a href="https://github.com/ricardocabral/klenodi/blob/main/.github/workflows/ci.yml">CI workflow</a> runs the full unit and plugin-contract suites on pull requests and pushes to <code>main</code>.</li>
+<li>Monitor the remote CI run before treating the full suite as verified. <code>make test</code> and <code>make check</code> include the full local suite and are not the routine local verification path.</li>
+<li>Every bug fix should include a regression test when possible.</li>
+<li>New features should include unit tests for happy path and edge cases.</li>
+<li>Prefer deterministic tests without network access.</li>
+<li>Keep test fixtures minimal and representative.</li>
+<li>Never commit fixtures containing PII; use synthetic names, randomized account IDs, and randomized numeric values.</li>
+</ul>
+<h2 id="schema-and-storage-changes">Schema and storage changes</h2>
+<p>Changes under <code>schema/</code>, storage behavior, or activity/projection semantics must:</p>
+<ul>
+<li>Preserve backward compatibility when feasible.</li>
+<li>Document incompatibilities and migration steps when not.</li>
+<li>Update relevant docs:
+<ul>
+<li><code>docs/explanation/schema-design.md</code></li>
+<li><code>docs/reference/storage-layout.md</code></li>
+</ul></li>
+<li>Include validation/tests that cover the new constraints.</li>
+</ul>
+<h2 id="plugin-contributions">Plugin contributions</h2>
+<h3 id="choose-a-contract">Choose a contract</h3>
+<p>Check the <a href="/plugins/guide/#plugin-catalog">plugin catalog</a> for an existing plugin that covers the provider, format, or capability. Use the <a href="/docs/explanation/product-scope/#where-additional-value-belongs">extension ownership guide</a> to decide whether the work fits a bundled plugin or an independent extension that uses Klenodi's files or Python APIs.</p>
+<ul>
+<li>For statement imports, start with <code>klenodi plugin init NAME</code> and the <a href="/docs/tutorials/first-plugin/">first plugin tutorial</a>.</li>
+<li>For normalized local price or FX series, start with <code>klenodi plugin init NAME --type enrichment</code> and the <a href="/docs/reference/enrichment/#contract-fixtures-and-sdk">enrichment contract</a>.</li>
+<li>For explicit read-only REST or MCP queries, use <code>external/connector</code> with API <code>1.1</code> or <code>1.2</code>. Keep transport, provider rules, and authentication in the plugin. Start with the <a href="/docs/reference/plugin-hooks/#connector-hooks">connector hooks</a> and the <a href="/plugins/brapi/">brapi example</a>.</li>
+<li>For other supported hooks, start with the <a href="/docs/reference/plugin-hooks/">hooks reference</a> and an example from the catalog.</li>
+</ul>
+<p>Check the <a href="/docs/reference/plugin-manifest/">manifest reference</a> and <a href="/docs/explanation/plugin-compatibility/#stability-tiers-per-hook">stability policy</a> for the API version and stability of the hooks you use.</p>
+<h3 id="organize-and-document-the-plugin">Organize and document the plugin</h3>
+<ul>
+<li>Put new bundled plugins directly under <code>plugins/&lt;name&gt;/</code>. Use a unique lowercase hyphen-separated slug for the directory and the <code>name</code> in <code>plugin.json</code>. Keep existing slugs stable because CLI commands refer to them.</li>
+<li>Keep hook entry points, provider-specific code, and fixtures in the plugin directory. Load optional dependencies and read credentials when the selected operation needs them. Keep module import, construction, and connector descriptions free of network calls and writes.</li>
+<li>Make results deterministic for the same local inputs and make writes idempotent. Report data gaps and degraded results using the hook's documented result or error shape.</li>
+<li>In the plugin's <code>README.md</code>, document supported inputs and coverage limits, outputs and side effects, prerequisites, and configuration. Include a runnable example using tracked synthetic data. Describe how users supply credentials when needed and keep secrets out of files committed to the repository.</li>
+<li>Add a short entry to the <a href="/plugins/guide/#plugin-catalog">plugin catalog</a> under each implemented plugin type. Describe the specific provider, format, or capability so readers can find the right plugin.</li>
+</ul>
+<h3 id="verify-the-plugin">Verify the plugin</h3>
+<ul>
+<li>Add an offline <a href="/docs/reference/plugin-hooks/#contract-test-fixtures">contract fixture</a> under <code>fixtures/&lt;case&gt;/</code> for each implemented data hook. Include <code>case.json</code> and the expected result or error. The default importer scaffold provides a smoke-test CSV. Add a contract case before submitting the plugin.</li>
+<li>Add a successful case and representative failure coverage. For source plugins, include <a href="/docs/reference/import-diagnostics/">history-coverage and unsupported-event diagnostics</a> in successful results. For connectors, mock external I/O in transport tests and keep contract cases independent of credentials and live services.</li>
+<li>Check discovery with <code>uv run klenodi plugins list --plugins-dir plugins</code>. Run the plugin through its normal entry point with synthetic inputs, then run <code>uv run python -m unittest tests.test_plugin_contracts -v</code> and any focused tests for the behavior you changed. The contract suite loads plugins through the runtime and compares successful results across repeat runs.</li>
+</ul>
+<h2 id="reporting-bugs-and-requesting-features">Reporting bugs and requesting features</h2>
+<ul>
+<li>Use GitHub issue templates:
+<ul>
+<li><code>.github/ISSUE_TEMPLATE/bug_report.md</code></li>
+<li><code>.github/ISSUE_TEMPLATE/feature_request.md</code></li>
+</ul></li>
+<li>Include reproduction steps, expected behavior, and actual behavior.</li>
+<li>For parser/import issues, include a minimal sample input when possible.</li>
+</ul>
+<h2 id="security">Security</h2>
+<p>Do not publish sensitive vulnerabilities in a public issue.</p>
+<p>Report security concerns privately through GitHub security reporting if available for this repository. If it is not available, open a minimal issue requesting a private contact channel.</p>
+<h2 id="communication-and-review-etiquette">Communication and review etiquette</h2>
+<ul>
+<li>Be respectful, specific, and technical in feedback.</li>
+<li>Assume good intent; discuss tradeoffs with evidence.</li>
+<li>Resolve review comments with code or clear reasoning.</li>
+</ul>
+<h2 id="license">License</h2>
+<p>By contributing, you agree that your contributions are licensed under the MIT License used by this project.</p>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

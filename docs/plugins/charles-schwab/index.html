@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Charles Schwab · Klenodi</title><link rel="canonical" href="https://klenodi.com/plugins/charles-schwab/"><meta name="description" content="Pluggy source/input plugin that imports Charles Schwab CSV statement exports into Klenodi canonical statement JSON.">
+<link rel="icon" href="/assets/facets.svg"><link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" aria-current="true" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read">
+<div class="kd-plugin-sidebar">
+
+<p class="kd-plugin-sidebar-heading">Plugin manifest</p>
+<dl>
+  <dt>Plugin ID</dt><dd><code>charles-schwab</code></dd>
+  <dt>Plugin version</dt><dd><code>0.1.0</code></dd>
+  <dt>API version</dt><dd><code>1.0</code></dd>
+  <dt>Capabilities</dt><dd><code>source/input</code></dd>
+</dl>
+  <nav aria-label="Plugin documentation">
+    <p class="kd-plugin-sidebar-heading">Plugin documentation</p>
+    <ul role="list"><li><a href="/plugins/">Plugin directory</a></li><li><a href="/plugins/guide/">Plugin quickstart</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li></ul>
+  </nav>
+</div>
+<article class="prose"><h1 id="charles-schwab">charles-schwab</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#supported-input-v1">Supported Input (v1)</a></li><li><a href="#mapping-notes">Mapping Notes</a></li><li><a href="#income-evidence">Income evidence</a></li><li><a href="#known-gaps-v1">Known Gaps (v1)</a></li><li><a href="#cli-example">CLI Example</a></li><li><a href="#e2e-runner-isolated-portfolio-workspace">E2E Runner (isolated portfolio workspace)</a></li></ol></details>
+<p>Pluggy <code>source/input</code> plugin that imports Charles Schwab CSV statement exports into Klenodi canonical statement JSON.</p>
+<h2 id="supported-input-v1">Supported Input (v1)</h2>
+<p>Single CSV containing mixed record types with this header set:</p>
+<ul>
+<li><code>record_type</code> (<code>account</code>, <code>position</code>, <code>cash</code>, <code>transaction</code>)</li>
+<li><code>account_number</code>, <code>account_name</code>, <code>statement_date</code>, <code>currency</code></li>
+<li>Position rows: <code>security_type</code>, <code>symbol</code>, <code>description</code>, <code>quantity</code>, <code>market_value</code></li>
+<li>Cash rows: <code>cash_balance</code></li>
+<li>Transaction rows: <code>date</code>, <code>action</code>, <code>symbol</code>, <code>description</code>, <code>quantity</code>, <code>amount</code>, <code>fees</code>, <code>reference_id</code></li>
+</ul>
+<p>Header matching is case-insensitive and tolerant of spaces/punctuation.</p>
+<h2 id="mapping-notes">Mapping Notes</h2>
+<ul>
+<li><code>provider</code> is always <code>charles-schwab</code></li>
+<li><code>metadata.accounts</code> captures account metadata discovered in the file</li>
+<li>Position + cash rows map to canonical <code>holdings</code></li>
+<li>Transaction rows map to canonical <code>activities</code></li>
+<li>Supported transaction mappings: <code>buy</code>, <code>sell</code>, <code>dividend</code>, <code>interest</code>, <code>income</code>, <code>tax_withheld</code>, <code>fee</code>, <code>transfer_in</code>, <code>transfer_out</code> (fallback <code>other</code>)</li>
+<li>Deterministic <code>id</code>/<code>idempotency_key</code> values are generated for idempotent re-runs</li>
+</ul>
+<h2 id="income-evidence">Income evidence</h2>
+<p>Dividend, interest, and generic income keep the source amount's sign, including negative corrections. Explicit withholding/tax action labels map to separate <code>tax_withheld</code> events before dividend/interest matching; refunds keep their sign. Classification uses the action field, not the instrument description. Bounded labels avoid treating <code>TAXF</code> or <code>Tax-Exempt Bond</code> as a tax action.</p>
+<p>The supported CSV dialect does not establish whether <code>amount</code> is gross or net. Income therefore declares <code>metadata.rikdom_income</code> as <code>{"version": 1, "amount_basis": "unknown"}</code>. Reports retain this uncertainty. Missing withholding is never replaced with zero or inferred from a tax event. Available income fees retain their sign, including explicit zero; a blank fee remains absent. The dialect's <code>currency</code> applies to transaction amounts and fees, with the existing USD default for omitted currency.</p>
+<p>Anonymous IDs and idempotency keys retain the original fingerprint convention, including its historical amount-sign normalization. Each transaction also carries opaque <code>metadata.rikdom_source_identity</code> evidence. Document fingerprints use a sorted multiset of normalized rows, retaining duplicate-row multiplicity while ignoring row order, filenames, and generated timestamps. Identical repeated rows continue to deduplicate within one file.</p>
+<p>If anonymous rows share a legacy identity but assert conflicting economic facts (for example, +10 and -10 dividends on the same date), the import fails within one file or against an earlier import. This also protects stored events from older importer versions without source-identity metadata. Exact replay and reviewed metadata or optional evidence enrichment remain allowed; conflicting stored money or event types require an <a href="/docs/how-to/enter-and-correct-activities/">auditable correction</a>. Resolve the source's distinct reference IDs, or use the <a href="/docs/how-to/import-a-statement/">normalized-input workflow</a> with reviewed, confirmed event IDs; do not invent source references. Explicit reference IDs retain their existing source-update semantics.</p>
+<p>Preview reimports of previously imported income: ordinary source rows may update, while corrected or superseded rows retain the existing ledger protections. Use an <a href="/docs/how-to/enter-and-correct-activities/">auditable correction</a> or a reviewed normalized statement when repairing stored evidence.</p>
+<h2 id="known-gaps-v1">Known Gaps (v1)</h2>
+<ul>
+<li>No PDF parsing</li>
+<li>No OFX support yet</li>
+<li>No advanced corporate-action expansion (splits, mergers, spin-offs)</li>
+<li>Assumes U.S. jurisdiction defaults for instruments unless additional fields are provided</li>
+</ul>
+<h2 id="cli-example">CLI Example</h2>
+<pre class="bash"><code>uv run klenodi import-statement \
+  --plugin charles-schwab \
+  --plugins-dir plugins \
+  --input plugins/charles-schwab/fixtures/taxable-mixed/input.csv \
+  --portfolio tests/fixtures/portfolio.json</code></pre>
+<h2 id="e2e-runner-isolated-portfolio-workspace">E2E Runner (isolated portfolio workspace)</h2>
+<p>Run from repo root:</p>
+<pre class="bash"><code>plugins/charles-schwab/run-e2e.sh</code></pre>
+<ul>
+<li>Uses a temporary portfolio directory under <code>/tmp</code> (does not touch <code>data/</code>)</li>
+<li>Imports twice to verify idempotency</li>
+<li>Set <code>KEEP_E2E_DIR=1</code> to keep generated artifacts for inspection</li>
+</ul>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

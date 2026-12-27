@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Import a broker statement · Klenodi</title><link rel="canonical" href="https://klenodi.com/docs/how-to/import-a-statement/"><meta name="description" content="Use this guide to ingest a provider statement into your data/portfolio.json through a source/input plugin. For the full plugin model, see plugin architecture.">
+<link rel="icon" href="/assets/facets.svg"><link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" aria-current="true" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read"><aside class="kb-aside"><div class="kb-aside-desktop"><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li class="kb-aside-section"><a href="/docs/how-to/">How-to guides</a><details open><summary>Maintain your portfolio</summary><ul><li><a href="/docs/how-to/import-a-statement/" aria-current="page">Import a broker statement</a></li><li><a href="/docs/how-to/enter-and-correct-activities/">Enter and correct activities</a></li><li><a href="/docs/how-to/work-with-multi-currency/">Work with multi-currency holdings</a></li><li><a href="/docs/how-to/summarize-income/">Summarize received dividends and interest</a></li><li><a href="/docs/how-to/review-personal-workflows/">Review recurring personal portfolio questions</a></li></ul></details><details><summary>Analyze performance</summary><ul><li><a href="/docs/how-to/compute-performance/">Compute portfolio TWR / MWR</a></li><li><a href="/docs/how-to/replay-performance-data/">Reproduce historical valuations and profit offline</a></li><li><a href="/docs/how-to/capture-and-replay-analysis/">Capture, export and replay a saved analysis</a></li><li><a href="/docs/how-to/reconcile-profit-fx-and-split-revisions/">Reconcile profit, currency effects and revised splits</a></li><li><a href="/docs/how-to/historical-workflow/">Run the reviewed historical reference workflow</a></li></ul></details><details><summary>Render and check reports</summary><ul><li><a href="/docs/how-to/render-a-report/">Render a portfolio report</a></li><li><a href="/docs/how-to/report-browser-qa/">Check reports offline in a browser</a></li></ul></details><details><summary>Connect other tools</summary><ul><li><a href="/docs/how-to/query-external-data/">Query external data through a connector</a></li><li><a href="/docs/how-to/use-portfolio-context/">Use portfolio context with an external agent</a></li><li><a href="/docs/how-to/read-portfolio-context-example/">Run the read-only portfolio context example</a></li><li><a href="/docs/how-to/measure-core-workflow/">Measure independent completion of the core workflow</a></li></ul></details><details><summary>Migrate and recover data</summary><ul><li><a href="/docs/how-to/back-up-before-migration/">Back up before a migration</a></li><li><a href="/docs/how-to/run-a-migration/">Run a schema migration</a></li><li><a href="/docs/how-to/author-a-migration/">Author a new migration</a></li><li><a href="/docs/how-to/recover-from-crash/">Recover from a crash or torn write</a></li></ul></details></li><li><a href="/docs/reference/">Reference</a></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></div><details class="kb-aside-mobile"><summary>Browse documentation</summary><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li class="kb-aside-section"><a href="/docs/how-to/">How-to guides</a><details open><summary>Maintain your portfolio</summary><ul><li><a href="/docs/how-to/import-a-statement/" aria-current="page">Import a broker statement</a></li><li><a href="/docs/how-to/enter-and-correct-activities/">Enter and correct activities</a></li><li><a href="/docs/how-to/work-with-multi-currency/">Work with multi-currency holdings</a></li><li><a href="/docs/how-to/summarize-income/">Summarize received dividends and interest</a></li><li><a href="/docs/how-to/review-personal-workflows/">Review recurring personal portfolio questions</a></li></ul></details><details><summary>Analyze performance</summary><ul><li><a href="/docs/how-to/compute-performance/">Compute portfolio TWR / MWR</a></li><li><a href="/docs/how-to/replay-performance-data/">Reproduce historical valuations and profit offline</a></li><li><a href="/docs/how-to/capture-and-replay-analysis/">Capture, export and replay a saved analysis</a></li><li><a href="/docs/how-to/reconcile-profit-fx-and-split-revisions/">Reconcile profit, currency effects and revised splits</a></li><li><a href="/docs/how-to/historical-workflow/">Run the reviewed historical reference workflow</a></li></ul></details><details><summary>Render and check reports</summary><ul><li><a href="/docs/how-to/render-a-report/">Render a portfolio report</a></li><li><a href="/docs/how-to/report-browser-qa/">Check reports offline in a browser</a></li></ul></details><details><summary>Connect other tools</summary><ul><li><a href="/docs/how-to/query-external-data/">Query external data through a connector</a></li><li><a href="/docs/how-to/use-portfolio-context/">Use portfolio context with an external agent</a></li><li><a href="/docs/how-to/read-portfolio-context-example/">Run the read-only portfolio context example</a></li><li><a href="/docs/how-to/measure-core-workflow/">Measure independent completion of the core workflow</a></li></ul></details><details><summary>Migrate and recover data</summary><ul><li><a href="/docs/how-to/back-up-before-migration/">Back up before a migration</a></li><li><a href="/docs/how-to/run-a-migration/">Run a schema migration</a></li><li><a href="/docs/how-to/author-a-migration/">Author a new migration</a></li><li><a href="/docs/how-to/recover-from-crash/">Recover from a crash or torn write</a></li></ul></details></li><li><a href="/docs/reference/">Reference</a></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></details></aside><article class="prose"><h1 id="import-a-broker-statement">Import a broker statement</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#discover-available-importers">Discover available importers</a></li><li><a href="#dry-run-an-import">Dry-run an import</a></li><li><a href="#preserve-a-reviewed-mapping">Preserve a reviewed mapping</a></li><li><a href="#write-the-import">Write the import</a></li><li><a href="#validate-the-result">Validate the result</a></li><li><a href="#write-your-own-importer">Write your own importer</a></li><li><a href="#see-also">See also</a></li><li><a href="#check-history-and-identity-evidence">Check history and identity evidence</a></li></ol></details>
+<p>Use this guide to ingest a provider statement into your <code>data/portfolio.json</code> through a <code>source/input</code> plugin. For the full plugin model, see <a href="/docs/explanation/plugin-architecture/">plugin architecture</a>.</p>
+<h2 id="discover-available-importers">Discover available importers</h2>
+<pre class="bash"><code>uv run klenodi plugins list --plugins-dir plugins</code></pre>
+<p>Statement importers shipped in this repo:</p>
+<ul>
+<li><code>csv-generic</code> — generic CSV statements.</li>
+<li><code>ghostfolio_export_json</code> — Ghostfolio JSON exports.</li>
+<li><code>ibkr_flex_xml</code> — Interactive Brokers Flex XML.</li>
+<li><code>charles-schwab</code> — Charles Schwab CSV exports.</li>
+<li><code>b3-consolidado-mensal</code> — B3 monthly holdings or <code>Movimentação</code> XLSX history.</li>
+<li><code>irpf-xml</code> — Brazilian IRPF declaration XML (year-end holdings).</li>
+</ul>
+<p>Additional shipped statement importers include <code>btg-investment-pdf</code>, <code>btg_wm_conta_internacional</code>, <code>fidelity</code>, <code>vanguard</code>, <code>normalized-statement-json</code>, <code>portfolio_performance_csv</code>, <code>wealthfolio_activity_csv</code>, and <code>wealthfolio_export_json</code>. Each plugin's README documents its expected file format.</p>
+<p>For a complete sample exercise with no broker account, follow <a href="/docs/tutorials/first-portfolio/">your first portfolio</a>. It previews and imports <code>data-sample/sample_statement.csv</code>, replays the import, and checks native-currency income, trust evidence, a local-FX snapshot, and fallback HTML.</p>
+<p>Use <code>make bootstrap DATA_DIR=data OUT_DIR=out</code> only when you want the tracked sample portfolio, policy, history, and FX files. Existing files are preserved. After <code>make sync</code>, the sample workflow runs without network access using <code>uv run --offline --no-sync klenodi ...</code>.</p>
+<h2 id="dry-run-an-import">Dry-run an import</h2>
+<p>Always preview first:</p>
+<pre class="bash"><code>uv run klenodi import-statement \
+  --plugin csv-generic \
+  --input path/to/statement.csv \
+  --data-dir data --out-root out \
+  --dry-run</code></pre>
+<p>Dry-run prints the merge plan without writing to <code>data/portfolio.json</code> or appending to <code>data/import_log.jsonl</code>.</p>
+<h2 id="preserve-a-reviewed-mapping">Preserve a reviewed mapping</h2>
+<p>Use <code>--review-file review.json</code> to bind account, holding, date or coverage assertions to their source rows. Later raw imports preserve the stored decisions; changed source facts block writes until explicitly resolved. See the <a href="/docs/reference/reviewed-imports/">reviewed import contract</a> for the document format, conflict preview and retained source/effective versions.</p>
+<h2 id="write-the-import">Write the import</h2>
+<pre class="bash"><code>uv run klenodi import-statement \
+  --plugin csv-generic \
+  --input path/to/statement.csv \
+  --data-dir data --out-root out \
+  --write --reconcile</code></pre>
+<p>Behavior:</p>
+<ul>
+<li><code>data/portfolio.json</code> is updated using atomic write (see <a href="/docs/explanation/storage-durability/">storage durability</a>).</li>
+<li>One row is appended to <code>data/import_log.jsonl</code> with <code>source_system</code>, <code>plugin</code>, <code>input</code>, <code>import_run_id</code>, <code>ingested_at</code>, merge counts, diagnostics, and reconciliation results. Entity-level provenance carries source references and idempotency keys; these are not run-log fields.</li>
+<li>Stable entity identities prevent duplicate rows on repeat imports; unchanged content is skipped and changed source facts can update existing rows. Each successful <code>--write</code> run still saves the portfolio and records an import-log entry, even when no entities change.</li>
+</ul>
+<h2 id="validate-the-result">Validate the result</h2>
+<pre class="bash"><code>uv run klenodi validate --data-dir data --out-root out</code></pre>
+<p>Inspect any reconciliation findings — see <a href="/docs/reference/reconciliation-codes/">reconciliation codes reference</a>.</p>
+<h2 id="write-your-own-importer">Write your own importer</h2>
+<p>See <a href="/docs/tutorials/first-plugin/">author your first plugin</a>.</p>
+<h2 id="see-also">See also</h2>
+<ul>
+<li><a href="/docs/explanation/plugin-architecture/">Plugin architecture</a></li>
+<li><a href="/docs/reference/plugin-hooks/">Plugin hooks reference</a></li>
+<li><a href="/docs/reference/cli/#plugins">CLI reference: plugins</a></li>
+</ul>
+<h2 id="check-history-and-identity-evidence">Check history and identity evidence</h2>
+<p>Import output includes <code>import_diagnostics</code> and a reconciliation summary for the merged candidate. Unknown history is explicit. Successful writes retain source coverage for future reports; previews leave the portfolio, run log, and artifacts unchanged. <code>--reconcile</code> writes four JSON/Markdown trust artifacts after applying.</p>
+<p>Canonical instrument keys come from source/regional plugins. Optional <code>--collapse-canonical</code> requires an explicit matching account and unique candidate; a shared ticker/key does not establish that two positions are the same holding. Existing stored keys are preserved and never reminted automatically.</p>
+<p>Anonymous overlapping source rows can block writing. Follow the <a href="/docs/reference/import-diagnostics/#reviewed-recovery">reviewed identity recovery</a> path rather than assigning new IDs to every row. For manual events and immutable corrections, see <a href="/docs/how-to/enter-and-correct-activities/">enter and correct activities</a>.</p>
+<p>B3 <code>Movimentação</code> history is supported alongside monthly holdings. Its synthetic fixture reproduces the verified layout without any private source values. Movement dates and institution names do not establish execution/settlement timing, account identity, or complete history. Those gaps remain explicit; see the <a href="/plugins/b3-consolidado-mensal/">B3 plugin guide</a>.</p>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Local market events · Klenodi</title><link rel="canonical" href="https://klenodi.com/docs/reference/market-events/"><meta name="description" content="klenodi.market_events reads independent version 1.0 JSON files containing announced distributions and splits. It provides deterministic lookup, read-only review previews, and an ex">
+<link rel="icon" href="/assets/facets.svg"><link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" aria-current="true" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read"><aside class="kb-aside"><div class="kb-aside-desktop"><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li class="kb-aside-section"><a href="/docs/reference/">Reference</a><details><summary>Commands and storage</summary><ul><li><a href="/docs/reference/cli/">CLI commands</a></li><li><a href="/docs/reference/schemas/">Schemas</a></li><li><a href="/docs/reference/storage-layout/">Storage layout</a></li><li><a href="/docs/reference/export-format/">Export bundle format</a></li><li><a href="/docs/reference/migrations/">Migration version history</a></li></ul></details><details><summary>Import and reconcile</summary><ul><li><a href="/docs/reference/import-diagnostics/">Import diagnostics and identity recovery</a></li><li><a href="/docs/reference/reviewed-imports/">Reviewed recurring imports</a></li><li><a href="/docs/reference/reconciliation-codes/">Reconciliation issue codes</a></li><li><a href="/docs/reference/internal-transfers/">Explicit internal cash transfers</a></li><li><a href="/docs/reference/enrichment/">Normalized local enrichment</a></li></ul></details><details><summary>Performance and income</summary><ul><li><a href="/docs/reference/performance-output/">Performance output</a></li><li><a href="/docs/reference/calendar-performance/">Calendar performance</a></li><li><a href="/docs/reference/analysis-comparison/">Saved performance-run comparison</a></li><li><a href="/docs/reference/historical-valuation/">Historical position valuation</a></li><li><a href="/docs/reference/profit-attribution/">Reviewed FIFO profit attribution</a></li><li><a href="/docs/reference/income-plan/">Income plan version 1</a></li><li><a href="/docs/reference/fii-history/">Instrument history and cost basis</a></li></ul></details><details open><summary>Prices and currency</summary><ul><li><a href="/docs/reference/market-series/">Offline price and FX market series</a></li><li><a href="/docs/reference/market-events/" aria-current="page">Local market events</a></li><li><a href="/docs/reference/historical-fx/">Historical FX configuration</a></li><li><a href="/docs/reference/benchmark-fx/">Benchmark currency comparison</a></li><li><a href="/docs/reference/fx-snapshot-fields/">FX snapshot fields</a></li></ul></details><details><summary>Plugins and external agents</summary><ul><li><a href="/plugins/">Bundled plugin catalog</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest fields</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li><li><a href="/docs/reference/agent-read-contract/">External-agent read contract</a></li></ul></details></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></div><details class="kb-aside-mobile"><summary>Browse documentation</summary><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li class="kb-aside-section"><a href="/docs/reference/">Reference</a><details><summary>Commands and storage</summary><ul><li><a href="/docs/reference/cli/">CLI commands</a></li><li><a href="/docs/reference/schemas/">Schemas</a></li><li><a href="/docs/reference/storage-layout/">Storage layout</a></li><li><a href="/docs/reference/export-format/">Export bundle format</a></li><li><a href="/docs/reference/migrations/">Migration version history</a></li></ul></details><details><summary>Import and reconcile</summary><ul><li><a href="/docs/reference/import-diagnostics/">Import diagnostics and identity recovery</a></li><li><a href="/docs/reference/reviewed-imports/">Reviewed recurring imports</a></li><li><a href="/docs/reference/reconciliation-codes/">Reconciliation issue codes</a></li><li><a href="/docs/reference/internal-transfers/">Explicit internal cash transfers</a></li><li><a href="/docs/reference/enrichment/">Normalized local enrichment</a></li></ul></details><details><summary>Performance and income</summary><ul><li><a href="/docs/reference/performance-output/">Performance output</a></li><li><a href="/docs/reference/calendar-performance/">Calendar performance</a></li><li><a href="/docs/reference/analysis-comparison/">Saved performance-run comparison</a></li><li><a href="/docs/reference/historical-valuation/">Historical position valuation</a></li><li><a href="/docs/reference/profit-attribution/">Reviewed FIFO profit attribution</a></li><li><a href="/docs/reference/income-plan/">Income plan version 1</a></li><li><a href="/docs/reference/fii-history/">Instrument history and cost basis</a></li></ul></details><details open><summary>Prices and currency</summary><ul><li><a href="/docs/reference/market-series/">Offline price and FX market series</a></li><li><a href="/docs/reference/market-events/" aria-current="page">Local market events</a></li><li><a href="/docs/reference/historical-fx/">Historical FX configuration</a></li><li><a href="/docs/reference/benchmark-fx/">Benchmark currency comparison</a></li><li><a href="/docs/reference/fx-snapshot-fields/">FX snapshot fields</a></li></ul></details><details><summary>Plugins and external agents</summary><ul><li><a href="/plugins/">Bundled plugin catalog</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest fields</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li><li><a href="/docs/reference/agent-read-contract/">External-agent read contract</a></li></ul></details></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></details></aside><article class="prose"><h1 id="local-market-events">Local market events</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#file-contract">File contract</a></li><li><a href="#lookup-and-knowledge-cutoff">Lookup and knowledge cutoff</a></li><li><a href="#reviewed-split">Reviewed split</a></li><li><a href="#reviewed-observed-distribution-correction">Reviewed observed distribution correction</a></li><li><a href="#preview-and-apply-interface">Preview and apply interface</a></li><li><a href="#synthetic-examples-and-limits">Synthetic examples and limits</a></li><li><a href="#cli-workflow">CLI workflow</a></li></ol></details>
+<p><code>klenodi.market_events</code> reads independent version 1.0 JSON files containing announced distributions and splits. It provides deterministic lookup, read-only review previews, and an explicit apply function that returns a detached portfolio. It performs no network acquisition or persistence. Portfolio schema 2.0.0 is required for applying either supported path; migrate older portfolios explicitly.</p>
+<p>An announcement is not entitlement or a payment confirmation. The module never creates a payment from an announcement, calculates available cash, reconstructs positions, updates holdings or tax lots, or adjusts market prices. It cannot establish distribution yield or calendar completeness.</p>
+<h2 id="file-contract">File contract</h2>
+<p>The root contains exactly <code>contract_version: "1.0"</code> and <code>events</code>, an array. Each event contains exactly:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>Stable nonblank economic event identity within the source file. Preserve it across revisions and imports.</td>
+</tr>
+<tr>
+<td><code>kind</code></td>
+<td><code>distribution</code> or <code>split</code>.</td>
+</tr>
+<tr>
+<td><code>instrument</code></td>
+<td>Exact <code>namespace</code>, <code>id</code>, and uppercase three-letter <code>currency</code>. No ticker-only matching.</td>
+</tr>
+<tr>
+<td><code>adjustment_basis</code></td>
+<td><code>unadjusted</code>, <code>split_adjusted</code>, or <code>total_return_adjusted</code>. Only <code>unadjusted</code> can be applied.</td>
+</tr>
+<tr>
+<td><code>coverage</code></td>
+<td>Explicit UTC <code>start</code> and <code>end</code>, inclusive. Describes the supplied evidence window, not complete exchange or provider coverage.</td>
+</tr>
+<tr>
+<td><code>license</code></td>
+<td>Nonblank <code>name</code> and <code>uri</code>. A declaration from the file author, not independent verification of redistribution rights.</td>
+</tr>
+<tr>
+<td><code>revisions</code></td>
+<td>Nonempty array forming one root and a single nonforking correction chain.</td>
+</tr>
+</tbody>
+</table>
+<p>Every revision contains exactly <code>id</code>, <code>effective_at</code>, <code>retrieved_at</code>, <code>source</code>, <code>supersedes</code>, and its kind-specific fields. Revision IDs are unique across the file. <code>supersedes</code> is null for the root or an existing revision ID of that event. Retrieval time must strictly increase along the chain; references may appear in any array order. The entire file is rejected for a malformed chain.</p>
+<p>Split revisions add a finite positive <code>ratio</code>: post-event units per pre-event unit. Distribution revisions add <code>per_unit</code> (money with <code>amount</code> and <code>currency</code>, or null), <code>record_at</code> (UTC timestamp or null), and <code>payment_at</code> (UTC timestamp or null). Per-unit amounts are finite and nonnegative. An explicit zero is zero; null is unknown. Record and payment dates describe the announcement only.</p>
+<p>All timestamps require explicit UTC <code>Z</code> or <code>+00:00</code>. Effective time must fall inside coverage. Retrieval may precede effective time because announcements can be prospective. Unknown fields, unsupported versions, duplicate keys/IDs, booleans used as numbers, NaN/infinity, non-string object keys, and Python-only in-memory values such as tuples are rejected. No malformed event is skipped.</p>
+<h2 id="lookup-and-knowledge-cutoff">Lookup and knowledge cutoff</h2>
+<pre class="python"><code>from klenodi.market_events import load_market_events
+
+events = load_market_events(&quot;data-sample/market-events/us.json&quot;)
+selection = events.lookup(
+    &quot;synthetic-us-distribution&quot;,
+    as_of=&quot;2026-02-01T00:00:00Z&quot;,
+    retrieved_before=&quot;2026-01-05T00:00:00Z&quot;,
+)</code></pre>
+<p><code>lookup</code> returns <code>status</code>, <code>reason</code>, normalized query timestamps, event metadata, the selected <code>revision</code>, and <code>superseded</code> evidence. Retrieval cutoff is inclusive. Omitting it uses all vintages in the file, including later corrections. Selection uses the latest known revision, then checks effective time. A revised future date returns <code>event_not_effective</code>; it never revives an obsolete earlier revision. A selection outside coverage, unknown ID, or absence of a known revision returns <code>missing</code> with a specific reason. Output and input dictionaries are detached.</p>
+<h2 id="reviewed-split">Reviewed split</h2>
+<p>The review object contains exactly:</p>
+<pre class="json"><code>{
+  &quot;contract_version&quot;: &quot;1.0&quot;,
+  &quot;reviewed&quot;: true,
+  &quot;revision_id&quot;: &quot;synthetic-us-split-r1&quot;,
+  &quot;holding_id&quot;: &quot;h1&quot;,
+  &quot;account_id&quot;: &quot;account&quot;,
+  &quot;source&quot;: &quot;manual:position-statement&quot;,
+  &quot;quantity_basis&quot;: &quot;unadjusted&quot;,
+  &quot;pre_quantity&quot;: 10,
+  &quot;post_quantity&quot;: 20
+}</code></pre>
+<p>The existing holding must match the exact namespaced instrument and account. Its optional <code>instrument</code> field has exactly <code>namespace</code>, <code>id</code>, and <code>currency</code>: namespace/id are nonblank unpadded strings, and currency is three uppercase letters. Both the canonical portfolio schema and installed package schema accept this identity. This is an additive repair of the contract already consumed by market-event review; older holdings may omit it and supported portfolio versions are unchanged. A reviewed event cannot be applied without a matching explicit identity. The open <code>activities[].instrument</code> metadata contract remains separate; ticker-only or provider-specific activity metadata does not fill holding identity. The review explicitly asserts quantities immediately before and after this event; current holding quantity is not evidence of the historical pre-event position. Pre-quantity must be positive and post-quantity must match the announced ratio within relative tolerance <code>1e-12</code> (zero absolute tolerance). This tolerance allows floating-point arithmetic noise; it does not authorize rounding, inferred cash in lieu, or adjusted prices. Adjusted quantities are unavailable. Source must identify the reviewed position evidence.</p>
+<p>A ready proposal contains one posted <code>split</code> activity with a structured <code>corporate_action</code>, ratio, and signed quantity-delta leg. Reverse splits use <code>corporate_action.kind: "reverse_split"</code>. It adds no money, valuation, price, or cost-basis adjustment and changes no holding or lot. Existing same-time split activities or split legs for that holding require manual review to avoid duplicate imports.</p>
+<h3 id="reviewed-split-revisions">Reviewed split revisions</h3>
+<p>A provider revision can replace the currently effective split when its retained source chain contains every previously applied source announcement exactly. A revision is a full replacement of the original ratio and delta, never an extra split or an incremental adjustment. For example, revising 2:1 to 3:1 for ten original units records a replacement ratio of 3 and a delta of 20. The original ratio 2 and delta 10 stay unchanged in the stored ledger. Only the replacement appears in <code>effective_activities</code>; reverse splits follow the same rule.</p>
+<p>Revisions require a version 1.1 review with two additional fields:</p>
+<pre class="json"><code>{
+  &quot;contract_version&quot;: &quot;1.1&quot;,
+  &quot;reviewed&quot;: true,
+  &quot;revision_id&quot;: &quot;synthetic-us-split-r2&quot;,
+  &quot;holding_id&quot;: &quot;h1&quot;,
+  &quot;account_id&quot;: &quot;account&quot;,
+  &quot;source&quot;: &quot;manual:revised-position-statement&quot;,
+  &quot;quantity_basis&quot;: &quot;unadjusted&quot;,
+  &quot;pre_quantity&quot;: 10,
+  &quot;post_quantity&quot;: 30,
+  &quot;effective_at&quot;: &quot;2026-01-10T00:00:00Z&quot;,
+  &quot;reviewed_at&quot;: &quot;2026-01-20T00:00:00Z&quot;
+}</code></pre>
+<p><code>effective_at</code> must equal the selected announcement date, including a corrected effective date. <code>reviewed_at</code> must be at or after both the effective date and the source retrieval date, and no later than the query's <code>as_of</code>. Both require strict UTC timestamps. Version 1.0 remains supported for an initial split; using it to revise an applied split returns <code>split_revision_review_required</code>.</p>
+<p>The original <code>pre_quantity</code> must remain exactly equal across the correction chain. A changed pre-event position returns <code>split_pre_quantity_changed</code>; a date change does not establish a different historical position. Reviewed post-event quantity must match the replacement ratio with the same <code>1e-12</code> relative arithmetic tolerance. A revised future date returns <code>event_not_effective</code> until it is effective; it never falls back to the older date.</p>
+<p>Every revision appends an immutable activity with its own ID and an <code>extensions.rikdom_correction</code> link to the current split leaf. The market-event marker retains the exact source chain, review and query cutoff. Before accepting a new revision or replay, the module checks the complete stored correction chain, including the root and each successor. Old applied reviews replay as noop after later corrections. An unseen older revision, an unrelated chain, or a cutoff that would downgrade a newer applied revision returns <code>stale_or_unrelated_revision</code>. Changed source evidence under a retained ID returns <code>applied_revision_conflict</code>. Applying r2 first does not count r1 as applied; an unseen r1 replay is rejected. Holdings and accounts have independent correction chains, bound to exact namespaced instrument identities.</p>
+<p>This workflow supports a conservative path with no dependent tax lots. Any lot for the affected holding, any lot linked to a related activity or correction ancestor, or an unsupported later corporate action returns <code>dependent_activity_review_required</code>. Incoming lots in the same import are also checked. Review these dependencies through a separate audited migration before retrying; this workflow does not rebuild or erase lots. Ordinary manual corporate action corrections retain the existing guard. A caller-supplied proof flag, changed scope, extra legs, money or modified ratio cannot bypass it: import validation reparses the retained source chain and recomputes the exact reviewed replacement against the current ledger.</p>
+<p>Synthetic <code>split-revisions.json</code> and <code>split-revision-review.json</code> demonstrate the 2:1 to 3:1 correction. Apply the existing <code>us.json</code> / <code>split-review.json</code> first, then apply these revision files to the same scratch portfolio with <code>--event synthetic-us-split --as-of 2026-02-01T00:00:00Z</code>. Reapplying either review afterward is a noop. No step changes holdings, prices or persisted lots.</p>
+<h2 id="reviewed-observed-distribution-correction">Reviewed observed distribution correction</h2>
+<p>The review object contains exactly:</p>
+<pre class="json"><code>{
+  &quot;contract_version&quot;: &quot;1.0&quot;,
+  &quot;reviewed&quot;: true,
+  &quot;revision_id&quot;: &quot;synthetic-us-r1&quot;,
+  &quot;observed_activity_id&quot;: &quot;observed&quot;,
+  &quot;source&quot;: &quot;statement:reviewed-correction&quot;,
+  &quot;money&quot;: {&quot;amount&quot;: 5, &quot;currency&quot;: &quot;USD&quot;},
+  &quot;amount_basis&quot;: &quot;gross&quot;
+}</code></pre>
+<p><code>observed_activity_id</code> must link an existing posted dividend or interest with an explicit source, namespaced instrument, holding and account. The holding must still resolve and match those identities. Missing historical entitlement or a missing payment cannot be repaired from per-unit values. Reviewed money comes from the observed-payment correction evidence; no multiplication or date/amount matching links announcements to payments. <code>amount_basis</code> is <code>gross</code>, <code>net</code>, or <code>unknown</code>; zero money is valid. Currency conversion is unsupported.</p>
+<p>The proposal copies the current payment leaf, preserves unknown metadata, fees and withholding, sets the reviewed money and amount basis, and appends <code>extensions.rikdom_correction</code> against the current leaf. It preserves all original ledger entries. A new provider revision can append another explicitly reviewed correction only when every previously applied revision of that event appears in its retained ancestry with identical source evidence. An unseen older revision, a file that omits the applied revision, or an unrelated replacement chain returns <code>stale_or_unrelated_revision</code>; a retrieval cutoff cannot downgrade a newer payment. The entire payment correction chain is checked, even when a later manual leaf has no event marker. Exact replays of previously applied reviews still return noop. Existing dependent tax lots or corporate actions block correction with <code>dependent_activity_review_required</code>. Changing money does not infer a tax correction, settlement, cash account movement, or available-cash balance.</p>
+<h2 id="preview-and-apply-interface">Preview and apply interface</h2>
+<pre class="python"><code>import json
+from klenodi.market_events import preview_market_event, apply_market_event
+
+with open(&quot;data-sample/market-events/portfolio.json&quot;) as handle:
+    portfolio = json.load(handle)
+with open(&quot;data-sample/market-events/split-review.json&quot;) as handle:
+    review = json.load(handle)
+
+preview = preview_market_event(
+    portfolio, events, event_id=&quot;synthetic-us-split&quot;,
+    as_of=&quot;2026-02-01T00:00:00Z&quot;, review=review,
+)
+candidate, checked_preview = apply_market_event(
+    portfolio, events, event_id=&quot;synthetic-us-split&quot;,
+    as_of=&quot;2026-02-01T00:00:00Z&quot;, review=review,
+)</code></pre>
+<p>Both functions accept optional <code>retrieved_before</code>; preview also permits no review. Preview returns <code>status: ready | unavailable | noop</code>, <code>reason</code>, <code>selection</code>, and proposed <code>activities</code>. Without review it returns <code>review_required</code> and no activities. Unavailable reasons identify missing positions, mismatched identity, old review revision, unsupported adjustment basis, missing observed payment, or other actionable limits. Malformed inputs raise <code>ValueError</code>.</p>
+<p>Apply recomputes the preview against the supplied portfolio. It refuses unavailable proposals and merges ready proposals through <code>merge_activities</code>. It returns <code>(candidate_portfolio, preview)</code> without changing the input. The host must validate the complete candidate and persist it with its normal atomic canonical writer. Previews never authorize a stale cached proposal.</p>
+<p>Stable generated IDs and idempotency keys bind the source event to its holding or observed payment. Repeating an applied review is a noop, including replaying an old payment correction after a newer correction. A changed review under an already-applied identity is unavailable. Reusing a revision ID with different announcement evidence is rejected at application. Files must retain stable IDs; this module does not deduplicate unrelated provider identities or infer that two notices describe the same economic event.</p>
+<h2 id="synthetic-examples-and-limits">Synthetic examples and limits</h2>
+<p><code>data-sample/market-events/br.json</code>, <code>us.json</code>, and <code>jp.json</code> demonstrate BRL, USD, and JPY with deliberately synthetic namespace and instrument identifiers. They claim no actual Brazilian, US, or Japanese security coverage, exchange calendar, holiday rule, issuer announcement, payment date, or data-provider license. The fixture license applies only to authored synthetic examples. The US file also contains a split; <code>portfolio.json</code>, <code>split-review.json</code>, and <code>distribution-review.json</code> provide runnable apply evidence. Do not apply these fixtures to an actual portfolio.</p>
+<p>No provider plugin or remote enrichment acquisition is included. Future providers must preserve this strict event identity and revision contract; raw provider announcements must not bypass host review or become received income.</p>
+<h2 id="cli-workflow">CLI workflow</h2>
+<p>All commands use explicit local files. They do not bootstrap a workspace, access providers, infer entitlement, or fetch prices. Lookup and preview preserve input bytes. <code>apply</code> also previews unless <code>--write</code> is supplied; <code>--dry-run</code> overrides <code>--write</code>. Applying validates the current and proposed portfolio and uses the canonical atomic JSON writer. A no-op replay does not rewrite the portfolio. The ledger carries the action/review provenance; this command does not append a separate import log, rebuild holdings/tax lots, or rewrite snapshots/prices.</p>
+<pre class="bash"><code>uv run klenodi market-events lookup --input data-sample/market-events/us.json \
+  --event synthetic-us-split --as-of 2026-02-01T00:00:00Z
+
+uv run klenodi market-events preview --input data-sample/market-events/us.json \
+  --event synthetic-us-split --as-of 2026-02-01T00:00:00Z \
+  --portfolio data-sample/market-events/portfolio.json \
+  --review data-sample/market-events/split-review.json
+
+# Copy the synthetic portfolio to a scratch path before trying --write.
+uv run klenodi market-events apply --input data-sample/market-events/us.json \
+  --event synthetic-us-split --as-of 2026-02-01T00:00:00Z \
+  --portfolio /tmp/reviewed-portfolio.json \
+  --review data-sample/market-events/split-review.json --write</code></pre>
+<p>Source event/review files cannot alias the written portfolio, including symlinks and hard links. Lookup/preview can return missing or unavailable evidence as successful JSON; applying an unavailable action exits nonzero without a write. Invalid files or failed persistence also exit nonzero. No background action is scheduled. Both application paths require explicit schema 2.0.0 adoption because older readers must not ignore immutable correction history.</p>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

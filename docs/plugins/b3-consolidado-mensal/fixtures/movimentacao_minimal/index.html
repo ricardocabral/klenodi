@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Synthetic B3 movements fixture · Klenodi</title><link rel="canonical" href="https://klenodi.com/plugins/b3-consolidado-mensal/fixtures/movimentacao_minimal/"><meta name="description" content="input.xlsx is a new workbook built from scratch, with one Movimentação sheet and ten invented source rows. It matches the sheet/header layout and text-date / numeric-cell conventio">
+<link rel="icon" href="/assets/facets.svg"><link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" aria-current="true" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read">
+<div class="kd-plugin-sidebar">
+
+  <nav aria-label="Plugin documentation">
+    <p class="kd-plugin-sidebar-heading">Plugin documentation</p>
+    <ul role="list"><li><a href="/plugins/">Plugin directory</a></li><li><a href="/plugins/guide/">Plugin quickstart</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li></ul>
+  </nav>
+</div>
+<article class="prose"><h1 id="synthetic-b3-movements-fixture">Synthetic B3 movements fixture</h1>
+<p><code>input.xlsx</code> is a new workbook built from scratch, with one <code>Movimentação</code> sheet and ten invented source rows. It matches the sheet/header layout and text-date / numeric-cell conventions confirmed locally against a user-authorized export.</p>
+<p>All product identifiers, institution names, dates, quantities, prices, and amounts are invented. No source workbook, rows, source filename, account information, document metadata, or private validation output is included. The fixture is not a redacted copy or a sample of the user's economic history.</p>
+<p>Cases include two legitimately identical executions, a sale, income payments, noncash transfers, and unsupported movements. Repeated/reordered imports preserve anonymous occurrence identity; overlapping exports require explicit review.</p>
+<p>The format supplies a movement date and institution, not an execution timestamp, settlement timestamp, account number, or proof of complete history. The importer preserves those gaps. Income quantities represent source entitlements, not new units; transfer valuations are not invented cashflows. Gross/net basis is unknown.</p>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

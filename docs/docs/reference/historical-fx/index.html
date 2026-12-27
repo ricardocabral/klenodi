@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Historical cashflow FX · Klenodi</title><link rel="canonical" href="https://klenodi.com/docs/reference/historical-fx/"><meta name="description" content="klenodi.historical_fx resolves dated, directional exchange rates from the local market-series contract. It reads local files and performs no provider calls, current-rate acquisitio">
+<link rel="icon" href="/assets/facets.svg"><link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" aria-current="true" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read"><aside class="kb-aside"><div class="kb-aside-desktop"><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li class="kb-aside-section"><a href="/docs/reference/">Reference</a><details><summary>Commands and storage</summary><ul><li><a href="/docs/reference/cli/">CLI commands</a></li><li><a href="/docs/reference/schemas/">Schemas</a></li><li><a href="/docs/reference/storage-layout/">Storage layout</a></li><li><a href="/docs/reference/export-format/">Export bundle format</a></li><li><a href="/docs/reference/migrations/">Migration version history</a></li></ul></details><details><summary>Import and reconcile</summary><ul><li><a href="/docs/reference/import-diagnostics/">Import diagnostics and identity recovery</a></li><li><a href="/docs/reference/reviewed-imports/">Reviewed recurring imports</a></li><li><a href="/docs/reference/reconciliation-codes/">Reconciliation issue codes</a></li><li><a href="/docs/reference/internal-transfers/">Explicit internal cash transfers</a></li><li><a href="/docs/reference/enrichment/">Normalized local enrichment</a></li></ul></details><details><summary>Performance and income</summary><ul><li><a href="/docs/reference/performance-output/">Performance output</a></li><li><a href="/docs/reference/calendar-performance/">Calendar performance</a></li><li><a href="/docs/reference/analysis-comparison/">Saved performance-run comparison</a></li><li><a href="/docs/reference/historical-valuation/">Historical position valuation</a></li><li><a href="/docs/reference/profit-attribution/">Reviewed FIFO profit attribution</a></li><li><a href="/docs/reference/income-plan/">Income plan version 1</a></li><li><a href="/docs/reference/fii-history/">Instrument history and cost basis</a></li></ul></details><details open><summary>Prices and currency</summary><ul><li><a href="/docs/reference/market-series/">Offline price and FX market series</a></li><li><a href="/docs/reference/market-events/">Local market events</a></li><li><a href="/docs/reference/historical-fx/" aria-current="page">Historical FX configuration</a></li><li><a href="/docs/reference/benchmark-fx/">Benchmark currency comparison</a></li><li><a href="/docs/reference/fx-snapshot-fields/">FX snapshot fields</a></li></ul></details><details><summary>Plugins and external agents</summary><ul><li><a href="/plugins/">Bundled plugin catalog</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest fields</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li><li><a href="/docs/reference/agent-read-contract/">External-agent read contract</a></li></ul></details></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></div><details class="kb-aside-mobile"><summary>Browse documentation</summary><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li class="kb-aside-section"><a href="/docs/reference/">Reference</a><details><summary>Commands and storage</summary><ul><li><a href="/docs/reference/cli/">CLI commands</a></li><li><a href="/docs/reference/schemas/">Schemas</a></li><li><a href="/docs/reference/storage-layout/">Storage layout</a></li><li><a href="/docs/reference/export-format/">Export bundle format</a></li><li><a href="/docs/reference/migrations/">Migration version history</a></li></ul></details><details><summary>Import and reconcile</summary><ul><li><a href="/docs/reference/import-diagnostics/">Import diagnostics and identity recovery</a></li><li><a href="/docs/reference/reviewed-imports/">Reviewed recurring imports</a></li><li><a href="/docs/reference/reconciliation-codes/">Reconciliation issue codes</a></li><li><a href="/docs/reference/internal-transfers/">Explicit internal cash transfers</a></li><li><a href="/docs/reference/enrichment/">Normalized local enrichment</a></li></ul></details><details><summary>Performance and income</summary><ul><li><a href="/docs/reference/performance-output/">Performance output</a></li><li><a href="/docs/reference/calendar-performance/">Calendar performance</a></li><li><a href="/docs/reference/analysis-comparison/">Saved performance-run comparison</a></li><li><a href="/docs/reference/historical-valuation/">Historical position valuation</a></li><li><a href="/docs/reference/profit-attribution/">Reviewed FIFO profit attribution</a></li><li><a href="/docs/reference/income-plan/">Income plan version 1</a></li><li><a href="/docs/reference/fii-history/">Instrument history and cost basis</a></li></ul></details><details open><summary>Prices and currency</summary><ul><li><a href="/docs/reference/market-series/">Offline price and FX market series</a></li><li><a href="/docs/reference/market-events/">Local market events</a></li><li><a href="/docs/reference/historical-fx/" aria-current="page">Historical FX configuration</a></li><li><a href="/docs/reference/benchmark-fx/">Benchmark currency comparison</a></li><li><a href="/docs/reference/fx-snapshot-fields/">FX snapshot fields</a></li></ul></details><details><summary>Plugins and external agents</summary><ul><li><a href="/plugins/">Bundled plugin catalog</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest fields</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li><li><a href="/docs/reference/agent-read-contract/">External-agent read contract</a></li></ul></details></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></details></aside><article class="prose"><h1 id="historical-cashflow-fx">Historical cashflow FX</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#local-configuration">Local configuration</a></li><li><a href="#resolver-api">Resolver API</a></li><li><a href="#performance-api-and-output">Performance API and output</a></li></ol></details>
+<p><code>klenodi.historical_fx</code> resolves dated, directional exchange rates from the <a href="/docs/reference/market-series/">local market-series contract</a>. It reads local files and performs no provider calls, current-rate acquisition, or canonical writes.</p>
+<h2 id="local-configuration">Local configuration</h2>
+<p><code>load_historical_fx(path: str | Path, *, base_currency: str) -&gt; HistoricalFx</code> loads a configuration file and its referenced market-series file.</p>
+<pre class="json"><code>{
+  &quot;contract_version&quot;: &quot;1.0&quot;,
+  &quot;market_series_file&quot;: &quot;market-series.json&quot;,
+  &quot;series_by_currency&quot;: {&quot;USD&quot;: &quot;example-fx&quot;},
+  &quot;max_age_seconds&quot;: 86400,
+  &quot;retrieved_before&quot;: null
+}</code></pre>
+<p>Every field is required. Unknown fields, duplicate JSON keys, nonfinite JSON constants, and other contract versions are rejected. <code>market_series_file</code> is a nonblank local path; relative paths resolve from the configuration file's directory. Absolute paths are accepted. <code>base_currency</code> comes from the caller and is not a configuration field.</p>
+<h2 id="resolver-api">Resolver API</h2>
+<pre class="python"><code>HistoricalFx(
+    series: MarketSeries,
+    *,
+    base_currency: str,
+    series_by_currency: dict[str, str],
+    max_age_seconds: float,
+    retrieved_before: str | None = None,
+)</code></pre>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>series</code></td>
+<td>Validated <code>MarketSeries</code>, normally from <code>load_market_series</code>.</td>
+</tr>
+<tr>
+<td><code>base_currency</code></td>
+<td>Reporting currency, three uppercase letters. Exposed as <code>HistoricalFx.base_currency</code>.</td>
+</tr>
+<tr>
+<td><code>series_by_currency</code></td>
+<td>Explicit native currency to nonblank series ID mapping. Currency keys use three uppercase letters.</td>
+</tr>
+<tr>
+<td><code>max_age_seconds</code></td>
+<td>Finite nonnegative number; booleans are invalid. Age is measured from effective time, inclusive at the limit.</td>
+</tr>
+<tr>
+<td><code>retrieved_before</code></td>
+<td>Optional inclusive knowledge cutoff, an explicit UTC timestamp ending in <code>Z</code> or <code>+00:00</code>. <code>None</code> uses every revision in the file.</td>
+</tr>
+</tbody>
+</table>
+<p>Invalid constructor configuration raises <code>ValueError</code> immediately.</p>
+<p><code>resolve(currency: str, when: datetime) -&gt; FxRateResult</code> accepts a three-letter uppercase native currency and a timezone-aware datetime. It normalizes the request instant to UTC. Invalid codes and naive datetimes raise <code>ValueError</code>.</p>
+<p>A selected rate multiplies the native amount into the reporting currency. Native currency equal to reporting currency returns an available identity rate of <code>1.0</code>, without requiring a mapped series. A foreign currency selects only its explicitly mapped <code>kind: fx</code> series, whose <code>currency_pair.base</code> matches the native currency and <code>currency_pair.quote</code> matches the reporting currency. The resolver performs no inversion, triangulation, or alternative series selection.</p>
+<h3 id="result-and-provenance">Result and provenance</h3>
+<p><code>FxRateResult</code> is a frozen dataclass with these fields:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rate</code></td>
+<td><code>float | None</code></td>
+<td>Finite positive multiplier, or <code>None</code> when unavailable.</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>str</code></td>
+<td><code>available</code>, <code>missing</code>, or <code>stale</code>.</td>
+</tr>
+<tr>
+<td><code>reason</code></td>
+<td><code>str | None</code></td>
+<td>Unavailability reason, or <code>None</code>.</td>
+</tr>
+<tr>
+<td><code>evidence</code></td>
+<td><code>dict[str, Any]</code></td>
+<td>Requested UTC <code>as_of</code>, requested <code>currency_pair</code>, age limit, retrieval cutoff, status, reason, and selected rate.</td>
+</tr>
+</tbody>
+</table>
+<p>Mapped lookups also retain <code>series_id</code>, <code>age_seconds</code>, complete series metadata including license, the selected observation including effective and retrieval timestamps/source/revision identity, and <code>superseded</code> observations. Stale results keep their selected observation as evidence but expose no rate. Missing mappings use <code>missing_currency_mapping</code>; incompatible kinds or pairs use <code>incompatible_currency_pair</code>. Other missing and stale reasons follow the market-series lookup contract. Identity results set <code>identity: true</code>.</p>
+<h2 id="performance-api-and-output">Performance API and output</h2>
+<p>The following functions accept optional <code>historical_fx: HistoricalFx | None = None</code>:</p>
+<ul>
+<li><code>compute_performance</code></li>
+<li><code>compute_performance_by_account</code></li>
+<li><code>compute_performance_by_strategic_bucket</code></li>
+<li><code>extract_external_cashflows</code></li>
+</ul>
+<p>The resolver's reporting currency must equal the function's <code>base_currency</code>; a mismatch raises <code>ValueError</code>. Omission preserves legacy undated conversion behavior. In historical mode, posted external cashflows use the selected effective activity timestamp after correction projection. Cancelled, superseded, and out-of-window events do not contribute conversions. Missing or invalid timestamps are unresolved events because their period cannot be verified.</p>
+<p>Historical conversion never falls back to <code>fx_rates_to_base</code> or activity metadata. Missing, stale, incompatible, malformed, or overflowing conversion inputs make the affected portfolio/account/bucket Modified Dietz, selected TWR, XIRR, and net external flow total unavailable. Other accounts and buckets remain usable. Aggregation overflow also makes affected totals and returns unavailable. Cashflow counts count successfully converted events; the evidence and warnings retain unresolved events. The extractor retains its existing <code>(cashflows, warnings)</code> result shape; callers must inspect warnings for incomplete conversions.</p>
+<p>Portfolio and scoped results expose:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fx_status</code></td>
+<td><code>complete</code> when all eligible dated conversions and their aggregate are available; <code>unavailable</code> when affected conversion data is incomplete; <code>legacy_approximate</code> when the resolver is omitted. A portfolio without usable bookends reports <code>unavailable</code> in historical mode.</td>
+</tr>
+<tr>
+<td><code>fx_evidence</code></td>
+<td>One dictionary per effective eligible external activity, including <code>activity_id</code>, <code>event_type</code>, <code>effective_at</code>, finite <code>native_amount</code>, <code>native_currency</code>, signed converted <code>amount_base</code> where available, and resolver provenance. <code>lookup_status</code> retains the original available/missing/stale lookup status separately from conversion <code>status</code>. Invalid diagnostic values are represented by <code>None</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>Complete dated conversions permit portfolio linked TWR when explicit before/after flow valuations satisfy the existing linking prerequisites. Account and strategic bucket returns retain Modified Dietz attribution. Unresolved internal-transfer identity remains disclosed and approximate. Instrument native returns are unchanged. Historical benchmark comparisons receive the selected portfolio TWR; legacy comparisons receive legacy Dietz.</p>
+<p><code>fx_status: complete</code> certifies only the cashflow conversions used here. Snapshot bookend values and before/after flow valuations are independently supplied reporting-currency inputs. Historical cashflow FX does not recompute or certify their valuation FX, price provenance, or economic completeness.</p>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

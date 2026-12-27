@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Klenodi Roadmap · Klenodi</title><link rel="canonical" href="https://klenodi.com/docs/roadmap/"><meta name="description" content="Make local portfolio records a dependable reference for users, scripts, and external LLMs. Keep the core small and stable: durable facts, declared intent, validation, and determini">
+<link rel="icon" href="/assets/facets.svg"><link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" aria-current="true" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read"><nav class="project" aria-label="Project"><a href="/docs/">Handbook</a><a href="/docs/contributing/">Contributing</a>
+<a href="/docs/roadmap/">Roadmap</a><a href="/docs/changelog/">Changelog</a><a href="/docs/security/">Security</a></nav><article class="prose"><h1 id="klenodi-roadmap">Klenodi Roadmap</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#core-constraints">Core constraints</a></li><li><a href="#delivery-order">Delivery order</a></li><li><a href="#explain-differences-between-saved-runs">Explain differences between saved runs</a></li><li><a href="#repeat-personal-portfolio-questions">Repeat personal portfolio questions</a></li><li><a href="#optional-independent-use-research">Optional independent-use research</a></li><li><a href="#delivery-criteria">Delivery criteria</a></li></ol></details>
+<p>Make local portfolio records a dependable reference for users, scripts, and external LLMs. Keep the core small and stable: durable facts, declared intent, validation, and deterministic financial meaning.</p>
+<p>This roadmap contains remaining core work. Priorities express delivery order, not release dates. Ownership rules and opportunities for independent projects are defined in <a href="/docs/explanation/product-scope/">product scope</a>.</p>
+<h2 id="core-constraints">Core constraints</h2>
+<ul>
+<li>Keep canonical records in readable local JSON/JSONL with explicit schema versions, provenance, and compatible evolution.</li>
+<li>Keep reference workflows free and usable offline after installation, without mandatory accounts, subscriptions, telemetry, or AI services.</li>
+<li>Separate source observations, reviewed decisions, user policy, derived results, and proposed actions. Preserve evidence and disclose uncertainty.</li>
+<li>Keep deterministic calculations reusable by CLI, reports, and external agents. Supported calculations retain their documented contracts and coverage limits.</li>
+<li>Keep provider operations and regional rules in extensions. Connections remain explicit and optional; cached/file inputs support offline work.</li>
+<li>Keep runtime plugins explicitly trusted. Own validated writes, integrity, redacted diagnostics, and recoverable failures; delegate credential storage, encryption, scheduling, and isolation to adapters or external tools.</li>
+<li>Add core interfaces only for a demonstrated records, validation, or calculation need. An extension's existence does not require a matching core hook.</li>
+</ul>
+<h2 id="delivery-order">Delivery order</h2>
+<table>
+<thead>
+<tr>
+<th>Priority</th>
+<th>Outcome</th>
+<th>Boundary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Now, P1</td>
+<td>Answer recurring personal portfolio questions with evidence</td>
+<td>Repeat existing workflows after statement updates; close bounded, observed core gaps.</td>
+</tr>
+<tr>
+<td>Consumer-driven, P1</td>
+<td>Extend explanation and export of saved-run differences</td>
+<td>Expand formats or controlled-change attribution for a concrete consumer; preserve evidence and comparability limits.</td>
+</tr>
+<tr>
+<td>Optional expansion</td>
+<td>Research independent use</td>
+<td>Test onboarding, matched baselines, and repeat adoption when independent participants are available; this is not a gate for personal-use progress.</td>
+</tr>
+</tbody>
+</table>
+<p>Reliable external-agent reads are documented in the <a href="/docs/reference/agent-read-contract/">read contract</a>, <a href="/docs/how-to/use-portfolio-context/">context workflow</a>, and <a href="/docs/how-to/read-portfolio-context-example/">offline reader example</a>. They do not depend on run comparisons, a new protocol, report rendering, or reconstruction of an importer environment.</p>
+<h2 id="explain-differences-between-saved-runs">Explain differences between saved runs</h2>
+<p><a href="/docs/reference/analysis-comparison/">Saved performance-run comparison</a> supplies versioned CLI/Python reads, exact input/result references, source/review and coverage evidence, compatibility gates and bounded correction/FX isolation. It compares recorded answers without replaying them or claiming investment performance.</p>
+<p>Remaining comparison and <a href="/docs/reference/export-format/">export</a> work needs a concrete supported consumer:</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />Extend comparison beyond captured v2 performance directories or portfolio numerical summaries when required, retaining each format's scope, dates, currency, method, equality and compatibility limits.</label></li>
+<li><label><input type="checkbox" />Isolate controlled method changes or richer reviewed-source changes beyond the documented correction/FX cases. Keep incompatible methods, multiple drivers and unexplained residuals unresolved; changed recorded facts are not returns.</label></li>
+</ul>
+<h2 id="repeat-personal-portfolio-questions">Repeat personal portfolio questions</h2>
+<p>Klenodi is currently used personally by its experienced owner with AI assistance; there are no independent users. The primary progress signal is whether recurring portfolio questions can be answered from existing records with inspectable evidence, explicit uncertainty, and understood manual work after statement updates. Use the lightweight <a href="/docs/how-to/review-personal-workflows/">personal workflow review</a>. Private notes are optional; no telemetry or collection service is required.</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />Choose the next unresolved question from actual future use. Check existing answers and evidence before proposing functionality; a development request alone does not establish personal question demand.</label></li>
+<li><label><input type="checkbox" />Review question → existing answer/evidence → manual work → unresolved uncertainty → repeat after a statement update. Keep missing inputs distinct from calculation defects and documented limits.</label></li>
+<li><label><input type="checkbox" />Reproduce an observed failure with synthetic inputs before a code fix. Select bounded changes to records, validation, calculations, or read contracts; no particular unresolved bug is established by the retrospective below. Route presentation, strategy, provider, and hosted-service needs to extensions.</label></li>
+</ul>
+<h3 id="initial-retrospective-not-outcome-evidence">Initial retrospective, not outcome evidence</h3>
+<p>A sanitized local aggregate read on 2026-11-09 used fixed lexical categories over historical project user prompts: 247 indexed sessions, 244 eligible before the 2026-11-09 16:00 UTC cutoff, and 875 deduplicated messages considered. It selected 3 owner-question sessions in 2026-10-26..2026-11-09, with overlapping categories: income (2), holdings (1), and allocation (1). These are starting points for inspecting existing workflows, not independent-user observations or evidence of repeated successful use.</p>
+<p>This initial triage has no observed outcomes, timings, baselines, or repeat-adoption evidence. Zero lexical friction matches does not show absence of friction. Broader development-category counts are not user demand; the retrospective proves neither correctness, an unresolved bug, reduced effort, nor usefulness.</p>
+<h2 id="optional-independent-use-research">Optional independent-use research</h2>
+<p>Use the existing <a href="/docs/how-to/measure-core-workflow/">local measurement protocol</a> if expanding beyond personal use. Independent onboarding, matched-workflow baselines, and repeat-adoption research remain optional future work. They do not block the personal review above. The protocol's blank template and synthetic checks are not observations; independent completion, the proposed under-15-minute target, comparative effort, and repeat adoption remain unvalidated.</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />With voluntary independent participants, measure first-real-statement → review → portfolio answer/report without personal onboarding; record installation separately and retain failures and assistance.</label></li>
+<li><label><input type="checkbox" />Compare matched supported tasks against existing workflows before claiming reduced effort or better discrepancy resolution; repeat after a statement update before claiming repeat adoption.</label></li>
+<li><label><input type="checkbox" />Include sample size, observation window, and limitations beside each verdict.</label></li>
+</ul>
+<h2 id="delivery-criteria">Delivery criteria</h2>
+<p>For each slice, identify supported inputs, core/extension ownership, compatibility implications, and behavioral acceptance criteria. Verify relevant workflows with focused local checks and remote CI for the full suite.</p>
+<p>Calculation replay stays bounded to normalized inputs, selected parameters, methods, recorded environment requirements, and results. Importer re-execution, automatic environment installation, and report byte identity are outside that contract. Keep incomplete evidence explicit and protect valid state on failure.</p>
+<p>Remove delivered work from this file and document its supported behavior and limitations in reference documentation. Extension opportunities are not a conditional core backlog.</p>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

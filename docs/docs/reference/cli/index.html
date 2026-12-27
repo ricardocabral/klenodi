@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CLI Reference · Klenodi</title><link rel="canonical" href="https://klenodi.com/docs/reference/cli/"><meta name="description" content="klenodi exposes a single CLI entrypoint with subcommands for the canonical flows. This page lists each command, its primary flags, and the make shortcut where one exists. Run uv ru">
+<link rel="icon" href="/assets/facets.svg"><link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" aria-current="true" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read"><aside class="kb-aside"><div class="kb-aside-desktop"><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li class="kb-aside-section"><a href="/docs/reference/">Reference</a><details open><summary>Commands and storage</summary><ul><li><a href="/docs/reference/cli/" aria-current="page">CLI commands</a></li><li><a href="/docs/reference/schemas/">Schemas</a></li><li><a href="/docs/reference/storage-layout/">Storage layout</a></li><li><a href="/docs/reference/export-format/">Export bundle format</a></li><li><a href="/docs/reference/migrations/">Migration version history</a></li></ul></details><details><summary>Import and reconcile</summary><ul><li><a href="/docs/reference/import-diagnostics/">Import diagnostics and identity recovery</a></li><li><a href="/docs/reference/reviewed-imports/">Reviewed recurring imports</a></li><li><a href="/docs/reference/reconciliation-codes/">Reconciliation issue codes</a></li><li><a href="/docs/reference/internal-transfers/">Explicit internal cash transfers</a></li><li><a href="/docs/reference/enrichment/">Normalized local enrichment</a></li></ul></details><details><summary>Performance and income</summary><ul><li><a href="/docs/reference/performance-output/">Performance output</a></li><li><a href="/docs/reference/calendar-performance/">Calendar performance</a></li><li><a href="/docs/reference/analysis-comparison/">Saved performance-run comparison</a></li><li><a href="/docs/reference/historical-valuation/">Historical position valuation</a></li><li><a href="/docs/reference/profit-attribution/">Reviewed FIFO profit attribution</a></li><li><a href="/docs/reference/income-plan/">Income plan version 1</a></li><li><a href="/docs/reference/fii-history/">Instrument history and cost basis</a></li></ul></details><details><summary>Prices and currency</summary><ul><li><a href="/docs/reference/market-series/">Offline price and FX market series</a></li><li><a href="/docs/reference/market-events/">Local market events</a></li><li><a href="/docs/reference/historical-fx/">Historical FX configuration</a></li><li><a href="/docs/reference/benchmark-fx/">Benchmark currency comparison</a></li><li><a href="/docs/reference/fx-snapshot-fields/">FX snapshot fields</a></li></ul></details><details><summary>Plugins and external agents</summary><ul><li><a href="/plugins/">Bundled plugin catalog</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest fields</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li><li><a href="/docs/reference/agent-read-contract/">External-agent read contract</a></li></ul></details></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></div><details class="kb-aside-mobile"><summary>Browse documentation</summary><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li class="kb-aside-section"><a href="/docs/reference/">Reference</a><details open><summary>Commands and storage</summary><ul><li><a href="/docs/reference/cli/" aria-current="page">CLI commands</a></li><li><a href="/docs/reference/schemas/">Schemas</a></li><li><a href="/docs/reference/storage-layout/">Storage layout</a></li><li><a href="/docs/reference/export-format/">Export bundle format</a></li><li><a href="/docs/reference/migrations/">Migration version history</a></li></ul></details><details><summary>Import and reconcile</summary><ul><li><a href="/docs/reference/import-diagnostics/">Import diagnostics and identity recovery</a></li><li><a href="/docs/reference/reviewed-imports/">Reviewed recurring imports</a></li><li><a href="/docs/reference/reconciliation-codes/">Reconciliation issue codes</a></li><li><a href="/docs/reference/internal-transfers/">Explicit internal cash transfers</a></li><li><a href="/docs/reference/enrichment/">Normalized local enrichment</a></li></ul></details><details><summary>Performance and income</summary><ul><li><a href="/docs/reference/performance-output/">Performance output</a></li><li><a href="/docs/reference/calendar-performance/">Calendar performance</a></li><li><a href="/docs/reference/analysis-comparison/">Saved performance-run comparison</a></li><li><a href="/docs/reference/historical-valuation/">Historical position valuation</a></li><li><a href="/docs/reference/profit-attribution/">Reviewed FIFO profit attribution</a></li><li><a href="/docs/reference/income-plan/">Income plan version 1</a></li><li><a href="/docs/reference/fii-history/">Instrument history and cost basis</a></li></ul></details><details><summary>Prices and currency</summary><ul><li><a href="/docs/reference/market-series/">Offline price and FX market series</a></li><li><a href="/docs/reference/market-events/">Local market events</a></li><li><a href="/docs/reference/historical-fx/">Historical FX configuration</a></li><li><a href="/docs/reference/benchmark-fx/">Benchmark currency comparison</a></li><li><a href="/docs/reference/fx-snapshot-fields/">FX snapshot fields</a></li></ul></details><details><summary>Plugins and external agents</summary><ul><li><a href="/plugins/">Bundled plugin catalog</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest fields</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li><li><a href="/docs/reference/agent-read-contract/">External-agent read contract</a></li></ul></details></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></details></aside><article class="prose"><h1 id="cli-reference">CLI Reference</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#upgrading-from-rikdom">Upgrading from rikdom</a></li><li><a href="#workspace-setup">Workspace setup</a></li><li><a href="#validate-aggregate-snapshot">Validate, aggregate, snapshot</a></li><li><a href="#performance">Performance</a></li><li><a href="#income">Income</a></li><li><a href="#visualization">Visualization</a></li><li><a href="#plugins">Plugins</a></li><li><a href="#normalized-local-enrichment">Normalized local enrichment</a></li><li><a href="#external-data-connectors">External data connectors</a></li><li><a href="#migrations">Migrations</a></li><li><a href="#compare-saved-performance-runs">Compare saved performance runs</a></li><li><a href="#export--import-bundles">Export / import bundles</a></li><li><a href="#compaction">Compaction</a></li><li><a href="#common-workflows">Common workflows</a></li><li><a href="#see-also">See also</a></li><li><a href="#import-trust-and-manual-corrections">Import trust and manual corrections</a></li><li><a href="#market-series">market-series</a></li></ol></details>
+<p><code>klenodi</code> exposes a single CLI entrypoint with subcommands for the canonical flows. This page lists each command, its primary flags, and the make shortcut where one exists. Run <code>uv run klenodi &lt;command&gt; --help</code> for the authoritative flag list.</p>
+<p>Most commands accept these workspace flags:</p>
+<ul>
+<li><code>--data-dir</code> (default <code>data</code>): workspace root.</li>
+<li><code>--out-root</code> (default <code>out</code>): generated artifacts root.</li>
+<li><code>--portfolio-name</code> (multi-portfolio mode): selects a registered portfolio.</li>
+<li><code>--registry</code>: explicit path to a portfolio registry file.</li>
+</ul>
+<h2 id="upgrading-from-rikdom">Upgrading from rikdom</h2>
+<p>Run <code>uv sync --extra schema</code> in the updated checkout. Use <code>uv run klenodi</code> or <code>python -m klenodi</code> in the installed environment. The <code>rikdom</code> command and <code>python -m rikdom</code> remain available for existing scripts.</p>
+<p>Change Python imports to <code>klenodi</code>, including <code>from klenodi.plugin_engine.hookspecs import hookimpl</code>. The previous plugin decorators and common plugin imports still work. Use <code>KLENODI_DISABLE_QUARTO=1</code> to force fallback rendering. The older <code>RIKDOM_DISABLE_QUARTO</code> setting works when the new setting is absent.</p>
+<p>Keep existing files as they are. Schema URIs, <code>rikdom_*</code> metadata and extension keys, source identifiers and <a href="/docs/reference/export-format/">archive formats</a> stay unchanged. Replaying <a href="/docs/how-to/capture-and-replay-analysis/">captured analyses</a> still requires the original recorded environment, including the exact core files. New DuckDB mirrors default to <code>klenodi.duckdb</code>. A workspace with only <code>rikdom.duckdb</code> continues to use it. Use <code>--db-path</code> to choose explicitly.</p>
+<h2 id="workspace-setup">Workspace setup</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Make shortcut</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>klenodi workspace init --data-dir data</code></td>
+<td>—</td>
+<td>Initialize a multi-portfolio registry with isolated data paths.</td>
+</tr>
+<tr>
+<td><code>klenodi workspace list --data-dir data</code></td>
+<td>—</td>
+<td>List registered portfolios.</td>
+</tr>
+<tr>
+<td><code>klenodi workspace rollup --data-dir data</code></td>
+<td>—</td>
+<td>Cross-portfolio rollup.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="validate-aggregate-snapshot">Validate, aggregate, snapshot</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Make shortcut</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>klenodi validate --data-dir data --out-root out</code></td>
+<td><code>make validate</code></td>
+<td>Schema + structural validation + reconciliation.</td>
+</tr>
+<tr>
+<td><code>klenodi validate --portfolio &lt;path&gt;</code></td>
+<td><code>make validate-fixture</code></td>
+<td>Validate a specific portfolio file.</td>
+</tr>
+<tr>
+<td><code>klenodi aggregate --data-dir data --out-root out</code></td>
+<td><code>make aggregate</code></td>
+<td>Aggregate by asset class.</td>
+</tr>
+<tr>
+<td><code>klenodi snapshot --data-dir data --out-root out</code></td>
+<td><code>make snapshot</code></td>
+<td>Append a historical snapshot with FX lock. See <a href="/docs/reference/fx-snapshot-fields/">FX snapshot fields</a>.</td>
+</tr>
+</tbody>
+</table>
+<p><code>aggregate</code> prints compact, unrounded JSON by default. Optional flags:</p>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--portfolio &lt;path&gt;</code></td>
+<td>Select the portfolio JSON explicitly.</td>
+</tr>
+<tr>
+<td><code>--fx-history &lt;path&gt;</code></td>
+<td>Select local cached FX history; aggregation does not acquire rates.</td>
+</tr>
+<tr>
+<td><code>--include-trust</code></td>
+<td>Add <code>trust.holdings</code>, <code>trust.findings</code> and <code>trust.fx_context</code> to stdout from the same shared calculation.</td>
+</tr>
+<tr>
+<td><code>--strict-quality</code></td>
+<td>Return exit <code>1</code> on existing strict-quality errors, retaining JSON diagnostics (including <code>trust</code> when requested).</td>
+</tr>
+<tr>
+<td><code>--bundle &lt;zip&gt;</code></td>
+<td>Capture the actual inputs, selected FX and compact result as a v3 analysis bundle; failed strict calculations are not captured.</td>
+</tr>
+</tbody>
+</table>
+<p>For “which holdings were excluded, and why?”, use:</p>
+<pre class="sh"><code>klenodi aggregate --portfolio portfolio.json --fx-history fx_rates.jsonl --include-trust</code></pre>
+<p><code>trust.holdings</code> uses the existing <code>HoldingTrustRecord.to_dict()</code> shape: holding and asset-type IDs, asset class, native <code>source_amount</code>/<code>source_currency</code>, <code>base_currency</code>, available <code>base_amount</code>/<code>fx_rate</code>/<code>fx_source</code>/<code>fx_timestamp</code>, <code>excluded_reason</code> when excluded, and finding codes when present. For example, an excluded EUR holding retains its EUR amount and <code>fx_missing</code> reason with <code>RECON_FX_MISSING</code>; its unavailable base amount and FX rate are omitted, never replaced with zero. Optional fields with no value are omitted; known zero amounts remain numeric zero. <code>trust.findings</code> contains existing structured findings with codes, severity and available references/details, using <code>Finding.to_dict()</code>.</p>
+<p><code>trust.fx_context</code> is the selected FX lock: <code>base_currency</code>, <code>snapshot_timestamp</code>, <code>rates_to_base</code>, <code>rate_dates</code> and <code>sources</code>. The timestamp is the selection cutoff, not a quote date. Inspect each holding's <code>fx_source</code>: identity conversion needs no cached rate; the metadata fallback can have an unknown effective date and need not appear in the cache lock. This option exposes existing evidence, adds no calculation or completeness check, and writes no additional artifacts or source changes. See <a href="/docs/reference/agent-read-contract/#completeness-and-uncertainty">agent read contract</a>.</p>
+<p>With <code>--include-trust --bundle &lt;zip&gt;</code>, capture first saves the supported compact result under <code>analysis/result.json</code>; stdout then includes the optional <code>trust</code> object. The evidence is <strong>stdout-only</strong>, so save stdout separately if needed. <code>replay-export</code> reproduces the compact result and does not emit that object. Bundle v3, method <code>aggregate/1.0.0</code>, recorded parameters and equality rules are unchanged. Replay still requires the recorded matching environment.</p>
+<p><code>snapshot</code> flags:</p>
+<ul>
+<li><code>--fx-provider &lt;plugin&gt;</code> — explicitly enable the selected connector for missing FX (<code>daily-rates</code> operation). Without it, snapshot uses local history only.</li>
+<li><code>--no-fx-auto-ingest</code> — disable acquisition even when a provider is selected.</li>
+<li><code>--fx-history &lt;path&gt;</code> — use a custom FX history file.</li>
+<li><code>--rotate-bytes &lt;N&gt;</code> — rotate <code>data/snapshots.jsonl</code> when it exceeds N bytes.</li>
+</ul>
+<h2 id="performance">Performance</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Make shortcut</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>klenodi performance --since &lt;date&gt; --until &lt;date&gt;</code></td>
+<td><code>make performance</code></td>
+<td>Linked TWR or disclosed Dietz fallback + XIRR MWR over the window. See <a href="/docs/reference/performance-output/">performance output</a>.</td>
+</tr>
+<tr>
+<td><code>klenodi funded-ratio --portfolio data/portfolio.json --policy data/policy.json</code></td>
+<td><code>make funded-ratio</code></td>
+<td>Deterministic funded-ratio projections for policy objectives.</td>
+</tr>
+</tbody>
+</table>
+<p>Defaults: <code>--since</code> falls back to the earliest snapshot, <code>--until</code> to the most recent.</p>
+<p>Optional portfolio calculation inputs, also accepted by <code>viz</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--historical-valuations CONFIG</code></td>
+<td>Replace recorded calculation snapshots with explicit full-position price/FX replay; no partial-total fallback.</td>
+</tr>
+<tr>
+<td><code>--historical-fx CONFIG</code></td>
+<td>Convert external cashflows and benchmarks with dated local FX.</td>
+</tr>
+<tr>
+<td><code>--flow-valuations JSON</code></td>
+<td>Explicit pre/post external cashflow valuations for linked TWR.</td>
+</tr>
+<tr>
+<td><code>--profit-basis JSON</code></td>
+<td>Reviewed FIFO opening lots, period history and bookend position/cash evidence.</td>
+</tr>
+<tr>
+<td><code>--policy JSON</code>, <code>--benchmarks-dir DIR</code></td>
+<td>Resolve selected policy benchmarks using local series.</td>
+</tr>
+</tbody>
+</table>
+<p><code>--historical-valuations</code> and <code>--profit-basis</code> require <code>--by portfolio</code>. <code>--flow-valuations</code> also supports portfolio scope only. Missing price/FX data produces explicit unavailable JSON (exit 0) in <code>performance</code>; malformed sidecars produce a stderr diagnostic (exit 1). In <code>viz</code>, invalid calculation inputs make the performance section unavailable while retaining other report sections. Invalid/incomplete reviewed cost evidence produces an unavailable decomposition with diagnostics. See <a href="/docs/how-to/replay-performance-data/">offline replay and profit</a>.</p>
+<p><code>funded-ratio</code> uses the current portfolio aggregate, <code>policy.objectives[]</code>, <code>cashflow_policy.contributions[]</code>, retirement spending assumptions, and real return assumptions. Pass <code>--as-of YYYY-MM-DD</code> to pin the projection start date.</p>
+<h2 id="income">Income</h2>
+<p><code>klenodi income</code> reads the effective activity ledger and reports posted dividends and interest, grouped by calendar month/year and native currency. It runs offline.</p>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--portfolio &lt;path&gt;</code></td>
+<td>Resolved workspace portfolio</td>
+<td>Canonical JSON input.</td>
+</tr>
+<tr>
+<td><code>--start YYYY-MM-DD</code></td>
+<td>Unbounded</td>
+<td>Inclusive first calendar date.</td>
+</tr>
+<tr>
+<td><code>--end YYYY-MM-DD</code></td>
+<td>Unbounded</td>
+<td>Inclusive last calendar date.</td>
+</tr>
+<tr>
+<td><code>--income-plan &lt;path&gt;</code></td>
+<td>Embedded <code>extensions.rikdom_income_plan</code>, if present</td>
+<td>Local versioned announcements, estimates, reviewed payment links, and declared cost bases. An explicit file takes precedence.</td>
+</tr>
+<tr>
+<td><code>--out-dir &lt;path&gt;</code></td>
+<td><code>&lt;out-root&gt;/reports[/&lt;portfolio-name&gt;]</code></td>
+<td>Artifact destination.</td>
+</tr>
+<tr>
+<td><code>--format json|markdown|both</code></td>
+<td><code>both</code></td>
+<td>Selects <code>income.json</code>, <code>income.md</code>, or both.</td>
+</tr>
+</tbody>
+</table>
+<p>Standard workspace flags select the data/output roots, registry and portfolio. Successful execution returns status <code>0</code> and prints the full report as JSON, regardless of artifact format. Invalid report inputs return status <code>1</code> with a diagnostic on stderr before report writes; argument parsing errors return status <code>2</code>. Missing inputs are not bootstrapped by this command. Canonical files and import logs are not modified.</p>
+<p>With a plan, JSON additionally includes <code>planning</code> version <code>1</code>, containing <code>announced</code>, <code>estimates</code>, <code>reconciliation</code>, <code>yield_on_cost</code>, and <code>diagnostics</code>. Received <code>events</code>, <code>monthly</code>, and <code>yearly</code> amounts retain their actual-ledger meaning. Announcements and estimates never enter these totals. Markdown renders the planning results in separate sections. The plan is validated by the income calculation before artifact writes; output filenames cannot overwrite either the portfolio or an explicit plan input, including existing symlink or hard-link aliases. When writing both formats, the JSON and Markdown destinations must be distinct files, including through symlink or hard-link aliases; conflicts fail before either artifact is written. Markdown retains each planning scope and source evidence; yield rows also retain the declared income source and coverage. Existing commands without a plan keep their original version <code>1</code> JSON output contract.</p>
+<p>See the <a href="/docs/reference/income-plan/">income plan reference</a> for exact required source, scope, revision, linkage and cost-method fields, and the <a href="/docs/how-to/summarize-income/#compare-announcements-with-actual-payments">local sample workflow</a>. Payment links resolve effective corrections and do not infer receipt from an announcement or a reinvestment purchase. Yield <code>ratio</code> is a fraction (<code>0.05</code> means <code>5%</code>) for its declared period and amount basis, never silently annualized. Unsupported or missing inputs return an unavailable result with its reason.</p>
+<p>Output version <code>1</code> includes <code>start</code>, <code>end</code>, <code>date_convention</code>, <code>limitations</code>, <code>diagnostics</code>, <code>events</code>, <code>monthly</code> and <code>yearly</code>. Each event retains its activity ID, event type, date, currency, asserted account/holding/asset-type/instrument references, amount basis and nullable <code>gross</code>, <code>withholding</code>, <code>fees</code>, and <code>net</code>. Missing references remain <code>null</code>. Each period/currency bucket contains <code>event_count</code> and one object per monetary metric:</p>
+<ul>
+<li><code>total</code>: complete sum, or <code>null</code> if any event's amount is unavailable.</li>
+<li><code>known_subtotal</code>: sum of available amounts, including signed adjustments.</li>
+<li><code>unavailable_count</code>: events without a usable amount for that metric.</li>
+</ul>
+<p>The reporting date is the calendar day in <code>effective_at</code> at its explicit offset, without conversion to UTC. It does not assert actual cash availability. Different currencies are never combined. Corrections are projected before filtering; cancelled/pending events, buys, transfers, principal returns and generic <code>income</code> are excluded from received dividends/interest. Generic-income exclusions produce a diagnostic counted across the effective history, even outside the date filter. Each ledger activity must have a unique nonempty ID and an explicit valid status; any supplied idempotency keys must also be unique and nonempty. An empty history does not establish complete statement coverage.</p>
+<p>Income metadata uses an optional versioned declaration:</p>
+<pre class="json"><code>&quot;metadata&quot;: {&quot;rikdom_income&quot;: {&quot;version&quot;: 1, &quot;amount_basis&quot;: &quot;net&quot;}}</code></pre>
+<p><code>amount_basis</code> is <code>gross</code>, <code>net</code>, or <code>unknown</code>. Without the declaration, the existing schema convention treats <code>money</code> as gross. The older generic marker <code>metadata.amount_basis: "reported_gross_net_unknown"</code> means unknown when no modern marker is present. A modern declaration takes precedence. Unknown basis leaves both gross and net unavailable.</p>
+<p>For gross money, net is gross minus declared same-currency withholding and fees. For net money, gross is net plus those charges. Missing withholding prevents this derivation; explicit zero withholding is known. Absent fees are reported as unavailable and no undeclared fee is applied. Cross-currency charges prevent derivation; they are not converted with current FX. Separately posted tax events are not matched to payments. These conventions also prevent net-marked instrument-return receipts from having their charges deducted twice; explicitly unknown distribution basis makes full instrument returns unavailable.</p>
+<p>See <a href="/docs/how-to/summarize-income/">summarize income</a> for usage and import limits.</p>
+<h2 id="visualization">Visualization</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Make shortcut</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>klenodi viz --data-dir data --out-root out --include-current</code></td>
+<td><code>make viz</code></td>
+<td>Render <code>out/dashboard.html</code> + <code>out/portfolio-report.html</code>.</td>
+</tr>
+</tbody>
+</table>
+<p><code>visualize</code> and <code>render-report</code> (and their make targets) are deprecated compatibility aliases for <code>viz</code>. Use <code>--plugin</code> to select an output plugin. Explicit <code>viz --benchmarks-dir</code> overrides an embedded policy's benchmark directory; without that flag, its configured directory remains in use. Built-in report output paths must not alias selected inputs or their local cache dependencies, including inside the generated Quarto asset trees.</p>
+<h2 id="plugins">Plugins</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Make shortcut</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>klenodi plugins list --plugins-dir plugins</code></td>
+<td><code>make plugins-list</code></td>
+<td>Discover installed plugins.</td>
+</tr>
+<tr>
+<td><code>klenodi plugin init &lt;name&gt; --dest plugins</code></td>
+<td>—</td>
+<td>Scaffold a new plugin from the bundled SDK template. See <a href="/docs/tutorials/first-plugin/">first plugin tutorial</a>.</td>
+</tr>
+<tr>
+<td><code>klenodi import-statement --plugin &lt;name&gt; --input &lt;file&gt; --dry-run</code></td>
+<td>—</td>
+<td>Preview an import.</td>
+</tr>
+<tr>
+<td><code>klenodi import-statement --plugin &lt;name&gt; --input &lt;file&gt; --write</code></td>
+<td><code>make import-sample</code></td>
+<td>Import a statement and write to <code>data/portfolio.json</code>.</td>
+</tr>
+<tr>
+<td><code>klenodi viz --plugin quarto-portfolio-report</code></td>
+<td><code>make viz</code></td>
+<td>Render reports through an <code>output</code> plugin.</td>
+</tr>
+<tr>
+<td><code>klenodi storage-sync --plugin duckdb-storage --plugins-dir plugins</code></td>
+<td><code>make storage-sync</code></td>
+<td>Mirror canonical state to a <code>state/storage</code> backend.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="normalized-local-enrichment">Normalized local enrichment</h2>
+<p><code>klenodi enrichment --plugin local-market-series --request request.json</code> reads a strict version 1.0 request and prints normalized data plus host-selected lookup evidence. <code>--plugins-dir</code> defaults to <code>plugins</code>. It accepts no workspace flags, loads no portfolio and writes no canonical files. Missing/stale lookups are successful JSON results; malformed requests, invalid provider data or loading errors exit 1 with stderr; argument errors exit 2.</p>
+<p><code>klenodi plugin init NAME --type enrichment --dest plugins</code> scaffolds an executable API 1.2 local provider and its tests/contract fixtures. The default <code>--type source/input</code> preserves the existing importer scaffold. See the <a href="/docs/reference/enrichment/">enrichment contract</a>.</p>
+<h2 id="external-data-connectors">External data connectors</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>klenodi connector describe --plugin &lt;name&gt;</code></td>
+<td>Describe a selected connector's declared operations and parameters. Offline by plugin contract.</td>
+</tr>
+<tr>
+<td><code>klenodi connector query --plugin &lt;name&gt; --operation &lt;operation&gt; --params '&lt;json&gt;'</code></td>
+<td>Query one declared operation and print JSON with acquisition provenance.</td>
+</tr>
+</tbody>
+</table>
+<p>Connector flags:</p>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Applies to</th>
+<th>Required</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--plugin</code></td>
+<td>Both</td>
+<td>Yes</td>
+<td>—</td>
+<td>Name of an installed <code>external/connector</code> plugin.</td>
+</tr>
+<tr>
+<td><code>--plugins-dir</code></td>
+<td>Both</td>
+<td>No</td>
+<td><code>plugins</code></td>
+<td>Directory containing plugin folders and manifests.</td>
+</tr>
+<tr>
+<td><code>--operation</code></td>
+<td><code>query</code></td>
+<td>Yes</td>
+<td>—</td>
+<td>Operation name advertised by the selected connector.</td>
+</tr>
+<tr>
+<td><code>--params</code></td>
+<td><code>query</code></td>
+<td>No</td>
+<td><code>{}</code></td>
+<td>JSON object; accepted fields and required inputs belong to the plugin.</td>
+</tr>
+</tbody>
+</table>
+<p>These commands do not accept workspace flags or load portfolio files. Authentication and endpoint configuration belong to each plugin; there is no generic token or endpoint flag in the connector CLI. Consult the selected plugin's README for its configuration and available operations.</p>
+<p><code>describe</code> returns a descriptor with <code>contractVersion</code>, <code>readOnly</code>, and <code>operations</code>. <code>query</code> returns <code>contractVersion</code>, <code>plugin</code> (name, implementation version, API version), <code>operation</code>, <code>retrievedAt</code>, and raw provider JSON under <code>data</code>. Provider <code>null</code> values, warnings, and errors remain in that payload. The envelope format is defined in the <a href="/docs/reference/plugin-hooks/#connector-hooks">connector hook reference</a>.</p>
+<p>Successful commands exit with status <code>0</code>. Invalid parameters, unsupported operations, plugin-loading failures, and handled provider failures exit with status <code>1</code>, with a diagnostic on stderr. Provider errors embedded in a successful JSON response remain under <code>data</code>; callers must inspect them. Argument parsing failures exit with status <code>2</code>.</p>
+<p>For the workflow see <a href="/docs/how-to/query-external-data/">query external data</a>. Plugin-owned REST and MCP clients use the same CLI contract.</p>
+<h2 id="migrations">Migrations</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Make shortcut</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>klenodi migrate --portfolio data/portfolio.json --dry-run</code></td>
+<td><code>make migrate-dry-run</code></td>
+<td>Preview portfolio migration plan.</td>
+</tr>
+<tr>
+<td><code>klenodi migrate --portfolio data/portfolio.json</code></td>
+<td>—</td>
+<td>Migrate in place with sibling backup.</td>
+</tr>
+<tr>
+<td><code>klenodi migrate-policy --policy data/policy.json --dry-run</code></td>
+<td><code>make migrate-dry-run-policy</code></td>
+<td>Preview policy migration plan.</td>
+</tr>
+<tr>
+<td><code>klenodi migrate-policy --policy data/policy.json</code></td>
+<td>—</td>
+<td>Migrate policy in place.</td>
+</tr>
+</tbody>
+</table>
+<p>Migration flags: <code>--to &lt;version&gt;</code>, <code>--output &lt;path&gt;</code>, <code>--no-backup</code>. See <a href="/docs/how-to/run-a-migration/">run a migration</a>.</p>
+<h2 id="compare-saved-performance-runs">Compare saved performance runs</h2>
+<p><code>klenodi compare-analysis --before PATH --after PATH</code> reads two captured performance run directories, including restored v2 archives, and prints versioned comparison JSON. It performs no replay, provider queries or writes. Numerical deltas require compatible portfolio/account scope, dates, reporting currency, methods and runtime evidence. Incompatible and unknown values remain explicit; a recorded-result delta is not an investment return or proof of causation.</p>
+<p>Valid comparisons, including incompatible evidence summaries, exit 0. Missing, malformed, tampered or unsupported evidence exits 1 with stderr; argument errors exit 2. See the <a href="/docs/reference/analysis-comparison/">comparison reference</a> for the Python API, evidence contract, supported input formats and isolation limits.</p>
+<h2 id="export--import-bundles">Export / import bundles</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Make shortcut</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>klenodi export --output out/klenodi-export.zip</code></td>
+<td>—</td>
+<td>Build a <code>rikdom-export</code> ZIP bundle.</td>
+</tr>
+<tr>
+<td><code>klenodi verify-export --bundle &lt;zip&gt;</code></td>
+<td>—</td>
+<td>Verify checksums without applying.</td>
+</tr>
+<tr>
+<td><code>klenodi import-export --bundle &lt;zip&gt;</code></td>
+<td>—</td>
+<td>Import a verified bundle.</td>
+</tr>
+<tr>
+<td><code>klenodi aggregate --bundle &lt;zip&gt;</code></td>
+<td>—</td>
+<td>Capture the aggregate calculation as a v3 aggregate analysis bundle.</td>
+</tr>
+<tr>
+<td><code>klenodi replay-export --bundle &lt;zip&gt; --restore-dir &lt;new-dir&gt;</code></td>
+<td>—</td>
+<td>Reproduce offline and restore captured inputs/results.</td>
+</tr>
+</tbody>
+</table>
+<p>Bundle layout and checksum manifest: <a href="/docs/reference/export-format/">export format reference</a>. <code>replay-export</code> requires a matching installed environment and a nonexistent destination. It verifies and reproduces before publishing restored files, and never installs dependencies or runs bundled code. <code>import-export</code> accepts v1 data bundles. <code>replay-export</code> accepts v2 performance and v3 aggregate bundles; it checks each format's financial equality contract before publishing the destination. Use <code>restore-analysis</code> to inspect v2 evidence without reproducing it, including incomplete/redacted archives that cannot replay.</p>
+<h3 id="captured-analysis-runs">Captured analysis runs</h3>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>klenodi capture-analysis [performance options] --output &lt;new-run&gt;</code></td>
+<td>Copy the selected calculation inputs and record the financial result. Required CLI inputs must already exist.</td>
+</tr>
+<tr>
+<td><code>klenodi export-analysis --run &lt;run&gt; --output &lt;zip&gt; [--dry-run]</code></td>
+<td>Preview or write a version 2 analysis bundle.</td>
+</tr>
+<tr>
+<td><code>klenodi restore-analysis --bundle &lt;zip&gt; --output &lt;new-run&gt;</code></td>
+<td>Verify and restore into a new directory.</td>
+</tr>
+<tr>
+<td><code>klenodi replay-analysis --run &lt;run&gt;</code></td>
+<td>Verify the recorded environment and inputs, then reproduce the financial JSON offline.</td>
+</tr>
+</tbody>
+</table>
+<p><code>export-analysis --redacted</code> excludes private inputs/results; <code>--omit-input ROLE --omission-reason user|license</code> excludes selected evidence. Both produce explicitly non-replayable bundles. Restoration never installs dependencies or executes bundled code. Existing version 1 portfolio bundles use <code>import-export</code>; analysis bundles use <code>restore-analysis</code>. See the <a href="/docs/how-to/capture-and-replay-analysis/">capture/replay guide</a> for compatibility, precision and input selection.</p>
+<h2 id="compaction">Compaction</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>klenodi compact --snapshots data/snapshots.jsonl --dry-run</code></td>
+<td>Plan a compaction (no write).</td>
+</tr>
+<tr>
+<td><code>klenodi compact --snapshots data/snapshots.jsonl</code></td>
+<td>Apply with <code>&lt;journal&gt;.bak</code> safety net.</td>
+</tr>
+<tr>
+<td><code>klenodi compact --rotate --rotate-bytes &lt;N&gt;</code></td>
+<td>Rotate aside, then compact the new active file.</td>
+</tr>
+</tbody>
+</table>
+<p>Default retention: keep all rows &lt; 30 days, weekly buckets 30 days–1 year, monthly buckets &gt; 1 year. See <a href="/docs/explanation/storage-durability/">storage durability</a>.</p>
+<h2 id="common-workflows">Common workflows</h2>
+<pre class="bash"><code># Bootstrap a fresh workspace
+make sync &amp;&amp; make bootstrap &amp;&amp; make validate
+
+# Daily flow
+make snapshot &amp;&amp; make viz
+
+# Run against an alternate workspace
+make validate DATA_DIR=workspace-data OUT_DIR=workspace-out PORTFOLIO_NAME=paper</code></pre>
+<h2 id="see-also">See also</h2>
+<ul>
+<li><a href="/docs/tutorials/">Tutorials</a> — guided walkthroughs.</li>
+<li><a href="/docs/how-to/">How-to guides</a> — task-oriented recipes.</li>
+</ul>
+<h2 id="import-trust-and-manual-corrections">Import trust and manual corrections</h2>
+<p><code>import-statement --reconcile --write</code> writes the normal import and the four trust artifacts under <code>&lt;out-root&gt;/reports/</code>. Preview includes candidate summaries but creates no artifacts/log/canonical writes. <code>--fx-history</code> selects cached inputs. See <a href="/docs/reference/import-diagnostics/">import diagnostics</a> for coverage and blocking codes. Use <code>import-statement --review-file review.json</code> for durable reviewed mappings, coverage and explicit source-conflict resolutions; see <a href="/docs/reference/reviewed-imports/">reviewed imports</a>.</p>
+<p><code>activity correct &lt;id&gt; --input &lt;complete-activity.json&gt; --reason &lt;text&gt;</code> previews an immutable replacement. <code>--write</code> applies; <code>--dry-run</code> overrides <code>--write</code>; <code>--reconcile</code> adds trust artifacts. Workspace flags, <code>--import-log</code>, <code>--import-run-id</code>, <code>--ingested-at</code>, <code>--fx-history</code>, and <code>--plugins-dir</code> apply. The first correction writes schema 2.0.0 with the linked event atomically. Uncorrected 1.x files remain supported. Older raw-ledger calculators are unsafe for correction-bearing data.</p>
+<p><code>viz --plugin &lt;name&gt; --plugins-dir &lt;dir&gt;</code> selects an output plugin explicitly.</p>
+<h2 id="market-series"><code>market-series</code></h2>
+<p>Read a versioned local price/FX input without writing files:</p>
+<pre class="bash"><code>uv run klenodi market-series --input data-sample/market-series.json \
+  --series example-price --as-of 2026-01-03T16:00:00Z --max-age-seconds 86400</code></pre>
+<p>Required options: <code>--input</code>, <code>--series</code>, <code>--as-of</code> (UTC timestamp), and <code>--max-age-seconds</code> (finite nonnegative effective age, inclusive). <code>--retrieved-before</code> optionally limits the inclusive retrieval timestamp for historical knowledge replay; omission uses all vintages in the file.</p>
+<p>Prints stable JSON with <code>available</code>, <code>missing</code>, or <code>stale</code> status and selected observation, source, license, and revision provenance. Missing/stale queries exit 0; invalid input exits 1. Check status before consuming a value. See the complete <a href="/docs/reference/market-series/">contract and offline replay recipes</a>.</p>
+<h3 id="historical-fx-for-performance">Historical FX for performance</h3>
+<p><code>performance --historical-fx CONFIG</code> reads <a href="/docs/reference/historical-fx/">local dated FX</a> for external cashflows and <a href="/docs/reference/benchmark-fx/">benchmark comparisons</a>. Missing or stale rates make affected metrics unavailable; <code>--by instrument</code> is unsupported.</p>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

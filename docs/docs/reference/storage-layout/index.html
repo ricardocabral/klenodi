@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Storage Layout · Klenodi</title><link rel="canonical" href="https://klenodi.com/docs/reference/storage-layout/"><meta name="description" content="Klenodi stores all canonical state in plain-text files inside a workspace directory (default data/). For the durability rules, see storage durability.">
+<link rel="icon" href="/assets/facets.svg"><link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" aria-current="true" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read"><aside class="kb-aside"><div class="kb-aside-desktop"><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li class="kb-aside-section"><a href="/docs/reference/">Reference</a><details open><summary>Commands and storage</summary><ul><li><a href="/docs/reference/cli/">CLI commands</a></li><li><a href="/docs/reference/schemas/">Schemas</a></li><li><a href="/docs/reference/storage-layout/" aria-current="page">Storage layout</a></li><li><a href="/docs/reference/export-format/">Export bundle format</a></li><li><a href="/docs/reference/migrations/">Migration version history</a></li></ul></details><details><summary>Import and reconcile</summary><ul><li><a href="/docs/reference/import-diagnostics/">Import diagnostics and identity recovery</a></li><li><a href="/docs/reference/reviewed-imports/">Reviewed recurring imports</a></li><li><a href="/docs/reference/reconciliation-codes/">Reconciliation issue codes</a></li><li><a href="/docs/reference/internal-transfers/">Explicit internal cash transfers</a></li><li><a href="/docs/reference/enrichment/">Normalized local enrichment</a></li></ul></details><details><summary>Performance and income</summary><ul><li><a href="/docs/reference/performance-output/">Performance output</a></li><li><a href="/docs/reference/calendar-performance/">Calendar performance</a></li><li><a href="/docs/reference/analysis-comparison/">Saved performance-run comparison</a></li><li><a href="/docs/reference/historical-valuation/">Historical position valuation</a></li><li><a href="/docs/reference/profit-attribution/">Reviewed FIFO profit attribution</a></li><li><a href="/docs/reference/income-plan/">Income plan version 1</a></li><li><a href="/docs/reference/fii-history/">Instrument history and cost basis</a></li></ul></details><details><summary>Prices and currency</summary><ul><li><a href="/docs/reference/market-series/">Offline price and FX market series</a></li><li><a href="/docs/reference/market-events/">Local market events</a></li><li><a href="/docs/reference/historical-fx/">Historical FX configuration</a></li><li><a href="/docs/reference/benchmark-fx/">Benchmark currency comparison</a></li><li><a href="/docs/reference/fx-snapshot-fields/">FX snapshot fields</a></li></ul></details><details><summary>Plugins and external agents</summary><ul><li><a href="/plugins/">Bundled plugin catalog</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest fields</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li><li><a href="/docs/reference/agent-read-contract/">External-agent read contract</a></li></ul></details></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></div><details class="kb-aside-mobile"><summary>Browse documentation</summary><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li class="kb-aside-section"><a href="/docs/reference/">Reference</a><details open><summary>Commands and storage</summary><ul><li><a href="/docs/reference/cli/">CLI commands</a></li><li><a href="/docs/reference/schemas/">Schemas</a></li><li><a href="/docs/reference/storage-layout/" aria-current="page">Storage layout</a></li><li><a href="/docs/reference/export-format/">Export bundle format</a></li><li><a href="/docs/reference/migrations/">Migration version history</a></li></ul></details><details><summary>Import and reconcile</summary><ul><li><a href="/docs/reference/import-diagnostics/">Import diagnostics and identity recovery</a></li><li><a href="/docs/reference/reviewed-imports/">Reviewed recurring imports</a></li><li><a href="/docs/reference/reconciliation-codes/">Reconciliation issue codes</a></li><li><a href="/docs/reference/internal-transfers/">Explicit internal cash transfers</a></li><li><a href="/docs/reference/enrichment/">Normalized local enrichment</a></li></ul></details><details><summary>Performance and income</summary><ul><li><a href="/docs/reference/performance-output/">Performance output</a></li><li><a href="/docs/reference/calendar-performance/">Calendar performance</a></li><li><a href="/docs/reference/analysis-comparison/">Saved performance-run comparison</a></li><li><a href="/docs/reference/historical-valuation/">Historical position valuation</a></li><li><a href="/docs/reference/profit-attribution/">Reviewed FIFO profit attribution</a></li><li><a href="/docs/reference/income-plan/">Income plan version 1</a></li><li><a href="/docs/reference/fii-history/">Instrument history and cost basis</a></li></ul></details><details><summary>Prices and currency</summary><ul><li><a href="/docs/reference/market-series/">Offline price and FX market series</a></li><li><a href="/docs/reference/market-events/">Local market events</a></li><li><a href="/docs/reference/historical-fx/">Historical FX configuration</a></li><li><a href="/docs/reference/benchmark-fx/">Benchmark currency comparison</a></li><li><a href="/docs/reference/fx-snapshot-fields/">FX snapshot fields</a></li></ul></details><details><summary>Plugins and external agents</summary><ul><li><a href="/plugins/">Bundled plugin catalog</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest fields</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li><li><a href="/docs/reference/agent-read-contract/">External-agent read contract</a></li></ul></details></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></details></aside><article class="prose"><h1 id="storage-layout">Storage Layout</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#workspace-files">Workspace files</a></li><li><a href="#tracked-starter-templates">Tracked starter templates</a></li><li><a href="#schema-files">Schema files</a></li><li><a href="#format-choice">Format choice</a></li><li><a href="#backup">Backup</a></li><li><a href="#see-also">See also</a></li></ol></details>
+<p>Klenodi stores all canonical state in plain-text files inside a workspace directory (default <code>data/</code>). For the durability rules, see <a href="/docs/explanation/storage-durability/">storage durability</a>.</p>
+<h2 id="workspace-files">Workspace files</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Kind</th>
+<th>Written by</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data/portfolio.json</code></td>
+<td>Whole doc</td>
+<td><code>import-statement --write</code>, <code>activity correct --write</code>, <code>migrate</code></td>
+<td>Current portfolio truth.</td>
+</tr>
+<tr>
+<td><code>data/snapshots.jsonl</code></td>
+<td>Append-only JSONL</td>
+<td><code>snapshot</code></td>
+<td>Historical aggregated values.</td>
+</tr>
+<tr>
+<td><code>data/import_log.jsonl</code></td>
+<td>Append-only JSONL</td>
+<td>Successful import/correction writes</td>
+<td>Import audit trail.</td>
+</tr>
+<tr>
+<td><code>data/fx_rates.jsonl</code></td>
+<td>Append-only JSONL</td>
+<td><code>snapshot --fx-provider &lt;plugin&gt;</code>, manual edits</td>
+<td>FX history used at snapshot time.</td>
+</tr>
+<tr>
+<td><code>data/policy.json</code></td>
+<td>Whole doc</td>
+<td><code>migrate-policy</code>, manual edits</td>
+<td>Investment Policy Statement (optional).</td>
+</tr>
+<tr>
+<td><code>data/income-plan.json</code> (example path)</td>
+<td>Whole doc</td>
+<td>User-supplied local file</td>
+<td>Optional announcements, estimates, reviewed payment links and declared cost evidence; pass the chosen path with <code>income --income-plan</code>.</td>
+</tr>
+<tr>
+<td><code>data/portfolio_registry.json</code></td>
+<td>Whole doc</td>
+<td><code>workspace init</code></td>
+<td>Multi-portfolio registry (optional).</td>
+</tr>
+<tr>
+<td><code>data/portfolios/&lt;name&gt;/</code></td>
+<td>Directory</td>
+<td>Workspace mode</td>
+<td>Per-portfolio isolated data files.</td>
+</tr>
+</tbody>
+</table>
+<p><code>make bootstrap</code> copies the sample policy as well as the portfolio, snapshots, FX history, and benchmarks. A custom policy can be authored manually or with the <code>define-policy</code> skill; <code>migrate-policy</code> upgrades an existing file. The registry is created explicitly by <code>workspace init</code>.</p>
+<p>Income plan files are not created automatically: their path and contents are supplied explicitly, and <code>income</code> never creates or updates the input plan. The same plan object can instead be embedded in <code>portfolio.extensions.rikdom_income_plan</code>; an explicit <code>--income-plan</code> file takes precedence. Both forms use the independent integer plan <code>version: 1</code>, not the portfolio's semantic <code>schema_version</code>. See the <a href="/docs/reference/income-plan/">income plan reference</a> and <a href="/docs/explanation/schema-design/#optional-income-planning-evidence">schema design</a>.</p>
+<p>The income command writes only the requested JSON/Markdown report artifacts, protects portfolio and plan inputs from output aliases, and leaves the actual activity ledger, holdings, snapshots and import log unchanged. Announcements and estimates do not become received cash or realized returns. Include any separate plan file in a workspace backup yourself; the interchange bundle does not automatically collect arbitrary sidecar paths. An embedded plan travels with the portfolio document as extension data.</p>
+<h2 id="tracked-starter-templates">Tracked starter templates</h2>
+<p>Commands using default resolved workspace inputs can seed missing <code>portfolio.json</code>, <code>snapshots.jsonl</code>, and <code>fx_rates.jsonl</code> from their tracked <code>data-sample/</code> counterparts. Only the input paths used by that command are seeded. Import/correction previews and <code>income</code> do not bootstrap inputs. Paths outside the resolved workspace defaults are not seeded from samples. <code>data/</code> itself is gitignored.</p>
+<h2 id="schema-files">Schema files</h2>
+<p><code>schema/*.json</code> carry the validation and interoperability contracts. Documented in <a href="/docs/reference/schemas/">schemas reference</a>.</p>
+<h2 id="format-choice">Format choice</h2>
+<p>JSON + JSONL was chosen for:</p>
+<ul>
+<li>Ubiquitous tooling support (<code>cat</code>, <code>jq</code>, every language).</li>
+<li>Easy Git diff/merge for collaborative history.</li>
+<li>Survives framework/runtime churn — no proprietary serializers.</li>
+<li>Friendly to LLM ingestion and deterministic parsing.</li>
+</ul>
+<h2 id="backup">Backup</h2>
+<ul>
+<li>Commit <code>schema/</code> and <code>data-sample/</code> updates to git when templates/contracts change.</li>
+<li>Use external backup tools or OS facilities for optional encrypted backups of local <code>data/</code>; Klenodi does not provide encryption or key management.</li>
+<li>Keep plugin import fixtures for auditability.</li>
+</ul>
+<h2 id="see-also">See also</h2>
+<ul>
+<li><a href="/docs/explanation/storage-durability/">Storage durability</a></li>
+<li><a href="/docs/reference/schemas/">Schemas reference</a></li>
+<li><a href="/docs/how-to/recover-from-crash/">Recover from a crash</a></li>
+</ul>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

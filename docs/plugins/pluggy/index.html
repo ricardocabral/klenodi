@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MeuPluggy · Klenodi</title><link rel="canonical" href="https://klenodi.com/plugins/pluggy/"><meta name="description" content="Read your own MeuPluggy (Brazil) connections into a saved JSON acquisition, then preview and explicitly import investments, bank cash balances and available investment movements. A">
+<link rel="icon" href="/assets/facets.svg"><link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" aria-current="true" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read">
+<div class="kd-plugin-sidebar">
+
+<p class="kd-plugin-sidebar-heading">Plugin manifest</p>
+<dl>
+  <dt>Plugin ID</dt><dd><code>pluggy</code></dd>
+  <dt>Plugin version</dt><dd><code>0.1.0</code></dd>
+  <dt>API version</dt><dd><code>1.1</code></dd>
+  <dt>Capabilities</dt><dd><code>external/connector</code><br><code>source/input</code><br><code>asset-type/catalog</code></dd>
+</dl>
+  <nav aria-label="Plugin documentation">
+    <p class="kd-plugin-sidebar-heading">Plugin documentation</p>
+    <ul role="list"><li><a href="/plugins/">Plugin directory</a></li><li><a href="/plugins/guide/">Plugin quickstart</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li></ul>
+  </nav>
+</div>
+<article class="prose"><h1 id="meupluggy-portfolio-connector-and-importer">MeuPluggy portfolio connector and importer</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#connect-your-banks-and-save-an-acquisition">Connect your banks and save an acquisition</a></li><li><a href="#preview-and-import-a-saved-acquisition">Preview and import a saved acquisition</a></li><li><a href="#map-existing-holdings-and-review-overlaps">Map existing holdings and review overlaps</a></li><li><a href="#valuations-movements-and-coverage">Valuations, movements and coverage</a></li><li><a href="#refresh-and-failure-handling">Refresh and failure handling</a></li></ol></details>
+<p>Read your own MeuPluggy (Brazil) connections into a saved JSON acquisition, then preview and explicitly import investments, bank cash balances and available investment movements. Acquisition makes no portfolio changes. The plugin uses Python's standard library and requires no additional dependencies.</p>
+<h2 id="connect-your-banks-and-save-an-acquisition">Connect your banks and save an acquisition</h2>
+<p>Run commands from the repository root after the usual <code>uv sync</code> setup.</p>
+<ol type="1">
+<li><p>Follow Pluggy's <a href="https://docs.pluggy.ai/en/docs/guides/meu-pluggy-personal-use">personal-use guide</a>. Connect and authorize each bank at <a href="https://meu.pluggy.ai">Meu Pluggy</a>. Sign in to the <a href="https://dashboard.pluggy.ai">Pluggy Dashboard</a> with the same account. In Applications → your application → Demo → Connect Account, select <strong>MeuPluggy</strong> and sign in. If using custom connector selection, enable MeuPluggy under Customization → Connectors → Direct Connectors → Personal. Selecting a bank directly or selecting Sandbox does not connect your personal Meu Pluggy data.</p></li>
+<li><p>In Demo → Connected Items, copy and retain each bank's item ID. Supply these explicitly on every fetch: <code>GET /v2/items</code> is unavailable for Meu Pluggy accounts. Copy your application's Client ID and generate/store its Client Secret (shown once).</p></li>
+<li><p>Export <code>PLUGGY_CLIENT_ID</code> and <code>PLUGGY_CLIENT_SECRET</code>, or put them in a private <code>.env</code> file using the following names and your own values:</p>
+<pre class="dotenv"><code>PLUGGY_CLIENT_ID=replace-with-your-client-id
+PLUGGY_CLIENT_SECRET=replace-with-your-client-secret</code></pre>
+<p>The plugin reads <code>.env</code> only when <code>env_file</code> is explicitly supplied. Exported environment variables take precedence. It does not automatically load files; its simple credentials reader supports assignments and quoted values, without shell interpolation. Keep credentials and acquisitions out of version control.</p></li>
+<li><p>Inspect capabilities without authentication:</p>
+<pre class="bash"><code>uv run klenodi connector describe --plugin pluggy</code></pre></li>
+<li><p>Replace the example UUID with a copied item ID; include additional bank IDs in the array as needed. Save the full provider-native acquisition envelope:</p>
+<pre class="bash"><code>mkdir -p data/pluggy
+umask 077
+uv run klenodi connector query --plugin pluggy --operation portfolio \
+  --params &#39;{&quot;item_ids&quot;:[&quot;11111111-1111-4111-8111-111111111111&quot;],&quot;env_file&quot;:&quot;.env&quot;}&#39; \
+  &gt; data/pluggy/acquisition-2026-11-05.json</code></pre>
+<p>Use a new filename for each acquisition. Check that the command succeeds before importing; a failed command can leave an empty redirected file. The CLI writes JSON to stdout and has no <code>--output</code> flag. When using exported credentials, omit <code>env_file</code>.</p></li>
+</ol>
+<p>The only operation is <code>portfolio</code>. Its required <code>item_ids</code> parameter is a nonempty array of UUID strings. Optional <code>include_transactions</code> and <code>include_bank_accounts</code> booleans both default to <code>true</code>. Setting either to <code>false</code> excludes that product from the acquisition. The plugin fetches selected items, paginated BANK accounts, investments and investment transactions. It does not fetch bank spending, credit cards or loans, make payments, force a synchronization, or automate bank authorization.</p>
+<h2 id="preview-and-import-a-saved-acquisition">Preview and import a saved acquisition</h2>
+<p>For a portfolio with existing holdings, first prepare reviewed mappings as described below. For a new portfolio, preview the saved envelope directly:</p>
+<pre class="bash"><code>uv run klenodi import-statement --plugin pluggy \
+  --input data/pluggy/acquisition-2026-11-05.json --dry-run</code></pre>
+<p>This targets the default workspace portfolio; use <code>--portfolio path/to/portfolio.json</code> to select a different file. Review the holdings, activities, history coverage and unsupported-event diagnostics. Once the preview matches your intended changes, run the same input against the same portfolio with <code>--write --reconcile</code>:</p>
+<pre class="bash"><code>uv run klenodi import-statement --plugin pluggy \
+  --input data/pluggy/acquisition-2026-11-05.json --write --reconcile</code></pre>
+<p>The explicit write updates the portfolio and import log. Reconciliation emits trust artifacts; see <a href="/docs/how-to/import-a-statement/">import a statement</a>. Replaying a saved acquisition requires no credentials or network access.</p>
+<h2 id="map-existing-holdings-and-review-overlaps">Map existing holdings and review overlaps</h2>
+<p>Input accepts a raw <code>pluggy-portfolio-v1</code> snapshot, the complete connector envelope, or a descriptor pointing to either. For example, save the following as <code>data/pluggy/import.json</code>, replacing all source and destination IDs with reviewed values. The snapshot path resolves relative to this descriptor:</p>
+<pre class="json"><code>{
+  &quot;snapshot&quot;: &quot;acquisition-2026-11-05.json&quot;,
+  &quot;mappings&quot;: {
+    &quot;items&quot;: {
+      &quot;11111111-1111-4111-8111-111111111111&quot;: {&quot;account_id&quot;: &quot;broker-a&quot;}
+    },
+    &quot;investments&quot;: {
+      &quot;22222222-2222-4222-8222-222222222222&quot;: {
+        &quot;holding_id&quot;: &quot;existing-position&quot;,
+        &quot;account_id&quot;: &quot;broker-a&quot;,
+        &quot;asset_type_id&quot;: &quot;stock&quot;,
+        &quot;canonical_key&quot;: &quot;reviewed-instrument-key&quot;
+      },
+      &quot;overlapping-investment-id&quot;: {&quot;skip&quot;: true}
+    },
+    &quot;accounts&quot;: {
+      &quot;33333333-3333-4333-8333-333333333333&quot;: {
+        &quot;holding_id&quot;: &quot;existing-cash&quot;,
+        &quot;account_id&quot;: &quot;broker-a&quot;
+      }
+    },
+    &quot;transactions&quot;: {
+      &quot;reviewed-distribution-id&quot;: {&quot;event_type&quot;: &quot;dividend&quot;},
+      &quot;overlapping-transaction-id&quot;: {&quot;skip&quot;: true}
+    }
+  }
+}</code></pre>
+<p>Use <code>--input data/pluggy/import.json</code> for both preview and write. Mapping groups are optional. <code>items</code> sets an account default; <code>investments</code> and <code>accounts</code> may override <code>holding_id</code>, <code>account_id</code>, <code>asset_type_id</code>, <code>canonical_key</code>, or <code>skip</code>. Transaction mappings accept <code>skip</code> and an <code>event_type</code> of <code>income</code>, <code>interest</code>, or <code>dividend</code>; classification overrides apply only to provider <code>INTEREST</code> rows. Destination asset-type IDs must exist in the portfolio or available catalogs. Account IDs should name existing policy accounts; check them with <code>klenodi validate --portfolio path/to/portfolio.json --policy path/to/policy.json</code>. These mappings do not create policy accounts.</p>
+<p>Default holding IDs are <code>pluggy:investment:&lt;investment-id&gt;</code> and <code>pluggy:account:&lt;account-id&gt;</code>. Activity IDs and idempotency keys are <code>pluggy:transaction:&lt;transaction-id&gt;</code>. They deliberately omit the item ID, so renewing an item does not duplicate unchanged provider record IDs. If renewal also changes investment/account IDs, review and update the mappings before writing. Identical repeated snapshots are idempotent.</p>
+<p>Match existing holdings explicitly after reviewing account and instrument identity; ticker similarity is insufficient. Multiple items representing the same economic asset are not automatically deduplicated. Mapping distinct source positions onto one holding is rejected: select the authoritative source and skip overlapping positions or transactions. Prefer direct <code>holding_id</code> mappings for ledger imports: core <code>--collapse-canonical</code> merges holding slots without remapping activity holding references.</p>
+<h2 id="valuations-movements-and-coverage">Valuations, movements and coverage</h2>
+<p>The plugin retains provider rows under <code>metadata.pluggy</code> and uses its own <code>pluggy_*</code> asset types: stock/BDR, FII, fund/ETF, fixed income, cash, retirement, structured note and unclassified investment. Retirement and structured-note underlying exposures remain unclassified. A reviewed mapping can select a more appropriate existing asset type.</p>
+<ul>
+<li>Investment <code>amount</code> supplies gross <code>market_value</code>; <code>balance</code> is retained as <code>valuation.net_value</code>, and <code>value</code> as unit price. Position tax provisions stay provisions. Missing gross value never promotes net balance into gross value.</li>
+<li>BANK balances become cash positions. Automatically invested or reserved balance details remain provider metadata and do not create extra positions.</li>
+<li>Pending positions and contradictory nonzero <code>TOTAL_WITHDRAWAL</code> positions are excluded with diagnostics. A consistent explicit total withdrawal can establish a zero position; disappearance from a response cannot close one. For missing gross values or contradictory closed positions, valid movements can survive without a holding reference, preserving instrument/source evidence; an explicit reviewed <code>holding_id</code> can link them to an existing holding.</li>
+<li><code>BUY</code>, <code>SELL</code>, <code>TAX</code>, directional <code>TRANSFER</code> and <code>AMORTIZATION</code> map to their canonical movement types. Tax movements are positive canonical costs. Provider <code>date</code> supplies the effective time; its documented settlement field <code>tradeDate</code> supplies <code>settled_at</code>. Unknown, missing-ID or unexpected-direction movements remain diagnostics rather than fabricated events.</li>
+<li>Provider <code>INTEREST</code> includes dividends, FII distributions, JCP and coupons; it becomes generic gross <code>income</code> unless a reviewed transaction mapping establishes <code>dividend</code> or <code>interest</code>. Reported fees and withheld taxes remain separate. Under the documented Open Finance convention, <code>incomeTax</code> contains IRRF and <code>other</code> contains other taxes; <code>iof</code> is also a tax. <code>iofProvision</code> is not a paid tax. Raw expenses remain available for review.</li>
+</ul>
+<p>These interpretations follow Pluggy's <a href="https://docs.pluggy.ai/en/docs/products/investment">investment</a> and <a href="https://docs.pluggy.ai/en/docs/products/investment-transactions">investment transaction</a> contracts. Available investment history is marked <strong>partial</strong>, never complete from inception. It does not establish complete tax records, cost basis or XIRR coverage. Excluding transactions leaves history coverage unknown.</p>
+<h2 id="refresh-and-failure-handling">Refresh and failure handling</h2>
+<p>Meu Pluggy mirrors refresh about every 24 hours; the plugin cannot request a manual update. The application's MeuPluggy authorization lasts one year and is separate from each bank's consent. Expiry can produce empty product lists; renew in Meu Pluggy/the Dashboard rather than importing emptiness as a closure. See the <a href="https://docs.pluggy.ai/en/docs/guides/meu-pluggy-personal-use">personal-use guide</a> for renewal steps.</p>
+<p>Acquisition fails closed for expired authorization, item errors, required user action or incomplete requested products. Endpoint or pagination failure aborts the entire fetch. Offline replay checks item health and consent against the saved <code>fetched_at</code>, making historical replays reproducible rather than judging old authorization against today's date.</p>
+<p>Authentication success alone does not establish access to bank data. In checks on 2026-11-05, the supplied application credentials authenticated successfully while item enumeration returned HTTP 403. An official Sandbox <code>portfolio</code> acquisition returned one bank account, eight investments and fourteen investment transactions. Importing twice into an isolated test portfolio produced eight holdings and fourteen activities with zero inserts or updates on the second run; a contradictory nonzero closed position remained a diagnostic. A second, user-supplied Open Finance Sandbox item reported <code>PARTIAL_SUCCESS</code>, investment collection <code>isUpdated: false</code>, and an account warning; acquisition rejected it. These checks do not establish production coverage for any particular bank.</p>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

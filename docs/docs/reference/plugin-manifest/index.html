@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plugin Manifest Reference · Klenodi</title><link rel="canonical" href="https://klenodi.com/docs/reference/plugin-manifest/"><meta name="description" content="Every plugin declares itself through plugins/&lt;plugin-name&gt;/plugin.json. The manifest schema is bundled at src/klenodi/_resources/plugin.manifest.schema.json and shipped as a packag">
+<link rel="icon" href="/assets/facets.svg"><link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" aria-current="true" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read"><aside class="kb-aside"><div class="kb-aside-desktop"><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li class="kb-aside-section"><a href="/docs/reference/">Reference</a><details><summary>Commands and storage</summary><ul><li><a href="/docs/reference/cli/">CLI commands</a></li><li><a href="/docs/reference/schemas/">Schemas</a></li><li><a href="/docs/reference/storage-layout/">Storage layout</a></li><li><a href="/docs/reference/export-format/">Export bundle format</a></li><li><a href="/docs/reference/migrations/">Migration version history</a></li></ul></details><details><summary>Import and reconcile</summary><ul><li><a href="/docs/reference/import-diagnostics/">Import diagnostics and identity recovery</a></li><li><a href="/docs/reference/reviewed-imports/">Reviewed recurring imports</a></li><li><a href="/docs/reference/reconciliation-codes/">Reconciliation issue codes</a></li><li><a href="/docs/reference/internal-transfers/">Explicit internal cash transfers</a></li><li><a href="/docs/reference/enrichment/">Normalized local enrichment</a></li></ul></details><details><summary>Performance and income</summary><ul><li><a href="/docs/reference/performance-output/">Performance output</a></li><li><a href="/docs/reference/calendar-performance/">Calendar performance</a></li><li><a href="/docs/reference/analysis-comparison/">Saved performance-run comparison</a></li><li><a href="/docs/reference/historical-valuation/">Historical position valuation</a></li><li><a href="/docs/reference/profit-attribution/">Reviewed FIFO profit attribution</a></li><li><a href="/docs/reference/income-plan/">Income plan version 1</a></li><li><a href="/docs/reference/fii-history/">Instrument history and cost basis</a></li></ul></details><details><summary>Prices and currency</summary><ul><li><a href="/docs/reference/market-series/">Offline price and FX market series</a></li><li><a href="/docs/reference/market-events/">Local market events</a></li><li><a href="/docs/reference/historical-fx/">Historical FX configuration</a></li><li><a href="/docs/reference/benchmark-fx/">Benchmark currency comparison</a></li><li><a href="/docs/reference/fx-snapshot-fields/">FX snapshot fields</a></li></ul></details><details open><summary>Plugins and external agents</summary><ul><li><a href="/plugins/">Bundled plugin catalog</a></li><li><a href="/docs/reference/plugin-manifest/" aria-current="page">Plugin manifest fields</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li><li><a href="/docs/reference/agent-read-contract/">External-agent read contract</a></li></ul></details></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></div><details class="kb-aside-mobile"><summary>Browse documentation</summary><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li class="kb-aside-section"><a href="/docs/reference/">Reference</a><details><summary>Commands and storage</summary><ul><li><a href="/docs/reference/cli/">CLI commands</a></li><li><a href="/docs/reference/schemas/">Schemas</a></li><li><a href="/docs/reference/storage-layout/">Storage layout</a></li><li><a href="/docs/reference/export-format/">Export bundle format</a></li><li><a href="/docs/reference/migrations/">Migration version history</a></li></ul></details><details><summary>Import and reconcile</summary><ul><li><a href="/docs/reference/import-diagnostics/">Import diagnostics and identity recovery</a></li><li><a href="/docs/reference/reviewed-imports/">Reviewed recurring imports</a></li><li><a href="/docs/reference/reconciliation-codes/">Reconciliation issue codes</a></li><li><a href="/docs/reference/internal-transfers/">Explicit internal cash transfers</a></li><li><a href="/docs/reference/enrichment/">Normalized local enrichment</a></li></ul></details><details><summary>Performance and income</summary><ul><li><a href="/docs/reference/performance-output/">Performance output</a></li><li><a href="/docs/reference/calendar-performance/">Calendar performance</a></li><li><a href="/docs/reference/analysis-comparison/">Saved performance-run comparison</a></li><li><a href="/docs/reference/historical-valuation/">Historical position valuation</a></li><li><a href="/docs/reference/profit-attribution/">Reviewed FIFO profit attribution</a></li><li><a href="/docs/reference/income-plan/">Income plan version 1</a></li><li><a href="/docs/reference/fii-history/">Instrument history and cost basis</a></li></ul></details><details><summary>Prices and currency</summary><ul><li><a href="/docs/reference/market-series/">Offline price and FX market series</a></li><li><a href="/docs/reference/market-events/">Local market events</a></li><li><a href="/docs/reference/historical-fx/">Historical FX configuration</a></li><li><a href="/docs/reference/benchmark-fx/">Benchmark currency comparison</a></li><li><a href="/docs/reference/fx-snapshot-fields/">FX snapshot fields</a></li></ul></details><details open><summary>Plugins and external agents</summary><ul><li><a href="/plugins/">Bundled plugin catalog</a></li><li><a href="/docs/reference/plugin-manifest/" aria-current="page">Plugin manifest fields</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li><li><a href="/docs/reference/agent-read-contract/">External-agent read contract</a></li></ul></details></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></details></aside><article class="prose"><h1 id="plugin-manifest-reference">Plugin Manifest Reference</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#minimal-example">Minimal example</a></li><li><a href="#fields">Fields</a></li><li><a href="#discovery">Discovery</a></li><li><a href="#see-also">See also</a></li></ol></details>
+<p>Every plugin declares itself through <code>plugins/&lt;plugin-name&gt;/plugin.json</code>. The manifest schema is bundled at <code>src/klenodi/_resources/plugin.manifest.schema.json</code> and shipped as a package resource so it resolves in installed distributions.</p>
+<h2 id="minimal-example">Minimal example</h2>
+<pre class="json"><code>{
+  &quot;name&quot;: &quot;quarto-portfolio-report&quot;,
+  &quot;version&quot;: &quot;0.1.0&quot;,
+  &quot;api_version&quot;: &quot;1.0&quot;,
+  &quot;plugin_types&quot;: [&quot;output&quot;],
+  &quot;module&quot;: &quot;plugin&quot;,
+  &quot;class_name&quot;: &quot;Plugin&quot;,
+  &quot;description&quot;: &quot;Render portfolio report with Quarto&quot;
+}</code></pre>
+<h2 id="fields">Fields</h2>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Required</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>yes</td>
+<td>string</td>
+<td>Plugin slug. Must match <code>^[a-z][a-z0-9-]{1,63}$</code>. Matches the directory name.</td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td>yes</td>
+<td>string</td>
+<td>Plugin's own semver.</td>
+</tr>
+<tr>
+<td><code>api_version</code></td>
+<td>yes</td>
+<td>string</td>
+<td>Klenodi plugin API version: <code>"1.0"</code>, <code>"1.1"</code> or <code>"1.2"</code>. Connectors require at least <code>"1.1"</code>; enrichment requires <code>"1.2"</code>. See <a href="/docs/explanation/plugin-compatibility/">plugin compatibility</a>.</td>
+</tr>
+<tr>
+<td><code>plugin_types</code></td>
+<td>yes</td>
+<td>string[]</td>
+<td>One or more entries from the <a href="/docs/explanation/plugin-architecture/#plugin-categories-and-supported-hooks">category vocabulary</a>.</td>
+</tr>
+<tr>
+<td><code>module</code></td>
+<td>yes</td>
+<td>string</td>
+<td>Python module name (without <code>.py</code>) inside the plugin directory.</td>
+</tr>
+<tr>
+<td><code>class_name</code></td>
+<td>yes</td>
+<td>string</td>
+<td>Class inside <code>module</code> that registers <code>@hookimpl</code> methods.</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>optional</td>
+<td>string</td>
+<td>Human-readable description.</td>
+</tr>
+</tbody>
+</table>
+<p>The manifest schema rejects any field outside this set and requires API <code>1.1</code> or <code>1.2</code> when <code>plugin_types</code> contains <code>external/connector</code>, and API <code>1.2</code> for <code>enrichment</code>. There are no enforced filesystem, network, or secret permissions in this manifest. Only load trusted plugins; see <a href="/docs/explanation/plugin-architecture/#operational-safety">operational safety</a>.</p>
+<p>An accepted category does not imply a hookspec or CLI operation exists, or that one is planned. Use the <a href="/docs/reference/plugin-hooks/">hooks reference</a> for implemented capabilities and <a href="/docs/explanation/product-scope/">product scope</a> for ownership.</p>
+<h2 id="discovery">Discovery</h2>
+<pre class="bash"><code>uv run klenodi plugins list --plugins-dir plugins</code></pre>
+<p>Each entry in the output includes <code>api_version</code>, <code>plugin_types</code>, <code>module</code>, and <code>class_name</code> — the fields needed to load the plugin through Pluggy.</p>
+<h2 id="see-also">See also</h2>
+<ul>
+<li><a href="/docs/reference/plugin-hooks/">Plugin hooks reference</a></li>
+<li><a href="/docs/explanation/plugin-compatibility/">Plugin compatibility</a> — version policy.</li>
+<li><a href="/docs/tutorials/first-plugin/">Author your first plugin</a></li>
+</ul>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

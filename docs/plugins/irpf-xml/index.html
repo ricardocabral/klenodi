@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IRPF Declaration · Klenodi</title><link rel="canonical" href="https://klenodi.com/plugins/irpf-xml/"><meta name="description" content="source/input plugin that imports holdings from a Brazilian IRPF (Imposto de Renda Pessoa Física) declaration XML produced by the SERPRO desktop application.">
+<link rel="icon" href="/assets/facets.svg"><link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" aria-current="true" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read">
+<div class="kd-plugin-sidebar">
+
+<p class="kd-plugin-sidebar-heading">Plugin manifest</p>
+<dl>
+  <dt>Plugin ID</dt><dd><code>irpf-xml</code></dd>
+  <dt>Plugin version</dt><dd><code>0.1.0</code></dd>
+  <dt>API version</dt><dd><code>1.0</code></dd>
+  <dt>Capabilities</dt><dd><code>source/input</code></dd>
+</dl>
+  <nav aria-label="Plugin documentation">
+    <p class="kd-plugin-sidebar-heading">Plugin documentation</p>
+    <ul role="list"><li><a href="/plugins/">Plugin directory</a></li><li><a href="/plugins/guide/">Plugin quickstart</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li></ul>
+  </nav>
+</div>
+<article class="prose"><h1 id="irpf-xml">irpf-xml</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#input">Input</a></li><li><a href="#run">Run</a></li><li><a href="#what-gets-imported">What gets imported</a></li><li><a href="#asset-type-mapping">Asset type mapping</a></li><li><a href="#holding-ids-cross-year-dedup">Holding IDs (cross-year dedup)</a></li><li><a href="#tests">Tests</a></li><li><a href="#privacy">Privacy</a></li><li><a href="#received-income-limit">Received-income limit</a></li></ol></details>
+<p><code>source/input</code> plugin that imports holdings from a Brazilian IRPF (Imposto de Renda Pessoa Física) declaration XML produced by the SERPRO desktop application.</p>
+<h2 id="input">Input</h2>
+<p><code>~/Documents/ProgramasRFB/IRPF&lt;year&gt;/aplicacao/dados/&lt;cpf&gt;/&lt;cpf&gt;-&lt;id&gt;.xml</code></p>
+<p>The plugin reads the <code>&lt;bens&gt;/&lt;item&gt;</code> ("Bens e Direitos") block and emits one holding per item. All values are in BRL (IRPF reports year-end values in BRL). Activities are not emitted.</p>
+<h2 id="run">Run</h2>
+<pre class="bash"><code>uv run klenodi import-statement \
+  --plugin irpf-xml --plugins-dir plugins \
+  --input ~/Documents/ProgramasRFB/IRPF2026/aplicacao/dados/&lt;cpf&gt;/&lt;cpf&gt;-&lt;id&gt;.xml \
+  --data-dir data --out-root out --dry-run</code></pre>
+<p>Replace <code>--dry-run</code> with <code>--write</code> once the preview looks right. Keeping <code>--dry-run</code> forces a preview even when <code>--write</code> is present.</p>
+<h2 id="what-gets-imported">What gets imported</h2>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>market_value</code></td>
+<td><code>valorExercicioAtual</code> (current year-end), BRL</td>
+</tr>
+<tr>
+<td><code>metadata.value_current_year_end</code> / <code>value_prior_year_end</code></td>
+<td>both year-ends, BRL</td>
+</tr>
+<tr>
+<td><code>identifiers.ticker</code></td>
+<td><code>codigoNegociacao</code> (B3 ticker)</td>
+</tr>
+<tr>
+<td><code>identifiers.cnpj</code></td>
+<td><code>niEmpresa</code> (issuer / fund / bank CNPJ)</td>
+</tr>
+<tr>
+<td><code>identifiers.altcoin_code</code> / <code>stablecoin_code</code></td>
+<td>crypto codes</td>
+</tr>
+<tr>
+<td><code>metadata.account</code></td>
+<td><code>banco</code> / <code>agencia</code> / <code>conta</code> for cash deposits</td>
+</tr>
+<tr>
+<td><code>metadata.irpf</code></td>
+<td>raw <code>grupo</code>, <code>codigo</code>, <code>indice</code>, <code>discriminacao</code>, country</td>
+</tr>
+</tbody>
+</table>
+<h2 id="asset-type-mapping">Asset type mapping</h2>
+<p><code>grupo</code>/<code>codigo</code> (and free-text hints in <code>discriminacao</code>) are mapped to asset types from the default catalog and <code>asset-types-br-catalog</code>. Highlights:</p>
+<table>
+<thead>
+<tr>
+<th>IRPF (grupo, codigo)</th>
+<th><code>asset_type_id</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01.*</td>
+<td><code>real_estate</code></td>
+</tr>
+<tr>
+<td>02.*</td>
+<td><code>vehicle</code></td>
+</tr>
+<tr>
+<td>03.01 / 03.02</td>
+<td><code>acao</code> / <code>private_equity</code></td>
+</tr>
+<tr>
+<td>04.02</td>
+<td><code>fundo_investimento</code></td>
+</tr>
+<tr>
+<td>04.03 + "TESOURO/CDB/LCI/LCA/CRA/CRI/DEBENT[ INFRA]"</td>
+<td><code>tesouro_direto</code> / <code>cdb</code> / <code>lci</code> / <code>lca</code> / <code>cra</code> / <code>cri</code> / <code>debenture[_infra]</code></td>
+</tr>
+<tr>
+<td>04.04 (with ticker)</td>
+<td><code>bdr</code></td>
+</tr>
+<tr>
+<td>06.*</td>
+<td><code>cash_equivalent</code></td>
+</tr>
+<tr>
+<td>07.01 / 07.02 / 07.03 / 07.04</td>
+<td><code>fundo_investimento</code> / <code>fiagro_cota</code> / <code>fii</code> / <code>fundo_investimento</code></td>
+</tr>
+<tr>
+<td>99.06</td>
+<td><code>previdencia_privada</code></td>
+</tr>
+</tbody>
+</table>
+<p>Unmatched rows fall back to <code>other</code> so nothing is dropped silently.</p>
+<h2 id="holding-ids-cross-year-dedup">Holding IDs (cross-year dedup)</h2>
+<p>IDs are <strong>year-agnostic</strong> — <code>irpf-{grupo}{codigo}-&lt;tag&gt;-…</code> — so importing <code>IRPF2025</code> and <code>IRPF2026</code> for the same CPF merges into one holding per asset rather than duplicating. <code>&lt;tag&gt;</code> is recorded as <code>metadata.irpf.id_strategy</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Tag</th>
+<th>Strategy</th>
+<th>Used when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tk</code></td>
+<td><code>ticker</code></td>
+<td><code>codigoNegociacao</code> is set</td>
+</tr>
+<tr>
+<td><code>alt</code> / <code>stb</code></td>
+<td><code>altcoin_code</code> / <code>stablecoin_code</code></td>
+<td>crypto</td>
+</tr>
+<tr>
+<td><code>cnpj</code></td>
+<td><code>issuer_cnpj</code></td>
+<td>mutual funds (07.*)</td>
+</tr>
+<tr>
+<td><code>acct</code></td>
+<td><code>bank_account</code></td>
+<td>cash (06.*) — <code>cnpj + banco/agencia/conta + short discriminacao hash</code></td>
+</tr>
+<tr>
+<td><code>h</code></td>
+<td><code>discriminacao_hash</code></td>
+<td>fallback for real estate, vehicles, broker-held debt (04.03), JCP receivables</td>
+</tr>
+</tbody>
+</table>
+<p>The <code>{grupo}{codigo}</code> prefix prevents cross-bucket collisions (e.g., the ITUB4 stock vs. a JCP-receivable on the same CNPJ).</p>
+<h3 id="caveats">Caveats</h3>
+<ul>
+<li>The <code>discriminacao_hash</code> fallback is brittle to text edits in the IRPF free-text field; the id changes if you edit the discriminacao.</li>
+<li>This plugin emits <strong>point-in-time holdings</strong>: importing IRPF2026 over IRPF2025 overwrites <code>market_value</code> with 2026 figures. For preserved historical year-ends, use <code>snapshots.jsonl</code>, not holdings.</li>
+<li>Cross-source dedup with non-IRPF importers is not automatic — see <a href="/docs/explanation/cross-importer-dedup/">Cross-importer deduplication</a>.</li>
+</ul>
+<h2 id="tests">Tests</h2>
+<pre class="bash"><code>cd plugins/irpf-xml &amp;&amp; uv run python -m unittest tests.test_plugin</code></pre>
+<p>The contract suite (<code>tests.test_plugin_contracts</code>) also exercises this plugin via <code>fixtures/sample/</code>.</p>
+<h2 id="privacy">Privacy</h2>
+<p>The bundled fixture in <code>fixtures/sample/</code> is fully synthetic. <strong>Never commit a real declaration file</strong> — IRPF XML contains CPF, names, account numbers, and other sensitive PII.</p>
+<h2 id="received-income-limit">Received-income limit</h2>
+<p>This importer reads annual asset declarations as holdings, including declared receivables. It does not emit posted dividend/interest activities or infer payment dates, withholding, gross/net basis, cash availability or income completeness. Import verified payments separately through <code>normalized-statement-json</code>.</p>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

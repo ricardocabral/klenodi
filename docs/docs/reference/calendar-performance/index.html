@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calendar performance · Klenodi</title><link rel="canonical" href="https://klenodi.com/docs/reference/calendar-performance/"><meta name="description" content="klenodi performance includes calendar_performance. Offline report JSON carries that identical object under sections.performance.calendar_performance; full and fallback HTML render ">
+<link rel="icon" href="/assets/facets.svg"><link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" aria-current="true" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read"><aside class="kb-aside"><div class="kb-aside-desktop"><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li class="kb-aside-section"><a href="/docs/reference/">Reference</a><details><summary>Commands and storage</summary><ul><li><a href="/docs/reference/cli/">CLI commands</a></li><li><a href="/docs/reference/schemas/">Schemas</a></li><li><a href="/docs/reference/storage-layout/">Storage layout</a></li><li><a href="/docs/reference/export-format/">Export bundle format</a></li><li><a href="/docs/reference/migrations/">Migration version history</a></li></ul></details><details><summary>Import and reconcile</summary><ul><li><a href="/docs/reference/import-diagnostics/">Import diagnostics and identity recovery</a></li><li><a href="/docs/reference/reviewed-imports/">Reviewed recurring imports</a></li><li><a href="/docs/reference/reconciliation-codes/">Reconciliation issue codes</a></li><li><a href="/docs/reference/internal-transfers/">Explicit internal cash transfers</a></li><li><a href="/docs/reference/enrichment/">Normalized local enrichment</a></li></ul></details><details open><summary>Performance and income</summary><ul><li><a href="/docs/reference/performance-output/">Performance output</a></li><li><a href="/docs/reference/calendar-performance/" aria-current="page">Calendar performance</a></li><li><a href="/docs/reference/analysis-comparison/">Saved performance-run comparison</a></li><li><a href="/docs/reference/historical-valuation/">Historical position valuation</a></li><li><a href="/docs/reference/profit-attribution/">Reviewed FIFO profit attribution</a></li><li><a href="/docs/reference/income-plan/">Income plan version 1</a></li><li><a href="/docs/reference/fii-history/">Instrument history and cost basis</a></li></ul></details><details><summary>Prices and currency</summary><ul><li><a href="/docs/reference/market-series/">Offline price and FX market series</a></li><li><a href="/docs/reference/market-events/">Local market events</a></li><li><a href="/docs/reference/historical-fx/">Historical FX configuration</a></li><li><a href="/docs/reference/benchmark-fx/">Benchmark currency comparison</a></li><li><a href="/docs/reference/fx-snapshot-fields/">FX snapshot fields</a></li></ul></details><details><summary>Plugins and external agents</summary><ul><li><a href="/plugins/">Bundled plugin catalog</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest fields</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li><li><a href="/docs/reference/agent-read-contract/">External-agent read contract</a></li></ul></details></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></div><details class="kb-aside-mobile"><summary>Browse documentation</summary><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li class="kb-aside-section"><a href="/docs/reference/">Reference</a><details><summary>Commands and storage</summary><ul><li><a href="/docs/reference/cli/">CLI commands</a></li><li><a href="/docs/reference/schemas/">Schemas</a></li><li><a href="/docs/reference/storage-layout/">Storage layout</a></li><li><a href="/docs/reference/export-format/">Export bundle format</a></li><li><a href="/docs/reference/migrations/">Migration version history</a></li></ul></details><details><summary>Import and reconcile</summary><ul><li><a href="/docs/reference/import-diagnostics/">Import diagnostics and identity recovery</a></li><li><a href="/docs/reference/reviewed-imports/">Reviewed recurring imports</a></li><li><a href="/docs/reference/reconciliation-codes/">Reconciliation issue codes</a></li><li><a href="/docs/reference/internal-transfers/">Explicit internal cash transfers</a></li><li><a href="/docs/reference/enrichment/">Normalized local enrichment</a></li></ul></details><details open><summary>Performance and income</summary><ul><li><a href="/docs/reference/performance-output/">Performance output</a></li><li><a href="/docs/reference/calendar-performance/" aria-current="page">Calendar performance</a></li><li><a href="/docs/reference/analysis-comparison/">Saved performance-run comparison</a></li><li><a href="/docs/reference/historical-valuation/">Historical position valuation</a></li><li><a href="/docs/reference/profit-attribution/">Reviewed FIFO profit attribution</a></li><li><a href="/docs/reference/income-plan/">Income plan version 1</a></li><li><a href="/docs/reference/fii-history/">Instrument history and cost basis</a></li></ul></details><details><summary>Prices and currency</summary><ul><li><a href="/docs/reference/market-series/">Offline price and FX market series</a></li><li><a href="/docs/reference/market-events/">Local market events</a></li><li><a href="/docs/reference/historical-fx/">Historical FX configuration</a></li><li><a href="/docs/reference/benchmark-fx/">Benchmark currency comparison</a></li><li><a href="/docs/reference/fx-snapshot-fields/">FX snapshot fields</a></li></ul></details><details><summary>Plugins and external agents</summary><ul><li><a href="/plugins/">Bundled plugin catalog</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest fields</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li><li><a href="/docs/reference/agent-read-contract/">External-agent read contract</a></li></ul></details></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></details></aside><article class="prose"><h1 id="calendar-performance">Calendar performance</h1>
+<p><code>klenodi performance</code> includes <code>calendar_performance</code>. Offline report JSON carries that identical object under <code>sections.performance.calendar_performance</code>; full and fallback HTML render its monthly and yearly tables. Calculations use local inputs and the existing performance engine. JavaScript only formats supplied facts.</p>
+<h2 id="windows-and-coverage">Windows and coverage</h2>
+<p>Calendar boundaries are midnight UTC on the first day of a month or year. A <code>complete</code> row covers the entire calendar period. A <code>partial</code> row covers a bookend clipped to the first/last supplied valuation or explicit <code>--since</code> / <code>--until</code> boundary. Partial coverage is not an annualized calendar-period claim. Date-only <code>--since</code> is midnight UTC; date-only <code>--until</code> includes that entire UTC day, matching the CLI window convention. To request an exact calendar ending, use the next period's midnight timestamp, such as <code>2027-01-01T00:00:00Z</code>.</p>
+<p>Every row requires exact valuations at both its endpoints. A nearby snapshot is never substituted. Missing endpoints leave a visible <code>unavailable</code> row with warnings and a null <code>performance</code>. Malformed or duplicate valuation timestamps make calendar history unavailable. Explicit historical valuation replay replaces recorded snapshots; missing or stale replay evidence never falls back to them.</p>
+<p>The cashflow interval is <strong>(start, end]</strong>. Opening valuations are assumed to be post-flow; a flow exactly at a shared boundary belongs to the ending row, once per monthly or yearly table. The first row excludes flows at its opening instant because that capital is already in its opening valuation. Effective ledger corrections are resolved before selecting rows. Before/after flow valuations use the same interval, with their original source evidence retained in the payload. The legacy selected-period calculation retains its existing inclusive semantics.</p>
+<h2 id="json-fields">JSON fields</h2>
+<p>The object contains <code>status</code>, <code>scope</code>, <code>timezone</code>, <code>cashflow_interval</code>, <code>opening_valuation</code>, <code>warnings</code>, <code>monthly</code>, and <code>yearly</code>. Selected flow-valuation and historical-replay evidence are included when supplied. Each row contains:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>label</code></td>
+<td><code>YYYY-MM</code> or <code>YYYY</code>, in UTC</td>
+</tr>
+<tr>
+<td><code>period_start</code>, <code>period_end</code></td>
+<td>Exact row endpoints</td>
+</tr>
+<tr>
+<td><code>coverage</code></td>
+<td><code>complete</code> or <code>partial</code> calendar coverage</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>available</code> or <code>unavailable</code> selected return</td>
+</tr>
+<tr>
+<td><code>performance</code></td>
+<td>Serialized core result, or null for missing bookends</td>
+</tr>
+<tr>
+<td><code>warnings</code></td>
+<td>Calendar availability diagnostics</td>
+</tr>
+</tbody>
+</table>
+<p>A calculated row preserves the selected TWR method, period-return basis, legacy Dietz fields, annualized XIRR basis, cashflow count, growth bridge, FX evidence, valuation status, benchmark comparison and source provenance supplied by the core calculator. Missing dated FX propagates to unavailable returns. Recorded valuations retain <code>recorded_unverified</code> status; having exact timestamps does not verify their price or FX history. A selected Modified Dietz result remains an approximation and keeps its fallback explanation. Read the result warnings and quality evidence as well as calendar coverage.</p>
+<p>Yearly rows are calculated directly from their own valuations and flows. Monthly returns are never added to obtain a yearly return. Annualized XIRRs are never summed or multiplied. Period-specific reviewed FIFO opening-lot evidence is not invented for calendar rows.</p>
+<p>Calendar tables support portfolio scope. CLI account/bucket output explicitly marks calendar tables <code>unavailable_for_scope</code>; instrument output retains its native-currency contract. Interactive report date or dimension filters suppress performance tables until reset because filtered historical attribution has not been asserted. Generate a new report with explicit calculation dates to obtain calendar rows for another window.</p>
+<p>Verified internal cash pairs are classified against the entire effective ledger before calendar slicing. They do not appear as portfolio external flows and retain their reviewed pair provenance. Conflicting replay identities outside a calendar row can invalidate a claimed pair inside it; such rows remain unavailable. The portfolio contributions display follows the same full-ledger classification. Scoped account/bucket calculations still retain individual legs and require their own FX conversions.</p>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

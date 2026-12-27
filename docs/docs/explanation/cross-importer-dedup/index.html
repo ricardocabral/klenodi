@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cross-Importer Deduplication · Klenodi</title><link rel="canonical" href="https://klenodi.com/docs/explanation/cross-importer-dedup/"><meta name="description" content="Different statement importers can describe the same position with different holding IDs. Klenodi preserves those source identities by default. Optional canonical-key matching can r">
+<link rel="icon" href="/assets/facets.svg"><link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" aria-current="true" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read"><aside class="kb-aside"><div class="kb-aside-desktop"><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li><a href="/docs/reference/">Reference</a></li><li class="kb-aside-section"><a href="/docs/explanation/">Explanation</a><details><summary>Architecture and extensions</summary><ul><li><a href="/docs/explanation/product-scope/">Product scope and extension ownership</a></li><li><a href="/docs/explanation/schema-design/">Schema design</a></li><li><a href="/docs/explanation/plugin-architecture/">Plugin architecture</a></li><li><a href="/docs/explanation/plugin-compatibility/">Plugin compatibility &amp; stability</a></li></ul></details><details open><summary>Calculations and data integrity</summary><ul><li><a href="/docs/explanation/calculation-trust/">Calculation trust &amp; reconciliation</a></li><li><a href="/docs/explanation/cross-importer-dedup/" aria-current="page">Cross-importer deduplication</a></li><li><a href="/docs/explanation/storage-durability/">Storage durability</a></li><li><a href="/docs/explanation/multi-currency-engine/">Multi-currency engine</a></li><li><a href="/docs/explanation/performance-methodology/">Performance methodology</a></li></ul></details></li></ul></nav></div><details class="kb-aside-mobile"><summary>Browse documentation</summary><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li><a href="/docs/reference/">Reference</a></li><li class="kb-aside-section"><a href="/docs/explanation/">Explanation</a><details><summary>Architecture and extensions</summary><ul><li><a href="/docs/explanation/product-scope/">Product scope and extension ownership</a></li><li><a href="/docs/explanation/schema-design/">Schema design</a></li><li><a href="/docs/explanation/plugin-architecture/">Plugin architecture</a></li><li><a href="/docs/explanation/plugin-compatibility/">Plugin compatibility &amp; stability</a></li></ul></details><details open><summary>Calculations and data integrity</summary><ul><li><a href="/docs/explanation/calculation-trust/">Calculation trust &amp; reconciliation</a></li><li><a href="/docs/explanation/cross-importer-dedup/" aria-current="page">Cross-importer deduplication</a></li><li><a href="/docs/explanation/storage-durability/">Storage durability</a></li><li><a href="/docs/explanation/multi-currency-engine/">Multi-currency engine</a></li><li><a href="/docs/explanation/performance-methodology/">Performance methodology</a></li></ul></details></li></ul></nav></details></aside><article class="prose"><h1 id="cross-importer-deduplication">Cross-Importer Deduplication</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#default-identity-matching">Default identity matching</a></li><li><a href="#optional-matching-across-source-ids">Optional matching across source IDs</a></li><li><a href="#preview-a-proposed-collapse">Preview a proposed collapse</a></li><li><a href="#when-identity-evidence-is-incomplete">When identity evidence is incomplete</a></li></ol></details>
+<p>Different statement importers can describe the same position with different holding IDs. Klenodi preserves those source identities by default. Optional canonical-key matching can refresh an existing position when the source provides enough identity evidence.</p>
+<h2 id="default-identity-matching">Default identity matching</h2>
+<p><code>merge_holdings</code> in <code>src/klenodi/plugins.py</code> first matches the holding's <code>id</code>:</p>
+<ul>
+<li>An existing ID with unchanged content is skipped.</li>
+<li>Changed, asserted source fields update the existing holding while preserving fields absent from the import. An older dated position does not replace a newer dated position.</li>
+<li>A new ID is inserted.</li>
+</ul>
+<p>The same ticker can therefore appear under separate source IDs. Core does not infer identity from tickers, ISINs, labels, asset types, or jurisdictions. A repeated source import can be idempotent without establishing that its holdings match those from another provider.</p>
+<h2 id="optional-matching-across-source-ids">Optional matching across source IDs</h2>
+<p><code>import-statement --collapse-canonical</code> enables an additional match when the incoming ID is new. A collapse requires all of the following:</p>
+<ul>
+<li>Both holdings carry the same explicit <code>metadata.canonical_key</code>.</li>
+<li>Both carry the same nonempty <code>account_id</code>.</li>
+<li>Exactly one existing holding matches that key and account.</li>
+</ul>
+<p>Source plugins own canonical-key construction. Core reads the key as opaque text through <code>holding_canonical_key</code> in <code>src/klenodi/canonical_key.py</code>; it does not generate keys or interpret regional identifiers. A key alone identifies an instrument, not an account-scoped position. Missing account evidence, missing keys, and ambiguous candidates leave the incoming holding separate.</p>
+<p>On a collapse, the existing holding ID is preserved so its references remain stable. Asserted fields refresh the position and <code>metadata.collapsed_from</code> records the incoming source ID. The import log's <code>holdings.collapses</code> records <code>canonical_key</code>, <code>from_id</code>, and <code>into_id</code>. This is an import-time fallback, not a pass that merges duplicate rows already stored in the portfolio.</p>
+<p><code>provenance.idempotency_key</code> remains source-scoped provenance; it does not replace the key-and-account rule for holding collapse.</p>
+<h2 id="preview-a-proposed-collapse">Preview a proposed collapse</h2>
+<p>Use the selected importer's supported input file:</p>
+<pre class="bash"><code>uv run klenodi import-statement \
+  --portfolio data/portfolio.json \
+  --plugin &#39;&lt;importer&gt;&#39; --input &#39;&lt;statement-file&gt;&#39; \
+  --plugins-dir plugins --collapse-canonical --dry-run</code></pre>
+<p>Replace the placeholders. Inspect <code>dry_run_diff.rows</code> for <code>collapsed_canonical_key</code> and <code>collapsed_into_id</code> on proposed updates, and check the matching account and source valuation date. A B3 or IRPF import will not collapse merely because the ticker matches; both sources must explicitly establish the same key and account.</p>
+<p>The holding preview follows source row order, using earlier creates and refreshes in the same batch when matching later rows. A later row with older dated evidence retains the newer position; a collapse can still record its source ID in <code>metadata.collapsed_from</code>. Previewing does not modify the portfolio or source input.</p>
+<p>Replace <code>--dry-run</code> with <code>--write</code> after reviewing the proposed changes. See <a href="/docs/how-to/import-a-statement/">import a statement</a> for the full workflow.</p>
+<h2 id="when-identity-evidence-is-incomplete">When identity evidence is incomplete</h2>
+<p>Use one ongoing source per position and treat other statements as audit inputs until you can establish shared identity. Inspect previews for unexpected new holdings before writing. A user-curated alias map or an interactive merge review could address more cases, but neither is implemented today.</p>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

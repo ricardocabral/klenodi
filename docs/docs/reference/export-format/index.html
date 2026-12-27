@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Klenodi Export Bundle Format · Klenodi</title><link rel="canonical" href="https://klenodi.com/docs/reference/export-format/"><meta name="description" content="A rikdom-export bundle is a ZIP file for archival and interchange. It stores canonical klenodi data files plus a checksum manifest that importers verify before writing anything.">
+<link rel="icon" href="/assets/facets.svg"><link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" aria-current="true" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read"><aside class="kb-aside"><div class="kb-aside-desktop"><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li class="kb-aside-section"><a href="/docs/reference/">Reference</a><details open><summary>Commands and storage</summary><ul><li><a href="/docs/reference/cli/">CLI commands</a></li><li><a href="/docs/reference/schemas/">Schemas</a></li><li><a href="/docs/reference/storage-layout/">Storage layout</a></li><li><a href="/docs/reference/export-format/" aria-current="page">Export bundle format</a></li><li><a href="/docs/reference/migrations/">Migration version history</a></li></ul></details><details><summary>Import and reconcile</summary><ul><li><a href="/docs/reference/import-diagnostics/">Import diagnostics and identity recovery</a></li><li><a href="/docs/reference/reviewed-imports/">Reviewed recurring imports</a></li><li><a href="/docs/reference/reconciliation-codes/">Reconciliation issue codes</a></li><li><a href="/docs/reference/internal-transfers/">Explicit internal cash transfers</a></li><li><a href="/docs/reference/enrichment/">Normalized local enrichment</a></li></ul></details><details><summary>Performance and income</summary><ul><li><a href="/docs/reference/performance-output/">Performance output</a></li><li><a href="/docs/reference/calendar-performance/">Calendar performance</a></li><li><a href="/docs/reference/analysis-comparison/">Saved performance-run comparison</a></li><li><a href="/docs/reference/historical-valuation/">Historical position valuation</a></li><li><a href="/docs/reference/profit-attribution/">Reviewed FIFO profit attribution</a></li><li><a href="/docs/reference/income-plan/">Income plan version 1</a></li><li><a href="/docs/reference/fii-history/">Instrument history and cost basis</a></li></ul></details><details><summary>Prices and currency</summary><ul><li><a href="/docs/reference/market-series/">Offline price and FX market series</a></li><li><a href="/docs/reference/market-events/">Local market events</a></li><li><a href="/docs/reference/historical-fx/">Historical FX configuration</a></li><li><a href="/docs/reference/benchmark-fx/">Benchmark currency comparison</a></li><li><a href="/docs/reference/fx-snapshot-fields/">FX snapshot fields</a></li></ul></details><details><summary>Plugins and external agents</summary><ul><li><a href="/plugins/">Bundled plugin catalog</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest fields</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li><li><a href="/docs/reference/agent-read-contract/">External-agent read contract</a></li></ul></details></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></div><details class="kb-aside-mobile"><summary>Browse documentation</summary><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li class="kb-aside-section"><a href="/docs/reference/">Reference</a><details open><summary>Commands and storage</summary><ul><li><a href="/docs/reference/cli/">CLI commands</a></li><li><a href="/docs/reference/schemas/">Schemas</a></li><li><a href="/docs/reference/storage-layout/">Storage layout</a></li><li><a href="/docs/reference/export-format/" aria-current="page">Export bundle format</a></li><li><a href="/docs/reference/migrations/">Migration version history</a></li></ul></details><details><summary>Import and reconcile</summary><ul><li><a href="/docs/reference/import-diagnostics/">Import diagnostics and identity recovery</a></li><li><a href="/docs/reference/reviewed-imports/">Reviewed recurring imports</a></li><li><a href="/docs/reference/reconciliation-codes/">Reconciliation issue codes</a></li><li><a href="/docs/reference/internal-transfers/">Explicit internal cash transfers</a></li><li><a href="/docs/reference/enrichment/">Normalized local enrichment</a></li></ul></details><details><summary>Performance and income</summary><ul><li><a href="/docs/reference/performance-output/">Performance output</a></li><li><a href="/docs/reference/calendar-performance/">Calendar performance</a></li><li><a href="/docs/reference/analysis-comparison/">Saved performance-run comparison</a></li><li><a href="/docs/reference/historical-valuation/">Historical position valuation</a></li><li><a href="/docs/reference/profit-attribution/">Reviewed FIFO profit attribution</a></li><li><a href="/docs/reference/income-plan/">Income plan version 1</a></li><li><a href="/docs/reference/fii-history/">Instrument history and cost basis</a></li></ul></details><details><summary>Prices and currency</summary><ul><li><a href="/docs/reference/market-series/">Offline price and FX market series</a></li><li><a href="/docs/reference/market-events/">Local market events</a></li><li><a href="/docs/reference/historical-fx/">Historical FX configuration</a></li><li><a href="/docs/reference/benchmark-fx/">Benchmark currency comparison</a></li><li><a href="/docs/reference/fx-snapshot-fields/">FX snapshot fields</a></li></ul></details><details><summary>Plugins and external agents</summary><ul><li><a href="/plugins/">Bundled plugin catalog</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest fields</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li><li><a href="/docs/reference/agent-read-contract/">External-agent read contract</a></li></ul></details></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></details></aside><article class="prose"><h1 id="klenodi-export-bundle-format">Klenodi Export Bundle Format</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#archival-data-bundles-v1">Archival data bundles (v1)</a></li><li><a href="#cli">CLI</a></li><li><a href="#reproducible-aggregate-bundles-v3">Reproducible aggregate bundles (v3)</a></li><li><a href="#see-also">See also</a></li><li><a href="#captured-analysis-extension-v2">Captured analysis extension (v2)</a></li></ol></details>
+<p>A <code>rikdom-export</code> bundle is a ZIP file for archival and interchange. It stores canonical klenodi data files plus a checksum manifest that importers verify before writing anything.</p>
+<h2 id="archival-data-bundles-v1">Archival data bundles (v1)</h2>
+<p><code>klenodi export</code> continues to write format <code>1.0.0</code>. These bundles preserve data; they do not claim to capture a calculation.</p>
+<h3 id="layout">Layout</h3>
+<pre class="text"><code>klenodi-export.zip
+├── rikdom-export.json
+└── data/
+    ├── portfolio.json
+    ├── snapshots.jsonl      # optional
+    ├── fx_rates.jsonl       # optional
+    └── policy.json          # optional</code></pre>
+<h3 id="manifest">Manifest</h3>
+<p><code>rikdom-export.json</code> is JSON with:</p>
+<ul>
+<li><code>format</code>: always <code>rikdom-export</code></li>
+<li><code>format_version</code>: bundle format semver</li>
+<li><code>created_at</code>: UTC timestamp</li>
+<li><code>entries[]</code>: one entry per payload, including:
+<ul>
+<li><code>path</code></li>
+<li><code>kind</code> (<code>portfolio</code>, <code>snapshots</code>, <code>fx_history</code>, <code>policy</code>)</li>
+<li><code>media_type</code></li>
+<li><code>schema_uri</code> and, when present in the payload, <code>schema_version</code></li>
+<li><code>bytes</code></li>
+<li><code>sha256</code></li>
+<li><code>records</code> for JSONL files</li>
+</ul></li>
+</ul>
+<p>Example:</p>
+<pre class="json"><code>{
+  &quot;format&quot;: &quot;rikdom-export&quot;,
+  &quot;format_version&quot;: &quot;1.0.0&quot;,
+  &quot;created_at&quot;: &quot;2026-04-29T13:00:00Z&quot;,
+  &quot;entries&quot;: [
+    {
+      &quot;path&quot;: &quot;data/portfolio.json&quot;,
+      &quot;kind&quot;: &quot;portfolio&quot;,
+      &quot;media_type&quot;: &quot;application/json&quot;,
+      &quot;schema_uri&quot;: &quot;https://example.org/rikdom/schema/portfolio.schema.json&quot;,
+      &quot;schema_version&quot;: &quot;1.4.0&quot;,
+      &quot;bytes&quot;: 12345,
+      &quot;sha256&quot;: &quot;...&quot;
+    }
+  ]
+}</code></pre>
+<h2 id="cli">CLI</h2>
+<p>Create a bundle:</p>
+<pre class="sh"><code>klenodi export --output out/klenodi-export.zip</code></pre>
+<p>Verify a bundle without applying it:</p>
+<pre class="sh"><code>klenodi verify-export --bundle out/klenodi-export.zip</code></pre>
+<p>Import after checksum verification:</p>
+<pre class="sh"><code>klenodi import-export --bundle out/klenodi-export.zip</code></pre>
+<p>Import supports workspace path options (<code>--data-dir</code>, <code>--portfolio-name</code>, <code>--registry</code>) and writes <code>.bak-&lt;timestamp&gt;</code> backups for overwritten files unless <code>--no-backup</code> is supplied.</p>
+<h2 id="reproducible-aggregate-bundles-v3">Reproducible aggregate bundles (v3)</h2>
+<p>The aggregate layout uses version <code>3.0.0</code> to preserve the existing v2 performance archive contract. Both formats remain supported. Capture the actual inputs and result of an aggregation:</p>
+<pre class="sh"><code>klenodi aggregate --data-dir data --bundle out/aggregate.zip
+klenodi verify-export --bundle out/aggregate.zip
+klenodi replay-export --bundle out/aggregate.zip --restore-dir restored-analysis</code></pre>
+<p><code>--restore-dir</code> must not exist. Install the required runtime/dependencies before replay; the replay command does not download data, load plugins, run bundled code, or install dependencies. It works without the original workspace or statements.</p>
+<pre class="text"><code>aggregate.zip
+├── rikdom-export.json       # format_version: 3.0.0
+├── data/portfolio.json      # normalized inputs actually used, including corrections
+├── analysis/run.json        # versioned calculation manifest
+├── analysis/result.json     # expected compact aggregate result
+└── environment/uv.lock      # included when available in the source installation</code></pre>
+<p>The outer manifest retains v1's size and SHA-256 verification semantics and adds <code>analysis_run</code>, <code>analysis_result</code>, and optional <code>dependency_lock</code> payload kinds. Every v3 bundle requires portfolio, run, and result payloads. The run manifest has:</p>
+<ul>
+<li><code>format: rikdom-analysis-run</code>, <code>format_version: 1.0.0</code>, and <code>created_at</code>.</li>
+<li><code>method: {name: aggregate, version: 1.0.0}</code>.</li>
+<li><code>inputs.portfolio</code> and <code>result</code> path/SHA-256 references matching the payloads.</li>
+<li><code>parameters.strict</code>, the exact selected <code>fx_lock</code> (rates, dates, sources and valuation timestamp), and the FX diagnostics emitted during selection.</li>
+<li><code>environment</code>: Python version/implementation, installed Klenodi package version, a hash of installed core Python source, and dependency versions. This first slice requires an exact environment match. <code>plugins: []</code> explicitly records that no plugins participated in this calculation.</li>
+<li><code>dependency_lock</code>: included path/SHA-256 or an explicit <code>unavailable</code> status and reason when the source installation has no <code>uv.lock</code>. An unavailable lock is disclosed and never fetched; the recorded environment is still required.</li>
+<li><code>equality</code>: fixed absolute tolerance <code>1e-8</code> and relative tolerance <code>1e-12</code>.</li>
+</ul>
+<p>Method <code>aggregate/1.0.0</code> uses the installed aggregation engine with binary64 arithmetic, unrounded output, quantity tolerance <code>1e-6</code>, and cash drift tolerance <code>0.01</code> in base currency. It applies recorded FX rates with the engine's usual holding FX precedence. Replay reuses the selected rates, without selecting newer observations. Currency, dimension keys, warnings and errors must match; finite numbers must satisfy the fixed tolerances. Generation timestamps and ZIP/JSON byte identity are not financial equality requirements.</p>
+<p>Capture uses the calculation's in-memory portfolio and FX selection rather than rereading mutable workspace inputs. <code>aggregate</code> retains its compact JSON output by default. Optional <code>--include-trust</code> adds existing per-holding trust records, findings and selected FX context to stdout after compact capture. That <code>trust</code> object is not archived as part of <code>analysis/result.json</code> and is not emitted by replay; retain stdout separately when needed. This option changes neither the bundle/method version nor the recorded parameters or equality contract. Existing compact v3 results keep their shape; the exact-environment requirement still applies to older captures. A strict-quality calculation failure does not create a bundle. A successful non-strict calculation may exclude holdings or have missing FX; those warnings are preserved. <code>status: reproduced</code> means the captured result matched, including its limitations; it does not establish complete history or valuation coverage.</p>
+<p>Replay verifies all payloads and internal references, checks the method and environment, validates the FX base currency and dated source evidence, calculates again, and compares the result before publishing a fresh restore directory. Write failures remove the staged workspace. The restored directory contains the captured payloads and outer manifest. FX selection lives in the run manifest; this is an analysis archive, not a copy of all mutable workspace history. Use the bundle for repeat replay into another fresh directory.</p>
+<p>The v3 format supports aggregate only. It does not capture historical returns, income plans, market series, report rendering, importer environments or original statements. Bundles contain private normalized portfolio evidence and source references; there is no redacted sharing mode yet. Checksums detect inconsistency, not authorship or malicious replacement of an entire bundle.</p>
+<h3 id="compatibility-and-migration">Compatibility and migration</h3>
+<ul>
+<li>Existing v1 bundles remain verifiable and importable without conversion.</li>
+<li><code>export</code> and <code>import-export</code> retain their v1 data archival/import behavior.</li>
+<li>v3 requires the new reader. <code>import-export</code> rejects v3 with a pointer to <code>replay-export</code>, so it cannot silently discard the run/result evidence.</li>
+<li>There is no automatic v1-to-v3 migration: v1 lacks the actual calculation state. Import v1 data and explicitly run <code>aggregate --bundle</code> to capture a new analysis.</li>
+<li>Unknown bundle/run/method versions, incompatible runtimes, missing or altered payloads, changed financial results, and existing restore destinations fail without publishing a restored workspace or fetching substitutes.</li>
+</ul>
+<h2 id="see-also">See also</h2>
+<ul>
+<li><a href="/docs/reference/cli/#export--import-bundles">CLI reference: export / import</a></li>
+<li><a href="/docs/reference/storage-layout/">Storage layout</a></li>
+</ul>
+<h2 id="captured-analysis-extension-v2">Captured analysis extension (v2)</h2>
+<p><code>export</code>, <code>import-export</code>, and existing v1 files retain their canonical-data contract. <code>export-analysis</code> writes version <code>2.0.0</code> using the same ZIP manifest and size/SHA-256 verification. Current readers continue to verify v1/v2, alongside the v3 aggregate format documented above; readers predating this extension reject v2 explicitly. <code>import-export</code> directs v2 users to <code>restore-analysis</code> and makes no canonical writes. No v1 migration is required.</p>
+<p>A v2 archive contains <code>analysis/analysis-run.json</code> (<code>analysis_manifest</code>) and <code>analysis/&lt;relative-path&gt;</code> entries (<code>analysis_file</code>). Multiple analysis files are allowed; paths and ZIP members must be unique. Restoration never extracts arbitrary archive paths or executes bundled Python. It verifies all archive payloads, validates the run and compatible environment, then publishes a new directory. Existing directories are refused; failures preserve previous runs.</p>
+<p>The run manifest is <code>rikdom-analysis-run</code>, version <code>1.0</code>, operation <code>performance</code>. It records copied input roles, relative paths, sizes, SHA-256 hashes, parameters, selected methods, expected <code>result.json</code> hash, and environment evidence. Portfolio, snapshots, policy, flow valuations, profit basis, and dated market caches retain their input bytes. Historical FX/valuation configuration rewrites only the local <code>market_series_file</code> reference and records its original-byte hash as well as the portable config hash. Copied caches preserve all revisions, cutoffs, coverage, source and license metadata. Referenced leaf benchmark files (including composite components) are copied; unrelated files and original statements are excluded. Malformed/duplicate-key/nonfinite JSON and torn or malformed JSONL are refused; JSONL must end in a newline, matching the journal reader's complete-record rule.</p>
+<p>See <a href="/docs/how-to/capture-and-replay-analysis/">capture and replay instructions</a>.</p>
+<h3 id="restore-and-reproduce-a-historical-archive-in-one-command">Restore and reproduce a historical archive in one command</h3>
+<p><code>klenodi replay-export --bundle out/analysis.zip --restore-dir restored-analysis</code> accepts both v2 performance archives and v3 aggregate archives. For v2, it uses the existing performance run reader and calculation, checks exact canonical JSON result equality, and only then publishes the restored run. It does not convert formats or apply aggregate numeric tolerances to historical results.</p>
+<p>The destination must not exist, including a dangling symlink. Corruption, incompatible environments, omitted/redacted inputs, and financial mismatches fail without publishing a destination. Private staging files are removed on failure. Existing <code>restore-analysis</code> remains available to inspect an incomplete archive without claiming reproduction; <code>replay-analysis</code> still replays a restored v2 run. No command installs an environment, fetches data, or runs bundled code.</p>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brazilian Asset Types · Klenodi</title><link rel="canonical" href="https://klenodi.com/plugins/asset-types-br-catalog/"><meta name="description" content="Pluggy asset-type/catalog plugin with Brazilian asset-type definitions for fixed income, funds, listed wrappers, and structured products.">
+<link rel="icon" href="/assets/facets.svg"><link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" aria-current="true" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read">
+<div class="kd-plugin-sidebar">
+
+<p class="kd-plugin-sidebar-heading">Plugin manifest</p>
+<dl>
+  <dt>Plugin ID</dt><dd><code>asset-types-br-catalog</code></dd>
+  <dt>Plugin version</dt><dd><code>0.1.0</code></dd>
+  <dt>API version</dt><dd><code>1.0</code></dd>
+  <dt>Capabilities</dt><dd><code>asset-type/catalog</code></dd>
+</dl>
+  <nav aria-label="Plugin documentation">
+    <p class="kd-plugin-sidebar-heading">Plugin documentation</p>
+    <ul role="list"><li><a href="/plugins/">Plugin directory</a></li><li><a href="/plugins/guide/">Plugin quickstart</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li></ul>
+  </nav>
+</div>
+<article class="prose"><h1 id="asset-types-br-catalog">asset-types-br-catalog</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#included-asset-types">Included Asset Types</a></li><li><a href="#asset-classes-used">Asset Classes Used</a></li><li><a href="#validations-encoded-in-catalog-definitions">Validations Encoded In Catalog Definitions</a></li><li><a href="#how-to-use">How To Use</a></li></ol></details>
+<p>Pluggy <code>asset-type/catalog</code> plugin with Brazilian asset-type definitions for fixed income, funds, listed wrappers, and structured products.</p>
+<h2 id="included-asset-types">Included Asset Types</h2>
+<ul>
+<li><code>acao</code></li>
+<li><code>bdr</code></li>
+<li><code>etf</code></li>
+<li><code>fii</code></li>
+<li><code>tesouro_direto</code></li>
+<li><code>cdb</code></li>
+<li><code>lci</code></li>
+<li><code>lca</code></li>
+<li><code>lig</code></li>
+<li><code>lf</code></li>
+<li><code>cri</code></li>
+<li><code>cra</code></li>
+<li><code>compromissada</code></li>
+<li><code>debenture</code></li>
+<li><code>debenture_incentivada</code> (Lei 12.431, investor IR isento)</li>
+<li><code>debenture_infra</code> (Lei 14.801, issuer benefit, investor IR regressivo)</li>
+<li><code>coe</code></li>
+<li><code>fundo_investimento</code></li>
+<li><code>fidc_cota</code></li>
+<li><code>fiagro_cota</code></li>
+<li><code>previdencia_privada</code> (PGBL/VGBL)</li>
+</ul>
+<h2 id="asset-classes-used">Asset Classes Used</h2>
+<ul>
+<li><code>real_estate</code>: <code>fii</code></li>
+<li><code>debt</code>: <code>tesouro_direto</code>, <code>cdb</code>, <code>lci</code>, <code>lca</code>, <code>lig</code>, <code>lf</code>, <code>cri</code>, <code>cra</code>, <code>compromissada</code>, <code>debenture</code>, <code>debenture_incentivada</code>, <code>debenture_infra</code></li>
+<li><code>stocks</code>: <code>acao</code>, <code>bdr</code></li>
+<li><code>other</code>: <code>coe</code></li>
+<li><code>funds</code>: <code>etf</code>, <code>fundo_investimento</code>, <code>fidc_cota</code>, <code>fiagro_cota</code>, <code>previdencia_privada</code></li>
+</ul>
+<h2 id="validations-encoded-in-catalog-definitions">Validations Encoded In Catalog Definitions</h2>
+<p>These validations are provided by the catalog metadata and are consumed by <code>klenodi</code> validation rules for declared instrument attributes.</p>
+<p>Fixed-income types optionally retain the reported issuer name, index multiplier and original rate label. <code>indexer_multiplier_pct</code> records a percentage of an index, separately from an additive spread. <code>compromissada</code> also retains its underlying collateral code and issue/maturity dates. Its attributes are optional: an issuer CNPJ is not inferred from a name or required when absent in the source.</p>
+<ul>
+<li>Required instrument attributes per asset type (for example <code>issuer_cnpj</code>, <code>indexer</code>, <code>maturity_date</code> where applicable)</li>
+<li>Value type constraints (<code>string</code>, <code>integer</code>, <code>number</code>, <code>boolean</code>)</li>
+<li>Enum constraints for canonical fields (for example <code>indexer</code>, <code>remuneration_type</code>, <code>bdr_level</code>, <code>modalidade</code>, <code>subclass_type</code>)</li>
+<li>Pattern metadata for Brazil identifiers:
+<ul>
+<li>CNPJ: <code>^\d{14}$</code></li>
+<li>ISIN (BR): <code>^BR[A-Z0-9]{9}\d$</code></li>
+<li>B3 ticker: <code>^[A-Z]{4}\d{2}[A-Z]?$</code></li>
+</ul></li>
+</ul>
+<h2 id="how-to-use">How To Use</h2>
+<ol type="1">
+<li>Confirm the plugin is installed and discoverable:</li>
+</ol>
+<pre class="bash"><code>make plugins-list</code></pre>
+<ol start="2" type="1">
+<li>Build and inspect the effective asset-type catalog:</li>
+</ol>
+<pre class="bash"><code>UV_CACHE_DIR=/tmp/uv-cache PYTHONPATH=src uv run python - &lt;&lt;&#39;PY&#39;
+import json
+from klenodi.plugin_engine.pipeline import build_asset_type_catalog
+
+catalog = build_asset_type_catalog(&quot;plugins&quot;)
+print(json.dumps(catalog, indent=2, ensure_ascii=False))
+PY</code></pre>
+<ol start="3" type="1">
+<li><p>Use the generated catalog entries in <code>portfolio.asset_type_catalog</code> before validating/importing holdings that reference these <code>asset_type_id</code> values.</p></li>
+<li><p>Validate your portfolio:</p></li>
+</ol>
+<pre class="bash"><code>make validate-fixture</code></pre>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

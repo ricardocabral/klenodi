@@ -1,0 +1,383 @@
+.kd-directory {
+  padding: clamp(2.5rem, 5vw, 4rem) 0 clamp(3.75rem, 7vw, 6rem);
+}
+
+.kd-directory [hidden] {
+  display: none !important;
+}
+
+.kd-directory-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  margin-bottom: 2.5rem;
+}
+
+.kd-directory-heading h1 {
+  color: var(--ink);
+  font: 400 clamp(2.7rem, 6vw, 4rem) / 1.08 var(--title);
+  letter-spacing: -0.042em;
+  margin: 0;
+}
+
+.kd-directory-heading p {
+  color: var(--text);
+  font-size: clamp(1rem, 1.7vw, 1.125rem);
+  line-height: 1.55;
+  margin: 0.85rem 0 0;
+}
+
+.kd-directory .kd-directory-guide {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 44px;
+  border: 1px solid var(--rule);
+  border-radius: 7px;
+  padding: 0.4rem 0.85rem;
+  color: var(--blue);
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.kd-directory .kd-directory-guide:hover {
+  background: color-mix(in srgb, var(--blue) 7%, var(--paper));
+  text-decoration: none;
+}
+
+.kd-directory-toolbar {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  padding: 1.15rem 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.kd-directory-search {
+  display: grid;
+  gap: 0.35rem;
+  width: min(100%, 27rem);
+}
+
+.kd-directory-search label {
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.kd-directory-search input {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid color-mix(in srgb, var(--quiet) 50%, var(--paper));
+  border-radius: 6px;
+  padding: 0.55rem 0.75rem;
+  background: color-mix(in srgb, white 45%, var(--paper));
+  color: var(--ink);
+  font: inherit;
+}
+
+.kd-directory-search input::placeholder {
+  color: var(--quiet);
+  opacity: 1;
+}
+
+.kd-directory .kd-directory-status {
+  color: var(--quiet);
+  font: 400 0.8rem/1.35 var(--mono);
+  margin: 0 0 0.8rem;
+}
+
+.kd-directory-content {
+  display: flex;
+  gap: clamp(1.25rem, 3.15vw, 2.5rem);
+  margin-top: 1.25rem;
+}
+
+.kd-directory-filters {
+  flex: 0 0 13.25rem;
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.kd-directory-filters p,
+.kd-plugin-sidebar-heading {
+  color: var(--quiet);
+  font: 400 0.75rem/1.4 var(--mono);
+  margin: 0 0 0.45rem;
+}
+
+.kd-directory-filters button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 42px;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text);
+  font: 650 0.835rem/1.25 Manrope, sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+
+.kd-directory-filters button span {
+  color: var(--quiet);
+  font: 400 0.72rem/1 var(--mono);
+}
+
+.kd-directory-filters button:hover {
+  border-color: var(--rule);
+  background: color-mix(in srgb, var(--blue) 5%, var(--paper));
+}
+
+.kd-directory-filters button[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--blue) 30%, var(--paper));
+  background: color-mix(in srgb, var(--blue) 9%, var(--paper));
+  color: var(--blue);
+  font-weight: 800;
+}
+
+.kd-directory-results {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.kd-directory .kd-plugin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.8rem), 1fr));
+  gap: 0.9rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.kd-directory .kd-plugin-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  gap: 0.6rem;
+  padding: 1.15rem;
+  border: 1px solid var(--rule);
+  border-radius: 9px;
+  background: color-mix(in srgb, white 34%, var(--paper));
+  margin: 0;
+}
+
+.kd-directory .kd-plugin-card:hover,
+.kd-directory .kd-plugin-card:focus-within {
+  border-color: color-mix(in srgb, var(--blue) 35%, var(--paper));
+  background: color-mix(in srgb, white 61%, var(--paper));
+}
+
+.kd-directory .kd-plugin-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.kd-directory .kd-plugin-tags li {
+  border-radius: 3px;
+  padding: 0.2rem 0.35rem;
+  margin: 0;
+  background: color-mix(in srgb, var(--blue) 8%, var(--paper));
+  color: var(--blue);
+  font: 400 0.68rem/1.35 var(--mono);
+}
+
+.kd-plugin-card h2 {
+  width: 100%;
+  font: 500 1.38rem/1.13 var(--title);
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  margin: 0;
+}
+
+.kd-plugin-card h2 a {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+}
+
+.kd-plugin-card h2 a::after {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 8px;
+  content: "";
+}
+
+.kd-plugin-card h2 a:focus-visible::after {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.kd-plugin-card h2 span {
+  color: var(--blue);
+  font: 400 1rem/1.35 Manrope, sans-serif;
+}
+
+.kd-directory .kd-plugin-card > p {
+  color: var(--text);
+  font-size: 0.89rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.kd-plugin-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--rule);
+  color: var(--quiet);
+  font: 400 0.69rem/1.45 var(--mono);
+}
+
+.kd-plugin-card-meta code {
+  color: inherit;
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+
+.kd-directory-empty {
+  padding: 2rem;
+  border: 1px solid var(--rule);
+  border-radius: 9px;
+  background: color-mix(in srgb, white 34%, var(--paper));
+}
+
+.kd-directory-empty h2 {
+  font: 500 1.5rem/1.2 var(--title);
+  margin: 0 0 0.4rem;
+}
+
+.kd-directory-empty button {
+  min-height: 42px;
+  padding: 0;
+  color: var(--blue);
+  background: transparent;
+  border: 0;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.kd-directory :is(a, button, input):focus-visible,
+.kd-plugin-sidebar a:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.kd-plugin-sidebar {
+  color: var(--text);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  min-width: 0;
+}
+
+.kd-plugin-sidebar dl {
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  margin: 0 0 1.25rem;
+  padding: 0.65rem 0;
+}
+
+.kd-plugin-sidebar dt {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.kd-plugin-sidebar dd {
+  margin: 0.1rem 0 0.55rem;
+  overflow-wrap: anywhere;
+}
+
+.kd-plugin-sidebar dd:last-child {
+  margin-bottom: 0;
+}
+
+.kd-plugin-sidebar code {
+  font: 400 0.76rem/1.4 var(--mono);
+}
+
+.kd-plugin-sidebar nav {
+  display: block;
+}
+
+.kd-plugin-sidebar ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.kd-plugin-sidebar li {
+  margin: 0;
+  padding: 0.05rem 0;
+}
+
+.kd-plugin-sidebar a {
+  color: var(--blue);
+  text-underline-offset: 0.18em;
+}
+
+.kd-plugin-sidebar a[aria-current="page"] {
+  font-weight: 800;
+}
+
+@media (max-width: 860px) {
+  .kd-directory-content {
+    display: block;
+  }
+
+  .kd-directory-filters {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .kd-directory-filters p {
+    flex-basis: 100%;
+    margin-bottom: 0.1rem;
+  }
+
+  .kd-directory-filters button {
+    min-height: 40px;
+    border-color: var(--rule);
+  }
+}
+
+@media (max-width: 450px) {
+  .kd-directory-heading {
+    margin-bottom: 1.5rem;
+  }
+
+  .kd-directory .kd-directory-status {
+    margin-bottom: 0;
+  }
+}

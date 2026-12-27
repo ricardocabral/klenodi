@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Author your first plugin · Klenodi</title><link rel="canonical" href="https://klenodi.com/docs/tutorials/first-plugin/"><meta name="description" content="This tutorial walks you through scaffolding, implementing, and running a working source/input plugin using the bundled SDK template. By the end you will have a plugin that imports ">
+<link rel="icon" href="/assets/facets.svg"><link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" aria-current="true" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read"><aside class="kb-aside"><div class="kb-aside-desktop"><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li class="kb-aside-section"><a href="/docs/tutorials/">Tutorials</a><ul><li><a href="/docs/tutorials/first-portfolio/">Your first portfolio</a></li><li><a href="/docs/tutorials/first-plugin/" aria-current="page">Author your first plugin</a></li></ul></li><li><a href="/docs/how-to/">How-to guides</a></li><li><a href="/docs/reference/">Reference</a></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></div><details class="kb-aside-mobile"><summary>Browse documentation</summary><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li class="kb-aside-section"><a href="/docs/tutorials/">Tutorials</a><ul><li><a href="/docs/tutorials/first-portfolio/">Your first portfolio</a></li><li><a href="/docs/tutorials/first-plugin/" aria-current="page">Author your first plugin</a></li></ul></li><li><a href="/docs/how-to/">How-to guides</a></li><li><a href="/docs/reference/">Reference</a></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></details></aside><article class="prose"><h1 id="tutorial-author-your-first-plugin">Tutorial: Author your first plugin</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#what-you-will-build">What you will build</a></li><li><a href="#prerequisites">Prerequisites</a></li><li><a href="#1-bootstrap-from-the-scaffold">1. Bootstrap from the scaffold</a></li><li><a href="#2-inspect-the-implementation">2. Inspect the implementation</a></li><li><a href="#3-run-the-plugins-own-tests">3. Run the plugin&#x27;s own tests</a></li><li><a href="#4-verify-discovery">4. Verify discovery</a></li><li><a href="#5-run-the-import-pipeline">5. Run the import pipeline</a></li><li><a href="#6-confirm-the-import">6. Confirm the import</a></li><li><a href="#where-to-go-next">Where to go next</a></li></ol></details>
+<p>This tutorial walks you through scaffolding, implementing, and running a working <code>source/input</code> plugin using the bundled SDK template. By the end you will have a plugin that imports a CSV statement into your local portfolio.</p>
+<p>For a data-service connector instead, see <a href="/docs/how-to/query-external-data/">query external data</a> and the <a href="/docs/reference/plugin-hooks/#connector-hooks">connector hooks</a>. The default scaffold generates a <code>source/input</code> importer targeting API <code>1.0</code>. Connectors use <code>external/connector</code> with API <code>1.1</code> or <code>1.2</code>. For normalized local price or FX series, see the <a href="/docs/reference/enrichment/#contract-fixtures-and-sdk">enrichment scaffold</a>.</p>
+<p>If you want background instead of a guided lesson, see <a href="/docs/explanation/plugin-architecture/">plugin architecture</a>. For full field references see <a href="/docs/reference/plugin-manifest/">plugin manifest</a> and <a href="/docs/reference/plugin-hooks/">plugin hooks</a>.</p>
+<h2 id="what-you-will-build">What you will build</h2>
+<p>A plugin called <code>my-plugin</code> that:</p>
+<ol type="1">
+<li>Lives at <code>plugins/my-plugin/</code>.</li>
+<li>Implements the <code>source_input</code> hook.</li>
+<li>Parses a tiny sample CSV.</li>
+<li>Imports holdings into your <code>data/portfolio.json</code> workspace.</li>
+</ol>
+<p>Estimated time: 10 minutes.</p>
+<h2 id="prerequisites">Prerequisites</h2>
+<ul>
+<li>You completed <a href="/docs/tutorials/first-portfolio/">Your first portfolio</a>, or an equivalent workspace exists at <code>data/</code>.</li>
+<li><code>uv</code> is installed and <code>make sync</code> has run.</li>
+</ul>
+<h2 id="1-bootstrap-from-the-scaffold">1. Bootstrap from the scaffold</h2>
+<p>The slug must match <code>^[a-z][a-z0-9-]{1,63}$</code>:</p>
+<pre class="bash"><code>uv run klenodi plugin init my-plugin --dest plugins --description &quot;Parse my broker statement&quot;</code></pre>
+<p>The command refuses to overwrite an existing directory. Result:</p>
+<pre class="text"><code>plugins/my-plugin/
+  plugin.json           # Manifest, validated against the bundled schema
+  plugin.py             # Plugin class with @hookimpl source_input
+  README.md             # Authoring notes
+  fixtures/sample.csv   # Three-row CSV used by the smoke test
+  tests/test_plugin.py  # Unittest exercising parse_statement() and the hook</code></pre>
+<h2 id="2-inspect-the-implementation">2. Inspect the implementation</h2>
+<p>Open <code>plugins/my-plugin/plugin.py</code>. The scaffold already implements <code>source_input</code>. The minimal shape looks like:</p>
+<pre class="python"><code>from klenodi.plugin_engine.hookspecs import hookimpl
+
+
+class Plugin:
+    @hookimpl
+    def source_input(self, ctx, input_path):
+        return {
+            &quot;provider&quot;: &quot;my-plugin&quot;,
+            &quot;generated_at&quot;: &quot;2026-04-21T00:00:00Z&quot;,
+            &quot;holdings&quot;: [
+                {
+                    &quot;id&quot;: &quot;AAPL&quot;,
+                    &quot;asset_type_id&quot;: &quot;stock&quot;,
+                    &quot;label&quot;: &quot;AAPL&quot;,
+                    &quot;quantity&quot;: 10,
+                    &quot;market_value&quot;: {&quot;amount&quot;: 1800.0, &quot;currency&quot;: &quot;USD&quot;},
+                    &quot;identifiers&quot;: {&quot;ticker&quot;: &quot;AAPL&quot;},
+                }
+            ],
+        }</code></pre>
+<p>The full payload contract is documented in <a href="/docs/reference/plugin-hooks/#source_input-payload-shape">plugin hooks</a>.</p>
+<h2 id="3-run-the-plugins-own-tests">3. Run the plugin's own tests</h2>
+<pre class="bash"><code>cd plugins/my-plugin
+uv run python -m unittest tests.test_plugin</code></pre>
+<p>The scaffold's test imports <code>plugin</code> directly, so no packaging or <code>PYTHONPATH</code> setup is needed.</p>
+<h2 id="4-verify-discovery">4. Verify discovery</h2>
+<p>From the repo root:</p>
+<pre class="bash"><code>uv run klenodi plugins list --plugins-dir plugins</code></pre>
+<p>Look for <code>my-plugin</code> in the output. Each entry includes <code>api_version</code>, <code>plugin_types</code>, <code>module</code>, and <code>class_name</code>.</p>
+<h2 id="5-run-the-import-pipeline">5. Run the import pipeline</h2>
+<p>Dry-run first to see the merge plan without touching <code>data/portfolio.json</code>:</p>
+<pre class="bash"><code>uv run klenodi import-statement \
+  --plugin my-plugin \
+  --input plugins/my-plugin/fixtures/sample.csv \
+  --data-dir data --out-root out \
+  --dry-run</code></pre>
+<p>Then <code>--write</code> to merge into the workspace portfolio:</p>
+<pre class="bash"><code>uv run klenodi import-statement \
+  --plugin my-plugin \
+  --input plugins/my-plugin/fixtures/sample.csv \
+  --data-dir data --out-root out \
+  --write</code></pre>
+<h2 id="6-confirm-the-import">6. Confirm the import</h2>
+<pre class="bash"><code>uv run klenodi validate --data-dir data --out-root out
+uv run klenodi aggregate --data-dir data --out-root out</code></pre>
+<p>Your imported holdings now flow through validation and aggregation just like any other portfolio data.</p>
+<h2 id="where-to-go-next">Where to go next</h2>
+<ul>
+<li>Before submitting a bundled plugin, add a contract case under <code>fixtures/&lt;case&gt;/</code>. The generated <code>fixtures/sample.csv</code> exercises the smoke test. The contract runner expects <code>case.json</code>, a synthetic input, and an expected result or error in the case directory. For a successful importer result, include history coverage and unsupported-event diagnostics. Follow the <a href="/docs/reference/plugin-hooks/#contract-test-fixtures">fixture reference</a> and the <a href="https://github.com/ricardocabral/klenodi/blob/main/plugins/csv-generic/fixtures/sample/case.json">csv-generic example</a>.</li>
+<li>Use the <a href="/docs/contributing/#plugin-contributions">plugin contribution checklist</a> to prepare your README, catalog entry, and verification.</li>
+<li>Read <a href="/docs/explanation/plugin-architecture/">plugin architecture</a> to understand the lifecycle and dispatch model.</li>
+<li>Review <a href="/docs/explanation/plugin-compatibility/">plugin compatibility</a> before publishing or sharing your plugin.</li>
+</ul>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

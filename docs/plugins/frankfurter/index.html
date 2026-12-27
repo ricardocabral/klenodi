@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frankfurter · Klenodi</title><link rel="canonical" href="https://klenodi.com/plugins/frankfurter/"><meta name="description" content="Optional Pluggy external/connector plugin using API 1.1 and the existing connector_describe / connector_query hooks. Frankfurter&#x27;s HTTP endpoint, request construction, and response">
+<link rel="icon" href="/assets/facets.svg"><link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" aria-current="true" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read">
+<div class="kd-plugin-sidebar">
+
+<p class="kd-plugin-sidebar-heading">Plugin manifest</p>
+<dl>
+  <dt>Plugin ID</dt><dd><code>frankfurter</code></dd>
+  <dt>Plugin version</dt><dd><code>0.1.0</code></dd>
+  <dt>API version</dt><dd><code>1.1</code></dd>
+  <dt>Capabilities</dt><dd><code>external/connector</code></dd>
+</dl>
+  <nav aria-label="Plugin documentation">
+    <p class="kd-plugin-sidebar-heading">Plugin documentation</p>
+    <ul role="list"><li><a href="/plugins/">Plugin directory</a></li><li><a href="/plugins/guide/">Plugin quickstart</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li></ul>
+  </nav>
+</div>
+<article class="prose"><h1 id="frankfurter">frankfurter</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#query">Query</a></li><li><a href="#rate-and-provenance-contract">Rate and provenance contract</a></li><li><a href="#offline-verification">Offline verification</a></li></ol></details>
+<p>Optional Pluggy <code>external/connector</code> plugin using API <code>1.1</code> and the existing <code>connector_describe</code> / <code>connector_query</code> hooks. Frankfurter's HTTP endpoint, request construction, and response validation live in this plugin. Core FX history selection has no provider default.</p>
+<h2 id="query">Query</h2>
+<p>From the repository root:</p>
+<pre class="bash"><code>uv run klenodi connector describe --plugin frankfurter --plugins-dir plugins
+uv run klenodi connector query --plugin frankfurter --operation daily-rates \
+  --params &#39;{&quot;base_currency&quot;:&quot;BRL&quot;,&quot;quote_currencies&quot;:[&quot;USD&quot;,&quot;EUR&quot;],&quot;as_of_date&quot;:&quot;2026-04-19&quot;}&#39; \
+  --plugins-dir plugins</code></pre>
+<p>Description is offline. Query explicitly requests network acquisition and prints a result; it does not write portfolio or FX history files. This plugin needs no credentials or additional Python dependencies.</p>
+<p><code>daily-rates</code> requires a three-letter <code>base_currency</code>, a nonempty list of <code>quote_currencies</code> different from the base, and a valid <code>YYYY-MM-DD</code> <code>as_of_date</code>. Currency codes are normalized to uppercase. Each quote makes one fixed-host HTTPS request with a ten-second timeout. Unsupported parameters and malformed requests fail before transport. HTTP, connectivity, and invalid-response errors raise <code>FrankfurterError</code>; there are no automatic retries.</p>
+<h2 id="rate-and-provenance-contract">Rate and provenance contract</h2>
+<p>The query hook returns a currency-keyed object, for example:</p>
+<pre class="json"><code>{&quot;USD&quot;:{&quot;rate_to_base&quot;:5.2,&quot;as_of_date&quot;:&quot;2026-04-17&quot;,&quot;source&quot;:&quot;frankfurter&quot;}}</code></pre>
+<p><code>rate_to_base</code> converts one unit of the quote currency into the requested base. The effective date comes from the provider response. A Sunday request can use Friday's rate; the plugin keeps Friday's date. Future dates, nonpositive or nonfinite rates, missing dates, and mismatched provider base/amount are rejected. The CLI's generic connector envelope places this object under <code>data</code>.</p>
+<p>Core callers can explicitly opt into missing-rate acquisition by passing <code>auto_ingest=True</code> and a callable to <code>ensure_snapshot_fx_lock</code>. The callable accepts keyword arguments <code>base_currency</code>, <code>quote_currencies</code>, and <code>as_of_date</code> and can dispatch them to this plugin's <code>daily-rates</code> operation. The returned entries are appended to FX history with their effective dates and source. Without both opt-in and a callable, core reads cached history only.</p>
+<h2 id="offline-verification">Offline verification</h2>
+<p>Contract fixtures cover detached description output and invalid query input. Successful queries and provider failures are tested with only HTTP transport mocked; the plugin parsing, normalization, and core history integration run normally. Tests do not contact Frankfurter.</p>
+<pre class="bash"><code>uv run python -m unittest discover -s tests -p test_frankfurter.py -v
+uv run python -m unittest discover -s tests -p test_plugin_contracts.py -v</code></pre>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

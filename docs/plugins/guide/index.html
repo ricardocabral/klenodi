@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plugin System Quickstart · Klenodi</title><link rel="canonical" href="https://klenodi.com/plugins/guide/"><meta name="description" content="This directory contains local plugins loaded by klenodi.">
+<link rel="icon" href="/assets/facets.svg"><link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" aria-current="true" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read">
+<div class="kd-plugin-sidebar">
+
+  <nav aria-label="Plugin documentation">
+    <p class="kd-plugin-sidebar-heading">Plugin documentation</p>
+    <ul role="list"><li><a href="/plugins/">Plugin directory</a></li><li><a href="/plugins/guide/" aria-current="page">Plugin quickstart</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li></ul>
+  </nav>
+</div>
+<article class="prose"><h1 id="plugin-system-quickstart">Plugin System Quickstart</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#plugin-catalog">Plugin catalog</a></li><li><a href="#folder-shape">Folder Shape</a></li><li><a href="#fast-validation-commands">Fast Validation Commands</a></li><li><a href="#external-connectors">External Connectors</a></li><li><a href="#safety-baseline">Safety Baseline</a></li><li><a href="#explicit-sources-and-trust">Explicit sources and trust</a></li><li><a href="#posted-income-coverage-by-source">Posted-income coverage by source</a></li></ol></details>
+<p>This directory contains local plugins loaded by <code>klenodi</code>.</p>
+<p>Canonical docs:</p>
+<ul>
+<li><a href="/docs/explanation/product-scope/">Product scope and extension ownership</a> (core responsibilities and independent extension opportunities)</li>
+<li><a href="/docs/explanation/plugin-architecture/">Plugin architecture</a> (data flow, categories, dispatch)</li>
+<li><a href="/docs/how-to/query-external-data/">Query external data</a> (discover a connector, query data, inspect results)</li>
+<li><a href="/docs/tutorials/first-plugin/">Author your first plugin</a> (<code>klenodi plugin init</code> walkthrough)</li>
+<li><a href="/docs/contributing/#plugin-contributions">Contribute a plugin</a> (choose a contract, document the plugin, and verify it)</li>
+<li><a href="/docs/reference/plugin-manifest/">Plugin manifest reference</a> and <a href="/docs/reference/plugin-hooks/">plugin hooks reference</a></li>
+<li><a href="/docs/explanation/plugin-compatibility/">Plugin compatibility &amp; stability</a> (semver policy and stability tiers)</li>
+</ul>
+<h2 id="plugin-catalog">Plugin catalog</h2>
+<h3 id="statement-importers-sourceinput">Statement importers (<code>source/input</code>)</h3>
+<ul>
+<li><a href="/plugins/b3-consolidado-mensal/">b3-consolidado-mensal</a> imports B3 monthly position and activity reports in Excel.</li>
+<li><a href="/plugins/btg-investment-pdf/">btg-investment-pdf</a> imports holdings and acquisition observations from Brazilian BTG investment PDFs.</li>
+<li><a href="/plugins/btg_wm_conta_internacional/">btg_wm_conta_internacional</a> imports holdings and activities from BTG WM international account statements.</li>
+<li><a href="/plugins/charles-schwab/">charles-schwab</a> imports Charles Schwab CSV statements.</li>
+<li><a href="/plugins/csv-generic/">csv-generic</a> imports holdings and activities from a generic CSV.</li>
+<li><a href="/plugins/fidelity/">fidelity</a> imports normalized Fidelity-style CSV statements.</li>
+<li><a href="/plugins/ghostfolio_export_json/">ghostfolio_export_json</a> imports holdings and activities from Ghostfolio JSON exports.</li>
+<li><a href="/plugins/ibkr_flex_xml/">ibkr_flex_xml</a> imports activities from Interactive Brokers Flex XML statements.</li>
+<li><a href="/plugins/irpf-xml/">irpf-xml</a> imports holdings from Brazilian IRPF declaration XML.</li>
+<li><a href="/plugins/normalized-statement-json/">normalized-statement-json</a> imports already normalized Klenodi statement JSON.</li>
+<li><a href="/plugins/pluggy/">pluggy</a> imports balances, investments, and available movements from saved MeuPluggy JSON.</li>
+<li><a href="/plugins/portfolio_performance_csv/">portfolio_performance_csv</a> imports activities from English or German Portfolio Performance CSV exports.</li>
+<li><a href="/plugins/vanguard/">vanguard</a> imports Vanguard CSV and OFX statements.</li>
+<li><a href="/plugins/wealthfolio_activity_csv/">wealthfolio_activity_csv</a> imports activities from a Wealthfolio CSV export.</li>
+<li><a href="/plugins/wealthfolio_export_json/">wealthfolio_export_json</a> imports holdings and activities from a Wealthfolio JSON export.</li>
+</ul>
+<h3 id="external-queries-externalconnector">External queries (<code>external/connector</code>)</h3>
+<ul>
+<li><a href="/plugins/brapi/">brapi</a> queries Brazilian market data through the BrAPI REST API.</li>
+<li><a href="/plugins/frankfurter/">frankfurter</a> queries dated exchange rates from Frankfurter.</li>
+<li><a href="/plugins/pluggy/">pluggy</a> acquires investment and bank account data from MeuPluggy.</li>
+</ul>
+<h3 id="local-price-and-fx-series-enrichment">Local price and FX series (<code>enrichment</code>)</h3>
+<ul>
+<li><a href="/plugins/local-market-series/">local-market-series</a> reads normalized local price and FX series for historical lookups.</li>
+</ul>
+<h3 id="asset-type-catalogs-asset-typecatalog">Asset type catalogs (<code>asset-type/catalog</code>)</h3>
+<ul>
+<li><a href="/plugins/asset-types-br-catalog/">asset-types-br-catalog</a> supplies Brazilian asset type definitions.</li>
+<li><a href="/plugins/pluggy/">pluggy</a> supplies asset types used by the MeuPluggy importer.</li>
+</ul>
+<h3 id="reports-output">Reports (<code>output</code>)</h3>
+<ul>
+<li><a href="/plugins/quarto-portfolio-report/">quarto-portfolio-report</a> renders a portfolio report with Quarto.</li>
+</ul>
+<h3 id="storage-mirrors-statestorage">Storage mirrors (<code>state/storage</code>)</h3>
+<ul>
+<li><a href="/plugins/duckdb-storage/">duckdb-storage</a> mirrors canonical portfolio data into DuckDB.</li>
+</ul>
+<h2 id="folder-shape">Folder Shape</h2>
+<ul>
+<li><code>plugins/&lt;plugin-name&gt;/plugin.json</code> (required)</li>
+<li><code>plugins/&lt;plugin-name&gt;/...</code> plugin code/assets</li>
+</ul>
+<h2 id="fast-validation-commands">Fast Validation Commands</h2>
+<pre class="bash"><code>make plugins-list
+uv run python -m unittest tests.test_plugins tests.test_asset_type_catalog_plugins -v</code></pre>
+<p>Plugin-specific prerequisites and run commands are documented in each plugin README. Use tracked sample fixtures (for example <code>data-sample/portfolio.json</code> or <code>tests/fixtures/portfolio.json</code>) in examples so commands work in a clean checkout.</p>
+<h2 id="external-connectors">External Connectors</h2>
+<p><code>external/connector</code> plugins expose provider operations through Experimental <code>connector_describe</code> and <code>connector_query</code> hooks. Connector manifests can target API <code>1.1</code> or <code>1.2</code>.</p>
+<pre class="bash"><code>uv run klenodi connector describe --plugin &#39;&lt;connector&gt;&#39; --plugins-dir plugins
+uv run klenodi connector query --plugin &#39;&lt;connector&gt;&#39; --operation &#39;&lt;operation&gt;&#39; \
+  --params &#39;{}&#39; --plugins-dir plugins</code></pre>
+<p>Replace the placeholders and parameter object using the selected plugin's README and description.</p>
+<p>Core passes the operation and JSON parameter object to the selected plugin; the plugin owns provider rules, authentication, and REST or MCP transport. No concrete MCP transport is included yet. Responses preserve provider-native JSON and do not import holdings or ledger events, update canonical files, or replace the FX provider. The CLI wraps responses under <code>data</code> with the selected plugin's identity, version, operation, and retrieval time. See the <a href="/docs/how-to/query-external-data/">connector workflow</a> for authentication, result handling, and how another REST or MCP provider fits this boundary.</p>
+<h2 id="safety-baseline">Safety Baseline</h2>
+<ul>
+<li>Treat plugin code as trusted local code: Pluggy plugins execute arbitrary Python in-process.</li>
+<li>Never commit secrets or credentials inside plugin files.</li>
+<li>Keep plugins deterministic and idempotent for repeatable runs.</li>
+</ul>
+<h2 id="explicit-sources-and-trust">Explicit sources and trust</h2>
+<p>All first-party source plugins emit history-coverage and unsupported-event <a href="/docs/reference/import-diagnostics/">diagnostics</a>. A positions-only importer cannot establish transaction history. Regional identity and parsing conventions belong to the source/catalog plugins; core preserves their opaque canonical keys.</p>
+<p><a href="/plugins/frankfurter/">Frankfurter</a> is an optional FX connector. Snapshot acquisition requires <code>--fx-provider frankfurter</code>; core diagnostics/report flows remain local. Manual entry and immutable corrections use the existing <a href="/plugins/normalized-statement-json/">normalized JSON importer</a> and <a href="/docs/how-to/enter-and-correct-activities/">correction workflow</a>.</p>
+<h2 id="posted-income-coverage-by-source">Posted-income coverage by source</h2>
+<p>The table covers every first-party <code>source/input</code> plugin. Provider cash amounts whose gross/net basis is not established declare <code>metadata.rikdom_income</code> version 1 with <code>amount_basis: unknown</code>. Missing withholding is unknown; a reported zero is evidence. Separate tax events are never linked to income by the importer. Only posted <code>dividend</code> and <code>interest</code> events enter received-income totals; generic <code>income</code> stays outside those totals.</p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Posted-income path and amount basis</th>
+<th>Coverage limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="/plugins/b3-consolidado-mensal/">b3-consolidado-mensal</a></td>
+<td>Movimentação dividends/JCP and generic rendimentos; unknown basis</td>
+<td>Position sheets are holdings only. Reversals, tax labels and unsupported directions remain in diagnostics for review.</td>
+</tr>
+<tr>
+<td><a href="/plugins/btg-investment-pdf/">btg-investment-pdf</a></td>
+<td>No posted-income activities</td>
+<td>Positions, receivables, acquisition observations and movement section evidence do not establish received income.</td>
+</tr>
+<tr>
+<td><a href="/plugins/btg_wm_conta_internacional/">btg_wm_conta_internacional</a></td>
+<td><code>DIV</code> dividend, unknown basis; <code>DIVNRA</code> separate signed tax</td>
+<td>Unknown activity codes remain <code>other</code> with diagnostics. Accrued interest headings and synthetic openings are not received income.</td>
+</tr>
+<tr>
+<td><a href="/plugins/charles-schwab/">charles-schwab</a></td>
+<td>Dividend/interest amounts have unknown basis; signed tax/refund events stay separate</td>
+<td>No automatic linkage of tax rows or complete-history assertion.</td>
+</tr>
+<tr>
+<td><a href="/plugins/csv-generic/">csv-generic</a></td>
+<td>Caller-normalized canonical activities; gross by canonical default, or explicit gross/net/unknown</td>
+<td>Caller must supply event type, currency, basis and charges correctly; no provider label interpretation.</td>
+</tr>
+<tr>
+<td><a href="/plugins/fidelity/">fidelity</a></td>
+<td>CSV dividends/interest have unknown basis; signed tax/refund events stay separate</td>
+<td>Normalized export rows required; no tax linkage or tax-lot reconstruction.</td>
+</tr>
+<tr>
+<td><a href="/plugins/ghostfolio_export_json/">ghostfolio_export_json</a></td>
+<td>Explicit net/gross aliases establish basis; ambiguous amount/value aliases stay unknown</td>
+<td>Attached charges retain their own evidence/currencies; generic income and tax events are separate.</td>
+</tr>
+<tr>
+<td><a href="/plugins/ibkr_flex_xml/">ibkr_flex_xml</a></td>
+<td>CashTransaction dividends/interest have unknown basis; withholding/refunds stay separate</td>
+<td>Cash amount alone does not establish gross/net or tax linkage.</td>
+</tr>
+<tr>
+<td><a href="/plugins/irpf-xml/">irpf-xml</a></td>
+<td>No posted-income activities</td>
+<td>Annual asset declarations and receivables establish holdings only.</td>
+</tr>
+<tr>
+<td><a href="/plugins/normalized-statement-json/">normalized-statement-json</a></td>
+<td>Canonical passthrough preserves caller's income markers, amounts, charges and metadata</td>
+<td>Unmarked canonical amounts follow the schema gross convention; caller establishes source semantics and history.</td>
+</tr>
+<tr>
+<td><a href="/plugins/pluggy/">pluggy</a></td>
+<td><code>INTEREST</code> becomes generic gross <code>income</code>; reviewed per-transaction mappings may select dividend or interest</td>
+<td>Open Finance/MeuPluggy taxes and fees remain separate; provisions are not paid taxes. Available API history is partial.</td>
+</tr>
+<tr>
+<td><a href="/plugins/portfolio_performance_csv/">portfolio_performance_csv</a></td>
+<td>Transaction Value is net; Gross Amount fallback is gross in its own currency</td>
+<td>Missing charges remain unreported; source amounts are not converted between currencies.</td>
+</tr>
+<tr>
+<td><a href="/plugins/vanguard/">vanguard</a></td>
+<td>CSV and OFX dividends/interest have unknown basis; CSV tax/refund events stay separate</td>
+<td>OFX supports DIV/INTEREST; unsupported transaction/income variants remain explicit.</td>
+</tr>
+<tr>
+<td><a href="/plugins/wealthfolio_activity_csv/">wealthfolio_activity_csv</a></td>
+<td>Explicit amount is net; quantity × price fallback has unknown basis</td>
+<td>Generic income is not reclassified as dividends; attached tax/fee evidence is preserved.</td>
+</tr>
+<tr>
+<td><a href="/plugins/wealthfolio_export_json/">wealthfolio_export_json</a></td>
+<td>Explicit amount/net_amount is net; quantity × price fallback has unknown basis</td>
+<td>Generic income is not reclassified as dividends; attached tax/fee evidence is preserved.</td>
+</tr>
+</tbody>
+</table>
+<p>The other first-party plugins (<code>asset-types-br-catalog</code>, <code>brapi</code>, <code>duckdb-storage</code>, <code>frankfurter</code>, <code>quarto-portfolio-report</code>) provide catalogs, external queries, storage or output. They do not import posted source income.</p>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

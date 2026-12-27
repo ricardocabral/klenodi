@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Import diagnostics and source identity · Klenodi</title><link rel="canonical" href="https://klenodi.com/docs/reference/import-diagnostics/"><meta name="description" content="Source plugins emit metadata.rikdom_import_diagnostics with version: 1, history_coverage, and unsupported_events. All first-party source hooks declare these fields. Older third-par">
+<link rel="icon" href="/assets/facets.svg"><link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" aria-current="true" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read"><aside class="kb-aside"><div class="kb-aside-desktop"><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li class="kb-aside-section"><a href="/docs/reference/">Reference</a><details><summary>Commands and storage</summary><ul><li><a href="/docs/reference/cli/">CLI commands</a></li><li><a href="/docs/reference/schemas/">Schemas</a></li><li><a href="/docs/reference/storage-layout/">Storage layout</a></li><li><a href="/docs/reference/export-format/">Export bundle format</a></li><li><a href="/docs/reference/migrations/">Migration version history</a></li></ul></details><details open><summary>Import and reconcile</summary><ul><li><a href="/docs/reference/import-diagnostics/" aria-current="page">Import diagnostics and identity recovery</a></li><li><a href="/docs/reference/reviewed-imports/">Reviewed recurring imports</a></li><li><a href="/docs/reference/reconciliation-codes/">Reconciliation issue codes</a></li><li><a href="/docs/reference/internal-transfers/">Explicit internal cash transfers</a></li><li><a href="/docs/reference/enrichment/">Normalized local enrichment</a></li></ul></details><details><summary>Performance and income</summary><ul><li><a href="/docs/reference/performance-output/">Performance output</a></li><li><a href="/docs/reference/calendar-performance/">Calendar performance</a></li><li><a href="/docs/reference/analysis-comparison/">Saved performance-run comparison</a></li><li><a href="/docs/reference/historical-valuation/">Historical position valuation</a></li><li><a href="/docs/reference/profit-attribution/">Reviewed FIFO profit attribution</a></li><li><a href="/docs/reference/income-plan/">Income plan version 1</a></li><li><a href="/docs/reference/fii-history/">Instrument history and cost basis</a></li></ul></details><details><summary>Prices and currency</summary><ul><li><a href="/docs/reference/market-series/">Offline price and FX market series</a></li><li><a href="/docs/reference/market-events/">Local market events</a></li><li><a href="/docs/reference/historical-fx/">Historical FX configuration</a></li><li><a href="/docs/reference/benchmark-fx/">Benchmark currency comparison</a></li><li><a href="/docs/reference/fx-snapshot-fields/">FX snapshot fields</a></li></ul></details><details><summary>Plugins and external agents</summary><ul><li><a href="/plugins/">Bundled plugin catalog</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest fields</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li><li><a href="/docs/reference/agent-read-contract/">External-agent read contract</a></li></ul></details></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></div><details class="kb-aside-mobile"><summary>Browse documentation</summary><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li class="kb-aside-section"><a href="/docs/reference/">Reference</a><details><summary>Commands and storage</summary><ul><li><a href="/docs/reference/cli/">CLI commands</a></li><li><a href="/docs/reference/schemas/">Schemas</a></li><li><a href="/docs/reference/storage-layout/">Storage layout</a></li><li><a href="/docs/reference/export-format/">Export bundle format</a></li><li><a href="/docs/reference/migrations/">Migration version history</a></li></ul></details><details open><summary>Import and reconcile</summary><ul><li><a href="/docs/reference/import-diagnostics/" aria-current="page">Import diagnostics and identity recovery</a></li><li><a href="/docs/reference/reviewed-imports/">Reviewed recurring imports</a></li><li><a href="/docs/reference/reconciliation-codes/">Reconciliation issue codes</a></li><li><a href="/docs/reference/internal-transfers/">Explicit internal cash transfers</a></li><li><a href="/docs/reference/enrichment/">Normalized local enrichment</a></li></ul></details><details><summary>Performance and income</summary><ul><li><a href="/docs/reference/performance-output/">Performance output</a></li><li><a href="/docs/reference/calendar-performance/">Calendar performance</a></li><li><a href="/docs/reference/analysis-comparison/">Saved performance-run comparison</a></li><li><a href="/docs/reference/historical-valuation/">Historical position valuation</a></li><li><a href="/docs/reference/profit-attribution/">Reviewed FIFO profit attribution</a></li><li><a href="/docs/reference/income-plan/">Income plan version 1</a></li><li><a href="/docs/reference/fii-history/">Instrument history and cost basis</a></li></ul></details><details><summary>Prices and currency</summary><ul><li><a href="/docs/reference/market-series/">Offline price and FX market series</a></li><li><a href="/docs/reference/market-events/">Local market events</a></li><li><a href="/docs/reference/historical-fx/">Historical FX configuration</a></li><li><a href="/docs/reference/benchmark-fx/">Benchmark currency comparison</a></li><li><a href="/docs/reference/fx-snapshot-fields/">FX snapshot fields</a></li></ul></details><details><summary>Plugins and external agents</summary><ul><li><a href="/plugins/">Bundled plugin catalog</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest fields</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li><li><a href="/docs/reference/agent-read-contract/">External-agent read contract</a></li></ul></details></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></details></aside><article class="prose"><h1 id="import-diagnostics-and-source-identity">Import diagnostics and source identity</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#coverage">Coverage</a></li><li><a href="#durable-reviewed-enrichment">Durable reviewed enrichment</a></li><li><a href="#anonymous-event-identities">Anonymous event identities</a></li><li><a href="#reviewed-recovery">Reviewed recovery</a></li><li><a href="#blocking-preflight-codes">Blocking preflight codes</a></li></ol></details>
+<p>Source plugins emit <code>metadata.rikdom_import_diagnostics</code> with <code>version: 1</code>, <code>history_coverage</code>, and <code>unsupported_events</code>. All first-party source hooks declare these fields. Older third-party plugins receive explicit unknown coverage.</p>
+<h2 id="coverage">Coverage</h2>
+<p>Each coverage entry has an opaque <code>scope</code>, <code>status</code> (<code>complete</code>, <code>partial</code>, or <code>unknown</code>), and <code>event_types</code>. A complete period requires ISO <code>from</code>/<code>through</code> dates. Source-calendar dates are inclusive; timezone interpretation belongs to the source plugin. Core validates declared facts rather than guessing a locale. See the <a href="/docs/how-to/enter-and-correct-activities/#declare-the-evidence-for-a-quantity-comparison">quantity evidence example</a>.</p>
+<p>Quantity comparison additionally requires a single declaration bound to the holding's verified <code>account_id</code> and <code>holding_id</code>, <code>status: "complete"</code>, <code>history_origin: "inception"</code>, <code>opening_quantity: 0</code>, an IANA <code>timezone</code>, an <code>evidence</code> reference, and compatible event categories including <code>buy</code> and <code>sell</code>. The holding's timestamped <code>as_of</code> must lie within the declared source-calendar coverage. Unsupported quantity events in the scope block comparison.</p>
+<p><code>position_basis: "trade"</code> selects <code>trade_at</code>; <code>position_basis: "settled"</code> selects <code>settled_at</code>. Only a matching explicit <code>effective_at_basis</code> permits an absent matching timestamp to use <code>effective_at</code>. Settled comparisons never use <code>trade_at</code>. A present malformed or timezone-naive settlement timestamp is ambiguous and yields <code>not_computable</code>, even with a usable effective timestamp. Valid movements after the position timestamp are excluded; those exactly at it are included. Unknown position basis and nonzero opening history remain <code>not_computable</code>.</p>
+<p>Raw B3 <code>Movimentação</code> preserves unknown timing basis, unverified account binding, and partial history. Enrichment belongs in an explicitly reviewed normalized statement; see the <a href="/docs/how-to/enter-and-correct-activities/#review-b3-movimentação-evidence">B3 workflow</a>.</p>
+<p>Observed transaction limits do not prove the source's coverage. Import coverage does not automatically mark a holding's instrument-return history complete. Independent statements remain separate evidence; overlapping periods are not automatically joined into complete lifetime coverage.</p>
+<p>Each unsupported event has <code>source_ref</code>, <code>source_event</code>, and <code>reason</code>, with optional <code>scope</code>, <code>affects_quantity</code>, and <code>affects_cash</code>. Empty means none observed in the provided input; it is not a claim that the importer supports every possible event.</p>
+<p>Successful writes preserve evidence under <code>portfolio.extensions.rikdom_import_diagnostics.statements</code>, keyed by provider and document fingerprint. Full run diagnostics are also in <code>import_log.jsonl</code>. Generated reports can therefore show coverage without the original statement or log.</p>
+<h2 id="durable-reviewed-enrichment">Durable reviewed enrichment</h2>
+<p><code>import-statement --review-file</code> stores mappings and coverage evidence separately from source observations, retains previous normalized inputs, and blocks source contradictions pending explicit revision-bound resolution. See <a href="/docs/reference/reviewed-imports/">reviewed recurring imports</a>.</p>
+<h2 id="anonymous-event-identities">Anonymous event identities</h2>
+<p>Plugins may emit <code>activity.metadata.rikdom_source_identity</code>:</p>
+<pre class="json"><code>{
+  &quot;version&quot;: 1,
+  &quot;scope&quot;: &quot;opaque-provider-account&quot;,
+  &quot;document_fingerprint&quot;: &quot;opaque-normalized-document-fingerprint&quot;,
+  &quot;signature&quot;: &quot;opaque-normalized-economic-row-signature&quot;,
+  &quot;occurrence&quot;: 0,
+  &quot;kind&quot;: &quot;anonymous&quot;
+}</code></pre>
+<p><code>kind</code> is <code>source</code>, <code>anonymous</code>, or <code>reviewed</code>. <code>source</code> means the identity is backed by a source event/execution identifier. For anonymous rows, the plugin constructs the fingerprint from a sorted multiset of normalized rows, retaining identical-row multiplicity while ignoring row order and run timestamps. Core does not interpret source columns, ticker conventions, or account naming rules.</p>
+<p>When a parser adds source-identity evidence to a legacy stored event, reimport cannot change already asserted economic fields under the same ID or idempotency key, using the same whitespace normalization as the merge. Changing or dropping asserted amounts, event types or charges blocks before writing; use an auditable correction after reviewing the original statement. New metadata and previously absent evidence can still be added. Events already backed by source identifiers retain the existing source-update behavior.</p>
+<p>The same document occurrence must retain its ID/key. Another document with overlapping anonymous signatures in the same scope blocks before writing. This preserves legitimate identical executions without guessing whether an overlapping row describes an old execution or an additional one.</p>
+<h2 id="reviewed-recovery">Reviewed recovery</h2>
+<p>Prepare a normalized statement containing full copies of the already stored events with their existing IDs/keys and the confirmed additional events with new IDs/keys. Retain original source identity/provenance on the existing events; additional reviewed events carry the affected document fingerprint and <code>kind: "reviewed"</code>. Add this diagnostic field:</p>
+<pre class="json"><code>{
+  &quot;identity_resolution&quot;: {
+    &quot;scope&quot;: &quot;opaque-provider-account&quot;,
+    &quot;document_fingerprint&quot;: &quot;overlapping-document&quot;,
+    &quot;existing_activity_ids&quot;: [&quot;already-imported-event&quot;],
+    &quot;new_activity_ids&quot;: [&quot;confirmed-additional-event&quot;],
+    &quot;reason&quot;: &quot;Matched statement rows and confirmed an additional execution&quot;
+  }
+}</code></pre>
+<p>Place it inside <code>metadata.rikdom_import_diagnostics</code>, alongside its required version/coverage/unsupported fields. Preview through <code>normalized-statement-json</code>. Existing identities must exist in the declared scope; new identities cannot overwrite unrelated events. Only the explicitly mapped ambiguity is resolved. Assigning fresh IDs to every row would duplicate existing transactions.</p>
+<h2 id="blocking-preflight-codes">Blocking preflight codes</h2>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>INVALID_IMPORT_DIAGNOSTICS</code></td>
+<td>Malformed or unsupported evidence contract.</td>
+</tr>
+<tr>
+<td><code>AMBIGUOUS_IMPORT_IDENTITY</code></td>
+<td>Conflicting occurrence identity or unresolved anonymous overlap.</td>
+</tr>
+<tr>
+<td><code>CORRECTION_CONFLICT</code></td>
+<td>Invalid correction chain, colliding key/ID, immutable-event rewrite, or unsupported dependency.</td>
+</tr>
+</tbody>
+</table>
+<p>Blocked imports and previews do not append run logs or write canonical files.</p>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

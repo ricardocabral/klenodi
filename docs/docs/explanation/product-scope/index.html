@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Product scope and extension ownership · Klenodi</title><link rel="canonical" href="https://klenodi.com/docs/explanation/product-scope/"><meta name="description" content="Klenodi maintains a local portfolio reference that outlasts any broker application, report interface, or LLM. Its core owns durable facts, declared user intent, validation, and rep">
+<link rel="icon" href="/assets/facets.svg"><link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" aria-current="true" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read"><aside class="kb-aside"><div class="kb-aside-desktop"><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li><a href="/docs/reference/">Reference</a></li><li class="kb-aside-section"><a href="/docs/explanation/">Explanation</a><details open><summary>Architecture and extensions</summary><ul><li><a href="/docs/explanation/product-scope/" aria-current="page">Product scope and extension ownership</a></li><li><a href="/docs/explanation/schema-design/">Schema design</a></li><li><a href="/docs/explanation/plugin-architecture/">Plugin architecture</a></li><li><a href="/docs/explanation/plugin-compatibility/">Plugin compatibility &amp; stability</a></li></ul></details><details><summary>Calculations and data integrity</summary><ul><li><a href="/docs/explanation/calculation-trust/">Calculation trust &amp; reconciliation</a></li><li><a href="/docs/explanation/cross-importer-dedup/">Cross-importer deduplication</a></li><li><a href="/docs/explanation/storage-durability/">Storage durability</a></li><li><a href="/docs/explanation/multi-currency-engine/">Multi-currency engine</a></li><li><a href="/docs/explanation/performance-methodology/">Performance methodology</a></li></ul></details></li></ul></nav></div><details class="kb-aside-mobile"><summary>Browse documentation</summary><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li><a href="/docs/reference/">Reference</a></li><li class="kb-aside-section"><a href="/docs/explanation/">Explanation</a><details open><summary>Architecture and extensions</summary><ul><li><a href="/docs/explanation/product-scope/" aria-current="page">Product scope and extension ownership</a></li><li><a href="/docs/explanation/schema-design/">Schema design</a></li><li><a href="/docs/explanation/plugin-architecture/">Plugin architecture</a></li><li><a href="/docs/explanation/plugin-compatibility/">Plugin compatibility &amp; stability</a></li></ul></details><details><summary>Calculations and data integrity</summary><ul><li><a href="/docs/explanation/calculation-trust/">Calculation trust &amp; reconciliation</a></li><li><a href="/docs/explanation/cross-importer-dedup/">Cross-importer deduplication</a></li><li><a href="/docs/explanation/storage-durability/">Storage durability</a></li><li><a href="/docs/explanation/multi-currency-engine/">Multi-currency engine</a></li><li><a href="/docs/explanation/performance-methodology/">Performance methodology</a></li></ul></details></li></ul></nav></details></aside><article class="prose"><h1 id="product-scope-and-extension-ownership">Product scope and extension ownership</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#what-the-core-owns">What the core owns</a></li><li><a href="#what-source-of-truth-means">What source of truth means</a></li><li><a href="#where-additional-value-belongs">Where additional value belongs</a></li><li><a href="#local-operation-and-trust">Local operation and trust</a></li><li><a href="#keeping-the-boundary-stable">Keeping the boundary stable</a></li></ol></details>
+<p>Klenodi maintains a local portfolio reference that outlasts any broker application, report interface, or LLM. Its core owns durable facts, declared user intent, validation, and reproducible financial meaning. Extensions and external agents use that reference to acquire data, present it, or reason about decisions.</p>
+<h2 id="what-the-core-owns">What the core owns</h2>
+<ul>
+<li>Readable, versioned JSON/JSONL records, stable identities, migrations, and preservation of extension data.</li>
+<li>Normalized import validation, provenance, reviewed corrections, reconciliation, and recoverable persistence.</li>
+<li>Explicit user policy and classifications as data, separate from investment recommendations and proposed actions.</li>
+<li>Deterministic calculations over declared inputs, with methods, dates, currencies, coverage, and limitations visible to every consumer.</li>
+<li>Documented local file, CLI, and Python contracts for users, scripts, reports, and external agents, plus integrity-checked exports and calculation replay.</li>
+</ul>
+<p>A simple core can contain careful financial calculations. Shared arithmetic and coverage checks prevent each LLM or interface from inventing a different meaning for the same records. Supported return, income, valuation, and reviewed profit calculations remain supported; this scope does not remove implemented behavior. New specialized methods need a demonstrated shared need before entering core.</p>
+<h2 id="what-source-of-truth-means">What source of truth means</h2>
+<p>Canonical records express the accepted local state and its evidence. They do not prove that a statement is complete, a provider observation is correct, or an investment assumption will hold. Source observations, user reviews, declared intent, and derived results remain distinguishable.</p>
+<p>For example, an issuer's dividend announcement is external evidence. A payment in an imported statement is evidence of a receipt. An LLM's prediction of next month's income is a proposal or scenario. Neither an announcement nor a prediction can silently become received cash.</p>
+<p>An agent should be able to identify the portfolio revision or captured inputs, relevant dates and scope, schema/method versions, source pointers, and data gaps behind its answer. Calculations establish results only for their supported inputs. Missing data must remain unknown, and changed inputs must not be mistaken for investment performance.</p>
+<p>The user chooses the reasoning tool. Klenodi supplies local records and calculation results without invoking an LLM. Agent proposals become canonical only through explicit user acceptance and the applicable validated write workflow. The <a href="/docs/roadmap/">roadmap</a> prioritizes recurring questions and observed core gaps; this principle does not imply a new context endpoint or agent protocol already exists.</p>
+<h2 id="where-additional-value-belongs">Where additional value belongs</h2>
+<p>These are ownership examples for independent work, not delivery commitments or prerequisites for the core roadmap.</p>
+<table>
+<thead>
+<tr>
+<th>Opportunity</th>
+<th>Appropriate owner</th>
+<th>Boundary with Klenodi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Broker connections, regional catalogs, market-data acquisition</td>
+<td>Provider plugins or extension libraries</td>
+<td>Normalize explicit inputs with identity, dates, provenance, coverage, and licensing; keep provider dependencies outside core.</td>
+</tr>
+<tr>
+<td>Dashboards, mobile/desktop interfaces, report designs</td>
+<td>Output plugins or separate applications</td>
+<td>Consume the same records/results; keep layout, application services, and UI dependencies outside core.</td>
+</tr>
+<tr>
+<td>Rebalance recommendations, optimizers, simulations, specialized lot methods</td>
+<td>Independently versioned calculation/strategy libraries</td>
+<td>Read policy and supported evidence; label assumptions and proposed/simulated state; preserve real records.</td>
+</tr>
+<tr>
+<td>Jurisdiction-specific tax workpapers, filing, or payments</td>
+<td>Separate regional libraries or applications</td>
+<td>Version legal rules and years independently; consume portfolio evidence without embedding jurisdiction rules in core.</td>
+</tr>
+<tr>
+<td>AI explanations, model execution, decision agents, MCP servers</td>
+<td>External agent integrations or separate repositories</td>
+<td>Select the model/protocol outside core, cite local evidence, and submit proposed changes for review.</td>
+</tr>
+<tr>
+<td>Scheduled refresh, notifications, background synchronization</td>
+<td>External orchestration or OS scheduling</td>
+<td>Invoke explicit commands with scoped credentials; preserve idempotency and expose failures.</td>
+</tr>
+<tr>
+<td>Encryption, backups, secret storage, credential revocation</td>
+<td>OS facilities, dedicated tools, or provider adapters</td>
+<td>Protect local files and provider credentials; core exports stay portable and integrity-checked.</td>
+</tr>
+<tr>
+<td>Execution of untrusted plugins</td>
+<td>Separate constrained runner or host environment</td>
+<td>Own enforced filesystem/network/secret isolation; the in-process plugin runtime remains trusted code.</td>
+</tr>
+<tr>
+<td>Collective dividend-receipt comparisons or other shared-data services</td>
+<td>Separate service/repository</td>
+<td>Keep participation optional and peer evidence external; peer observations cannot establish a user's entitlement or receipt.</td>
+</tr>
+<tr>
+<td>Re-running historical importers and reconstructing their environments</td>
+<td>Importer tooling or an external environment manager</td>
+<td>Retain original statements and trusted dependencies separately from normalized calculation replay.</td>
+</tr>
+</tbody>
+</table>
+<p>An extension can use files or Python APIs without a new engine hook. A separate repository may own its own roadmap, dependencies, service operation, and release cycle. Packaging an idea as a plugin does not make its business logic a core duty.</p>
+<h2 id="local-operation-and-trust">Local operation and trust</h2>
+<p>Core records, calculations, and file-based workflows remain usable offline after installation. Provider queries are explicit, optional operations. Local-first also means that a remote response is not automatically promoted to canonical portfolio evidence.</p>
+<p>Installed plugins execute as trusted Python with the user's process privileges. Descriptions and read-only declarations are interface contracts, not enforcement. Use only trusted plugins in this runtime. A runner claiming support for untrusted code must enforce and verify isolation independently; core does not promise a general sandbox or a permission/security platform.</p>
+<p>Core protects its own write boundaries, integrity checks, and diagnostics. Provider adapters own authentication and minimum necessary requests; external tools own encrypted backup and OS-level protection. Calculation replay records requirements and verifies results without downloading data, installing an environment, executing bundled code, or preserving a whole application runtime.</p>
+<h2 id="keeping-the-boundary-stable">Keeping the boundary stable</h2>
+<p>A core addition must improve durable records, validation, shared financial meaning, or reliable access to that evidence. It needs a concrete consumer, supported inputs, compatibility rules, and behavioral checks. Prefer an existing file/API contract when it already serves the need.</p>
+<p>An application feature, new provider, or taxonomy label alone does not justify a new core abstraction. Preserve supported contracts while placing independently changing provider, regional, strategy, presentation, and service behavior in its own library or project.</p>
+<p>See <a href="/docs/explanation/schema-design/">schema design</a>, <a href="/docs/explanation/plugin-architecture/">plugin architecture</a>, and <a href="/docs/explanation/calculation-trust/">calculation trust</a> for the corresponding contracts and trust boundaries.</p>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

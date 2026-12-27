@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multi-Currency Engine · Klenodi</title><link rel="canonical" href="https://klenodi.com/docs/explanation/multi-currency-engine/"><meta name="description" content="This page explains how klenodi handles multi-currency portfolios at snapshot time and why the design favors locked, history-backed FX rates over per-holding ad-hoc rates. For the o">
+<link rel="icon" href="/assets/facets.svg"><link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" aria-current="true" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read"><aside class="kb-aside"><div class="kb-aside-desktop"><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li><a href="/docs/reference/">Reference</a></li><li class="kb-aside-section"><a href="/docs/explanation/">Explanation</a><details><summary>Architecture and extensions</summary><ul><li><a href="/docs/explanation/product-scope/">Product scope and extension ownership</a></li><li><a href="/docs/explanation/schema-design/">Schema design</a></li><li><a href="/docs/explanation/plugin-architecture/">Plugin architecture</a></li><li><a href="/docs/explanation/plugin-compatibility/">Plugin compatibility &amp; stability</a></li></ul></details><details open><summary>Calculations and data integrity</summary><ul><li><a href="/docs/explanation/calculation-trust/">Calculation trust &amp; reconciliation</a></li><li><a href="/docs/explanation/cross-importer-dedup/">Cross-importer deduplication</a></li><li><a href="/docs/explanation/storage-durability/">Storage durability</a></li><li><a href="/docs/explanation/multi-currency-engine/" aria-current="page">Multi-currency engine</a></li><li><a href="/docs/explanation/performance-methodology/">Performance methodology</a></li></ul></details></li></ul></nav></div><details class="kb-aside-mobile"><summary>Browse documentation</summary><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li><a href="/docs/reference/">Reference</a></li><li class="kb-aside-section"><a href="/docs/explanation/">Explanation</a><details><summary>Architecture and extensions</summary><ul><li><a href="/docs/explanation/product-scope/">Product scope and extension ownership</a></li><li><a href="/docs/explanation/schema-design/">Schema design</a></li><li><a href="/docs/explanation/plugin-architecture/">Plugin architecture</a></li><li><a href="/docs/explanation/plugin-compatibility/">Plugin compatibility &amp; stability</a></li></ul></details><details open><summary>Calculations and data integrity</summary><ul><li><a href="/docs/explanation/calculation-trust/">Calculation trust &amp; reconciliation</a></li><li><a href="/docs/explanation/cross-importer-dedup/">Cross-importer deduplication</a></li><li><a href="/docs/explanation/storage-durability/">Storage durability</a></li><li><a href="/docs/explanation/multi-currency-engine/" aria-current="page">Multi-currency engine</a></li><li><a href="/docs/explanation/performance-methodology/">Performance methodology</a></li></ul></details></li></ul></nav></details></aside><article class="prose"><h1 id="multi-currency-engine">Multi-Currency Engine</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#how-snapshot-valuation-works">How snapshot valuation works</a></li><li><a href="#why-a-snapshot-time-lock">Why a snapshot-time lock</a></li><li><a href="#compatibility-fallback">Compatibility fallback</a></li><li><a href="#see-also">See also</a></li></ol></details>
+<p>This page explains how klenodi handles multi-currency portfolios at snapshot time and why the design favors locked, history-backed FX rates over per-holding ad-hoc rates. For the operational recipe see <a href="/docs/how-to/work-with-multi-currency/">work with multi-currency holdings</a>; for the on-disk fields see <a href="/docs/reference/fx-snapshot-fields/">FX snapshot fields reference</a>.</p>
+<h2 id="how-snapshot-valuation-works">How snapshot valuation works</h2>
+<p>When you run <code>klenodi snapshot</code>, klenodi performs this flow:</p>
+<ol type="1">
+<li>Inspect all holding currencies in the portfolio.</li>
+<li>For each non-base currency, read the best available historical rate from <code>fx_rates.jsonl</code> for the snapshot date.</li>
+<li>If a rate is missing and <code>--fx-provider</code> is explicitly selected, acquire it through that connector and append it to <code>fx_rates.jsonl</code>. The default is local history only; <code>--no-fx-auto-ingest</code> disables acquisition even with a selected provider.</li>
+<li>Aggregate holdings using the resolved FX rates.</li>
+<li>Persist the snapshot with <code>metadata.fx_lock</code> containing <code>rates_to_base</code>, <code>rate_dates</code>, and <code>sources</code>.</li>
+</ol>
+<p>The lock preserves the FX context for historical valuation. Reproducing a total also requires the original holding inputs; a snapshot does not retain all historical holdings. See <a href="/docs/explanation/calculation-trust/">calculation trust</a>. Without usable FX or a legacy fallback, affected holdings are excluded with warnings; strict-quality mode rejects valuation errors before a snapshot write.</p>
+<h2 id="why-a-snapshot-time-lock">Why a snapshot-time lock</h2>
+<p>Without a lock, recomputing a year-old snapshot with today's FX rates would yield a different total — making historical performance numbers shift under the user's feet. The lock pins the conversion context at the moment the snapshot was taken so the row's totals stay stable forever.</p>
+<h2 id="compatibility-fallback">Compatibility fallback</h2>
+<p>If a holding still carries <code>metadata.fx_rate_to_base</code> (older portfolios), klenodi uses it as a fallback and emits <code>TRUST_FX_FALLBACK_USED</code>. The total is correct under the recorded rate, but the rate did not come from the auditable FX history, so the trust report cannot pin a timestamp/source. Migrating to history-driven FX is a one-direction trip: once the history file has a rate, the fallback is never preferred again.</p>
+<h2 id="see-also">See also</h2>
+<ul>
+<li><a href="/docs/how-to/work-with-multi-currency/">Work with multi-currency holdings</a></li>
+<li><a href="/docs/reference/fx-snapshot-fields/">FX snapshot fields reference</a></li>
+<li><a href="/docs/explanation/calculation-trust/">Calculation trust</a></li>
+</ul>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

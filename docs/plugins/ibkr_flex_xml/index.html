@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interactive Brokers Flex · Klenodi</title><link rel="canonical" href="https://klenodi.com/plugins/ibkr_flex_xml/"><meta name="description" content="Pluggy source/input plugin that imports activities from Interactive Brokers Flex XML statements.">
+<link rel="icon" href="/assets/facets.svg"><link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" aria-current="true" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read">
+<div class="kd-plugin-sidebar">
+
+<p class="kd-plugin-sidebar-heading">Plugin manifest</p>
+<dl>
+  <dt>Plugin ID</dt><dd><code>ibkr_flex_xml</code></dd>
+  <dt>Plugin version</dt><dd><code>0.1.0</code></dd>
+  <dt>API version</dt><dd><code>1.0</code></dd>
+  <dt>Capabilities</dt><dd><code>source/input</code></dd>
+</dl>
+  <nav aria-label="Plugin documentation">
+    <p class="kd-plugin-sidebar-heading">Plugin documentation</p>
+    <ul role="list"><li><a href="/plugins/">Plugin directory</a></li><li><a href="/plugins/guide/">Plugin quickstart</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li></ul>
+  </nav>
+</div>
+<article class="prose"><h1 id="ibkr_flex_xml">ibkr_flex_xml</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#expected-input">Expected Input</a></li><li><a href="#mapping-notes">Mapping Notes</a></li><li><a href="#cli-example">CLI Example</a></li><li><a href="#received-income-semantics">Received income semantics</a></li></ol></details>
+<p>Pluggy <code>source/input</code> plugin that imports activities from Interactive Brokers Flex XML statements.</p>
+<h2 id="expected-input">Expected Input</h2>
+<ul>
+<li>XML from IBKR Flex (<code>FlexQueryResponse</code> / <code>FlexStatement</code>)</li>
+<li>Uses <code>Trade</code> and <code>CashTransaction</code> rows</li>
+<li>Supports compact IBKR date formats (for example <code>YYYYMMDD;HHMMSS</code>)</li>
+</ul>
+<h2 id="mapping-notes">Mapping Notes</h2>
+<ul>
+<li><code>provider</code> is always <code>ibkr_flex_xml</code></li>
+<li><code>generated_at</code> is normalized to UTC ISO-8601 when available</li>
+<li><code>Trade</code> rows map to <code>buy</code> / <code>sell</code> (fallback <code>trade</code>)</li>
+<li><code>CashTransaction</code> rows map to <code>dividend</code>, <code>interest</code>, <code>fee</code>, <code>tax_withheld</code>, <code>transfer_in</code>, <code>transfer_out</code> (fallback <code>cash</code>)</li>
+<li>Duplicate IDs are de-duplicated and cancel-like trade rows are skipped</li>
+</ul>
+<h2 id="cli-example">CLI Example</h2>
+<pre class="bash"><code>uv run klenodi import-statement \
+  --plugin ibkr_flex_xml \
+  --plugins-dir plugins \
+  --input tests/fixtures/ibkr_flex_statement_sample.xml \
+  --portfolio tests/fixtures/portfolio.json</code></pre>
+<h2 id="received-income-semantics">Received income semantics</h2>
+<p>Tax/withholding classification precedes dividend/interest words in descriptions. Signed source amounts (including refunds) and existing IDs are preserved. Separate withholding rows remain separate <code>tax_withheld</code> events; the importer does not associate them with dividends. A dividend row without attached withholding does not establish net income or zero tax. See IBKR's separate dividend, interest and withholding categories in the <a href="https://www.ibkrguides.com/reportingreference/reportguide/cash%20reportfq.htm">official Cash Report documentation</a>.</p>
+<p>Supported CashTransaction income now explicitly declares <code>metadata.rikdom_income = {"version": 1, "amount_basis": "unknown"}</code>: its <code>amount</code> alone does not establish gross/net. No source tax association is invented. Existing IDs and signed money are unchanged. Duplicate cash rows with identical canonical content are de-duplicated; conflicting amounts/currencies for the same cash ID raise instead of silently discarding a correction. Unchanged imports replay without adding activities. Reimport older canonical income rows to add the neutral amount-basis marker, or record an explicit canonical correction.</p>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

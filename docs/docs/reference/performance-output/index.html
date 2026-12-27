@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Performance Output Reference · Klenodi</title><link rel="canonical" href="https://klenodi.com/docs/reference/performance-output/"><meta name="description" content="klenodi performance emits a single JSON object to stdout. This page documents the field shape, bookend selection, and which event types feed the cashflow series. For the math behin">
+<link rel="icon" href="/assets/facets.svg"><link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" aria-current="true" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read"><aside class="kb-aside"><div class="kb-aside-desktop"><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li class="kb-aside-section"><a href="/docs/reference/">Reference</a><details><summary>Commands and storage</summary><ul><li><a href="/docs/reference/cli/">CLI commands</a></li><li><a href="/docs/reference/schemas/">Schemas</a></li><li><a href="/docs/reference/storage-layout/">Storage layout</a></li><li><a href="/docs/reference/export-format/">Export bundle format</a></li><li><a href="/docs/reference/migrations/">Migration version history</a></li></ul></details><details><summary>Import and reconcile</summary><ul><li><a href="/docs/reference/import-diagnostics/">Import diagnostics and identity recovery</a></li><li><a href="/docs/reference/reviewed-imports/">Reviewed recurring imports</a></li><li><a href="/docs/reference/reconciliation-codes/">Reconciliation issue codes</a></li><li><a href="/docs/reference/internal-transfers/">Explicit internal cash transfers</a></li><li><a href="/docs/reference/enrichment/">Normalized local enrichment</a></li></ul></details><details open><summary>Performance and income</summary><ul><li><a href="/docs/reference/performance-output/" aria-current="page">Performance output</a></li><li><a href="/docs/reference/calendar-performance/">Calendar performance</a></li><li><a href="/docs/reference/analysis-comparison/">Saved performance-run comparison</a></li><li><a href="/docs/reference/historical-valuation/">Historical position valuation</a></li><li><a href="/docs/reference/profit-attribution/">Reviewed FIFO profit attribution</a></li><li><a href="/docs/reference/income-plan/">Income plan version 1</a></li><li><a href="/docs/reference/fii-history/">Instrument history and cost basis</a></li></ul></details><details><summary>Prices and currency</summary><ul><li><a href="/docs/reference/market-series/">Offline price and FX market series</a></li><li><a href="/docs/reference/market-events/">Local market events</a></li><li><a href="/docs/reference/historical-fx/">Historical FX configuration</a></li><li><a href="/docs/reference/benchmark-fx/">Benchmark currency comparison</a></li><li><a href="/docs/reference/fx-snapshot-fields/">FX snapshot fields</a></li></ul></details><details><summary>Plugins and external agents</summary><ul><li><a href="/plugins/">Bundled plugin catalog</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest fields</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li><li><a href="/docs/reference/agent-read-contract/">External-agent read contract</a></li></ul></details></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></div><details class="kb-aside-mobile"><summary>Browse documentation</summary><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li class="kb-aside-section"><a href="/docs/reference/">Reference</a><details><summary>Commands and storage</summary><ul><li><a href="/docs/reference/cli/">CLI commands</a></li><li><a href="/docs/reference/schemas/">Schemas</a></li><li><a href="/docs/reference/storage-layout/">Storage layout</a></li><li><a href="/docs/reference/export-format/">Export bundle format</a></li><li><a href="/docs/reference/migrations/">Migration version history</a></li></ul></details><details><summary>Import and reconcile</summary><ul><li><a href="/docs/reference/import-diagnostics/">Import diagnostics and identity recovery</a></li><li><a href="/docs/reference/reviewed-imports/">Reviewed recurring imports</a></li><li><a href="/docs/reference/reconciliation-codes/">Reconciliation issue codes</a></li><li><a href="/docs/reference/internal-transfers/">Explicit internal cash transfers</a></li><li><a href="/docs/reference/enrichment/">Normalized local enrichment</a></li></ul></details><details open><summary>Performance and income</summary><ul><li><a href="/docs/reference/performance-output/" aria-current="page">Performance output</a></li><li><a href="/docs/reference/calendar-performance/">Calendar performance</a></li><li><a href="/docs/reference/analysis-comparison/">Saved performance-run comparison</a></li><li><a href="/docs/reference/historical-valuation/">Historical position valuation</a></li><li><a href="/docs/reference/profit-attribution/">Reviewed FIFO profit attribution</a></li><li><a href="/docs/reference/income-plan/">Income plan version 1</a></li><li><a href="/docs/reference/fii-history/">Instrument history and cost basis</a></li></ul></details><details><summary>Prices and currency</summary><ul><li><a href="/docs/reference/market-series/">Offline price and FX market series</a></li><li><a href="/docs/reference/market-events/">Local market events</a></li><li><a href="/docs/reference/historical-fx/">Historical FX configuration</a></li><li><a href="/docs/reference/benchmark-fx/">Benchmark currency comparison</a></li><li><a href="/docs/reference/fx-snapshot-fields/">FX snapshot fields</a></li></ul></details><details><summary>Plugins and external agents</summary><ul><li><a href="/plugins/">Bundled plugin catalog</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest fields</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li><li><a href="/docs/reference/agent-read-contract/">External-agent read contract</a></li></ul></details></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></details></aside><article class="prose"><h1 id="performance-output-reference">Performance Output Reference</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#inputs">Inputs</a></li><li><a href="#output-shape">Output shape</a></li><li><a href="#residual-growth-bridge">Residual growth bridge</a></li><li><a href="#explicit-cashflow-valuation-evidence">Explicit cashflow valuation evidence</a></li><li><a href="#bookend-snapshot-selection">Bookend snapshot selection</a></li><li><a href="#external-vs-internal-cashflows">External vs. internal cashflows</a></li><li><a href="#historical-fx-mode">Historical FX mode</a></li><li><a href="#fx-handling-legacy-mode">FX handling (legacy mode)</a></li><li><a href="#per-instrument-output">Per-instrument output</a></li><li><a href="#scope-and-limits">Scope and limits</a></li><li><a href="#see-also">See also</a></li><li><a href="#historical-valuation-and-profit-evidence">Historical valuation and profit evidence</a></li></ol></details>
+<p><code>klenodi performance</code> emits a single JSON object to stdout. This page documents the field shape, bookend selection, and which event types feed the cashflow series. For the math behind the numbers, see <a href="/docs/explanation/performance-methodology/">performance methodology</a>. For the recipe, see <a href="/docs/how-to/compute-performance/">compute portfolio TWR / MWR</a>.</p>
+<h2 id="inputs">Inputs</h2>
+<ul>
+<li><code>data/portfolio.json</code> — for <code>settings.base_currency</code>, <code>activities[]</code>, and FX fallbacks (<code>metadata.fx_rate_to_base</code>).</li>
+<li><code>data/snapshots.jsonl</code> — period-end portfolio values.</li>
+<li><code>--flow-valuations PATH</code> (optional) — explicit before/after external cashflow evidence; version 1 portfolio-only contract below. This file is read-only.</li>
+<li><code>data/fx_rates.jsonl</code> (optional) — used to resolve foreign-currency cashflows to base currency via the same fallback chain as <code>aggregate</code>.</li>
+</ul>
+<h2 id="output-shape">Output shape</h2>
+<pre class="json"><code>{
+  &quot;base_currency&quot;: &quot;BRL&quot;,
+  &quot;period_start&quot;: &quot;2026-01-31T23:59:59Z&quot;,
+  &quot;period_end&quot;: &quot;2026-04-19T23:59:59Z&quot;,
+  &quot;start_value_base&quot;: 149300.0,
+  &quot;end_value_base&quot;: 165830.0,
+  &quot;net_external_cashflow_base&quot;: 0,
+  &quot;twr_pct&quot;: 11.071668,
+  &quot;legacy_twr_method&quot;: &quot;modified_dietz&quot;,
+  &quot;twr_return_pct&quot;: 11.071668,
+  &quot;linked_twr_pct&quot;: null,
+  &quot;twr_method&quot;: &quot;bookend_ratio&quot;,
+  &quot;twr_return_basis&quot;: &quot;period&quot;,
+  &quot;twr_fallback_reason&quot;: null,
+  &quot;mwr_method&quot;: &quot;xirr&quot;,
+  &quot;mwr_return_basis&quot;: &quot;annualized_365_day&quot;,
+  &quot;mwr_pct&quot;: 63.455683,
+  &quot;cashflow_count&quot;: 0,
+  &quot;warnings&quot;: []
+}</code></pre>
+<p><code>twr_pct</code> retains the legacy <strong>Modified Dietz approximation</strong>, including when linked evidence is supplied. <code>twr_return_pct</code> selects the best supported return; its <code>twr_method</code> is <code>linked_subperiod</code>, <code>bookend_ratio</code>, <code>modified_dietz</code>, or <code>unavailable</code>. <code>linked_twr_pct</code> is populated only for <code>linked_subperiod</code>. <code>twr_fallback_reason</code> and <code>warnings[]</code> disclose missing/inconsistent boundaries, skipped or malformed flows, undated FX, and unresolved transfer identities. Account and strategic-bucket rows always identify their Dietz method (or unavailable), period basis and annualized XIRR basis. Legacy benchmark comparisons use <code>twr_pct</code>; historical FX comparisons use the selected return.</p>
+<p><code>twr_pct</code>, <code>twr_return_pct</code>, <code>linked_twr_pct</code>, and <code>mwr_pct</code> are percentages (e.g. <code>10.0</code> == +10%). MWR is annualized (365-day years); short windows therefore extrapolate to a yearly rate. TWR is the period return — not annualized.</p>
+<p>Either field is <code>null</code> if the input does not support a return:</p>
+<ul>
+<li><code>twr_pct</code> is <code>null</code> when the Modified Dietz denominator is non-positive (no invested capital over the period).</li>
+<li><code>mwr_pct</code> is <code>null</code> when the cashflow series has no sign change or XIRR fails to converge.</li>
+</ul>
+<h2 id="residual-growth-bridge">Residual growth bridge</h2>
+<p>Portfolio output adds <code>growth_bridge</code>. Python consumers, including reports, use <code>performance_result_to_dict(compute_performance(...))</code> from <code>klenodi.performance</code> for the same JSON contract as the CLI. Existing fields retain their meanings and precision; optional benchmark fields retain their conditional legacy/historical shape. Account, bucket, and instrument rows do not gain portfolio growth bridges.</p>
+<p>For example, opening value 100, contributions 30, withdrawals 10 and closing value 150 give:</p>
+<pre class="json"><code>{
+  &quot;status&quot;: &quot;complete&quot;,
+  &quot;method&quot;: &quot;residual_growth&quot;,
+  &quot;completeness_scope&quot;: &quot;arithmetic_reconciliation_of_supplied_inputs&quot;,
+  &quot;caveat&quot;: &quot;Does not independently verify transaction history, snapshot FX, reported valuations, or lot gains.&quot;,
+  &quot;base_currency&quot;: &quot;BRL&quot;,
+  &quot;period_start&quot;: &quot;2026-01-01T00:00:00Z&quot;,
+  &quot;period_end&quot;: &quot;2027-01-01T00:00:00Z&quot;,
+  &quot;opening_value_base&quot;: 100.0,
+  &quot;net_external_cashflow_base&quot;: 20.0,
+  &quot;investment_result_base&quot;: 30.0,
+  &quot;closing_value_base&quot;: 150.0,
+  &quot;rounding_adjustment_base&quot;: 0.0,
+  &quot;rounding_decimals&quot;: 6,
+  &quot;rounding_method&quot;: &quot;half_even&quot;,
+  &quot;income_treatment&quot;: &quot;embedded_in_snapshot_values_not_added_again&quot;,
+  &quot;fees_and_taxes&quot;: &quot;embedded_in_snapshot_values_not_separately_calculated&quot;,
+  &quot;reasons&quot;: []
+}</code></pre>
+<p>The bridge reuses the selected portfolio bookends, effective corrected posted activities, signed external cashflows, and dated FX completeness. Its actual window is <code>period_start</code> through <code>period_end</code>, including both instants. The opening snapshot is assumed to precede an external flow exactly at its instant; the closing snapshot is assumed to follow one at its instant, matching the existing performance boundary convention.</p>
+<p><code>investment_result_base</code> is the <strong>aggregate residual</strong>: <code>closing - opening - signed net external cashflow</code>. Dividends, interest and other income already embedded in snapshots are never added again. Fees and taxes reduce the result only to the extent they are reflected in supplied valuations and flows; the bridge does not calculate, gross up, or separately attribute them. A dividend receipt of 7 in the example does not change the residual from 30 to 37.</p>
+<p><code>status: complete</code> means only that the supplied inputs support this arithmetic reconciliation. <code>completeness_scope</code> and <code>caveat</code> explicitly limit that claim: ledger coverage, reported valuations and snapshot FX are not independently verified. It is not a complete profit total, a realized/unrealized gain split, a tax-lot calculation, or attribution of FX effects versus investment effects. Those require additional history and valuation evidence.</p>
+<p><code>status: unavailable</code> sets <code>investment_result_base</code>, <code>net_external_cashflow_base</code> and <code>rounding_adjustment_base</code> to <code>null</code>, with <code>reasons[]</code>. Known finite bookend values remain visible; missing/invalid values stay <code>null</code>. The bridge requires two timezone-qualified, currency-verified, non-negative bookend valuations and a positive-duration window. Zero opening capital and a total loss can reconcile even when a return is undefined. Skipped/malformed external flows, naive flow timestamps, missing/stale dated FX, undated foreign conversion and unresolved transfer identities prevent a complete bridge. This deliberately remains conservative even where legacy compatibility fields retain partial or approximate numeric results. Missing flow-boundary sidecars alone do not block residual arithmetic: they are needed for linked TWR, not the aggregate residual.</p>
+<p>Bridge amounts are rounded to six decimal places in base-currency units with decimal half-even rounding of the calculation's public numeric inputs. The residual is calculated before rounding. <code>rounding_adjustment_base</code> is the signed difference needed for the independently rounded components to reconcile:</p>
+<pre class="text"><code>opening + net external cashflow + investment result + rounding adjustment = closing</code></pre>
+<p>Normally the adjustment is zero. For opening <code>1.0000004</code>, flow <code>0.0000004</code> and closing <code>2.0000006</code>, the rounded bridge is <code>1 + 0 + 1 + 0.000001 = 2.000001</code>. Amounts exceeding the finite supported numeric range make the bridge unavailable. Consumers should use the provided fields rather than recalculate financial values in the frontend; minor binary float representation differences are possible.</p>
+<h2 id="explicit-cashflow-valuation-evidence">Explicit cashflow valuation evidence</h2>
+<pre class="json"><code>{
+  &quot;version&quot;: 1,
+  &quot;scope&quot;: &quot;portfolio&quot;,
+  &quot;base_currency&quot;: &quot;BRL&quot;,
+  &quot;rounding_tolerance_base&quot;: 0.01,
+  &quot;valuations&quot;: [
+    {
+      &quot;timestamp&quot;: &quot;2026-01-06T00:00:00Z&quot;,
+      &quot;base_currency&quot;: &quot;BRL&quot;,
+      &quot;pre_flow_value_base&quot;: 110.0,
+      &quot;post_flow_value_base&quot;: 160.0,
+      &quot;source&quot;: &quot;Custodian valuation report, before and after contribution&quot;
+    }
+  ]
+}</code></pre>
+<p>All fields shown are required; extra fields are rejected at both levels. <code>version</code> is integer <code>1</code>, <code>scope</code> is <code>portfolio</code>, and both currency fields must match the portfolio base currency. Numeric fields must be finite numbers, not booleans. <code>rounding_tolerance_base</code> must be non-negative and declares an absolute rounding allowance in base-currency units. <code>source</code> must be nonblank. <code>timestamp</code> must be an ISO datetime with explicit timezone; dates alone and naive datetimes are rejected. Duplicate instants are rejected even if expressed with different timezone offsets. Array order is irrelevant.</p>
+<p>Each row values the <strong>whole portfolio immediately before and after</strong> the aggregate of all signed external cashflows at that instant. The difference <code>post_flow_value_base - pre_flow_value_base</code> must equal the signed ledger total within the declared tolerance. One row covers all same-instant flows, including net-zero groups. Retain the source report and evidence file for auditing. Ordinary daily snapshots never imply these before/after semantics.</p>
+<p>Only evidence inside the selected snapshot window is used; other rows are validated but ignored. The window includes both bookend instants. At a start cashflow the start snapshot must equal the <strong>pre-flow</strong> value; at an end cashflow the end snapshot must equal the <strong>post-flow</strong> value, within the same tolerance. An incompatible bookend produces a labeled Dietz fallback. Every in-window cashflow instant needs a row, and every in-window row needs a matching cashflow instant. Missing or inconsistent evidence gives Dietz plus a reason. Malformed sidecars fail with an actionable error and nonzero CLI exit status. <code>--flow-valuations</code> with <code>--by account</code>, <code>strategic_bucket</code>, or <code>instrument</code> is rejected explicitly.</p>
+<p>No-flow periods use a bookend ratio if the input data is complete. Positive opening capital and a positive-duration window are required; terminal capital may be zero (a -100% loss). Negative capital and nonfinite financial values make the selected return unavailable. Zero capital between subperiods also makes linking unavailable. A zero post-flow value at the terminal boundary is allowed, since there is no subsequent subperiod to divide by it.</p>
+<h2 id="bookend-snapshot-selection">Bookend snapshot selection</h2>
+<ul>
+<li><strong>Start:</strong> the latest snapshot at-or-before <code>--since</code> if one exists, else the earliest snapshot in the window.</li>
+<li><strong>End:</strong> the latest snapshot at-or-before <code>--until</code> (or overall, if <code>--until</code> is omitted).</li>
+</ul>
+<h2 id="external-vs-internal-cashflows">External vs. internal cashflows</h2>
+<p>Only <strong>external</strong> activity events count as cashflows for performance:</p>
+<table>
+<thead>
+<tr>
+<th>Event type</th>
+<th>Sign</th>
+<th>Treatment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>contribution</code></td>
+<td>+</td>
+<td>money added to portfolio</td>
+</tr>
+<tr>
+<td><code>transfer_in</code></td>
+<td>+</td>
+<td>assets/cash moved in from outside</td>
+</tr>
+<tr>
+<td><code>withdrawal</code></td>
+<td>-</td>
+<td>money taken out of portfolio</td>
+</tr>
+<tr>
+<td><code>transfer_out</code></td>
+<td>-</td>
+<td>assets/cash moved out</td>
+</tr>
+</tbody>
+</table>
+<p>Verified <a href="/docs/reference/internal-transfers/">explicit internal cash pairs</a> are excluded only at the portfolio boundary. Both legs remain in account/bucket calculations. Portfolio output adds detached <code>internal_transfers</code> pairing provenance. Invalid claimed pairs make portfolio TWR/MWR and growth bridges unavailable. Unmarked transfer events retain the legacy external-flow treatment and disclosed approximate Dietz result. Equal amounts/dates never establish identity.</p>
+<p>All other event types — <code>buy</code>, <code>sell</code>, <code>dividend</code>, <code>interest</code>, <code>fee</code>, <code>income</code>, <code>reimbursement</code>, <code>tax_withheld</code>, <code>fx_conversion</code>, <code>split</code>, <code>merger</code>, <code>other</code> — are <strong>internal</strong>: they reshuffle value within the portfolio and are deliberately excluded from the cashflow series. Their effect already shows up in the next snapshot's <code>portfolio_value_base</code>.</p>
+<p>Activities with an explicit non-posted <code>status</code> (e.g. <code>pending</code>, <code>cancelled</code>) are skipped. A missing or blank <code>status</code> is treated as <code>posted</code> and included — this matches <code>aggregate</code>.</p>
+<h2 id="historical-fx-mode">Historical FX mode</h2>
+<p><code>--historical-fx CONFIG</code> selects the <a href="/docs/reference/historical-fx/">local dated FX contract</a>. Portfolio and account/bucket rows add <code>fx_status</code> and <code>fx_evidence</code>. <code>fx_status</code> is <code>complete</code>, <code>unavailable</code>, or <code>legacy_approximate</code>; completeness refers to required cashflow conversions, not independent snapshot valuations. Missing/stale required historical FX sets affected returns and net contributions to <code>null</code>, with warnings and retained lookup evidence. Other scopes remain usable when their own required data is complete.</p>
+<p>In this mode benchmark output also exposes <code>period_start</code>, <code>period_end</code>, <code>native_currency</code>, <code>native_twr_pct</code>, <code>return_convention</code>, <code>comparison_status</code>, <code>data_provenance</code>, and <code>fx_evidence</code>. <a href="/docs/reference/benchmark-fx/">Benchmark FX rules</a> define when common-currency excess return is comparable. The selected <code>twr_return_pct</code> is used for that comparison. Legacy mode continues comparing the Dietz field.</p>
+<h2 id="fx-handling-legacy-mode">FX handling (legacy mode)</h2>
+<p>Foreign-currency cashflows are converted to base currency using the same fallback chain as <code>aggregate_portfolio</code>:</p>
+<ol type="1">
+<li><code>fx_rates_to_base[CCY]</code> from the snapshot FX lock (loaded from <code>--fx-history</code>).</li>
+<li><code>metadata.fx_rate_to_base</code> on the activity itself.</li>
+</ol>
+<p>These rates are undated for this calculation. A converted foreign cashflow always warns that history is approximate and prevents an exact linked-return claim; a sidecar cannot supply or repair missing historical FX.</p>
+<p>If neither resolves, the cashflow is <strong>skipped with a warning</strong> rather than blocking the whole computation; the resulting TWR/MWR is still emitted but flagged as approximate via <code>warnings[]</code>.</p>
+<h2 id="per-instrument-output">Per-instrument output</h2>
+<p><code>--by instrument</code> emits <code>by_instrument</code>, an array in each holding's native transaction currency. It uses purchases and distributions as cashflows across the instrument boundary; portfolio-level external flow rules remain unchanged.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>holding_id</code>, <code>ticker</code>, <code>currency</code></td>
+<td>Instrument identity and transaction currency.</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>complete</code> or <code>incomplete_history</code>.</td>
+</tr>
+<tr>
+<td><code>period_start</code></td>
+<td>First valid acquisition cashflow.</td>
+</tr>
+<tr>
+<td><code>period_end</code>, <code>terminal_value</code></td>
+<td>Dated valuation or explicit proceeds supplied by the caller.</td>
+</tr>
+<tr>
+<td><code>valuation_basis</code></td>
+<td><code>gross_market_value</code> or <code>explicit_terminal_value</code>; taxes are not inferred.</td>
+</tr>
+<tr>
+<td><code>observed_buy_outflows</code></td>
+<td>Recorded purchases including attached fees and taxes.</td>
+</tr>
+<tr>
+<td><code>observed_sell_inflows</code></td>
+<td>Recorded sales after attached fees and taxes.</td>
+</tr>
+<tr>
+<td><code>observed_distributions</code></td>
+<td>Recorded dividend, interest, income, amortization and reimbursement receipts; gross-basis amounts are reduced by attached costs, while net-basis amounts are used as recorded.</td>
+</tr>
+<tr>
+<td><code>observed_fees</code>, <code>observed_taxes</code></td>
+<td>Costs recorded in supported events, including attached costs.</td>
+</tr>
+<tr>
+<td><code>observed_net_cashflow</code></td>
+<td>Recorded investor cashflows, excluding terminal value.</td>
+</tr>
+<tr>
+<td><code>profit_amount</code></td>
+<td>Terminal value plus net cashflows; <code>null</code> for incomplete history.</td>
+</tr>
+<tr>
+<td><code>xirr_pct</code></td>
+<td>Annualized investor return in percent; <code>null</code> for incomplete or unsolvable histories.</td>
+</tr>
+<tr>
+<td><code>cashflows</code></td>
+<td>Auditable dated investor cashflows, including the terminal value when available.</td>
+</tr>
+<tr>
+<td><code>warnings</code></td>
+<td>Missing coverage, stale valuations, ambiguous identities, unsupported movements or inconsistent amounts.</td>
+</tr>
+</tbody>
+</table>
+<p>Observed totals summarize the records present; they are not complete lifetime totals unless the history has been reconciled. Corrections are resolved before calculating returns, and pending and cancelled activities are excluded. For distributions marked net, the recorded amount is the receipt and attached charges are not deducted again. An unknown amount basis makes the full return unavailable; see the <a href="/docs/reference/cli/#income">income amount-basis contract</a>. Signed corporate-action quantity deltas carry no investment cash by themselves. Unhandled cash components prevent a complete return.</p>
+<p>Full returns require the declared coverage to include the first acquisition through valuation, without declared gaps or inconsistent quantities. Explicit cash settlement dates take precedence. Tax lots help audit cost basis but do not substitute for missing acquisition cashflows. The calculator uses no implicit FX conversion and does not calculate Brazilian monthly capital gains tax or fixed-income redemption taxes.</p>
+<h2 id="scope-and-limits">Scope and limits</h2>
+<p>The CLI also supports <code>--by account</code> and <code>--by strategic_bucket</code>, using <code>totals.by_account</code> and <code>totals.by_strategic_bucket</code> snapshot bookends, respectively. Strategic-bucket output requires a policy. A supplied policy can also enable benchmark comparisons. Instrument mode uses the activity ledger and a terminal valuation instead of snapshot bookends.</p>
+<blockquote>
+<p>Legacy-mode caveat: without <code>--historical-fx</code>, the CLI resolves an FX lock at computation time and applies it to historical cashflows. Although schema 1.5.0 supports <code>Money.fx_ref</code> provenance, this performance calculation does not use per-cashflow FX rates.</p>
+</blockquote>
+<h2 id="see-also">See also</h2>
+<ul>
+<li><a href="/docs/how-to/compute-performance/">Compute portfolio TWR / MWR</a></li>
+<li><a href="/docs/explanation/performance-methodology/">Performance methodology</a></li>
+</ul>
+<h2 id="historical-valuation-and-profit-evidence">Historical valuation and profit evidence</h2>
+<p><code>--historical-valuations CONFIG</code> opts into <a href="/docs/reference/historical-valuation/">explicit historical position replay</a>. The command uses the replay's snapshots in place of recorded snapshots and adds <code>valuation_replay</code> (full evidence) and <code>valuation_status</code> (<code>complete</code> or <code>unavailable</code>). Any unavailable requested valuation blocks the entire replay; returns, opening/closing values and contributions are null, without recorded snapshot fallback. Without replay, <code>valuation_status</code> is <code>recorded_unverified</code>; complete cashflow FX does not independently verify valuation FX.</p>
+<p><code>profit_attribution</code> contains a period bridge and independently gated reviewed FIFO decomposition. <code>--profit-basis JSON</code> supplies the optional evidence; missing basis leaves decomposition unavailable. See <a href="/docs/reference/profit-attribution/">profit attribution</a> for fields, cost conventions, coverage gates and supported instruments. The bridge is a residual, not a second source of realized gains or proof of complete real-world history.</p>
+<p><code>treatment</code> describes income, fees/taxes, FX assurance and return conventions. CLI and offline report use the same serializer and calculation results. In reports, <code>sections.performance</code> retains that JSON contract, including benchmark provenance and warnings. Current holdings are not used as historical cost or quantity evidence; browser filters never perform new return calculations.</p>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

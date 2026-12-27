@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your first portfolio · Klenodi</title><link rel="canonical" href="https://klenodi.com/docs/tutorials/first-portfolio/"><meta name="description" content="Import a sample statement, inspect income and trust evidence, and create a local snapshot and HTML report. Estimated time: 10–15 minutes after installation. This is a walkthrough e">
+<link rel="icon" href="/assets/facets.svg"><link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" aria-current="true" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read"><aside class="kb-aside"><div class="kb-aside-desktop"><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li class="kb-aside-section"><a href="/docs/tutorials/">Tutorials</a><ul><li><a href="/docs/tutorials/first-portfolio/" aria-current="page">Your first portfolio</a></li><li><a href="/docs/tutorials/first-plugin/">Author your first plugin</a></li></ul></li><li><a href="/docs/how-to/">How-to guides</a></li><li><a href="/docs/reference/">Reference</a></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></div><details class="kb-aside-mobile"><summary>Browse documentation</summary><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li class="kb-aside-section"><a href="/docs/tutorials/">Tutorials</a><ul><li><a href="/docs/tutorials/first-portfolio/" aria-current="page">Your first portfolio</a></li><li><a href="/docs/tutorials/first-plugin/">Author your first plugin</a></li></ul></li><li><a href="/docs/how-to/">How-to guides</a></li><li><a href="/docs/reference/">Reference</a></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></details></aside><article class="prose"><h1 id="tutorial-your-first-portfolio">Tutorial: Your first portfolio</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#prerequisites-and-installation">Prerequisites and installation</a></li><li><a href="#1-create-a-sample-workspace">1. Create a sample workspace</a></li><li><a href="#2-preview-the-statement">2. Preview the statement</a></li><li><a href="#3-apply-and-repeat-the-import">3. Apply and repeat the import</a></li><li><a href="#4-validate-the-result">4. Validate the result</a></li><li><a href="#5-append-a-snapshot-using-local-fx">5. Append a snapshot using local FX</a></li><li><a href="#6-read-received-income">6. Read received income</a></li><li><a href="#7-generate-the-offline-fallback-report">7. Generate the offline fallback report</a></li><li><a href="#next-steps">Next steps</a></li></ol></details>
+<p>Import a sample statement, inspect income and trust evidence, and create a local snapshot and HTML report. Estimated time: 10–15 minutes after installation. This is a walkthrough estimate, not a measured usability result.</p>
+<h2 id="prerequisites-and-installation">Prerequisites and installation</h2>
+<p>Use a macOS or Linux shell (or WSL on Windows), with <code>make</code> and <a href="https://docs.astral.sh/uv/getting-started/installation/"><code>uv</code></a> installed. Run all commands from the repository root.</p>
+<pre class="bash"><code>make sync</code></pre>
+<p>Installation downloads dependencies and requires network access. The remaining steps use tracked samples and local files; no account, paid API, or AI service is needed. <code>uv run --offline --no-sync</code> uses the environment you just installed.</p>
+<h2 id="1-create-a-sample-workspace">1. Create a sample workspace</h2>
+<p>Use a separate directory for this lesson:</p>
+<pre class="bash"><code>make bootstrap DATA_DIR=data/tutorial OUT_DIR=out/tutorial</code></pre>
+<p>This copies <code>portfolio.json</code>, <code>snapshots.jsonl</code>, <code>policy.json</code>, local <code>fx_rates.jsonl</code>, and benchmark samples from <code>data-sample/</code>. Repeating bootstrap preserves existing files. Expected numbers below assume a fresh directory. <code>data/</code> and <code>out/</code> are gitignored, including these lesson directories.</p>
+<h2 id="2-preview-the-statement">2. Preview the statement</h2>
+<pre class="bash"><code>uv run --offline --no-sync klenodi import-statement \
+  --data-dir data/tutorial --out-root out/tutorial \
+  --plugin csv-generic --input data-sample/sample_statement.csv --dry-run</code></pre>
+<p>In <code>dry_run_diff.summary</code>, expect two holdings and three activities with <code>create</code> counts of 2 and 3. <code>write</code> is <code>false</code>. The portfolio, history, import log, and report artifacts are unchanged. Inspect <code>import_diagnostics</code>: this source reports <strong>unknown</strong> history coverage.</p>
+<h2 id="3-apply-and-repeat-the-import">3. Apply and repeat the import</h2>
+<pre class="bash"><code>uv run --offline --no-sync klenodi import-statement \
+  --data-dir data/tutorial --out-root out/tutorial \
+  --plugin csv-generic --input data-sample/sample_statement.csv --write --reconcile</code></pre>
+<p>Expect <code>holdings.inserted: 2</code> and <code>activities.inserted: 3</code>. Run the same command again. Expect zero inserts and updates, with two holdings and three activities skipped. The holdings and events are deduplicated; each written run still appends an audit entry to <code>data/tutorial/import_log.jsonl</code>.</p>
+<p>Open <code>out/tutorial/reports/holding_trust.md</code> and <code>out/tutorial/reports/reconciliation.md</code>. The valuation invariant matches, but history remains unknown and quantity reconciliation is not computable for four holdings. Zero findings do not establish complete transaction history.</p>
+<h2 id="4-validate-the-result">4. Validate the result</h2>
+<pre class="bash"><code>uv run --offline --no-sync klenodi validate \
+  --data-dir data/tutorial --out-root out/tutorial</code></pre>
+<p>The sample passes validation. Inspect warnings and trust evidence before relying on totals. Re-run validation after editing the portfolio.</p>
+<h2 id="5-append-a-snapshot-using-local-fx">5. Append a snapshot using local FX</h2>
+<p>Use a fixed sample date so the lesson is reproducible:</p>
+<pre class="bash"><code>uv run --offline --no-sync klenodi snapshot \
+  --data-dir data/tutorial --out-root out/tutorial \
+  --timestamp 2026-04-21T10:00:00Z --no-fx-auto-ingest</code></pre>
+<p>This appends one row to <code>data/tutorial/snapshots.jsonl</code>, preserving previous rows. Its <code>metadata.fx_lock.rates_to_base.USD</code> is <code>5.25</code>, from the tracked local FX history. These are example historical rates, not current market prices.</p>
+<h2 id="6-read-received-income">6. Read received income</h2>
+<pre class="bash"><code>uv run --offline --no-sync klenodi income \
+  --data-dir data/tutorial --out-root out/tutorial \
+  --start 2026-01-01 --end 2026-12-31</code></pre>
+<p>Open <code>out/tutorial/reports/income.md</code> and <code>income.json</code>. Expect:</p>
+<table>
+<thead>
+<tr>
+<th>Period</th>
+<th>Currency</th>
+<th style="text-align: right;">Gross income</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>February 2026</td>
+<td>USD</td>
+<td style="text-align: right;">1.20</td>
+</tr>
+<tr>
+<td>March 2026</td>
+<td>BRL</td>
+<td style="text-align: right;">45.70</td>
+</tr>
+<tr>
+<td>April 2026</td>
+<td>BRL</td>
+<td style="text-align: right;">96.00</td>
+</tr>
+</tbody>
+</table>
+<p>Yearly totals stay separate: <strong>BRL 141.70</strong> and <strong>USD 1.20</strong>. The April dividend was already in the seed portfolio. The imported BRL 12.50 reimbursement is excluded from income. Net receipts and withholding are unavailable for all three income events because the sources do not assert withholding, including whether it was zero. Read the three diagnostics; do not interpret unknown amounts as zero. Income reporting leaves holdings and snapshots unchanged.</p>
+<h2 id="7-generate-the-offline-fallback-report">7. Generate the offline fallback report</h2>
+<pre class="bash"><code>KLENODI_DISABLE_QUARTO=1 uv run --offline --no-sync klenodi viz \
+  --data-dir data/tutorial --out-root out/tutorial</code></pre>
+<p>Open <code>out/tutorial/dashboard.html</code> and <code>out/tutorial/portfolio-report.html</code> in a browser. Both show <strong>Fallback Portfolio Report</strong>, valuation, history and data quality evidence. This path works without Quarto and does not provide the full interactive charts. To render the full dashboard after separately installing Quarto, run the command without <code>KLENODI_DISABLE_QUARTO=1</code>; that rendering path is outside this offline lesson.</p>
+<p>You have previewed, applied, and replayed an import, checked trust and income, and saved an FX-locked snapshot and local report.</p>
+<h2 id="next-steps">Next steps</h2>
+<ul>
+<li><a href="/docs/how-to/import-a-statement/">Import a broker statement</a> — choose an importer for your own files.</li>
+<li><a href="/docs/how-to/summarize-income/">Summarize received dividends and interest</a> — inspect other periods and source conventions.</li>
+<li><a href="/docs/how-to/compute-performance/">Compute portfolio TWR / MWR</a> — measure returns over a window.</li>
+<li><a href="/docs/explanation/schema-design/">Schema design</a> — understand the canonical files.</li>
+</ul>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

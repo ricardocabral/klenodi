@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Schemas Reference · Klenodi</title><link rel="canonical" href="https://klenodi.com/docs/reference/schemas/"><meta name="description" content="Klenodi ships JSON Schemas for every persisted shape. Schemas are the source of truth; this page indexes them and summarizes their roles. For the design rationale, see schema desig">
+<link rel="icon" href="/assets/facets.svg"><link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" aria-current="true" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read"><aside class="kb-aside"><div class="kb-aside-desktop"><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li class="kb-aside-section"><a href="/docs/reference/">Reference</a><details open><summary>Commands and storage</summary><ul><li><a href="/docs/reference/cli/">CLI commands</a></li><li><a href="/docs/reference/schemas/" aria-current="page">Schemas</a></li><li><a href="/docs/reference/storage-layout/">Storage layout</a></li><li><a href="/docs/reference/export-format/">Export bundle format</a></li><li><a href="/docs/reference/migrations/">Migration version history</a></li></ul></details><details><summary>Import and reconcile</summary><ul><li><a href="/docs/reference/import-diagnostics/">Import diagnostics and identity recovery</a></li><li><a href="/docs/reference/reviewed-imports/">Reviewed recurring imports</a></li><li><a href="/docs/reference/reconciliation-codes/">Reconciliation issue codes</a></li><li><a href="/docs/reference/internal-transfers/">Explicit internal cash transfers</a></li><li><a href="/docs/reference/enrichment/">Normalized local enrichment</a></li></ul></details><details><summary>Performance and income</summary><ul><li><a href="/docs/reference/performance-output/">Performance output</a></li><li><a href="/docs/reference/calendar-performance/">Calendar performance</a></li><li><a href="/docs/reference/analysis-comparison/">Saved performance-run comparison</a></li><li><a href="/docs/reference/historical-valuation/">Historical position valuation</a></li><li><a href="/docs/reference/profit-attribution/">Reviewed FIFO profit attribution</a></li><li><a href="/docs/reference/income-plan/">Income plan version 1</a></li><li><a href="/docs/reference/fii-history/">Instrument history and cost basis</a></li></ul></details><details><summary>Prices and currency</summary><ul><li><a href="/docs/reference/market-series/">Offline price and FX market series</a></li><li><a href="/docs/reference/market-events/">Local market events</a></li><li><a href="/docs/reference/historical-fx/">Historical FX configuration</a></li><li><a href="/docs/reference/benchmark-fx/">Benchmark currency comparison</a></li><li><a href="/docs/reference/fx-snapshot-fields/">FX snapshot fields</a></li></ul></details><details><summary>Plugins and external agents</summary><ul><li><a href="/plugins/">Bundled plugin catalog</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest fields</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li><li><a href="/docs/reference/agent-read-contract/">External-agent read contract</a></li></ul></details></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></div><details class="kb-aside-mobile"><summary>Browse documentation</summary><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li class="kb-aside-section"><a href="/docs/reference/">Reference</a><details open><summary>Commands and storage</summary><ul><li><a href="/docs/reference/cli/">CLI commands</a></li><li><a href="/docs/reference/schemas/" aria-current="page">Schemas</a></li><li><a href="/docs/reference/storage-layout/">Storage layout</a></li><li><a href="/docs/reference/export-format/">Export bundle format</a></li><li><a href="/docs/reference/migrations/">Migration version history</a></li></ul></details><details><summary>Import and reconcile</summary><ul><li><a href="/docs/reference/import-diagnostics/">Import diagnostics and identity recovery</a></li><li><a href="/docs/reference/reviewed-imports/">Reviewed recurring imports</a></li><li><a href="/docs/reference/reconciliation-codes/">Reconciliation issue codes</a></li><li><a href="/docs/reference/internal-transfers/">Explicit internal cash transfers</a></li><li><a href="/docs/reference/enrichment/">Normalized local enrichment</a></li></ul></details><details><summary>Performance and income</summary><ul><li><a href="/docs/reference/performance-output/">Performance output</a></li><li><a href="/docs/reference/calendar-performance/">Calendar performance</a></li><li><a href="/docs/reference/analysis-comparison/">Saved performance-run comparison</a></li><li><a href="/docs/reference/historical-valuation/">Historical position valuation</a></li><li><a href="/docs/reference/profit-attribution/">Reviewed FIFO profit attribution</a></li><li><a href="/docs/reference/income-plan/">Income plan version 1</a></li><li><a href="/docs/reference/fii-history/">Instrument history and cost basis</a></li></ul></details><details><summary>Prices and currency</summary><ul><li><a href="/docs/reference/market-series/">Offline price and FX market series</a></li><li><a href="/docs/reference/market-events/">Local market events</a></li><li><a href="/docs/reference/historical-fx/">Historical FX configuration</a></li><li><a href="/docs/reference/benchmark-fx/">Benchmark currency comparison</a></li><li><a href="/docs/reference/fx-snapshot-fields/">FX snapshot fields</a></li></ul></details><details><summary>Plugins and external agents</summary><ul><li><a href="/plugins/">Bundled plugin catalog</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest fields</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li><li><a href="/docs/reference/agent-read-contract/">External-agent read contract</a></li></ul></details></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></details></aside><article class="prose"><h1 id="schemas-reference">Schemas Reference</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#schema-files">Schema files</a></li><li><a href="#quick-term-guide">Quick term guide</a></li><li><a href="#schema-versions">Schema versions</a></li><li><a href="#see-also">See also</a></li><li><a href="#reported-statement-observations-portfolio-17">Reported statement observations (portfolio 1.7)</a></li></ol></details>
+<p>Klenodi ships JSON Schemas for every persisted shape. Schemas are the source of truth; this page indexes them and summarizes their roles. For the design rationale, see <a href="/docs/explanation/schema-design/">schema design</a>.</p>
+<h2 id="schema-files">Schema files</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>schema/portfolio.schema.json</code></td>
+<td>Canonical current-state portfolio model. Reproducible fixture: <code>data-sample/portfolio.json</code>. Core sections: <code>profile</code>, <code>settings</code>, <code>asset_type_catalog</code>, <code>holdings</code>. Optional ledgers: <code>activities</code>, <code>operations</code>, <code>liabilities</code>, <code>tax_lots</code>.</td>
+</tr>
+<tr>
+<td><code>schema/snapshot.schema.json</code></td>
+<td>One historical snapshot record. Reproducible fixture: <code>data-sample/snapshots.jsonl</code>. Required: <code>timestamp</code>, <code>base_currency</code>, aggregated totals.</td>
+</tr>
+<tr>
+<td><code>schema/plugin-statement.schema.json</code></td>
+<td>Normalized provider/plugin import payload contract before merge into canonical state.</td>
+</tr>
+<tr>
+<td><code>schema/income-plan.schema.json</code></td>
+<td>Optional local income planning evidence, independently versioned with integer <code>version: 1</code>; also bundled under <code>klenodi._resources</code>. Used by <code>income --income-plan</code> or <code>extensions.rikdom_income_plan</code>. See <a href="/docs/reference/income-plan/">income plan reference</a>.</td>
+</tr>
+<tr>
+<td><code>schema/default-asset-types.json</code></td>
+<td>Starter catalog of asset-type definitions (e.g. <code>stock</code>, <code>reit</code>, <code>fund</code>) mapped to top-level <code>asset_class</code> values.</td>
+</tr>
+<tr>
+<td><code>src/klenodi/_resources/policy.schema.json</code></td>
+<td>Investment Policy Statement (IPS) schema. Bundled as a package resource.</td>
+</tr>
+<tr>
+<td><code>src/klenodi/_resources/plugin.manifest.schema.json</code></td>
+<td>Plugin manifest contract. See <a href="/docs/reference/plugin-manifest/">plugin manifest reference</a>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="quick-term-guide">Quick term guide</h2>
+<ul>
+<li><code>asset_type_catalog</code>: array of allowed asset type definitions in a portfolio (unique by <code>id</code>).</li>
+<li><code>asset_type_id</code>: reference from each holding to one entry in <code>asset_type_catalog</code>.</li>
+<li><code>asset_class</code>: top-level reporting group (e.g. <code>stocks</code>, <code>funds</code>, <code>real_estate</code>).</li>
+<li><code>activities</code>: financial event ledger (<code>buy</code>, <code>sell</code>, <code>dividend</code>, <code>fee</code>, etc.). Ordinary imports may refresh matching source events; linked corrections preserve originals and are projected before calculations. See <a href="/docs/how-to/enter-and-correct-activities/">activity corrections</a>.</li>
+<li><code>operations</code>: optional recurring operational task definitions plus immutable task event history.</li>
+</ul>
+<h2 id="schema-versions">Schema versions</h2>
+<p>For the version history of each schema track, see <a href="/docs/reference/migrations/">migration version history</a>.</p>
+<h2 id="see-also">See also</h2>
+<ul>
+<li><a href="/docs/explanation/schema-design/">Schema design</a> — modeling rationale.</li>
+<li><a href="/docs/reference/storage-layout/">Storage layout</a> — where each schema's instances live.</li>
+<li><a href="/docs/reference/migrations/">Migration version history</a></li>
+</ul>
+<h2 id="reported-statement-observations-portfolio-17">Reported statement observations (portfolio 1.7)</h2>
+<p><code>statement_observations[]</code> preserves provider reports separately from current holdings. Each record has an identity, provider, report period, and a source path, SHA-256 digest and page count. Optional balances retain their own reference dates and gross/net values. Sections preserve page numbers, extracted table text, and normalized rows with provider-specific columns. This supports historical reconciliation without replacing a current valuation with an older statement. A plugin may emit only statement observations, with its usual provider and <code>generated_at</code> envelope. Provider account identifiers are strings, not policy account references.</p>
+<p>Holdings may carry <code>valuation</code> with current unit price, net value, named tax provisions, and price reference time. <code>market_value</code> continues to hold gross value; estimated provisions are distinct from posted withholding activities. Optional <code>acquisition_observations[]</code> stores dated broker lot observations with remaining quantity, purchase unit price, reported purchase amount and valuation. <code>cost_basis_kind</code> distinguishes reported purchase values, broker adjusted purchase values, and unknown semantics. An adjusted amount is not automatically a tax-lot cost basis, and these observations do not create transactions.</p>
+<p>Fixed-income coupon terms optionally preserve <code>indexer_multiplier_pct</code> (102.25 means 102.25% of the index), <code>reported_rate</code>, and <code>rate_scope</code> (<code>purchase</code> or <code>weighted_average</code>). An index multiplier differs from an additive spread. Existing snapshots remain aggregate records; statement observations retain the source tables and historical positions instead of duplicating the holding model inside snapshots. All new fields are optional for older portfolio files.</p>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

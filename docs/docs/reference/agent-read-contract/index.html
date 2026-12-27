@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>External-agent read contract · Klenodi</title><link rel="canonical" href="https://klenodi.com/docs/reference/agent-read-contract/"><meta name="description" content="External agents consume Klenodi&#x27;s local records, CLI JSON and Python calculations. There is no required agent server, model runtime or new context protocol. This reference connects">
+<link rel="icon" href="/assets/facets.svg"><link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" aria-current="true" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read"><aside class="kb-aside"><div class="kb-aside-desktop"><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li class="kb-aside-section"><a href="/docs/reference/">Reference</a><details><summary>Commands and storage</summary><ul><li><a href="/docs/reference/cli/">CLI commands</a></li><li><a href="/docs/reference/schemas/">Schemas</a></li><li><a href="/docs/reference/storage-layout/">Storage layout</a></li><li><a href="/docs/reference/export-format/">Export bundle format</a></li><li><a href="/docs/reference/migrations/">Migration version history</a></li></ul></details><details><summary>Import and reconcile</summary><ul><li><a href="/docs/reference/import-diagnostics/">Import diagnostics and identity recovery</a></li><li><a href="/docs/reference/reviewed-imports/">Reviewed recurring imports</a></li><li><a href="/docs/reference/reconciliation-codes/">Reconciliation issue codes</a></li><li><a href="/docs/reference/internal-transfers/">Explicit internal cash transfers</a></li><li><a href="/docs/reference/enrichment/">Normalized local enrichment</a></li></ul></details><details><summary>Performance and income</summary><ul><li><a href="/docs/reference/performance-output/">Performance output</a></li><li><a href="/docs/reference/calendar-performance/">Calendar performance</a></li><li><a href="/docs/reference/analysis-comparison/">Saved performance-run comparison</a></li><li><a href="/docs/reference/historical-valuation/">Historical position valuation</a></li><li><a href="/docs/reference/profit-attribution/">Reviewed FIFO profit attribution</a></li><li><a href="/docs/reference/income-plan/">Income plan version 1</a></li><li><a href="/docs/reference/fii-history/">Instrument history and cost basis</a></li></ul></details><details><summary>Prices and currency</summary><ul><li><a href="/docs/reference/market-series/">Offline price and FX market series</a></li><li><a href="/docs/reference/market-events/">Local market events</a></li><li><a href="/docs/reference/historical-fx/">Historical FX configuration</a></li><li><a href="/docs/reference/benchmark-fx/">Benchmark currency comparison</a></li><li><a href="/docs/reference/fx-snapshot-fields/">FX snapshot fields</a></li></ul></details><details open><summary>Plugins and external agents</summary><ul><li><a href="/plugins/">Bundled plugin catalog</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest fields</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li><li><a href="/docs/reference/agent-read-contract/" aria-current="page">External-agent read contract</a></li></ul></details></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></div><details class="kb-aside-mobile"><summary>Browse documentation</summary><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li class="kb-aside-section"><a href="/docs/reference/">Reference</a><details><summary>Commands and storage</summary><ul><li><a href="/docs/reference/cli/">CLI commands</a></li><li><a href="/docs/reference/schemas/">Schemas</a></li><li><a href="/docs/reference/storage-layout/">Storage layout</a></li><li><a href="/docs/reference/export-format/">Export bundle format</a></li><li><a href="/docs/reference/migrations/">Migration version history</a></li></ul></details><details><summary>Import and reconcile</summary><ul><li><a href="/docs/reference/import-diagnostics/">Import diagnostics and identity recovery</a></li><li><a href="/docs/reference/reviewed-imports/">Reviewed recurring imports</a></li><li><a href="/docs/reference/reconciliation-codes/">Reconciliation issue codes</a></li><li><a href="/docs/reference/internal-transfers/">Explicit internal cash transfers</a></li><li><a href="/docs/reference/enrichment/">Normalized local enrichment</a></li></ul></details><details><summary>Performance and income</summary><ul><li><a href="/docs/reference/performance-output/">Performance output</a></li><li><a href="/docs/reference/calendar-performance/">Calendar performance</a></li><li><a href="/docs/reference/analysis-comparison/">Saved performance-run comparison</a></li><li><a href="/docs/reference/historical-valuation/">Historical position valuation</a></li><li><a href="/docs/reference/profit-attribution/">Reviewed FIFO profit attribution</a></li><li><a href="/docs/reference/income-plan/">Income plan version 1</a></li><li><a href="/docs/reference/fii-history/">Instrument history and cost basis</a></li></ul></details><details><summary>Prices and currency</summary><ul><li><a href="/docs/reference/market-series/">Offline price and FX market series</a></li><li><a href="/docs/reference/market-events/">Local market events</a></li><li><a href="/docs/reference/historical-fx/">Historical FX configuration</a></li><li><a href="/docs/reference/benchmark-fx/">Benchmark currency comparison</a></li><li><a href="/docs/reference/fx-snapshot-fields/">FX snapshot fields</a></li></ul></details><details open><summary>Plugins and external agents</summary><ul><li><a href="/plugins/">Bundled plugin catalog</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest fields</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li><li><a href="/docs/reference/agent-read-contract/" aria-current="page">External-agent read contract</a></li></ul></details></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></details></aside><article class="prose"><h1 id="external-agent-read-contract">External-agent read contract</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#evidence-surfaces">Evidence surfaces</a></li><li><a href="#identities-and-versions-are-separate">Identities and versions are separate</a></li><li><a href="#scope-currency-and-time">Scope, currency and time</a></li><li><a href="#stable-selection-across-files">Stable selection across files</a></li><li><a href="#completeness-and-uncertainty">Completeness and uncertainty</a></li><li><a href="#calculation-and-write-boundaries">Calculation and write boundaries</a></li></ol></details>
+<p>External agents consume Klenodi's local records, CLI JSON and Python calculations. There is no required agent server, model runtime or new context protocol. This reference connects the existing surfaces; <a href="/docs/how-to/use-portfolio-context/">use portfolio context</a> gives the working procedure.</p>
+<h2 id="evidence-surfaces">Evidence surfaces</h2>
+<table>
+<thead>
+<tr>
+<th>Surface</th>
+<th>Meaning and evidence to retain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>portfolio.json</code></td>
+<td>Accepted local state: holdings, activity ledger, optional lots, liabilities and statement observations. Retain <code>schema_version</code>, <code>schema_uri</code>, selected file identity and relevant entity IDs. Canonical acceptance does not prove real-world completeness.</td>
+</tr>
+<tr>
+<td><code>policy.json</code> (optional)</td>
+<td>User intent, account catalog, objectives, allocation targets, assumptions and guardrails. Its <code>schema_version</code> is independent of the portfolio's. Cite <code>identity.portfolio_id</code>, <code>identity.policy_id</code>, applicable sections and provenance when present. A policy assumption is not a source observation.</td>
+</tr>
+<tr>
+<td><code>statement_observations[]</code>, entity provenance and <code>source_ref</code></td>
+<td>Provider observations, source document paths/digests, report periods, page/table evidence and ingestion provenance when supplied. An older statement valuation does not replace a current holding valuation merely because it was imported later. Original statement files are not implicitly captured.</td>
+</tr>
+<tr>
+<td><code>extensions.rikdom_reviewed_imports</code></td>
+<td>Version <code>1</code> retained source/review/effective projections. Decisions identify provider, collection, entity, version, evidence, source baseline and accepted-source baseline. <code>revisions[]</code> retains accepted states; it does not reconstruct history before tracking began.</td>
+</tr>
+<tr>
+<td><code>extensions.rikdom_import_diagnostics.statements</code></td>
+<td>Per-statement coverage declarations and unsupported-event evidence. <code>import_log.jsonl</code> additionally retains successful import/correction audit information. Logs are not a replacement for the effective portfolio.</td>
+</tr>
+<tr>
+<td><code>snapshots.jsonl</code></td>
+<td>Historical aggregated values with timestamps, base currency, optional account/bucket totals and FX evidence. They are recorded valuations, not automatically verified historical positions or cashflow boundaries.</td>
+</tr>
+<tr>
+<td><code>fx_rates.jsonl</code>, local market-series files and calculation sidecars</td>
+<td>Explicit conversion, valuation, flow-boundary and reviewed cost evidence. Each has its own contract and coverage limits. Separate files must be selected and captured explicitly.</td>
+</tr>
+<tr>
+<td>Calculation results and captured runs/bundles</td>
+<td>Derived results over the selected inputs and parameters. Preserve methods, currency, actual dates, warnings and unavailable fields together with the numbers. A reproduced result retains its original limitations.</td>
+</tr>
+</tbody>
+</table>
+<p>See <a href="/docs/reference/storage-layout/">storage layout</a>, <a href="/docs/reference/schemas/">schemas</a>, <a href="/docs/reference/reviewed-imports/">reviewed imports</a>, <a href="/docs/reference/import-diagnostics/">import diagnostics</a> and <a href="/docs/reference/export-format/">export format</a> for full shapes. Unknown extension data and unsupported source evidence remain evidence: preserve them when copying records; do not interpret unfamiliar fields as permission to drop them or claim coverage. An unsupported contract/version must be reported, not silently coerced.</p>
+<h2 id="identities-and-versions-are-separate">Identities and versions are separate</h2>
+<p>Portfolio <code>schema_version</code> describes a document contract, not a revision counter. Uncorrected compatible 1.x portfolios and correction-bearing <code>2.0.0</code> portfolios have different ledger semantics. Readers must use the supported correction projection; summing raw original and replacement activities double-counts events. Policy versions, review integer versions and market <code>contract_version: "1.0"</code> belong to separate tracks. See <a href="/docs/reference/migrations/">migrations</a>.</p>
+<p>Ordinary aggregate/performance JSON does <strong>not</strong> carry one universal result-schema version. Record the installed core/environment and relevant output contract; do not invent <code>result_version</code> or equate a bundle version with a result version.</p>
+<table>
+<thead>
+<tr>
+<th>Capture</th>
+<th>Outer bundle</th>
+<th>Inner run and method</th>
+<th>Input/result references</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Performance: <code>capture-analysis</code>, then <code>export-analysis</code></td>
+<td><code>rikdom-export</code>, <code>format_version: "2.0.0"</code></td>
+<td><code>analysis-run.json</code> (archive path <code>analysis/analysis-run.json</code>): <code>format: "rikdom-analysis-run"</code>, <code>format_version: "1.0"</code>, <code>operation: "performance"</code>. <code>methods</code> records selected return methods/bases; there is no aggregate-style <code>method.version</code>.</td>
+<td><code>inputs</code> maps roles to relative paths. <code>files</code> maps paths to <code>sha256</code>, <code>bytes</code>, <code>role</code> and, for selected original inputs, <code>original_sha256</code>. <code>output_sha256</code> identifies <code>result.json</code>.</td>
+</tr>
+<tr>
+<td>Aggregate: <code>aggregate --bundle</code></td>
+<td><code>rikdom-export</code>, <code>format_version: "3.0.0"</code></td>
+<td><code>analysis/run.json</code>: <code>format: "rikdom-analysis-run"</code>, <code>format_version: "1.0.0"</code>, <code>method: {"name": "aggregate", "version": "1.0.0"}</code>.</td>
+<td><code>inputs.portfolio</code> and <code>result</code> contain path/hash objects. Parameters retain <code>strict</code>, <code>fx_lock</code> and <code>fx_warnings</code>; <code>equality</code> specifies numeric tolerances.</td>
+</tr>
+</tbody>
+</table>
+<p>Archival <code>export</code> bundles remain version <code>1.0.0</code> and do not capture a calculation. Dispatch by the actual format/version and operation/method; v2 performance and v3 aggregate manifests are not interchangeable. Performance replay checks canonical JSON result hashes; aggregate replay uses absolute tolerance <code>1e-8</code> and relative tolerance <code>1e-12</code>, with matching structure and diagnostics. Both require compatible installed trusted environments and never install or execute bundled code.</p>
+<p>Hashes identify evidence under their stated convention. Bundle/file SHA-256 checks establish byte consistency against the manifest, not schema validity, source authenticity, authorship or financial completeness. Reviewed-import <code>source_revision</code> is a semantic source hash that ignores processing details; <code>source_payload_hash</code>, where present, identifies the exact retained normalized source serialization. Revision <code>content_hash</code> includes source facts, effective state and reviews. These are not interchangeable with a raw file hash or a universal portfolio revision. Cite the revision's <code>version</code> and hash names explicitly. A manually edited portfolio may have no corresponding retained review revision; capture/hash the actual selected document as well.</p>
+<h2 id="scope-currency-and-time">Scope, currency and time</h2>
+<p>Workspace selection (<code>--data-dir</code>, optional <code>--portfolio-name</code>/<code>--registry</code>) and explicit file overrides determine the portfolio read. Record resolved paths and registry selection where relevant; do not combine different registered portfolios or silently include another workspace. Names, provider account identifiers and tickers do not establish account/entity identity.</p>
+<p><code>settings.base_currency</code> is the reporting currency for aggregation and portfolio, account and strategic-bucket performance. Preserve original Money currencies and FX evidence too. Policy <code>identity.policy_base_currency</code> is declared intent, not an instruction to silently convert a result. Instrument returns use native transaction currency and require unique holding selection.</p>
+<p>Holdings/activities use explicit <code>account_id</code>; policy <code>accounts[].account_id</code> supplies the account catalog. Unassigned amounts remain <code>__unassigned__</code>. <code>aggregate</code> values the selected portfolio's holdings and exposes <code>by_account</code>; <code>performance --by account</code> adds scoped rows using snapshot account totals and account flows. Its top-level portfolio result remains portfolio-wide. Bucket performance uses snapshot bucket totals and asset-class cashflow attribution; unallocated evidence remains <code>__unallocated__</code>. These are not arbitrary filters that establish a new complete ledger. Valid internal cash pairs are suppressed only at the portfolio boundary; account calculations retain crossing flows.</p>
+<table>
+<thead>
+<tr>
+<th>Time evidence</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Holding <code>as_of</code>, valuation <code>price_as_of</code>, activity <code>effective_at</code>/<code>trade_at</code>/<code>settled_at</code>, statement period/balance dates</td>
+<td>When a position, price, transaction or source report applies. Timing bases are not interchangeable. Missing timing stays unknown.</td>
+</tr>
+<tr>
+<td>Snapshot <code>timestamp</code>; result <code>period_start</code>/<code>period_end</code></td>
+<td>Actual valuation instants and selected calculation window. Requested <code>since</code>/<code>until</code> can differ from selected bookends; cite both.</td>
+</tr>
+<tr>
+<td>Market observation <code>effective_at</code> and <code>retrieved_at</code></td>
+<td>Market time versus when that vintage was acquired/entered. <code>retrieved_before</code> limits eligible knowledge; absence permits later corrections already present in the file.</td>
+</tr>
+<tr>
+<td>Ingestion <code>ingested_at</code>, source envelope <code>generated_at</code>, policy provenance timestamps</td>
+<td>Processing/declaration history where present; none substitutes for an economic effective date.</td>
+</tr>
+<tr>
+<td>Run <code>created_at</code>, performance <code>parameters.analysis_as_of</code>, aggregate <code>parameters.fx_lock.snapshot_timestamp</code></td>
+<td>Capture/calculation and FX-selection context. <code>analysis_as_of</code> pins legacy FX selection, not the return window or source retrieval time.</td>
+</tr>
+</tbody>
+</table>
+<p>An agent should record its own read time separately when reporting a live-file read. No universal retrieval/calculation timestamp exists in every source/result; disclose absence instead of deriving it from file modification time. Staleness is relative to an explicit query and age rule, not automatically relative to today.</p>
+<h2 id="stable-selection-across-files">Stable selection across files</h2>
+<p><code>capture_performance_run(output, *, inputs, parameters=None)</code> in <code>klenodi.analysis_runs</code> copies selected local inputs into a private staging directory, calculates using those copies, and publishes a new run directory. CLI <code>capture-analysis</code> uses this path. Existing destinations are refused. Subsequent analysis should read the captured manifest, copied inputs and <code>result.json</code>, rather than join the result to newer live files.</p>
+<p>Copying is sequential across files, including nested market caches and referenced benchmark leaves. The operation does <strong>not</strong> lock the live workspace or promise an atomic multi-file snapshot. Atomic publication means a completed run appears together; it does not mean all source files were observed at one instant. Select a quiescent workspace, a separately coordinated filesystem snapshot, or a known consistent copied file set before capture. If that cannot be established, report the consistency limitation and recapture after writes stop. Rechecking hashes can detect changes; it cannot alone prove cross-file economic consistency.</p>
+<p>Performance captures only selected inputs: portfolio, snapshot/FX journals and optional policy, referenced benchmark leaves, historical FX/valuation configs and their market caches, flow valuations and profit basis. Nested config paths are rewritten for portability with original-byte hashes retained. API omissions of snapshot/FX journals become explicit empty captured journals; the CLI expects its resolved files to exist. Import logs and original statements are not implicitly included. Additional source evidence must be preserved and identified separately.</p>
+<p><code>aggregate --bundle</code> instead captures the calculation's actual in-memory portfolio, selected FX lock and supported compact result. With <code>--include-trust</code>, stdout additionally includes a <code>trust</code> object from the same calculation, after compact capture. This optional evidence is not in <code>analysis/result.json</code> or replay output; preserve stdout separately if it is part of your evidence read. The v3 bundle, <code>aggregate/1.0.0</code> method and recorded parameters/equality contract stay unchanged, including the matching-environment requirement. Capture does not reread the portfolio or archive the entire FX history or policy. This also supplies no atomic live-workspace snapshot guarantee. Verified v2/v3 bundles can be reproduced into fresh directories with <code>replay-export</code>; redacted/omitted v2 evidence is explicitly non-replayable. See <a href="/docs/how-to/capture-and-replay-analysis/">capture and replay</a>.</p>
+<h2 id="completeness-and-uncertainty">Completeness and uncertainty</h2>
+<p>There is no universal status enum across these surfaces. Preserve the literal status, its scope, diagnostics and evidence; a plain-language qualification must not broaden its meaning.</p>
+<table>
+<thead>
+<tr>
+<th>Interpretation</th>
+<th>Existing representation and limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Complete</td>
+<td>Import <code>history_coverage[].status: "complete"</code> is a scoped source declaration. Performance <code>fx_status: "complete"</code> covers required cashflow conversions; it does not verify snapshot FX. <code>growth_bridge.status: "complete"</code> only reconciles supplied arithmetic, as stated by <code>completeness_scope</code> and <code>caveat</code>. Instrument <code>status: "complete"</code> uses its independent history/valuation gates.</td>
+</tr>
+<tr>
+<td>Approximate</td>
+<td><code>twr_method: "modified_dietz"</code>, legacy <code>twr_pct</code>, <code>fx_status: "legacy_approximate"</code>, fallback reasons and warnings disclose approximations. <code>twr_return_pct</code> is the selected method's period return; <code>mwr_pct</code> is annualized XIRR. Legacy foreign-flow conversion or unresolved transfer identity cannot establish exact linked TWR.</td>
+</tr>
+<tr>
+<td>Unavailable</td>
+<td><code>twr_method: "unavailable"</code>, null returns, bridge <code>status: "unavailable"</code>, FX/valuation/profit component statuses and reasons are local to those components. Instrument <code>incomplete_history</code> and quantity <code>not_computable</code> express other supported limits. Preserve known observations even when full results are unavailable.</td>
+</tr>
+<tr>
+<td>Missing</td>
+<td>Market lookup <code>status: "missing"</code> retains reasons such as <code>unknown_series</code> or <code>no_eligible_observation</code>. Missing files may instead fail the command. Aggregate trust records identify exclusions such as <code>missing_market_value</code> and <code>fx_missing</code>; totals can therefore be partial.</td>
+</tr>
+<tr>
+<td>Stale</td>
+<td>Market lookup <code>status: "stale"</code> with <code>maximum_age_exceeded</code> retains the selected observation and its age. Historical FX/valuation calculations propagate failed lookups into unavailable results. Ordinary current aggregation does not impose a universal holding-age rule.</td>
+</tr>
+<tr>
+<td>Disputed</td>
+<td>Reviewed-import preview <code>preflight.review.conflicts[]</code> and <code>ok: false</code> expose contradictions and block writes pending revision-bound resolution. There is no universal stored <code>status: "disputed"</code>. Accepted canonical state remains separate from the rejected incoming assertions.</td>
+</tr>
+</tbody>
+</table>
+<p>Import coverage also supports <code>partial</code> and <code>unknown</code>. Quantity reconciliation uses <code>matched</code>, <code>mismatched</code>, <code>not_computable</code>; a match is not proof of a complete financial history. Empty <code>unsupported_events</code> means none observed in that input, not universal importer support. Retain unsupported source rows/references and unknown coverage; do not remove them to make a result look complete.</p>
+<p>Never translate unknown, missing, excluded or unavailable into zero or confirmed absence. Some existing compatibility outputs contain numeric placeholders: performance without bookends returns zero start/end values alongside warnings and null returns; account/bucket calculations may treat an absent snapshot key as zero and explicitly warn. Those conventions are not evidence of a zero balance. Non-strict aggregate can skip unvalued/unconvertible holdings; Python <code>AggregateResult.trust_records</code> and reconciliation artifacts expose exclusions. The default compact aggregate CLI JSON omits these structured records. Request <code>aggregate --include-trust</code> to read <code>trust.holdings</code> (existing per-holding serialization), <code>trust.findings</code> (existing structured finding serialization) and <code>trust.fx_context</code> (selected FX lock). Excluded holdings retain their IDs, available native amounts/currencies, exclusion reasons and finding codes. Unavailable optional values are omitted by those serializers; omitted amounts are not zero, and absent finding codes do not establish inclusion. Inspect <code>excluded_reason</code>: for example, <code>missing_market_value</code> can exist without a finding. This diagnostic case does not make a missing schema-required market value valid input.</p>
+<p>FX lock <code>rate_dates</code>/<code>sources</code> describe selected cached rates. A holding's actual <code>fx_source</code> can instead be identity or the existing metadata fallback; do not infer a quote date from <code>snapshot_timestamp</code> or fill missing evidence from the current date. The option exposes existing calculation evidence without a second valuation or universal completeness status. A warning-free total alone cannot certify valuation completeness. Exit status zero means command execution succeeded: missing/stale market lookups and financially unavailable performance can still exit zero.</p>
+<h2 id="calculation-and-write-boundaries">Calculation and write boundaries</h2>
+<p>Use <code>klenodi.aggregate.aggregate_portfolio</code> for shared valuation and diagnostics; use <code>klenodi.performance.compute_performance</code> with <code>performance_result_to_dict</code> for its shared portfolio return/bridge contract. The CLI additionally assembles calendar rows and optional historical valuation and profit evidence. See <a href="/docs/reference/performance-output/">performance output</a>, <a href="/docs/reference/historical-valuation/">historical valuation</a>, <a href="/docs/reference/profit-attribution/">profit attribution</a> and <a href="/docs/explanation/calculation-trust/">calculation trust</a>. Do not independently reimplement ledger correction, cashflow or FX semantics inside an agent.</p>
+<p>Reasoning output is a proposal until explicitly accepted. It never automatically writes source observations, accepted reviews, policy, activities or valuations. The supported routes remain:</p>
+<ul>
+<li>New/source evidence: normalized <code>import-statement</code> preview, then an explicitly authorized <code>--write</code> after validation/preflight; preserve stable IDs/provenance.</li>
+<li>Reviewed mappings/coverage: <code>import-statement --review-file</code> with explicit evidence. Conflicts require the exact preview source revision and an explicit <code>keep_review</code> or <code>accept_source</code> resolution. Retained review history is not edited in place to simulate acceptance.</li>
+<li>Ledger correction: <code>activity correct &lt;id&gt; --input &lt;complete replacement&gt; --reason &lt;text&gt;</code> preview, followed by authorized <code>--write</code>. Originals remain in the audit ledger; dependent lots/corporate actions have documented restrictions.</li>
+<li>Policy changes: user-reviewed policy-file authoring, validated with <code>klenodi.policy.validate_policy</code>, or the existing <a href="https://github.com/ricardocabral/klenodi/blob/main/.codex/skills/define-policy/SKILL.md">define-policy workflow</a>. Before an authorized save, also validate the candidate against the selected portfolio with <code>klenodi validate --portfolio &lt;selected&gt; --policy &lt;candidate&gt;</code>. This CLI checks portfolio structure and cross-file account references; it does not replace <code>validate_policy</code>. Any validation error or unreadable input blocks the save; inspect warnings before proceeding. Cross-file account validation skips a missing/empty catalog, so exit zero does not establish integrity then. If the portfolio contains account references, a candidate without a catalog resolving every reference must not be saved, including after account renames or removals. <code>migrate-policy --dry-run</code> previews schema upgrades; migration is not acceptance of a new investment assumption. There is no general policy-write CLI command.</li>
+</ul>
+<p>See <a href="/docs/how-to/enter-and-correct-activities/">entry and correction</a> and <a href="/docs/reference/reviewed-imports/">reviewed imports</a>. A proposal should name the current input hash/revision, target IDs/fields, proposed value, source or user-declaration evidence, uncertainty, and the preview/write route. Keep it separate from the captured evidence and recalculate after an accepted change.</p>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

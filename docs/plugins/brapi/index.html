@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BrAPI · Klenodi</title><link rel="canonical" href="https://klenodi.com/plugins/brapi/"><meta name="description" content="Pluggy external/connector plugin for the BrAPI v2 REST API. It exposes market data through the Experimental connector_describe and connector_query hooks in plugin API 1.1. Existing">
+<link rel="icon" href="/assets/facets.svg"><link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" aria-current="true" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read">
+<div class="kd-plugin-sidebar">
+
+<p class="kd-plugin-sidebar-heading">Plugin manifest</p>
+<dl>
+  <dt>Plugin ID</dt><dd><code>brapi</code></dd>
+  <dt>Plugin version</dt><dd><code>0.1.0</code></dd>
+  <dt>API version</dt><dd><code>1.1</code></dd>
+  <dt>Capabilities</dt><dd><code>external/connector</code></dd>
+</dl>
+  <nav aria-label="Plugin documentation">
+    <p class="kd-plugin-sidebar-heading">Plugin documentation</p>
+    <ul role="list"><li><a href="/plugins/">Plugin directory</a></li><li><a href="/plugins/guide/">Plugin quickstart</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li></ul>
+  </nav>
+</div>
+<article class="prose"><h1 id="brapi">brapi</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#run">Run</a></li><li><a href="#authentication-and-limits">Authentication and limits</a></li><li><a href="#operations">Operations</a></li><li><a href="#result-meaning">Result meaning</a></li><li><a href="#verification">Verification</a></li><li><a href="#provider-reference">Provider reference</a></li></ol></details>
+<p>Pluggy <code>external/connector</code> plugin for the BrAPI v2 REST API. It exposes market data through the Experimental <code>connector_describe</code> and <code>connector_query</code> hooks in plugin API <code>1.1</code>. Existing API <code>1.0</code> plugins remain unchanged. Core contains no BrAPI-specific commands or credentials.</p>
+<p>For the shared discovery and query workflow, see <a href="/docs/how-to/query-external-data/">query external data</a>. For implementing another REST or MCP provider, see the <a href="/docs/reference/plugin-hooks/#connector-hooks">connector contract</a>.</p>
+<h2 id="run">Run</h2>
+<p>From the repository root:</p>
+<pre class="bash"><code>uv run klenodi connector describe --plugin brapi --plugins-dir plugins
+uv run klenodi connector query --plugin brapi --operation quote \
+  --params &#39;{&quot;symbols&quot;:[&quot;PETR4&quot;,&quot;VALE3&quot;]}&#39; --plugins-dir plugins</code></pre>
+<p><code>--params</code> must be a JSON object. <code>symbols</code> accepts a list of strings or a comma-separated string. Other parameter names use the API's camelCase spelling; consult <code>describe</code> and the official OpenAPI for supported parameters. The operation's <code>parameters</code> list includes the required <code>symbols</code> input; <code>symbolParameter</code> records the API's query name (<code>symbols</code> or <code>currency</code>).</p>
+<h2 id="authentication-and-limits">Authentication and limits</h2>
+<p>Set <code>BRAPI_TOKEN</code> in the environment for authenticated requests. The plugin sends it only as an <code>Authorization: Bearer …</code> header. Do not place a token in the manifest, <code>--params</code>, URLs, or fixture files. Public demo symbols can be queried without a token; other symbols and operations depend on authentication and the provider's plan.</p>
+<p>A <code>401</code> response identifies missing or invalid credentials; check <code>BRAPI_TOKEN</code>. A <code>403</code> response indicates access denied by the provider, including plan restrictions. Check the operation's availability in your BrAPI plan.</p>
+<p>On <code>429</code>, the plugin honors <code>Retry-After</code> as seconds or an HTTP date. It makes at most two automatic retries, each with a wait of at most 60 seconds. A larger delay is returned as a <code>retry_after</code> hint without retrying early.</p>
+<h2 id="operations">Operations</h2>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>BrAPI endpoint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>quote</code></td>
+<td><code>/api/v2/stocks/quote</code></td>
+</tr>
+<tr>
+<td><code>historical</code></td>
+<td><code>/api/v2/stocks/historical</code></td>
+</tr>
+<tr>
+<td><code>dividends</code></td>
+<td><code>/api/v2/stocks/dividends</code></td>
+</tr>
+<tr>
+<td><code>fii-indicators</code></td>
+<td><code>/api/v2/fii/indicators</code></td>
+</tr>
+<tr>
+<td><code>fii-historical</code></td>
+<td><code>/api/v2/fii/historical</code></td>
+</tr>
+<tr>
+<td><code>fii-dividends</code></td>
+<td><code>/api/v2/fii/dividends</code></td>
+</tr>
+<tr>
+<td><code>currency</code></td>
+<td><code>/api/v2/currency</code></td>
+</tr>
+<tr>
+<td><code>currency-historical</code></td>
+<td><code>/api/v2/currency/historical</code></td>
+</tr>
+<tr>
+<td><code>macro</code></td>
+<td><code>/api/v2/macro</code></td>
+</tr>
+<tr>
+<td><code>macro-latest</code></td>
+<td><code>/api/v2/macro/latest</code></td>
+</tr>
+</tbody>
+</table>
+<p>Currency operations accept the connector's <code>symbols</code> input and map it to the provider's <code>currency</code> query parameter inside this plugin. Operations and their parameter handling are provider-specific; core passes them through unchanged. Transport uses Python's standard-library <code>urllib.request</code>.</p>
+<p>Copyable examples for each data category:</p>
+<pre class="bash"><code>uv run klenodi connector query --plugin brapi --operation historical \
+  --params &#39;{&quot;symbols&quot;:[&quot;PETR4&quot;,&quot;VALE3&quot;],&quot;range&quot;:&quot;1mo&quot;,&quot;interval&quot;:&quot;1d&quot;}&#39; --plugins-dir plugins
+uv run klenodi connector query --plugin brapi --operation dividends \
+  --params &#39;{&quot;symbols&quot;:[&quot;PETR4&quot;,&quot;VALE3&quot;]}&#39; --plugins-dir plugins
+uv run klenodi connector query --plugin brapi --operation fii-indicators \
+  --params &#39;{&quot;symbols&quot;:[&quot;MXRF11&quot;,&quot;HGLG11&quot;]}&#39; --plugins-dir plugins
+uv run klenodi connector query --plugin brapi --operation fii-dividends \
+  --params &#39;{&quot;symbols&quot;:[&quot;MXRF11&quot;,&quot;HGLG11&quot;]}&#39; --plugins-dir plugins
+uv run klenodi connector query --plugin brapi --operation currency \
+  --params &#39;{&quot;symbols&quot;:[&quot;USD-BRL&quot;,&quot;EUR-BRL&quot;]}&#39; --plugins-dir plugins
+uv run klenodi connector query --plugin brapi --operation macro \
+  --params &#39;{&quot;symbols&quot;:[&quot;selic&quot;,&quot;ipca&quot;]}&#39; --plugins-dir plugins
+uv run klenodi connector query --plugin brapi --operation macro-latest \
+  --params &#39;{&quot;symbols&quot;:[&quot;selic&quot;,&quot;ipca&quot;]}&#39; --plugins-dir plugins</code></pre>
+<h2 id="result-meaning">Result meaning</h2>
+<p>Results retain BrAPI's JSON shape, including <code>null</code>, errors, and warnings. The CLI wraps these fields under <code>data</code>, with the host's retrieval timestamp, operation, plugin version, API version, and connector contract version. The query hook itself returns the original provider object. Request parameters and credentials are not added to this provenance envelope. Missing prices or indicators stay unknown; <code>null</code> is not converted to zero. Quotes, dividends, and FII data are market observations, not broker statements or proof of cash received. This plugin provides no account balances.</p>
+<p>A <code>404</code> response means the provider found no data for the request. Batch responses can omit unavailable symbols; the plugin preserves those responses as returned. Callers must compare requested symbols with returned symbols before treating a batch as complete.</p>
+<p>For quotes, inspect <code>data.results</code> in the CLI envelope, then each result's <code>symbol</code> and <code>data.regularMarketPrice</code>. The provider's <code>regularMarketTime</code> records the quote time; the host's <code>retrievedAt</code> records acquisition time.</p>
+<p>To save a quote response locally:</p>
+<pre class="bash"><code>mkdir -p out
+uv run klenodi connector query --plugin brapi --operation quote \
+  --params &#39;{&quot;symbols&quot;:[&quot;PETR4&quot;,&quot;VALE3&quot;]}&#39; --plugins-dir plugins \
+  &gt; out/brapi-quote.json</code></pre>
+<p>This file is a saved response, not an automatic cache or replay facility.</p>
+<p>Queries do not import ledger events, change canonical portfolio files, or replace the existing FX provider. Normalized enrichment, cached replay, permission enforcement, and sandboxing are outside this first query boundary. The generic connector contract can also host MCP clients, but this plugin uses REST and no concrete MCP transport is included.</p>
+<h2 id="verification">Verification</h2>
+<p>Contract fixtures are deterministic and offline: description has a saved expected result, and query uses an unsupported operation with an expected error. There is no response replay path. Successful responses and transport behavior use HTTP-boundary mocks and do not require a token or paid API access.</p>
+<pre class="bash"><code>uv run python -m unittest tests.test_plugin_contracts -v
+uv run python -m unittest tests.test_brapi -v</code></pre>
+<h2 id="provider-reference">Provider reference</h2>
+<ul>
+<li><a href="https://brapi.dev/llms.txt">BrAPI API documentation index</a></li>
+<li><a href="https://brapi.dev/openapi.json">BrAPI OpenAPI schema</a></li>
+<li><a href="https://brapi.dev/api/v2/dictionary">BrAPI v2 dictionary</a></li>
+</ul>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

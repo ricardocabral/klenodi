@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Normalized enrichment contract · Klenodi</title><link rel="canonical" href="https://klenodi.com/docs/reference/enrichment/"><meta name="description" content="enrichment(ctx, request) is an Experimental first-result hook in plugin API 1.2. run_enrichment_pipeline(plugin_name, plugins_dir, request) -&gt; dict validates the request before loa">
+<link rel="icon" href="/assets/facets.svg"><link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" aria-current="true" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read"><aside class="kb-aside"><div class="kb-aside-desktop"><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li class="kb-aside-section"><a href="/docs/reference/">Reference</a><details><summary>Commands and storage</summary><ul><li><a href="/docs/reference/cli/">CLI commands</a></li><li><a href="/docs/reference/schemas/">Schemas</a></li><li><a href="/docs/reference/storage-layout/">Storage layout</a></li><li><a href="/docs/reference/export-format/">Export bundle format</a></li><li><a href="/docs/reference/migrations/">Migration version history</a></li></ul></details><details open><summary>Import and reconcile</summary><ul><li><a href="/docs/reference/import-diagnostics/">Import diagnostics and identity recovery</a></li><li><a href="/docs/reference/reviewed-imports/">Reviewed recurring imports</a></li><li><a href="/docs/reference/reconciliation-codes/">Reconciliation issue codes</a></li><li><a href="/docs/reference/internal-transfers/">Explicit internal cash transfers</a></li><li><a href="/docs/reference/enrichment/" aria-current="page">Normalized local enrichment</a></li></ul></details><details><summary>Performance and income</summary><ul><li><a href="/docs/reference/performance-output/">Performance output</a></li><li><a href="/docs/reference/calendar-performance/">Calendar performance</a></li><li><a href="/docs/reference/analysis-comparison/">Saved performance-run comparison</a></li><li><a href="/docs/reference/historical-valuation/">Historical position valuation</a></li><li><a href="/docs/reference/profit-attribution/">Reviewed FIFO profit attribution</a></li><li><a href="/docs/reference/income-plan/">Income plan version 1</a></li><li><a href="/docs/reference/fii-history/">Instrument history and cost basis</a></li></ul></details><details><summary>Prices and currency</summary><ul><li><a href="/docs/reference/market-series/">Offline price and FX market series</a></li><li><a href="/docs/reference/market-events/">Local market events</a></li><li><a href="/docs/reference/historical-fx/">Historical FX configuration</a></li><li><a href="/docs/reference/benchmark-fx/">Benchmark currency comparison</a></li><li><a href="/docs/reference/fx-snapshot-fields/">FX snapshot fields</a></li></ul></details><details><summary>Plugins and external agents</summary><ul><li><a href="/plugins/">Bundled plugin catalog</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest fields</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li><li><a href="/docs/reference/agent-read-contract/">External-agent read contract</a></li></ul></details></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></div><details class="kb-aside-mobile"><summary>Browse documentation</summary><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li><a href="/docs/how-to/">How-to guides</a></li><li class="kb-aside-section"><a href="/docs/reference/">Reference</a><details><summary>Commands and storage</summary><ul><li><a href="/docs/reference/cli/">CLI commands</a></li><li><a href="/docs/reference/schemas/">Schemas</a></li><li><a href="/docs/reference/storage-layout/">Storage layout</a></li><li><a href="/docs/reference/export-format/">Export bundle format</a></li><li><a href="/docs/reference/migrations/">Migration version history</a></li></ul></details><details open><summary>Import and reconcile</summary><ul><li><a href="/docs/reference/import-diagnostics/">Import diagnostics and identity recovery</a></li><li><a href="/docs/reference/reviewed-imports/">Reviewed recurring imports</a></li><li><a href="/docs/reference/reconciliation-codes/">Reconciliation issue codes</a></li><li><a href="/docs/reference/internal-transfers/">Explicit internal cash transfers</a></li><li><a href="/docs/reference/enrichment/" aria-current="page">Normalized local enrichment</a></li></ul></details><details><summary>Performance and income</summary><ul><li><a href="/docs/reference/performance-output/">Performance output</a></li><li><a href="/docs/reference/calendar-performance/">Calendar performance</a></li><li><a href="/docs/reference/analysis-comparison/">Saved performance-run comparison</a></li><li><a href="/docs/reference/historical-valuation/">Historical position valuation</a></li><li><a href="/docs/reference/profit-attribution/">Reviewed FIFO profit attribution</a></li><li><a href="/docs/reference/income-plan/">Income plan version 1</a></li><li><a href="/docs/reference/fii-history/">Instrument history and cost basis</a></li></ul></details><details><summary>Prices and currency</summary><ul><li><a href="/docs/reference/market-series/">Offline price and FX market series</a></li><li><a href="/docs/reference/market-events/">Local market events</a></li><li><a href="/docs/reference/historical-fx/">Historical FX configuration</a></li><li><a href="/docs/reference/benchmark-fx/">Benchmark currency comparison</a></li><li><a href="/docs/reference/fx-snapshot-fields/">FX snapshot fields</a></li></ul></details><details><summary>Plugins and external agents</summary><ul><li><a href="/plugins/">Bundled plugin catalog</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest fields</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li><li><a href="/docs/reference/agent-read-contract/">External-agent read contract</a></li></ul></details></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></details></aside><article class="prose"><h1 id="normalized-enrichment-contract">Normalized enrichment contract</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#request">Request</a></li><li><a href="#provider-response">Provider response</a></li><li><a href="#pipeline-result">Pipeline result</a></li><li><a href="#local-reference-and-limits">Local reference and limits</a></li><li><a href="#contract-fixtures-and-sdk">Contract fixtures and SDK</a></li></ol></details>
+<p><code>enrichment(ctx, request)</code> is an Experimental first-result hook in plugin API <code>1.2</code>. <code>run_enrichment_pipeline(plugin_name, plugins_dir, request) -&gt; dict</code> validates the request before loading the provider, detaches JSON at both boundaries, validates the entire returned MarketSeries document, and derives historical lookups in the host. It does not write portfolio or ledger files.</p>
+<p>API <code>1.0</code> and <code>1.1</code> hooks retain their contracts. A provider implementing this hook must declare <code>api_version: "1.2"</code> and <code>plugin_types: ["enrichment"]</code>. API <code>1.2</code> may also declare the existing connector or stable plugin types. Manifest API, enrichment payload, and MarketSeries versions are separate.</p>
+<h2 id="request">Request</h2>
+<p>The envelope contains exactly these fields:</p>
+<pre class="json"><code>{
+  &quot;contract_version&quot;: &quot;1.0&quot;,
+  &quot;source&quot;: {&quot;path&quot;: &quot;plugins/local-market-series/fixtures/sample/input.json&quot;},
+  &quot;lookups&quot;: [{
+    &quot;series_id&quot;: &quot;br-price&quot;,
+    &quot;as_of&quot;: &quot;2026-01-02T00:00:00Z&quot;,
+    &quot;max_age_seconds&quot;: 0,
+    &quot;retrieved_before&quot;: &quot;2026-01-02T00:00:00Z&quot;
+  }]
+}</code></pre>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>contract_version</code></td>
+<td>Required string <code>"1.0"</code>. Other versions are rejected.</td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td>Required strict JSON object interpreted by the selected provider. The reference provider accepts only an explicit, non-empty <code>path</code>. Relative paths resolve against process CWD.</td>
+</tr>
+<tr>
+<td><code>lookups</code></td>
+<td>Required array, possibly empty. Each item has exactly <code>series_id</code>, <code>as_of</code>, <code>max_age_seconds</code>, and optional <code>retrieved_before</code>.</td>
+</tr>
+<tr>
+<td><code>series_id</code></td>
+<td>Non-blank exact identifier; no symbol inference or provider fallback.</td>
+</tr>
+<tr>
+<td><code>as_of</code></td>
+<td>Explicit UTC timestamp (<code>Z</code> or <code>+00:00</code>).</td>
+</tr>
+<tr>
+<td><code>max_age_seconds</code></td>
+<td>Finite nonnegative number. Booleans are rejected.</td>
+</tr>
+<tr>
+<td><code>retrieved_before</code></td>
+<td>Optional inclusive UTC knowledge cutoff; omitted or <code>null</code> considers all supplied revisions.</td>
+</tr>
+</tbody>
+</table>
+<p>All queries are validated before provider execution, including queries for unknown series. Unknown envelope/query fields, non-string JSON keys, cycles, NaN, Infinity, tuples and arbitrary Python objects are rejected. Provider mutation of the detached request cannot alter the caller or host's queries.</p>
+<h2 id="provider-response">Provider response</h2>
+<p>The hook returns exactly:</p>
+<pre class="json"><code>{
+  &quot;contract_version&quot;: &quot;1.0&quot;,
+  &quot;market_series&quot;: {&quot;contract_version&quot;: &quot;1.0&quot;, &quot;series&quot;: []}
+}</code></pre>
+<p><code>market_series</code> is a complete <a href="/docs/reference/market-series/">MarketSeries 1.0</a> document. It retains instrument namespaces/identifiers, currencies, directional FX pairs, adjustment convention, declared coverage, license, and observation source, effective/retrieval timestamps and correction chains. Any invalid record rejects the whole result. An empty series array is valid and produces missing lookups; it does not assert market coverage.</p>
+<p>The provider cannot supply computed lookups or overwrite host plugin identity. Unsupported versions and extra response fields raise <code>PluginEngineError</code>. <code>parse_market_series(document) -&gt; MarketSeries</code> provides the same detached, all-or-nothing in-memory validation as <code>load_market_series(path)</code>; invalid documents raise <code>ValueError</code>.</p>
+<h2 id="pipeline-result">Pipeline result</h2>
+<p>The pipeline returns the validated document and host-derived lookups:</p>
+<pre class="text"><code>{
+  contract_version: &quot;1.0&quot;,
+  plugin: {name, version, api_version},
+  market_series: &lt;complete supplied MarketSeries 1.0 document&gt;,
+  lookups: [&lt;MarketSeries LookupResult in request order&gt;]
+}</code></pre>
+<p>Lookups preserve selected metadata and superseded observations. The latest eligible effective timestamp wins; the latest revision at or before the knowledge cutoff wins within that timestamp. No future quote is selected. An unknown series, absent eligible observation, or request outside declared coverage returns <code>missing</code> with a reason. An observation older than the explicit maximum returns <code>stale</code> with its evidence. Neither state silently succeeds or falls back to another series. An exact maximum age remains available.</p>
+<p>No run timestamp is added. The same file, request and plugin version produce identical JSON, including missing/stale diagnostics. Retrieval evidence comes from supplied observations; opening the cache does not invent a retrieval date. The returned document and lookup evidence are independent copies.</p>
+<h2 id="local-reference-and-limits">Local reference and limits</h2>
+<p><code>local-market-series</code> reads one explicit user-maintained or previously cached JSON file. Duplicate JSON keys, invalid JSON and non-finite constants are rejected before normalization. It has no HTTP client, credential discovery, cache refresh, network fallback, portfolio mutation, or automatic symbol mapping. Trusted Python plugins still have process access; this contract is not a sandbox.</p>
+<p>Committed fixtures cover synthetic BR (<code>BVMF</code>/BRL), US (<code>XNAS</code>/USD), and Japan (<code>XTKS</code>/JPY) identifiers, plus directional USD/JPY FX. They prove neutral normalization and replay only. They provide no live market coverage, exchange calendars, holiday rules, licensed commercial data, corporate action processing, or automatic cross-rate/inverse FX synthesis. Actual data use remains subject to its supplied license and source evidence.</p>
+<h2 id="contract-fixtures-and-sdk">Contract fixtures and SDK</h2>
+<p>An enrichment <code>case.json</code> supplies <code>hook: "enrichment"</code> and <code>request</code> with the shape above. <code>source.path</code> is resolved relative to the case directory by the contract runner. The runner invokes the real pipeline, validates malformed responses, compares <code>expected.json</code>, and verifies deterministic reruns. Invalid cases use <code>expected_error.json</code>. The existing dedicated plugin-contract CI job covers this hook and requires a fixture for every declared implementation.</p>
+<p>The bundled <code>template-enrichment</code> resource includes a manifest, working file-only provider, synthetic input, <code>case.json</code>, expected result, and an executable runtime unittest. <code>klenodi plugin init NAME --type enrichment</code> selects this resource; the default remains <code>source/input</code>.</p>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>
