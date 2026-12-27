@@ -8,15 +8,15 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from rikdom.cli import main
-from rikdom.migrations.policy import (
+from klenodi.cli import main
+from klenodi.migrations.policy import (
     POLICY_MIGRATIONS,
     PolicyMigrationPlanError,
     apply_policy_migrations,
     plan_policy_migrations,
 )
-from rikdom.policy import CURRENT_POLICY_SCHEMA_VERSION, validate_policy
-from rikdom.storage import load_json
+from klenodi.policy import CURRENT_POLICY_SCHEMA_VERSION, validate_policy
+from klenodi.storage import load_json
 
 
 SAMPLE_PATH = Path(__file__).resolve().parents[1] / "data-sample" / "policy.json"

@@ -53,7 +53,7 @@ where w_i = (period_end − cf_time) / (period_end − period_start)
 ```
 
 Modified Dietz is a closed-form approximation of TWR that needs only
-period-end values and externally-dated cashflows — exactly what rikdom
+period-end values and externally-dated cashflows — exactly what klenodi
 already records. The approximation degrades when there are very large
 cashflows close to a period boundary. Linked TWR is available only when explicit
 before/after flow evidence establishes the required boundaries. The legacy

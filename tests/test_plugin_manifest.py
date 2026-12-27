@@ -5,8 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from rikdom.plugin_engine.errors import PluginManifestError
-from rikdom.plugin_engine.manifest import load_manifest
+from klenodi.plugin_engine.errors import PluginManifestError
+from klenodi.plugin_engine.manifest import load_manifest
 
 
 BASE_MANIFEST: dict = {

@@ -12,8 +12,8 @@ List installed plugins, then select one with the `external/connector` type
 and plugin API `1.1`:
 
 ```bash
-uv run rikdom plugins list --plugins-dir plugins
-uv run rikdom connector describe --plugin '<connector>' --plugins-dir plugins
+uv run klenodi plugins list --plugins-dir plugins
+uv run klenodi connector describe --plugin '<connector>' --plugins-dir plugins
 ```
 
 Replace `<connector>` with the installed plugin's name. Its description lists
@@ -33,7 +33,7 @@ query parameters, saved responses, and tracked files.
 Use the operation name and JSON parameter object documented by the plugin:
 
 ```bash
-uv run rikdom connector query --plugin '<connector>' --operation '<operation>' \
+uv run klenodi connector query --plugin '<connector>' --operation '<operation>' \
   --params '<json-object>' --plugins-dir plugins
 ```
 
@@ -60,7 +60,7 @@ To save a response locally, redirect the command's stdout:
 
 ```bash
 mkdir -p out
-uv run rikdom connector query --plugin '<connector>' --operation '<operation>' \
+uv run klenodi connector query --plugin '<connector>' --operation '<operation>' \
   --params '<json-object>' --plugins-dir plugins > out/connector-response.json
 ```
 
@@ -72,7 +72,7 @@ Use the response as external context for your own analysis, scripts, or coding
 agent. For example, supply `out/connector-response.json` alongside a local
 portfolio summary when asking an agent to explain current market context.
 Keep the acquisition provenance with the data and check provider observation
-dates before drawing conclusions. Rikdom does not invoke an LLM or automatically
+dates before drawing conclusions. Klenodi does not invoke an LLM or automatically
 include this response in its calculations or reports.
 
 ## Handle a failed or incomplete query

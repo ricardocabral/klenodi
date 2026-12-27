@@ -11,10 +11,10 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, urlsplit
 from unittest.mock import patch
 
-from rikdom.fx import ensure_snapshot_fx_lock
-from rikdom.plugin_engine.manifest import load_manifest
-from rikdom.plugin_engine.runtime import load_plugin_instance
-from rikdom.storage import load_jsonl
+from klenodi.fx import ensure_snapshot_fx_lock
+from klenodi.plugin_engine.manifest import load_manifest
+from klenodi.plugin_engine.runtime import load_plugin_instance
+from klenodi.storage import load_jsonl
 
 
 PLUGIN_DIR = Path(__file__).resolve().parents[1] / "plugins" / "frankfurter"
@@ -52,7 +52,7 @@ class FrankfurterTests(unittest.TestCase):
         self.assertEqual(parse_qs(url.query), {"from": ["USD"], "to": ["BRL"]})
         self.assertEqual(transport.call_args.kwargs["timeout"], 10)
         headers = {key.lower(): value for key, value in outgoing.header_items()}
-        self.assertIn("rikdom", headers["user-agent"])
+        self.assertIn("klenodi", headers["user-agent"])
         self.assertEqual(headers["accept"], "application/json")
 
     def test_provider_result_integrates_with_generic_cache(self):

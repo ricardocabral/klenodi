@@ -6,8 +6,8 @@ import json
 from pathlib import Path
 from typing import Any
 
-from rikdom.plugin_engine.errors import PluginEngineError
-from rikdom.storage import load_json, load_jsonl
+from klenodi.plugin_engine.errors import PluginEngineError
+from klenodi.storage import default_db_path, load_json, load_jsonl
 
 
 def _sha256_file(path: str | Path) -> str:
@@ -157,7 +157,7 @@ def _set_meta(conn, key: str, value: str) -> None:
 
 def sync_to_duckdb(portfolio_path: str, snapshots_path: str, options: dict) -> dict:
     options = options or {}
-    db_path = Path(options.get("db_path", "out/rikdom.duckdb"))
+    db_path = Path(options["db_path"] if "db_path" in options else default_db_path("out"))
     db_path.parent.mkdir(parents=True, exist_ok=True)
 
     duckdb = _load_duckdb()

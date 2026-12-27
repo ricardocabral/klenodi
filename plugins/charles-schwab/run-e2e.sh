@@ -17,7 +17,7 @@ if [[ ! -f "$INPUT_CSV" ]]; then
   exit 1
 fi
 
-E2E_DIR="$(mktemp -d /tmp/rikdom-e2e-schwab-XXXXXX)"
+E2E_DIR="$(mktemp -d /tmp/klenodi-e2e-schwab-XXXXXX)"
 cleanup() {
   local exit_code=$?
   if [[ "$KEEP_WORKDIR" == "1" ]]; then
@@ -41,7 +41,7 @@ echo "E2E workspace: $E2E_DIR"
 echo "Input: $INPUT_CSV"
 
 echo "== Run 1 (write) =="
-PYTHONPATH="$ROOT_DIR/src" uv run rikdom import-statement \
+PYTHONPATH="$ROOT_DIR/src" uv run klenodi import-statement \
   --plugin charles-schwab \
   --plugins-dir "$ROOT_DIR/plugins" \
   --input "$INPUT_CSV" \
@@ -61,7 +61,7 @@ print(json.dumps({
 PY
 
 echo "== Run 2 (write, idempotency) =="
-PYTHONPATH="$ROOT_DIR/src" uv run rikdom import-statement \
+PYTHONPATH="$ROOT_DIR/src" uv run klenodi import-statement \
   --plugin charles-schwab \
   --plugins-dir "$ROOT_DIR/plugins" \
   --input "$INPUT_CSV" \
@@ -122,7 +122,7 @@ if errors:
 PY
 
 echo "== Validate resulting portfolio =="
-PYTHONPATH="$ROOT_DIR/src" uv run rikdom validate --portfolio "$E2E_DIR/portfolio.json"
+PYTHONPATH="$ROOT_DIR/src" uv run klenodi validate --portfolio "$E2E_DIR/portfolio.json"
 
 echo "== Final portfolio counts =="
 python - <<'PY' "$E2E_DIR/portfolio.json" "$E2E_DIR/import_log.jsonl"

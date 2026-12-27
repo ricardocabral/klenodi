@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from rikdom.cli import main
+from klenodi.cli import main
 
 
 class PerformanceDataCliTests(unittest.TestCase):
@@ -50,7 +50,7 @@ class PerformanceDataCliTests(unittest.TestCase):
             self.assertEqual(cli['benchmarks'][0]['twr_pct'],32)
             self.assertEqual(cli['benchmarks'][0]['comparison_status'],'comparable')
             self.assertEqual(cli['profit_attribution']['bridge']['investment_result_base'], 26)
-            with patch.dict(os.environ, {'RIKDOM_DISABLE_QUARTO': '1'}):
+            with patch.dict(os.environ, {'KLENODI_DISABLE_QUARTO': '1'}):
                 rc, stdout, stderr = self.invoke(['viz', *common, '--out', str(root / 'report/dashboard.html')])
             self.assertEqual((rc, stderr), (0, ''))
             report = json.loads((root / 'report/quarto-input.json').read_text())
@@ -77,7 +77,7 @@ class PerformanceDataCliTests(unittest.TestCase):
             self.assertEqual([r['performance']['net_external_cashflow_base'] for r in cli['monthly']], [50, 0])
             for row in cli['monthly']:
                 self.assertAlmostEqual(row['performance']['twr_return_pct'], 10)
-            with patch.dict(os.environ, {'RIKDOM_DISABLE_QUARTO': '1'}):
+            with patch.dict(os.environ, {'KLENODI_DISABLE_QUARTO': '1'}):
                 rc, stdout, stderr = self.invoke(['viz', *common, '--out', str(root / 'report/dashboard.html')])
             self.assertEqual((rc, stderr), (0, ''))
             report = json.loads((root / 'report/quarto-input.json').read_text())
@@ -107,7 +107,7 @@ class PerformanceDataCliTests(unittest.TestCase):
             self.assertEqual(output['lookups'][0]['status'], 'available')
 
     def test_enrichment_sdk_loads_and_replays_through_real_runtime(self):
-        from rikdom.plugin_engine.pipeline import run_enrichment_pipeline
+        from klenodi.plugin_engine.pipeline import run_enrichment_pipeline
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             rc, stdout, stderr = self.invoke(['plugin', 'init', 'synthetic-provider', '--type', 'enrichment', '--dest', str(root)])
@@ -188,7 +188,7 @@ class PerformanceDataCliTests(unittest.TestCase):
             output = json.loads(first[1])
             self.assertEqual((output['start_value_base'],output['end_value_base']),(135,254))
             self.assertEqual(first,self.invoke(args))
-            with patch.dict(os.environ, {'RIKDOM_DISABLE_QUARTO':'1'}):
+            with patch.dict(os.environ, {'KLENODI_DISABLE_QUARTO':'1'}):
                 rc, stdout, stderr = self.invoke(['viz',*args[1:],'--out',str(root / 'report/dashboard.html')])
             self.assertEqual((rc,stderr),(0,''))
             report = json.loads((root / 'report/quarto-input.json').read_text())

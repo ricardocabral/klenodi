@@ -1,6 +1,6 @@
 # Calendar performance
 
-`rikdom performance` includes `calendar_performance`. Offline report JSON carries
+`klenodi performance` includes `calendar_performance`. Offline report JSON carries
 that identical object under `sections.performance.calendar_performance`; full and
 fallback HTML render its monthly and yearly tables. Calculations use local inputs
 and the existing performance engine. JavaScript only formats supplied facts.

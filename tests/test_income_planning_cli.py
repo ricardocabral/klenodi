@@ -9,9 +9,9 @@ import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
-from rikdom.cli import main
-from rikdom.income import build_income_report
-from rikdom.instrument_performance import compute_instrument_performance
+from klenodi.cli import main
+from klenodi.income import build_income_report
+from klenodi.instrument_performance import compute_instrument_performance
 
 
 def source():

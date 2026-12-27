@@ -1,10 +1,10 @@
 import copy
 import unittest
 
-from rikdom.aggregate import aggregate_portfolio
-from rikdom.plugins import build_import_diff, merge_holdings
-from rikdom.fx import ensure_snapshot_fx_lock
-from rikdom.reconciliation.reports import render_holding_trust_json
+from klenodi.aggregate import aggregate_portfolio
+from klenodi.plugins import build_import_diff, merge_holdings
+from klenodi.fx import ensure_snapshot_fx_lock
+from klenodi.reconciliation.reports import render_holding_trust_json
 
 
 class CoreNeutralityTests(unittest.TestCase):

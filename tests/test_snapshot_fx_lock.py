@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import unittest
 
-from rikdom.aggregate import AggregateResult
-from rikdom.snapshot import snapshot_from_aggregate
+from klenodi.aggregate import AggregateResult
+from klenodi.snapshot import snapshot_from_aggregate
 
 
 class SnapshotFxLockTests(unittest.TestCase):

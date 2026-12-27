@@ -2,7 +2,7 @@
 """Importer for Brazilian IRPF (Imposto de Renda Pessoa Fisica) XML declarations.
 
 Maps the `<bens>/<item>` ("Bens e Direitos") entries from a declaration XML
-into the canonical rikdom plugin-statement payload. Asset types are picked
+into the canonical klenodi plugin-statement payload. Asset types are picked
 from the default catalog and the BR catalog (`asset-types-br-catalog`).
 
 Reference for the IRPF group/code taxonomy used here:
@@ -89,7 +89,7 @@ def _parse_savedate(raw: str | None) -> tuple[str, int]:
 
 
 def _classify(grupo: str, codigo: str, discriminacao: str, ticker: str) -> str:
-    """Map IRPF (grupo, codigo) + free-text hints to a rikdom asset_type_id.
+    """Map IRPF (grupo, codigo) + free-text hints to a klenodi asset_type_id.
 
     Falls back to 'other' when nothing matches; the caller keeps the raw
     grupo/codigo in metadata so users can still reclassify later.

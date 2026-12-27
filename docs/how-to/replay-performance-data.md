@@ -15,7 +15,7 @@ an optional retrieval cutoff. Current holdings cannot supply historical units.
 Run the tracked example against a portfolio whose reporting currency is BRL:
 
 ```bash
-uv run rikdom performance \
+uv run klenodi performance \
   --portfolio data-sample/historical-valuation-replay/portfolio.json \
   --historical-valuations data-sample/historical-valuation-replay/replay.json \
   --historical-fx data-sample/historical-valuation-replay/historical-fx.json \
@@ -39,7 +39,7 @@ Supply reviewed opening lots, opening/closing positions and cash, and a complete
 period history assertion using the [profit basis contract](../reference/profit-attribution.md):
 
 ```bash
-uv run rikdom performance \
+uv run klenodi performance \
   --portfolio data-sample/profit-attribution/portfolio.json \
   --snapshots data-sample/profit-attribution/snapshots.jsonl \
   --profit-basis data-sample/profit-attribution/basis.json
@@ -63,7 +63,7 @@ foreign lots, corporate actions and unsupported movements remain unavailable.
 Pass the same calculation files and dates to `viz`:
 
 ```bash
-uv run rikdom viz \
+uv run klenodi viz \
   --portfolio data-sample/profit-attribution/portfolio.json \
   --snapshots data-sample/profit-attribution/snapshots.jsonl \
   --profit-basis data-sample/profit-attribution/basis.json \
@@ -73,7 +73,7 @@ uv run rikdom viz \
 For the tracked multi-currency linked-TWR example:
 
 ```bash
-uv run rikdom viz \
+uv run klenodi viz \
   --portfolio data-sample/performance-fx/portfolio.json \
   --snapshots data-sample/performance-fx/snapshots.jsonl \
   --historical-fx data-sample/performance-fx/historical-fx.json \
@@ -100,8 +100,8 @@ Save a request containing an explicit cache path and lookup parameters, followin
 [the enrichment reference](../reference/enrichment.md), then run:
 
 ```bash
-uv run rikdom enrichment --plugin local-market-series --request request.json
-uv run rikdom plugin init my-local-provider --type enrichment --dest plugins
+uv run klenodi enrichment --plugin local-market-series --request request.json
+uv run klenodi plugin init my-local-provider --type enrichment --dest plugins
 ```
 
 The enrichment command prints validated MarketSeries and host-derived lookups.

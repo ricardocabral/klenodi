@@ -7,7 +7,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from rikdom.cli import main
+from klenodi.cli import main
 
 
 class CliVizAliasTests(unittest.TestCase):
@@ -16,12 +16,12 @@ class CliVizAliasTests(unittest.TestCase):
     emit a deprecation warning for at least one transition release."""
 
     def test_visualize_alias_is_registered_and_dispatches_to_cmd_viz(self) -> None:
-        from rikdom.cli import cmd_viz  # imported here to avoid circulars
+        from klenodi.cli import cmd_viz  # imported here to avoid circulars
 
         captured_err = io.StringIO()
         with (
             tempfile.TemporaryDirectory() as tmp,
-            patch("rikdom.cli.cmd_viz", return_value=0) as mock_viz,
+            patch("klenodi.cli.cmd_viz", return_value=0) as mock_viz,
             redirect_stderr(captured_err),
             redirect_stdout(io.StringIO()),
         ):
@@ -48,7 +48,7 @@ class CliVizAliasTests(unittest.TestCase):
         captured_err = io.StringIO()
         with (
             tempfile.TemporaryDirectory() as tmp,
-            patch("rikdom.cli.cmd_viz", return_value=0) as mock_viz,
+            patch("klenodi.cli.cmd_viz", return_value=0) as mock_viz,
             redirect_stderr(captured_err),
             redirect_stdout(io.StringIO()),
         ):
@@ -72,7 +72,7 @@ class CliVizAliasTests(unittest.TestCase):
     def test_render_report_alias_maps_legacy_out_dir_to_dashboard_out(self) -> None:
         with (
             tempfile.TemporaryDirectory() as tmp,
-            patch("rikdom.cli.cmd_viz", return_value=0) as mock_viz,
+            patch("klenodi.cli.cmd_viz", return_value=0) as mock_viz,
             redirect_stderr(io.StringIO()),
             redirect_stdout(io.StringIO()),
         ):
@@ -104,7 +104,7 @@ class CliVizAliasTests(unittest.TestCase):
                 legacy_out = tmp_path / "legacy-out"
 
                 with (
-                    patch("rikdom.cli.cmd_viz", return_value=0) as mock_viz,
+                    patch("klenodi.cli.cmd_viz", return_value=0) as mock_viz,
                     redirect_stderr(io.StringIO()),
                     redirect_stdout(io.StringIO()),
                 ):
@@ -132,7 +132,7 @@ class CliVizAliasTests(unittest.TestCase):
             legacy_out = tmp_path / "legacy-out"
 
             with (
-                patch("rikdom.cli.cmd_viz", return_value=0) as mock_viz,
+                patch("klenodi.cli.cmd_viz", return_value=0) as mock_viz,
                 redirect_stderr(io.StringIO()),
                 redirect_stdout(io.StringIO()),
             ):
@@ -171,7 +171,7 @@ class CliVizAliasTests(unittest.TestCase):
 
             with (
                 patch(
-                    "rikdom.cli.run_output_pipeline", side_effect=fake_pipeline
+                    "klenodi.cli.run_output_pipeline", side_effect=fake_pipeline
                 ) as mock_pipeline,
                 redirect_stderr(io.StringIO()),
                 redirect_stdout(io.StringIO()),
@@ -227,7 +227,7 @@ class CliVizAliasArtifactTests(unittest.TestCase):
                 ("render-report", ["--out-dir", str(root / "legacy-unused"), "--out", str(root / "report" / "custom.html")], root / "report", "custom.html"),
             ]
             for command, flags, output, dashboard in cases:
-                with self.subTest(command=command), patch.dict("os.environ", {"RIKDOM_DISABLE_QUARTO": "1"}):
+                with self.subTest(command=command), patch.dict("os.environ", {"KLENODI_DISABLE_QUARTO": "1"}):
                     errors = io.StringIO()
                     with redirect_stdout(io.StringIO()), redirect_stderr(errors):
                         code = main([

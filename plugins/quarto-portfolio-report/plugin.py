@@ -14,21 +14,21 @@ from html import escape
 from pathlib import Path
 from typing import Any
 
-from rikdom.activities import effective_activities
-from rikdom.aggregate import aggregate_portfolio
-from rikdom.benchmarks import make_dir_loader
-from rikdom.fx import ensure_snapshot_fx_lock
-from rikdom.income import build_income_report
-from rikdom.performance_report import (
+from klenodi.activities import effective_activities
+from klenodi.aggregate import aggregate_portfolio
+from klenodi.benchmarks import make_dir_loader
+from klenodi.fx import ensure_snapshot_fx_lock
+from klenodi.income import build_income_report
+from klenodi.performance_report import (
     performance_to_dict, recorded_contributions, load_performance_inputs,
     protect_report_inputs, REPORT_PERFORMANCE_PATH_OPTIONS,
 )
-from rikdom.performance import (
+from klenodi.performance import (
     compute_performance, external_cashflow_currencies, performance_period_bounds,
 )
-from rikdom.plugin_engine.hookspecs import hookimpl
-from rikdom.reconciliation.reports import build_trust_reports, write_trust_reports
-from rikdom.storage import load_json, load_jsonl
+from klenodi.plugin_engine.hookspecs import hookimpl
+from klenodi.reconciliation.reports import build_trust_reports, write_trust_reports
+from klenodi.storage import load_json, load_jsonl
 
 QUARTO_TIMEOUT_SECONDS = 120
 REPORT_FILENAME = "portfolio-report.html"
@@ -266,7 +266,7 @@ def _build_performance_section(
             context["flow_valuations"] = flow
         payload = performance_to_dict(result, portfolio=portfolio, profit_basis=inputs['profit_basis'],
                                       historical_fx=historical, valuation_replay=replay)
-        from rikdom.performance_periods import compute_calendar_performance
+        from klenodi.performance_periods import compute_calendar_performance
         payload['calendar_performance'] = compute_calendar_performance(
             snapshots, activities, base_currency=base, since=since, until=until,
             fx_rates_to_base=lock.get('rates_to_base'), historical_fx=historical,
@@ -567,7 +567,7 @@ def _write_fallback_html(
         (
             '<!doctype html><html lang="en"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width, initial-scale=1">'
-            '<title>rikdom fallback Portfolio Report</title>'
+            '<title>klenodi fallback Portfolio Report</title>'
             '<style>body{max-width:70rem;margin:0 auto;padding:1rem;overflow-wrap:anywhere;}'
             'a{display:inline-block;margin:.25rem 0;}'
             'a:focus-visible{outline:2px solid currentColor;outline-offset:2px;}</style>'
@@ -575,14 +575,14 @@ def _write_fallback_html(
             "<h1>Fallback Portfolio Report</h1>"
             f"<p>{escape(reason)}</p>"
             f'<p><a href="{escape(link_href)}">{escape(link_label)}</a></p>'
-            + quality_html + '</main><script src="report-data.js"></script><script>if(window.RIKDOM_REPORT) window.RIKDOM_REPORT.mountFallback();</script></body></html>'
+            + quality_html + '</main><script src="report-data.js"></script><script>if(window.KLENODI_REPORT) window.KLENODI_REPORT.mountFallback();</script></body></html>'
         ),
         encoding="utf-8",
     )
 
 
 def _find_quarto_bin() -> str | None:
-    if os.environ.get("RIKDOM_DISABLE_QUARTO"):
+    if os.environ.get("KLENODI_DISABLE_QUARTO", os.environ.get("RIKDOM_DISABLE_QUARTO")):
         return None
     quarto_bin = shutil.which("quarto")
     if quarto_bin:
@@ -621,7 +621,7 @@ def _prepare_render_workspace(
 
     data_js = render_dir / "report-data.js"
     data_js.write_text(
-        "window.RIKDOM_REPORT_DATA = "
+        "window.KLENODI_REPORT_DATA = "
         + json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
         + ";\n" + (templates_dir / "report-runtime.js").read_text(encoding="utf-8"),
         encoding="utf-8",
@@ -709,7 +709,7 @@ class Plugin:
         runtime = runtime_path.read_text(encoding="utf-8") if runtime_path.exists() else ""
         output_js_path = out_dir / "report-data.js"
         output_js_path.write_text(
-            "window.RIKDOM_REPORT_DATA = "
+            "window.KLENODI_REPORT_DATA = "
             + json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
             + ";\n" + runtime,
             encoding="utf-8",

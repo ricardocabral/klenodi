@@ -2,7 +2,7 @@
 """Reapply FII tijolo/papel/hibrido classification to a portfolio file.
 
 B3 re-imports replace holdings wholesale (see ``merge_holdings`` in
-``src/rikdom/plugins.py``), wiping any locally curated
+``src/klenodi/plugins.py``), wiping any locally curated
 ``instrument_attributes``. This script makes the classification reapplicable:
 the mapping lives in a JSON file next to the portfolio (default
 ``data/fii_classification.json``) and can be applied after every import.

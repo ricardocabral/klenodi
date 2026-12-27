@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from rikdom.cli import main
+from klenodi.cli import main
 from tests.test_market_events import AS_OF, document, portfolio, split_review
 
 
@@ -108,7 +108,7 @@ class MarketEventsCliTests(unittest.TestCase):
 
     def test_atomic_writer_failure_leaves_original_portfolio(self):
         before = self.bytes()
-        with patch('rikdom.storage.os.replace', side_effect=OSError('synthetic rename failure')):
+        with patch('klenodi.storage.os.replace', side_effect=OSError('synthetic rename failure')):
             code, out, err = self.invoke('apply', '--write')
         self.assertEqual((code, out), (1, ''))
         self.assertIn('synthetic rename failure', err)

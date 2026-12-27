@@ -6,7 +6,7 @@ import unittest
 from argparse import Namespace
 from pathlib import Path
 
-from rikdom.cli import (
+from klenodi.cli import (
     DEFAULT_FX_HISTORY_PATH,
     DEFAULT_PORTFOLIO_PATH,
     DEFAULT_SNAPSHOTS_PATH,

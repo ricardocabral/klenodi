@@ -7,9 +7,9 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from rikdom.cli import main
-from rikdom.performance_periods import compute_calendar_performance
-from rikdom.performance_report import recorded_contributions
+from klenodi.cli import main
+from klenodi.performance_periods import compute_calendar_performance
+from klenodi.performance_report import recorded_contributions
 from tests.test_internal_transfers import pair, snapshots
 from tests.test_market_events import portfolio
 from tests.test_performance_report import report_plugin

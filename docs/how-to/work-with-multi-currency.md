@@ -9,7 +9,7 @@ fields written into each snapshot row, see
 ## Default flow
 
 ```bash
-uv run rikdom snapshot --portfolio data/portfolio.json --snapshots data/snapshots.jsonl
+uv run klenodi snapshot --portfolio data/portfolio.json --snapshots data/snapshots.jsonl
 ```
 
 By default, this reads local `data/fx_rates.jsonl` and writes a row with
@@ -23,7 +23,7 @@ appending a snapshot.
 Select an installed connector that implements `daily-rates`, for example:
 
 ```bash
-uv run rikdom snapshot --fx-provider frankfurter --plugins-dir plugins
+uv run klenodi snapshot --fx-provider frankfurter --plugins-dir plugins
 ```
 
 This appends acquired rates to `data/fx_rates.jsonl` before valuation. See
@@ -35,14 +35,14 @@ missing FX fatal.
 ## Use a custom FX history file
 
 ```bash
-uv run rikdom snapshot --fx-history data/custom_fx_rates.jsonl
+uv run klenodi snapshot --fx-history data/custom_fx_rates.jsonl
 ```
 
 ## Compatibility fallback
 
-If a holding still carries `metadata.fx_rate_to_base`, rikdom uses it as a
+If a holding still carries `metadata.fx_rate_to_base`, klenodi uses it as a
 compatibility fallback and emits a warning so you can migrate progressively
-to history-driven FX. Inspect warnings via `rikdom validate` and the
+to history-driven FX. Inspect warnings via `klenodi validate` and the
 [reconciliation codes reference](../reference/reconciliation-codes.md)
 (`TRUST_FX_FALLBACK_USED`).
 

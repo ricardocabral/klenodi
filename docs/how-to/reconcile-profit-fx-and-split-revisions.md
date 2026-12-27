@@ -7,7 +7,7 @@ first, then run commands from the repository root.
 ## Replay the multicurrency example
 
 ```bash
-uv run rikdom performance \
+uv run klenodi performance \
   --data-dir out/profit-fx-workspace \
   --portfolio data-sample/profit-attribution-fx/portfolio.json \
   --snapshots data-sample/profit-attribution-fx/snapshots.jsonl \
@@ -25,7 +25,7 @@ balance reconciles from 50 to 110 after the USD 60 sale.
 For an offline report using exactly those calculation inputs:
 
 ```bash
-uv run rikdom viz \
+uv run klenodi viz \
   --data-dir out/profit-fx-workspace \
   --portfolio data-sample/profit-attribution-fx/portfolio.json \
   --snapshots data-sample/profit-attribution-fx/snapshots.jsonl \
@@ -51,24 +51,24 @@ establish a complete cost basis or a tax liability.
 Start with a scratch copy so the tracked example stays unchanged:
 
 ```bash
-cp data-sample/market-events/portfolio.json /tmp/rikdom-split-portfolio.json
+cp data-sample/market-events/portfolio.json /tmp/klenodi-split-portfolio.json
 
-uv run rikdom market-events apply \
+uv run klenodi market-events apply \
   --input data-sample/market-events/us.json \
   --event synthetic-us-split --as-of 2026-02-01T00:00:00Z \
-  --portfolio /tmp/rikdom-split-portfolio.json \
+  --portfolio /tmp/klenodi-split-portfolio.json \
   --review data-sample/market-events/split-review.json --write
 
-uv run rikdom market-events preview \
+uv run klenodi market-events preview \
   --input data-sample/market-events/split-revisions.json \
   --event synthetic-us-split --as-of 2026-02-01T00:00:00Z \
-  --portfolio /tmp/rikdom-split-portfolio.json \
+  --portfolio /tmp/klenodi-split-portfolio.json \
   --review data-sample/market-events/split-revision-review.json
 
-uv run rikdom market-events apply \
+uv run klenodi market-events apply \
   --input data-sample/market-events/split-revisions.json \
   --event synthetic-us-split --as-of 2026-02-01T00:00:00Z \
-  --portfolio /tmp/rikdom-split-portfolio.json \
+  --portfolio /tmp/klenodi-split-portfolio.json \
   --review data-sample/market-events/split-revision-review.json --write
 ```
 

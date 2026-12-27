@@ -5,11 +5,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from rikdom.market_events import (
+from klenodi.market_events import (
     apply_market_event, load_market_events, parse_market_events, preview_market_event,
 )
-from rikdom.activities import effective_activities
-from rikdom.validate import validate_portfolio
+from klenodi.activities import effective_activities
+from klenodi.validate import validate_portfolio
 
 
 AS_OF = '2026-02-01T00:00:00Z'

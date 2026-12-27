@@ -50,30 +50,30 @@ bootstrap:
 	done
 
 validate:
-	uv run rikdom validate $(WORKSPACE_ARGS)
+	uv run klenodi validate $(WORKSPACE_ARGS)
 
 validate-fixture:
-	uv run rikdom validate --portfolio tests/fixtures/portfolio.json
+	uv run klenodi validate --portfolio tests/fixtures/portfolio.json
 
 aggregate:
-	uv run rikdom aggregate $(WORKSPACE_ARGS)
+	uv run klenodi aggregate $(WORKSPACE_ARGS)
 
 reconcile:
-	uv run rikdom reconcile $(WORKSPACE_ARGS)
+	uv run klenodi reconcile $(WORKSPACE_ARGS)
 
 snapshot:
-	uv run rikdom snapshot $(WORKSPACE_ARGS)
+	uv run klenodi snapshot $(WORKSPACE_ARGS)
 
 performance:
-	uv run rikdom performance $(WORKSPACE_ARGS) \
+	uv run klenodi performance $(WORKSPACE_ARGS) \
 		$$(test -f $(DATA_DIR)/policy.json && echo "--policy $(DATA_DIR)/policy.json --benchmarks-dir $(DATA_DIR)/benchmarks")
 
 funded-ratio:
-	uv run rikdom funded-ratio $(WORKSPACE_ARGS) \
+	uv run klenodi funded-ratio $(WORKSPACE_ARGS) \
 		--policy $(DATA_DIR)/policy.json
 
 viz:
-	uv run rikdom viz $(WORKSPACE_ARGS) --include-current
+	uv run klenodi viz $(WORKSPACE_ARGS) --include-current
 
 # Deprecated aliases for `viz` (kept one transition release).
 visualize:
@@ -82,25 +82,25 @@ visualize:
 
 render-report:
 	@echo "[deprecation] 'make render-report' is deprecated; use 'make viz' instead." 1>&2
-	uv run rikdom viz $(WORKSPACE_ARGS)
+	uv run klenodi viz $(WORKSPACE_ARGS)
 
 plugins-list:
-	uv run rikdom plugins list --plugins-dir plugins
+	uv run klenodi plugins list --plugins-dir plugins
 
 import-sample:
-	uv run rikdom import-statement $(WORKSPACE_ARGS) --plugin csv-generic --input data-sample/sample_statement.csv --write
+	uv run klenodi import-statement $(WORKSPACE_ARGS) --plugin csv-generic --input data-sample/sample_statement.csv --write
 
 storage-sync:
-	uv run rikdom storage-sync $(WORKSPACE_ARGS) --plugin duckdb-storage --plugins-dir plugins
+	uv run klenodi storage-sync $(WORKSPACE_ARGS) --plugin duckdb-storage --plugins-dir plugins
 
 migrate-dry-run:
-	uv run rikdom migrate --portfolio data-sample/portfolio.json --dry-run
+	uv run klenodi migrate --portfolio data-sample/portfolio.json --dry-run
 
 migrate-dry-run-policy:
-	uv run rikdom migrate-policy --policy data-sample/policy.json --dry-run
+	uv run klenodi migrate-policy --policy data-sample/policy.json --dry-run
 
 validate-with-policy:
-	uv run rikdom validate --portfolio data-sample/portfolio.json --policy data-sample/policy.json
+	uv run klenodi validate --portfolio data-sample/portfolio.json --policy data-sample/policy.json
 
 classify-fiis:
 	uv run python scripts/apply_fii_classification.py \

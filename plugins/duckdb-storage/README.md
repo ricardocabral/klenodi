@@ -28,10 +28,10 @@ make storage-sync
 Full command:
 
 ```bash
-uv run rikdom storage-sync \
+uv run klenodi storage-sync \
   --plugin duckdb-storage \
   --plugins-dir plugins \
   --portfolio data/portfolio.json \
   --snapshots data/snapshots.jsonl \
-  --db-path out/rikdom.duckdb
+  --db-path out/klenodi.duckdb
 ```

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://example.org/rikdom/schema/income-plan.schema.json",
-  "title": "Rikdom local income plan version 1",
+  "title": "Klenodi local income plan version 1",
   "type": "object",
   "required": [
     "version"

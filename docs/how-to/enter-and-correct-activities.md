@@ -29,9 +29,9 @@ Save this as `manual.json`, replacing the holding/account IDs with your own:
 Preview, then apply:
 
 ```bash
-uv run rikdom import-statement --plugin normalized-statement-json \
+uv run klenodi import-statement --plugin normalized-statement-json \
   --input manual.json --data-dir data --out-root out --dry-run
-uv run rikdom import-statement --plugin normalized-statement-json \
+uv run klenodi import-statement --plugin normalized-statement-json \
   --input manual.json --data-dir data --out-root out --write --reconcile
 ```
 
@@ -59,9 +59,9 @@ the corrected fields. For the example above:
 ```
 
 ```bash
-uv run rikdom activity correct manual-buy-001 --input replacement.json \
+uv run klenodi activity correct manual-buy-001 --input replacement.json \
   --reason "Quantity and consideration verified against source" --data-dir data
-uv run rikdom activity correct manual-buy-001 --input replacement.json \
+uv run klenodi activity correct manual-buy-001 --input replacement.json \
   --reason "Quantity and consideration verified against source" --data-dir data \
   --write --reconcile
 ```
@@ -79,7 +79,7 @@ For cancellation, use a complete linked replacement with `status: "cancelled"`.
 
 Apply one new correction at a time. Corrections involving tax-lot dependencies
 or corporate actions require separate review and are rejected by this workflow;
-Rikdom does not rebuild dependent lots. Existing snapshots retain their original
+Klenodi does not rebuild dependent lots. Existing snapshots retain their original
 observations.
 
 Correction-bearing data requires a correction-aware reader. Older software that
@@ -177,9 +177,9 @@ quantity comparison `not_computable`.
 Preview the reviewed evidence, then write it:
 
 ```bash
-uv run rikdom import-statement --plugin normalized-statement-json \
+uv run klenodi import-statement --plugin normalized-statement-json \
   --input reviewed-b3.json --data-dir data --out-root out --dry-run --reconcile
-uv run rikdom import-statement --plugin normalized-statement-json \
+uv run klenodi import-statement --plugin normalized-statement-json \
   --input reviewed-b3.json --data-dir data --out-root out --write --reconcile
 ```
 

@@ -1,7 +1,7 @@
 from datetime import timezone, timedelta
 import unittest
 
-from rikdom.import_normalization import parse_decimal, normalize_datetime
+from klenodi.import_normalization import parse_decimal, normalize_datetime
 
 
 class ExplicitNormalizationTests(unittest.TestCase):

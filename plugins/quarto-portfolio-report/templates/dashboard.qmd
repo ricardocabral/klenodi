@@ -1,5 +1,5 @@
 ---
-title: "rikdom quickview"
+title: "klenodi quickview"
 format:
   html:
     toc: false
@@ -116,7 +116,7 @@ format:
 <div class="wrap">
   <div class="head">
     <div>
-      <div class="brand"><span class="wordmark">rikdom</span><span class="dot"></span></div>
+      <div class="brand"><span class="wordmark">klenodi</span><span class="dot"></span></div>
       <div data-source-text class="subtitle" id="subtitle"></div>
     </div>
     <div class="head-actions">
@@ -159,7 +159,7 @@ format:
 </div>
 
 <script>
-  window.RIKDOM_REPORT.mount((payload, locale) => {
+  window.KLENODI_REPORT.mount((payload, locale) => {
     const sections = payload.sections || {};
     const quick = sections.quickview || {};
     const valuation = sections.current_valuation || {};
@@ -217,7 +217,7 @@ format:
       document.getElementById('total').textContent = fmt(valuation.total_value_base, baseCurrency);
     }
     document.getElementById('historical-context').textContent = latest
-      ? `Historical snapshot: ${fmt(latest.portfolio_value_base, baseCurrency)} on ${window.RIKDOM_REPORT.sourceDate(latest.timestamp)}`
+      ? `Historical snapshot: ${fmt(latest.portfolio_value_base, baseCurrency)} on ${window.KLENODI_REPORT.sourceDate(latest.timestamp)}`
       : 'Historical snapshot: none available';
     const coverage = quality.coverage || {};
     const quantity = quality.quantity || {};

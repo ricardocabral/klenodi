@@ -9,9 +9,11 @@ import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
-from rikdom.cli import main
-from rikdom.plugin_engine.loader import discover_plugins
-from rikdom.plugin_engine.manifest import load_manifest
+from klenodi.cli import main
+from klenodi.plugin_engine.errors import PluginEngineError
+from klenodi.plugin_engine.loader import discover_plugins
+from klenodi.plugin_engine.manifest import load_manifest
+from klenodi.plugin_engine.pipeline import run_import_pipeline
 
 
 def _run(args: list[str]) -> tuple[int, str, str]:
@@ -23,6 +25,29 @@ def _run(args: list[str]) -> tuple[int, str, str]:
 
 
 class PluginInitCliTests(unittest.TestCase):
+    def test_legacy_importer_dispatch_and_errors(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            code, _, stderr = _run(["plugin", "init", "legacy", "--dest", tmp])
+            self.assertEqual(code, 0, stderr)
+            plugin = Path(tmp) / "legacy" / "plugin.py"
+            plugin.write_text(
+                "from rikdom.plugin_engine.errors import PluginEngineError\n"
+                "from rikdom.plugin_engine.hookspecs import hookimpl\n"
+                "from rikdom.storage import load_json\n"
+                "class Plugin:\n"
+                "    @hookimpl\n"
+                "    def source_input(self, ctx, input_path):\n"
+                "        if not input_path:\n"
+                "            raise PluginEngineError('missing statement')\n"
+                "        return load_json(input_path)\n",
+                encoding="utf-8",
+            )
+            sample = Path(tmp) / "statement.json"
+            sample.write_text('{"provider":"legacy","holdings":[]}', encoding="utf-8")
+            self.assertEqual(run_import_pipeline("legacy", tmp, str(sample))["provider"], "legacy")
+            with self.assertRaisesRegex(PluginEngineError, "missing statement"):
+                run_import_pipeline("legacy", tmp, "")
+
     def test_creates_expected_files_with_substitutions(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             dest = Path(tmp) / "plugins"

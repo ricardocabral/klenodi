@@ -24,7 +24,7 @@ ISO 8601; dates without a timezone use UTC.
 ## CLI Example
 
 ```bash
-uv run rikdom import-statement \
+uv run klenodi import-statement \
   --plugin wealthfolio_activity_csv \
   --plugins-dir plugins \
   --input tests/fixtures/wealthfolio_activities_sample.csv \

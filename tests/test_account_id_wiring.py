@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import unittest
 
-from rikdom.aggregate import UNASSIGNED_ACCOUNT, aggregate_portfolio
-from rikdom.storage import load_json
-from rikdom.validate import (
+from klenodi.aggregate import UNASSIGNED_ACCOUNT, aggregate_portfolio
+from klenodi.storage import load_json
+from klenodi.validate import (
     collect_policy_account_ids,
     cross_validate_account_ids,
 )

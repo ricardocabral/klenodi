@@ -9,13 +9,13 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from rikdom.import_preflight import build_preflight_report
-from rikdom.income import build_income_report
-from rikdom.instrument_performance import compute_instrument_performance
+from klenodi.import_preflight import build_preflight_report
+from klenodi.income import build_income_report
+from klenodi.instrument_performance import compute_instrument_performance
 from tests.test_instrument_performance import _activity, _portfolio
 from tests.test_btg_wm_conta_internacional_plugin import importer as btg_importer
-from rikdom.plugin_engine.pipeline import run_import_pipeline
-from rikdom.plugins import merge_activities
+from klenodi.plugin_engine.pipeline import run_import_pipeline
+from klenodi.plugins import merge_activities
 
 
 class RemainingImporterIncomeTests(unittest.TestCase):

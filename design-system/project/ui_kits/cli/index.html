@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>rikdom · CLI</title>
+<title>klenodi · CLI</title>
 <link rel="stylesheet" href="../../colors_and_type.css">
 <style>
   html, body { margin:0; padding:0; background:var(--paper); }
@@ -83,7 +83,7 @@
 <div class="page">
   <div class="wrap">
     <div class="brand">
-      <span class="wm">rikdom</span><span class="dot"></span>
+      <span class="wm">klenodi</span><span class="dot"></span>
       <span class="tag">CLI · v0.3.1</span>
     </div>
     <div id="root"></div>
@@ -130,7 +130,7 @@ function App() {
     <div>
       <Terminal>
         {lines.map((l, i) => renderLine(l, i))}
-        <Prompt onSubmit={runCommand} hint="try: rikdom add holding --ticker MOWI.OL --qty 50" />
+        <Prompt onSubmit={runCommand} hint="try: klenodi add holding --ticker MOWI.OL --qty 50" />
       </Terminal>
       <div className="steps">
         <span className="label">Walk-through</span>
@@ -157,30 +157,30 @@ function renderLine(l, i) {
 
 function initialLines() {
   return [
-    { kind: "out", tone: "strong", text: "rikdom 0.3.1 — a local-first wealth-portfolio toolkit." },
-    { kind: "out", text: "Type `rikdom help` to see commands. Your folder: ~/portfolio" },
+    { kind: "out", tone: "strong", text: "klenodi 0.3.1 — a local-first wealth-portfolio toolkit." },
+    { kind: "out", text: "Type `klenodi help` to see commands. Your folder: ~/portfolio" },
     { kind: "blank" },
   ];
 }
 
 function dispatch(cmd) {
   const c = cmd.trim().toLowerCase();
-  if (c === "rikdom help" || c === "help") return helpOutput();
-  if (c === "rikdom init") return initOutput();
-  if (c.startsWith("rikdom add")) return addOutput(cmd);
-  if (c === "rikdom list" || c === "rikdom ls") return listOutput();
-  if (c === "rikdom snapshot") return snapshotOutput();
-  if (c === "rikdom dashboard") return dashboardOutput();
+  if (c === "klenodi help" || c === "help") return helpOutput();
+  if (c === "klenodi init") return initOutput();
+  if (c.startsWith("klenodi add")) return addOutput(cmd);
+  if (c === "klenodi list" || c === "klenodi ls") return listOutput();
+  if (c === "klenodi snapshot") return snapshotOutput();
+  if (c === "klenodi dashboard") return dashboardOutput();
   if (c === "clear") { setTimeout(()=>location.reload(), 10); return []; }
   return [
-    { kind: "out", tone: "neg", text: `rikdom: unknown command "${cmd}". Try \`rikdom help\`.` },
+    { kind: "out", tone: "neg", text: `klenodi: unknown command "${cmd}". Try \`klenodi help\`.` },
     { kind: "blank" },
   ];
 }
 
 function helpOutput() {
   return [
-    { kind: "out", tone: "strong", text: "rikdom — commands" },
+    { kind: "out", tone: "strong", text: "klenodi — commands" },
     { kind: "out", text: "  init               Create a portfolio folder in the current directory." },
     { kind: "out", text: "  add holding ...    Add a holding (stock, reit, fund, real-estate, cash, crypto)." },
     { kind: "out", text: "  list               List all holdings with class and value." },
@@ -210,7 +210,7 @@ function initOutput() {
       { label: "README.md" },
     ]},
     { kind: "out", tone: "pos", text: "✓ Initialised. 8 files, 0 holdings." },
-    { kind: "note", text: "This folder is yours. rikdom will only touch files inside it." },
+    { kind: "note", text: "This folder is yours. klenodi will only touch files inside it." },
     { kind: "blank" },
   ];
 }
@@ -287,11 +287,11 @@ function dashboardOutput() {
 
 function scriptedUpTo(step) {
   const seq = [
-    { kind: "prompt", cmd: "rikdom init" }, ...initOutput(),
-    { kind: "prompt", cmd: "rikdom add holding --ticker EQNR.OL --qty 120 --avg-cost 298.50" }, ...addOutput(),
-    { kind: "prompt", cmd: "rikdom list" }, ...listOutput(),
-    { kind: "prompt", cmd: "rikdom snapshot" }, ...snapshotOutput(),
-    { kind: "prompt", cmd: "rikdom dashboard" }, ...dashboardOutput(),
+    { kind: "prompt", cmd: "klenodi init" }, ...initOutput(),
+    { kind: "prompt", cmd: "klenodi add holding --ticker EQNR.OL --qty 120 --avg-cost 298.50" }, ...addOutput(),
+    { kind: "prompt", cmd: "klenodi list" }, ...listOutput(),
+    { kind: "prompt", cmd: "klenodi snapshot" }, ...snapshotOutput(),
+    { kind: "prompt", cmd: "klenodi dashboard" }, ...dashboardOutput(),
   ];
   const markers = [0, 1, 2, 3, 4].map((i) => {
     let count = 0;

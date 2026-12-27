@@ -1,12 +1,12 @@
 # Plugin System Quickstart
 
-This directory contains local plugins loaded by `rikdom`.
+This directory contains local plugins loaded by `klenodi`.
 
 Canonical docs:
 - [Product scope and extension ownership](../docs/explanation/product-scope.md) (core responsibilities and independent extension opportunities)
 - [Plugin architecture](../docs/explanation/plugin-architecture.md) (data flow, categories, dispatch)
 - [Query external data](../docs/how-to/query-external-data.md) (discover a connector, query data, inspect results)
-- [Author your first plugin](../docs/tutorials/first-plugin.md) (`rikdom plugin init` walkthrough)
+- [Author your first plugin](../docs/tutorials/first-plugin.md) (`klenodi plugin init` walkthrough)
 - [Contribute a plugin](../CONTRIBUTING.md#plugin-contributions) (choose a contract, document the plugin, and verify it)
 - [Plugin manifest reference](../docs/reference/plugin-manifest.md) and [plugin hooks reference](../docs/reference/plugin-hooks.md)
 - [Plugin compatibility & stability](../docs/explanation/plugin-compatibility.md) (semver policy and stability tiers)
@@ -24,7 +24,7 @@ Canonical docs:
 - [ghostfolio_export_json](ghostfolio_export_json/README.md) imports holdings and activities from Ghostfolio JSON exports.
 - [ibkr_flex_xml](ibkr_flex_xml/README.md) imports activities from Interactive Brokers Flex XML statements.
 - [irpf-xml](irpf-xml/README.md) imports holdings from Brazilian IRPF declaration XML.
-- [normalized-statement-json](normalized-statement-json/README.md) imports already normalized Rikdom statement JSON.
+- [normalized-statement-json](normalized-statement-json/README.md) imports already normalized Klenodi statement JSON.
 - [pluggy](pluggy/README.md) imports balances, investments, and available movements from saved MeuPluggy JSON.
 - [portfolio_performance_csv](portfolio_performance_csv/README.md) imports activities from English or German Portfolio Performance CSV exports.
 - [vanguard](vanguard/README.md) imports Vanguard CSV and OFX statements.
@@ -76,8 +76,8 @@ Use tracked sample fixtures (for example `data-sample/portfolio.json` or `tests/
 API `1.1` or `1.2`.
 
 ```bash
-uv run rikdom connector describe --plugin '<connector>' --plugins-dir plugins
-uv run rikdom connector query --plugin '<connector>' --operation '<operation>' \
+uv run klenodi connector describe --plugin '<connector>' --plugins-dir plugins
+uv run klenodi connector query --plugin '<connector>' --operation '<operation>' \
   --params '{}' --plugins-dir plugins
 ```
 

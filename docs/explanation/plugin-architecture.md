@@ -1,6 +1,6 @@
 # Plugin Architecture
 
-Rikdom's extensibility model is built on [Pluggy](https://pluggy.readthedocs.io/).
+Klenodi's extensibility model is built on [Pluggy](https://pluggy.readthedocs.io/).
 This document explains the moving parts and why they are shaped the way they
 are. For field-level facts see the [plugin manifest](../reference/plugin-manifest.md)
 and [plugin hooks](../reference/plugin-hooks.md) references; for a guided walkthrough
@@ -9,7 +9,7 @@ see [Author your first plugin](../tutorials/first-plugin.md).
 ## What a plugin is
 
 A plugin is a Python class discovered from `plugins/<plugin-name>/plugin.json`
-and loaded into the Pluggy runtime. Rikdom resolves:
+and loaded into the Pluggy runtime. Klenodi resolves:
 
 - manifest: `plugins/<plugin-name>/plugin.json`
 - module file: `plugins/<plugin-name>/<module>.py`
@@ -17,11 +17,11 @@ and loaded into the Pluggy runtime. Rikdom resolves:
 
 The runtime is built in:
 
-- `src/rikdom/plugin_engine/manifest.py`
-- `src/rikdom/plugin_engine/loader.py`
-- `src/rikdom/plugin_engine/runtime.py`
-- `src/rikdom/plugin_engine/hookspecs.py`
-- `src/rikdom/plugin_engine/pipeline.py`
+- `src/klenodi/plugin_engine/manifest.py`
+- `src/klenodi/plugin_engine/loader.py`
+- `src/klenodi/plugin_engine/runtime.py`
+- `src/klenodi/plugin_engine/hookspecs.py`
+- `src/klenodi/plugin_engine/pipeline.py`
 
 There is no subprocess-based plugin contract. The manifest schema rejects any
 field outside the Pluggy set, so a plugin must expose a Python class that
@@ -58,7 +58,7 @@ from a diagram or manifest category. Accepted changes use validated write paths.
 
 ## Plugin categories and supported hooks
 
-`PhaseName` (`src/rikdom/plugin_engine/contracts.py`) defines the accepted category
+`PhaseName` (`src/klenodi/plugin_engine/contracts.py`) defines the accepted category
 vocabulary. The [hooks reference](../reference/plugin-hooks.md) defines actual
 runtime capabilities and stability; categories alone do not create hooks.
 
@@ -146,7 +146,7 @@ preserves selected normalized inputs and results without re-running providers.
 
 Snapshot FX acquisition uses the same connector boundary: explicit
 `--fx-provider frankfurter` selects the provider plugin. Core
-`src/rikdom/fx.py` handles local history and FX locks without provider HTTP code.
+`src/klenodi/fx.py` handles local history and FX locks without provider HTTP code.
 Importer re-execution and provider-cache acquisition remain adapter/tooling
 responsibilities, rather than prerequisites for calculation replay.
 
@@ -178,7 +178,7 @@ plugins. Plugin authors are also responsible for:
 
 Every Pluggy plugin that declares a v1 data hook must ship at least one
 contract-test fixture. The runner in
-`src/rikdom/plugin_engine/contract_runner.py` invokes each hook twice in fresh
+`src/klenodi/plugin_engine/contract_runner.py` invokes each hook twice in fresh
 tmpdirs and asserts byte-identical canonical JSON. See
 [`reference/plugin-hooks.md`](../reference/plugin-hooks.md#contract-test-fixtures)
 for the fixture layout.

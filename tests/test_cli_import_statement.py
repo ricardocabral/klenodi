@@ -7,8 +7,8 @@ from argparse import Namespace
 from contextlib import redirect_stderr, redirect_stdout
 from unittest import mock
 
-from rikdom.cli import cmd_import_statement
-from rikdom.plugin_engine.errors import PluginEngineError
+from klenodi.cli import cmd_import_statement
+from klenodi.plugin_engine.errors import PluginEngineError
 
 
 class CliImportStatementTests(unittest.TestCase):
@@ -45,8 +45,8 @@ class CliImportStatementTests(unittest.TestCase):
         }
 
         with (
-            mock.patch("rikdom.cli.load_json", return_value={"holdings": [], "activities": []}),
-            mock.patch("rikdom.cli.run_import_pipeline", return_value=imported) as mock_run,
+            mock.patch("klenodi.cli.load_json", return_value={"holdings": [], "activities": []}),
+            mock.patch("klenodi.cli.run_import_pipeline", return_value=imported) as mock_run,
         ):
             stdout = io.StringIO()
             with redirect_stdout(stdout):
@@ -81,9 +81,9 @@ class CliImportStatementTests(unittest.TestCase):
             ingested_at="2026-04-20T00:00:00Z",
         )
         with (
-            mock.patch("rikdom.cli.load_json", return_value={"holdings": [], "activities": []}),
+            mock.patch("klenodi.cli.load_json", return_value={"holdings": [], "activities": []}),
             mock.patch(
-                "rikdom.cli.run_import_pipeline",
+                "klenodi.cli.run_import_pipeline",
                 side_effect=PluginEngineError("plugin boom"),
             ),
         ):
@@ -107,9 +107,9 @@ class CliImportStatementTests(unittest.TestCase):
             ingested_at="2026-04-20T00:00:00Z",
         )
         with (
-            mock.patch("rikdom.cli.load_json", return_value={"holdings": [], "activities": []}),
+            mock.patch("klenodi.cli.load_json", return_value={"holdings": [], "activities": []}),
             mock.patch(
-                "rikdom.cli.run_import_pipeline",
+                "klenodi.cli.run_import_pipeline",
                 side_effect=RuntimeError("runtime boom"),
             ),
         ):
@@ -142,8 +142,8 @@ class CliImportStatementTests(unittest.TestCase):
             ],
         }
         with (
-            mock.patch("rikdom.cli.load_json", return_value={"holdings": [], "activities": []}),
-            mock.patch("rikdom.cli.run_import_pipeline", return_value=imported),
+            mock.patch("klenodi.cli.load_json", return_value={"holdings": [], "activities": []}),
+            mock.patch("klenodi.cli.run_import_pipeline", return_value=imported),
         ):
             stderr = io.StringIO()
             with redirect_stderr(stderr):
@@ -178,7 +178,7 @@ class CliImportStatementTests(unittest.TestCase):
 
         with (
             mock.patch(
-                "rikdom.cli.load_json",
+                "klenodi.cli.load_json",
                 return_value={
                     "asset_type_catalog": [{"id": "stock", "asset_class": "stocks"}],
                     "holdings": [],
@@ -186,10 +186,10 @@ class CliImportStatementTests(unittest.TestCase):
                 },
             ),
             mock.patch(
-                "rikdom.cli.build_asset_type_catalog_with_warnings",
+                "klenodi.cli.build_asset_type_catalog_with_warnings",
                 return_value=([{"id": "cdb", "asset_class": "debt"}], []),
             ),
-            mock.patch("rikdom.cli.run_import_pipeline", return_value=imported),
+            mock.patch("klenodi.cli.run_import_pipeline", return_value=imported),
         ):
             stdout = io.StringIO()
             with redirect_stdout(stdout):
@@ -226,7 +226,7 @@ class CliImportStatementTests(unittest.TestCase):
 
         with (
             mock.patch(
-                "rikdom.cli.load_json",
+                "klenodi.cli.load_json",
                 return_value={
                     "asset_type_catalog": [{"id": "stock", "asset_class": "stocks"}],
                     "holdings": [],
@@ -234,13 +234,13 @@ class CliImportStatementTests(unittest.TestCase):
                 },
             ),
             mock.patch(
-                "rikdom.cli.build_asset_type_catalog_with_warnings",
+                "klenodi.cli.build_asset_type_catalog_with_warnings",
                 return_value=(
                     [{"id": "cdb", "asset_class": "debt"}],
                     ["Skipping catalog plugin 'broken-plugin': hook error (boom)"],
                 ),
             ),
-            mock.patch("rikdom.cli.run_import_pipeline", return_value=imported),
+            mock.patch("klenodi.cli.run_import_pipeline", return_value=imported),
         ):
             stdout = io.StringIO()
             stderr = io.StringIO()
@@ -278,7 +278,7 @@ class CliImportStatementTests(unittest.TestCase):
 
         with (
             mock.patch(
-                "rikdom.cli.load_json",
+                "klenodi.cli.load_json",
                 return_value={
                     "asset_type_catalog": [{"id": "stock", "asset_class": "stocks"}],
                     "holdings": [],
@@ -286,10 +286,10 @@ class CliImportStatementTests(unittest.TestCase):
                 },
             ),
             mock.patch(
-                "rikdom.cli.build_asset_type_catalog_with_warnings",
+                "klenodi.cli.build_asset_type_catalog_with_warnings",
                 side_effect=RuntimeError("malformed plugin.json"),
             ),
-            mock.patch("rikdom.cli.run_import_pipeline", return_value=imported),
+            mock.patch("klenodi.cli.run_import_pipeline", return_value=imported),
         ):
             stdout = io.StringIO()
             stderr = io.StringIO()
@@ -327,10 +327,10 @@ class CliImportStatementTests(unittest.TestCase):
         }
 
         with (
-            mock.patch("rikdom.cli.load_json", return_value={"holdings": [], "activities": []}),
-            mock.patch("rikdom.cli.run_import_pipeline", return_value=imported),
-            mock.patch("rikdom.cli.save_json") as mock_save,
-            mock.patch("rikdom.cli.append_jsonl") as mock_append,
+            mock.patch("klenodi.cli.load_json", return_value={"holdings": [], "activities": []}),
+            mock.patch("klenodi.cli.run_import_pipeline", return_value=imported),
+            mock.patch("klenodi.cli.save_json") as mock_save,
+            mock.patch("klenodi.cli.append_jsonl") as mock_append,
         ):
             stdout = io.StringIO()
             with redirect_stdout(stdout):

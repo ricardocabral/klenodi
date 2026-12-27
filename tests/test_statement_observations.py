@@ -6,8 +6,8 @@ from pathlib import Path
 import unittest
 
 from jsonschema import Draft202012Validator, FormatChecker
-from rikdom.validate import validate_portfolio
-from rikdom.migrations import apply_migrations, plan_migrations
+from klenodi.validate import validate_portfolio
+from klenodi.migrations import apply_migrations, plan_migrations
 
 
 def money(amount):

@@ -1,4 +1,4 @@
-"""BrAPI REST connector. Provider data stays outside Rikdom's portfolio model."""
+"""BrAPI REST connector. Provider data stays outside Klenodi's portfolio model."""
 
 from __future__ import annotations
 
@@ -13,8 +13,8 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-from rikdom.plugin_engine.errors import PluginEngineError
-from rikdom.plugin_engine.hookspecs import hookimpl
+from klenodi.plugin_engine.errors import PluginEngineError
+from klenodi.plugin_engine.hookspecs import hookimpl
 
 
 _HISTORY = ("range", "interval", "startDate", "endDate", "sortOrder", "includeRaw")
@@ -203,7 +203,7 @@ def fetch_brapi_data(
     path, query = _query(operation, symbols, {} if parameters is None else parameters)
     request = Request(
         f"https://brapi.dev/api/v2/{path}?{urlencode(query)}",
-        headers={"Accept": "application/json", "User-Agent": "rikdom-brapi/0.1.0"},
+        headers={"Accept": "application/json", "User-Agent": "klenodi-brapi/0.1.0"},
     )
     token = os.environ.get("BRAPI_TOKEN", "").strip()
     if token:

@@ -9,7 +9,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from rikdom.performance import compute_performance
+from klenodi.performance import compute_performance
 
 START = "2026-01-01T00:00:00Z"
 MID = "2026-01-06T00:00:00Z"
@@ -300,7 +300,7 @@ class LinkedTWRTests(unittest.TestCase):
                 result = self.compute([activity], evidence(), **kwargs)
                 self.assertIn(result.twr_method, ("modified_dietz", "unavailable"))
                 self.assertTrue(result.warnings)
-        from rikdom.performance import external_cashflow_currencies
+        from klenodi.performance import external_cashflow_currencies
 
         self.assertEqual(
             external_cashflow_currencies([flow(huge, currency="USD")], "BRL"), []
@@ -371,7 +371,7 @@ class LinkedTWRTests(unittest.TestCase):
 
 class LinkedTWRCLITests(unittest.TestCase):
     def test_cli_reads_sidecar_and_discloses_method_without_mutating_files(self):
-        from rikdom.cli import main
+        from klenodi.cli import main
 
         with TemporaryDirectory() as temp:
             root = Path(temp)
@@ -414,7 +414,7 @@ class LinkedTWRCLITests(unittest.TestCase):
             self.assertIn("flow-valuations", error.getvalue())
 
     def test_cli_rejects_ambiguous_or_out_of_range_flow_evidence(self):
-        from rikdom.cli import main
+        from klenodi.cli import main
 
         with TemporaryDirectory() as temp:
             root = Path(temp)
@@ -461,7 +461,7 @@ class LinkedTWRCLITests(unittest.TestCase):
 
 class ScopedInputValidityTests(unittest.TestCase):
     def compute(self, scope, snaps, acts):
-        from rikdom.performance import (
+        from klenodi.performance import (
             compute_performance_by_account,
             compute_performance_by_strategic_bucket,
         )

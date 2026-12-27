@@ -19,4 +19,4 @@ The design medium is **HTML/CSS/JS** — these are prototypes, not production co
 ## Bundle contents
 
 - `design-system/README.md` — this file
-- `design-system/project/` — the `Rikdom Design System` project files (HTML prototypes, assets, components)
+- `design-system/project/` — the `Klenodi Design System` project files (HTML prototypes, assets, components)

@@ -5,11 +5,11 @@ import json
 import unittest
 from pathlib import Path
 
-from rikdom.migrations.policy import (
+from klenodi.migrations.policy import (
     apply_policy_migrations,
     plan_policy_migrations,
 )
-from rikdom.policy import CURRENT_POLICY_SCHEMA_VERSION, validate_policy
+from klenodi.policy import CURRENT_POLICY_SCHEMA_VERSION, validate_policy
 
 
 SAMPLE_PATH = Path(__file__).resolve().parents[1] / "data-sample" / "policy.json"

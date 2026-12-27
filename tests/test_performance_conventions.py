@@ -3,10 +3,10 @@ import copy
 from pathlib import Path
 import unittest
 
-from rikdom.benchmarks import BenchmarkPoint
-from rikdom.historical_fx import load_historical_fx
-from rikdom.performance import compute_performance, performance_result_to_dict
-from rikdom.performance_report import performance_to_dict
+from klenodi.benchmarks import BenchmarkPoint
+from klenodi.historical_fx import load_historical_fx
+from klenodi.performance import compute_performance, performance_result_to_dict
+from klenodi.performance_report import performance_to_dict
 from datetime import datetime
 
 START = "2026-01-01T00:00:00Z"

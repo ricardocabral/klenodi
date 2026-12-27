@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const {fileURLToPath, pathToFileURL} = require('node:url');
-const {chromium} = require(process.env.RIKDOM_PLAYWRIGHT_MODULE || 'playwright');
+const {chromium} = require(process.env.KLENODI_PLAYWRIGHT_MODULE || 'playwright');
 
 (async () => {
   const root = path.resolve(process.argv[2]);
@@ -39,7 +39,7 @@ const {chromium} = require(process.env.RIKDOM_PLAYWRIGHT_MODULE || 'playwright')
         await page.goto(pathToFileURL(path.join(root, filename)).href);
         check('identity', () => assert.equal(path.basename(fileURLToPath(page.url())), filename));
         const title = await page.title();
-        check('meaningful title', () => assert.match(title, /rikdom|Portfolio Report/));
+        check('meaningful title', () => assert.match(title, /klenodi|Portfolio Report/));
         assert.equal(await page.locator('#report-language').inputValue(), 'pt', 'Configured extension locale is honored');
         await page.locator('#report-language').selectOption('en');
         const text = await page.locator('body').innerText();
@@ -122,10 +122,10 @@ const {chromium} = require(process.env.RIKDOM_PLAYWRIGHT_MODULE || 'playwright')
         assert.match(planText, /999,00/);
         assert.match(planText, /01 de abr. de 2026/);
         assert.equal(await page.locator('img').count(), 0, 'Source assumptions render as text');
-        assert.equal(await page.evaluate(() => window.RIKDOM_XSS), undefined);
-        if (process.env.RIKDOM_QA_SCREENSHOTS) {
-          fs.mkdirSync(process.env.RIKDOM_QA_SCREENSHOTS, {recursive:true});
-          await page.screenshot({path:path.join(process.env.RIKDOM_QA_SCREENSHOTS, `${fallback ? 'fallback' : 'quarto'}-${filename}-${width}-pt.png`),fullPage:true});
+        assert.equal(await page.evaluate(() => window.KLENODI_XSS), undefined);
+        if (process.env.KLENODI_QA_SCREENSHOTS) {
+          fs.mkdirSync(process.env.KLENODI_QA_SCREENSHOTS, {recursive:true});
+          await page.screenshot({path:path.join(process.env.KLENODI_QA_SCREENSHOTS, `${fallback ? 'fallback' : 'quarto'}-${filename}-${width}-pt.png`),fullPage:true});
         }
         await page.locator('#report-scope').selectOption('account_id:qa-a');
         assert.match(await page.locator('#income-view').innerText(), /qa-income-april/);
@@ -220,9 +220,9 @@ const {chromium} = require(process.env.RIKDOM_PLAYWRIGHT_MODULE || 'playwright')
           }
         }
         await page.locator('#report-language').selectOption('en');
-        if (process.env.RIKDOM_QA_SCREENSHOTS) {
-          fs.mkdirSync(process.env.RIKDOM_QA_SCREENSHOTS, {recursive: true});
-          await page.screenshot({path: path.join(process.env.RIKDOM_QA_SCREENSHOTS, `${fallback ? 'fallback' : 'quarto'}-${filename}-${width}.png`), fullPage: true});
+        if (process.env.KLENODI_QA_SCREENSHOTS) {
+          fs.mkdirSync(process.env.KLENODI_QA_SCREENSHOTS, {recursive: true});
+          await page.screenshot({path: path.join(process.env.KLENODI_QA_SCREENSHOTS, `${fallback ? 'fallback' : 'quarto'}-${filename}-${width}.png`), fullPage: true});
         }
         check('remote requests', () => assert.deepEqual(remote, []));
         check('missing local assets', () => assert.deepEqual(missing, []));

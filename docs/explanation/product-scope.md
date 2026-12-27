@@ -1,6 +1,6 @@
 # Product scope and extension ownership
 
-Rikdom maintains a local portfolio reference that outlasts any broker application,
+Klenodi maintains a local portfolio reference that outlasts any broker application,
 report interface, or LLM. Its core owns durable facts, declared user intent,
 validation, and reproducible financial meaning. Extensions and external agents
 use that reference to acquire data, present it, or reason about decisions.
@@ -42,7 +42,7 @@ behind its answer. Calculations establish results only for their supported input
 Missing data must remain unknown, and changed inputs must not be mistaken for
 investment performance.
 
-The user chooses the reasoning tool. Rikdom supplies local records and
+The user chooses the reasoning tool. Klenodi supplies local records and
 calculation results without invoking an LLM. Agent proposals become canonical
 only through explicit user acceptance and the applicable validated write workflow.
 The [roadmap](../../ROADMAP.md) prioritizes recurring questions and observed core gaps; this principle
@@ -53,7 +53,7 @@ does not imply a new context endpoint or agent protocol already exists.
 These are ownership examples for independent work, not delivery commitments or
 prerequisites for the core roadmap.
 
-| Opportunity | Appropriate owner | Boundary with Rikdom |
+| Opportunity | Appropriate owner | Boundary with Klenodi |
 | --- | --- | --- |
 | Broker connections, regional catalogs, market-data acquisition | Provider plugins or extension libraries | Normalize explicit inputs with identity, dates, provenance, coverage, and licensing; keep provider dependencies outside core. |
 | Dashboards, mobile/desktop interfaces, report designs | Output plugins or separate applications | Consume the same records/results; keep layout, application services, and UI dependencies outside core. |

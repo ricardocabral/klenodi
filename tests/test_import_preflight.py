@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import unittest
 
-from rikdom.import_preflight import build_preflight_report
+from klenodi.import_preflight import build_preflight_report
 
 
 class ImportPreflightTests(unittest.TestCase):

@@ -52,7 +52,7 @@ establish the successor's original invested cash.
 
 `tax_lots` records acquisition dates, quantities, cost basis including allocated
 fees, and acquisition/disposal activity links. Imported lots are assertions;
-Rikdom does not manufacture remaining lots from incomplete transactions or
+Klenodi does not manufacture remaining lots from incomplete transactions or
 select a Brazilian tax-basis method automatically.
 
 ## History coverage
@@ -82,7 +82,7 @@ while purchase/sale history remains unresolved.
 ## Normalized imports
 
 ```bash
-uv run rikdom import-statement --data-dir data \
+uv run klenodi import-statement --data-dir data \
   --plugin normalized-statement-json --input recovered-statement.json --dry-run
 ```
 

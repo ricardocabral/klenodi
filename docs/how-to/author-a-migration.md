@@ -6,31 +6,31 @@ schema. For the version history, see the
 
 ## Portfolio migration
 
-1. Create `src/rikdom/migrations/vMAJOR_MINOR_PATCH_to_vMAJOR_MINOR_PATCH.py`.
+1. Create `src/klenodi/migrations/vMAJOR_MINOR_PATCH_to_vMAJOR_MINOR_PATCH.py`.
 2. Define a pure `_upgrade(portfolio) -> (new_portfolio, change_log)` function that:
    - works on a `copy.deepcopy` of the input (never mutates it),
    - touches only known keys,
    - leaves `metadata` / `extensions` / unknown top-level keys untouched,
    - is idempotent when re-run at the target version.
 3. Export a `Migration` dataclass instance named `migration`.
-4. Append it to `MIGRATIONS` in `src/rikdom/migrations/__init__.py`. The list
+4. Append it to `MIGRATIONS` in `src/klenodi/migrations/__init__.py`. The list
    must form a contiguous `from_version -> to_version` chain (enforced by
    `tests/test_migrations.py::PlannerTests::test_registry_is_contiguous_chain`).
-5. Bump `CURRENT_SCHEMA_VERSION` in `src/rikdom/validate.py` and update the
+5. Bump `CURRENT_SCHEMA_VERSION` in `src/klenodi/validate.py` and update the
    portfolio schema if the migration introduces new shapes.
 6. Add a fixture and round-trip test under `tests/`.
 
 ## Policy migration
 
-Same shape as the portfolio track, under `src/rikdom/migrations/policy/`:
+Same shape as the portfolio track, under `src/klenodi/migrations/policy/`:
 
-1. Create `src/rikdom/migrations/policy/v0_X_0_to_v0_Y_0.py` with the same
+1. Create `src/klenodi/migrations/policy/v0_X_0_to_v0_Y_0.py` with the same
    `_upgrade(policy) -> (new_policy, change_log)` contract.
 2. Append the `migration` instance to `POLICY_MIGRATIONS` in
-   `src/rikdom/migrations/policy/__init__.py` (contiguity enforced by
+   `src/klenodi/migrations/policy/__init__.py` (contiguity enforced by
    `tests/test_policy_migrations.py::PlannerTests::test_registry_is_contiguous`).
-3. Bump `CURRENT_POLICY_SCHEMA_VERSION` in `src/rikdom/policy.py` and update
-   the policy schema at `src/rikdom/_resources/policy.schema.json` if shapes change.
+3. Bump `CURRENT_POLICY_SCHEMA_VERSION` in `src/klenodi/policy.py` and update
+   the policy schema at `src/klenodi/_resources/policy.schema.json` if shapes change.
 4. Add a round-trip test under `tests/`.
 
 ## Idempotency check

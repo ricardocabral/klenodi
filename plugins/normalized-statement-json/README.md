@@ -5,7 +5,7 @@ recovery work or another system. Supports holdings, activities and tax lots.
 JSON Schema validation includes date formats before portfolio mutation.
 
 ```bash
-uv run rikdom import-statement --data-dir data \
+uv run klenodi import-statement --data-dir data \
   --plugin normalized-statement-json --input statement.json --dry-run
 ```
 

@@ -8,7 +8,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from rikdom.plugins import build_import_diff, merge_holdings
+from klenodi.plugins import build_import_diff, merge_holdings
 
 
 class StatementImportMergeTests(unittest.TestCase):
@@ -183,7 +183,7 @@ class StatementImportMergeTests(unittest.TestCase):
                     self.assertEqual(counts.collapsed, 0)
 
     def test_cli_same_batch_collapse_preview_matches_write_and_repeated_import(self):
-        from rikdom.cli import main
+        from klenodi.cli import main
 
         first = self.holding()
         first.update(account_id="synthetic-account")
@@ -236,7 +236,7 @@ class StatementImportMergeTests(unittest.TestCase):
             self.assertEqual(source_path.read_text(), json.dumps(source))
 
     def test_statement_observations_are_persisted_and_reimport_is_noop(self):
-        from rikdom.plugins import merge_statement_observations
+        from klenodi.plugins import merge_statement_observations
 
         observation = {"id": "s", "provider": "test", "period_start": "2026-01-01", "period_end": "2026-01-31", "source": {"path": "synthetic.pdf", "sha256": "a" * 64, "page_count": 1}, "sections": [{"name": "Cash", "page": 1, "text": "Synthetic table"}]}
         portfolio = {"holdings": []}
@@ -253,7 +253,7 @@ class StatementImportMergeTests(unittest.TestCase):
         self.assertEqual(counts.skipped, 1)
 
     def test_preflight_blocks_duplicates_and_malformed_sources_without_crashing(self):
-        from rikdom.import_preflight import build_preflight_report
+        from klenodi.import_preflight import build_preflight_report
 
         observation = {"id": "s", "provider": "test", "period_start": "2026-01-01", "period_end": "2026-01-31", "source": {"path": "synthetic.pdf", "sha256": "a" * 64, "page_count": 1}}
         self.assertFalse(build_preflight_report({"holdings": []}, {"statement_observations": [observation, observation]})["ok"])
@@ -261,7 +261,7 @@ class StatementImportMergeTests(unittest.TestCase):
         self.assertFalse(build_preflight_report({"holdings": [], "statement_observations": [observation]}, {"statement_observations": [malformed]})["ok"])
 
     def test_conflicting_source_observation_fails_without_mutation(self):
-        from rikdom.plugins import merge_statement_observations
+        from klenodi.plugins import merge_statement_observations
 
         original = {"id": "s", "provider": "test", "period_start": "2026-01-01", "period_end": "2026-01-31", "source": {"path": "synthetic.pdf", "sha256": "a" * 64, "page_count": 1}}
         portfolio = {"holdings": [], "statement_observations": [original]}
@@ -273,7 +273,7 @@ class StatementImportMergeTests(unittest.TestCase):
         self.assertEqual(portfolio, before)
 
     def test_cli_persists_observation_only_import_and_reports_noop_on_repeat(self):
-        from rikdom.cli import main
+        from klenodi.cli import main
 
         observation = {"id": "s", "provider": "test", "period_start": "2026-01-01", "period_end": "2026-01-31", "source": {"path": "synthetic.pdf", "sha256": "a" * 64, "page_count": 1}}
         with tempfile.TemporaryDirectory() as temp:

@@ -16,7 +16,7 @@ This folder contains a clean workspace for end-to-end import tests with the `cha
 ## Run E2E import
 
 ```bash
-PYTHONPATH=src uv run rikdom import-statement \
+PYTHONPATH=src uv run klenodi import-statement \
   --plugin charles-schwab \
   --plugins-dir plugins \
   --input tests/e2e-data/charles-schwab/input-taxable-mixed.csv \

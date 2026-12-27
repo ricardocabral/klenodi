@@ -3,7 +3,7 @@ from __future__ import annotations
 import unittest
 from pathlib import Path
 
-from rikdom.plugin_engine.pipeline import run_output_pipeline
+from klenodi.plugin_engine.pipeline import run_output_pipeline
 
 
 class OutputPipelineTests(unittest.TestCase):

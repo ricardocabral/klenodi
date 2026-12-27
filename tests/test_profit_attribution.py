@@ -7,12 +7,12 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from rikdom.performance import compute_performance
-from rikdom import profit_attribution
-from rikdom.historical_fx import HistoricalFx
-from rikdom.market_series import load_market_series
+from klenodi.performance import compute_performance
+from klenodi import profit_attribution
+from klenodi.historical_fx import HistoricalFx
+from klenodi.market_series import load_market_series
 from tests.test_historical_fx import FIRST, fx_document
-from rikdom.profit_attribution import compute_profit_attribution
+from klenodi.profit_attribution import compute_profit_attribution
 
 START = "2026-01-01T00:00:00Z"
 END = "2026-02-01T00:00:00Z"

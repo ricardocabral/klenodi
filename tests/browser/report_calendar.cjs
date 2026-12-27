@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const {pathToFileURL} = require('node:url');
-const {chromium} = require(process.env.RIKDOM_PLAYWRIGHT_MODULE || 'playwright');
+const {chromium} = require(process.env.KLENODI_PLAYWRIGHT_MODULE || 'playwright');
 (async () => {
   const root = path.resolve(process.argv[2]);
   const fallback = process.argv[3] === 'fallback';

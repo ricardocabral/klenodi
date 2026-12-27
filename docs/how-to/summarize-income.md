@@ -7,7 +7,7 @@ This calculation runs offline and requires no provider account or API key.
 ## Generate reports
 
 ```bash
-uv run rikdom income --data-dir data --out-root out \
+uv run klenodi income --data-dir data --out-root out \
   --start 2026-01-01 --end 2026-12-31
 ```
 
@@ -63,7 +63,7 @@ Pass a local [versioned income plan](../reference/income-plan.md) to keep announ
 entitlements and scenario estimates separate from received money:
 
 ```bash
-uv run rikdom income \
+uv run klenodi income \
   --portfolio tests/fixtures/income_planning_portfolio.json \
   --income-plan tests/fixtures/income_plan.json \
   --out-dir out/income-planning

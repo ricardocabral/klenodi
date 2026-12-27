@@ -8,8 +8,8 @@ import tempfile
 import unittest
 
 
-@unittest.skipUnless(os.environ.get('RIKDOM_PLAYWRIGHT_MODULE') and shutil.which('node'),
-                     'Set RIKDOM_PLAYWRIGHT_MODULE for focused browser QA')
+@unittest.skipUnless(os.environ.get('KLENODI_PLAYWRIGHT_MODULE') and shutil.which('node'),
+                     'Set KLENODI_PLAYWRIGHT_MODULE for focused browser QA')
 class PerformanceReportBrowserTests(unittest.TestCase):
     def test_returns_and_bridge_localize_escape_and_respect_date_window(self):
         payload = {'profile': {'base_currency': 'BRL'}, 'sections': {

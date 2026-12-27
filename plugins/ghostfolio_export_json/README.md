@@ -47,7 +47,7 @@ repairing stored evidence.
 ## CLI Example
 
 ```bash
-uv run rikdom import-statement \
+uv run klenodi import-statement \
   --plugin ghostfolio_export_json \
   --plugins-dir plugins \
   --input tests/fixtures/ghostfolio_export_sample.json \

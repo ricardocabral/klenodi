@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from rikdom.cli import main
+from klenodi.cli import main
 
 START = '2026-01-01T00:00:00Z'
 MID = '2026-07-02T00:00:00Z'

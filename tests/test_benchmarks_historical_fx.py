@@ -10,7 +10,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
 
-from rikdom.benchmarks import (
+from klenodi.benchmarks import (
     BenchmarkPoint,
     benchmark_native_twr,
     load_benchmark_series,
@@ -423,8 +423,8 @@ class BenchmarkInputSafetyTests(unittest.TestCase):
 
 class RealResolverCurrencyValidationTests(unittest.TestCase):
     def test_invalid_direct_bookend_currency_is_unavailable(self):
-        from rikdom.historical_fx import HistoricalFx
-        from rikdom.market_series import load_market_series
+        from klenodi.historical_fx import HistoricalFx
+        from klenodi.market_series import load_market_series
         from tests.test_historical_fx import fx_document
 
         config = {'benchmarks': [{'id': 'invalid', 'kind': 'index'}],

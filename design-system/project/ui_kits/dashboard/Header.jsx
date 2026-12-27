@@ -4,7 +4,7 @@ function Header({ portfolio, generated, commit }) {
   return (
     <header className="dh-header">
       <div className="dh-brand">
-        <span className="dh-wm">rikdom</span><span className="dh-dot"></span>
+        <span className="dh-wm">klenodi</span><span className="dh-dot"></span>
       </div>
       <div className="dh-crumbs">
         <span className="dh-crumb">{portfolio}</span>

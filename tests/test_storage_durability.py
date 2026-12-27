@@ -7,7 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import mock
 
-from rikdom.storage import append_jsonl, load_jsonl, save_json
+from klenodi.storage import append_jsonl, load_jsonl, save_json
 
 
 class SaveJsonAtomicityTests(unittest.TestCase):
@@ -17,7 +17,7 @@ class SaveJsonAtomicityTests(unittest.TestCase):
             save_json(path, {"ok": 1})
             original = path.read_text(encoding="utf-8")
 
-            with mock.patch("rikdom.storage.os.replace", side_effect=OSError("boom")):
+            with mock.patch("klenodi.storage.os.replace", side_effect=OSError("boom")):
                 with self.assertRaises(OSError):
                     save_json(path, {"ok": 2})
 
@@ -47,7 +47,7 @@ class SaveJsonAtomicityTests(unittest.TestCase):
     def test_save_json_fsyncs_parent_dir(self) -> None:
         with TemporaryDirectory() as tmp:
             path = Path(tmp) / "portfolio.json"
-            with mock.patch("rikdom.storage.fsync_dir") as spy:
+            with mock.patch("klenodi.storage.fsync_dir") as spy:
                 save_json(path, {"ok": 1})
             spy.assert_called_once_with(path.parent)
 
@@ -71,7 +71,7 @@ class AppendJsonlDurabilityTests(unittest.TestCase):
                 limit = max(1, len(chunk) // 2)
                 return real_write(fd, chunk[:limit])
 
-            with mock.patch("rikdom.storage.os.write", side_effect=short_write):
+            with mock.patch("klenodi.storage.os.write", side_effect=short_write):
                 append_jsonl(path, {"i": 1}, durable=False)
 
             rows = load_jsonl(path)
@@ -89,7 +89,7 @@ class AppendJsonlDurabilityTests(unittest.TestCase):
                     raise InterruptedError()
                 return real_write(fd, bytes(payload))
 
-            with mock.patch("rikdom.storage.os.write", side_effect=interrupted_then_write):
+            with mock.patch("klenodi.storage.os.write", side_effect=interrupted_then_write):
                 append_jsonl(path, {"i": 2}, durable=False)
 
             rows = load_jsonl(path)
@@ -102,7 +102,7 @@ class AppendJsonlDurabilityTests(unittest.TestCase):
                 append_jsonl(path, {"i": i})
             with path.open("ab") as f:
                 f.write(b'{"i": 3, "partial')
-            with self.assertLogs("rikdom.storage", level="WARNING"):
+            with self.assertLogs("klenodi.storage", level="WARNING"):
                 rows = load_jsonl(path)
             self.assertEqual([r["i"] for r in rows], [0, 1, 2])
 
@@ -113,7 +113,7 @@ class AppendJsonlDurabilityTests(unittest.TestCase):
             with path.open("ab") as f:
                 f.write(b"not-json\n")
             append_jsonl(path, {"i": 2})
-            with self.assertLogs("rikdom.storage", level="WARNING"):
+            with self.assertLogs("klenodi.storage", level="WARNING"):
                 rows = load_jsonl(path)
             self.assertEqual([r["i"] for r in rows], [0, 2])
 

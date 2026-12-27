@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from rikdom.cli import main as cli_main
+from klenodi.cli import main as cli_main
 
 
 SAMPLE_PORTFOLIO = {

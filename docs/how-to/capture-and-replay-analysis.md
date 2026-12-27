@@ -5,7 +5,7 @@ source imports or market-cache updates cannot change that saved run. These
 commands use installed local calculations and never acquire data or install code.
 
 ```sh
-rikdom capture-analysis \
+klenodi capture-analysis \
   --portfolio data-sample/historical-valuation-replay/portfolio.json \
   --snapshots data-sample/snapshots.jsonl \
   --fx-history data-sample/fx_rates.jsonl \
@@ -13,16 +13,16 @@ rikdom capture-analysis \
   --historical-fx data-sample/historical-valuation-replay/historical-fx.json \
   --flow-valuations data-sample/historical-valuation-replay/flow-valuations.json \
   --output out/saved-analysis
-rikdom export-analysis --run out/saved-analysis --output out/analysis.zip
-rikdom verify-export --bundle out/analysis.zip
-rikdom restore-analysis --bundle out/analysis.zip --output out/restored-analysis
-rikdom replay-analysis --run out/restored-analysis
+klenodi export-analysis --run out/saved-analysis --output out/analysis.zip
+klenodi verify-export --bundle out/analysis.zip
+klenodi restore-analysis --bundle out/analysis.zip --output out/restored-analysis
+klenodi replay-analysis --run out/restored-analysis
 ```
 
 To restore and reproduce the archive in one step, use a fresh destination:
 
 ```sh
-rikdom replay-export --bundle out/analysis.zip --restore-dir out/reproduced-analysis
+klenodi replay-export --bundle out/analysis.zip --restore-dir out/reproduced-analysis
 ```
 
 The command returns `status: reproduced`, `restore_dir`, and the same performance
@@ -88,9 +88,9 @@ The access inventory documents this boundary; it does not sandbox installed code
 ## Review exports before sharing
 
 ```sh
-rikdom export-analysis --run out/saved-analysis --output out/private.zip --dry-run
-rikdom export-analysis --run out/saved-analysis --output out/share.zip --redacted --dry-run
-rikdom export-analysis --run out/saved-analysis --output out/share.zip --redacted
+klenodi export-analysis --run out/saved-analysis --output out/private.zip --dry-run
+klenodi export-analysis --run out/saved-analysis --output out/share.zip --redacted --dry-run
+klenodi export-analysis --run out/saved-analysis --output out/share.zip --redacted
 ```
 
 The preview shows the exact manifest/file inventory without writing. A full export
@@ -104,7 +104,7 @@ For a provider restriction, omit its role explicitly while retaining the expecte
 hash and reason:
 
 ```sh
-rikdom export-analysis --run out/saved-analysis --output out/restricted.zip \
+klenodi export-analysis --run out/saved-analysis --output out/restricted.zip \
   --omit-input historical_fx.market_series_file --omission-reason license --dry-run
 ```
 

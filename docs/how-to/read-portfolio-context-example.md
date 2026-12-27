@@ -8,11 +8,11 @@ API or a general portfolio context schema.
 
 ## Capture and read a synthetic example
 
-From a checkout with Rikdom's dependencies installed, capture the tracked
+From a checkout with Klenodi's dependencies installed, capture the tracked
 synthetic sample into a new directory:
 
 ```sh
-uv run rikdom capture-analysis \
+uv run klenodi capture-analysis \
   --portfolio data-sample/historical-valuation-replay/portfolio.json \
   --snapshots data-sample/snapshots.jsonl \
   --fx-history data-sample/fx_rates.jsonl \

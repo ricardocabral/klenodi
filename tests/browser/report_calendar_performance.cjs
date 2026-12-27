@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const {chromium} = require(process.env.RIKDOM_PLAYWRIGHT_MODULE || 'playwright');
+const {chromium} = require(process.env.KLENODI_PLAYWRIGHT_MODULE || 'playwright');
 (async () => {
   const payload = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
   const browser = await chromium.launch({headless:true});
@@ -9,9 +9,9 @@ const {chromium} = require(process.env.RIKDOM_PLAYWRIGHT_MODULE || 'playwright')
       const page = await browser.newPage({viewport:{width:390,height:900}});
       await page.route('**/*', route => route.abort());
       await page.setContent(`<div id="${id}"></div>`);
-      await page.evaluate(data => {window.RIKDOM_REPORT_DATA = data;}, payload);
+      await page.evaluate(data => {window.KLENODI_REPORT_DATA = data;}, payload);
       await page.addScriptTag({path:'plugins/quarto-portfolio-report/templates/report-runtime.js'});
-      await page.evaluate(id => id === 'fallback-app' ? window.RIKDOM_REPORT.mountFallback() : window.RIKDOM_REPORT.mount(() => {}), id);
+      await page.evaluate(id => id === 'fallback-app' ? window.KLENODI_REPORT.mountFallback() : window.KLENODI_REPORT.mount(() => {}), id);
       const panel = page.locator('#calendar-performance');
       let text = await panel.innerText();
       assert.match(text, /Monthly performance/);

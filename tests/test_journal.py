@@ -9,13 +9,13 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import mock
 
-from rikdom.journal import (
+from klenodi.journal import (
     compact_snapshots,
     rotate_journal,
     select_compacted,
     verify_journal,
 )
-from rikdom.storage import append_jsonl, load_jsonl
+from klenodi.storage import append_jsonl, load_jsonl
 
 
 def _snap(ts: datetime, value: float = 100.0) -> dict:
@@ -124,7 +124,7 @@ class CompactSnapshotsTests(unittest.TestCase):
                 append_jsonl(path, row)
             original = path.read_bytes()
 
-            with mock.patch("rikdom.journal.os.replace", side_effect=OSError("boom")):
+            with mock.patch("klenodi.journal.os.replace", side_effect=OSError("boom")):
                 with self.assertRaises(OSError):
                     compact_snapshots(path, keep_backup=False)
 
@@ -177,7 +177,7 @@ class CompactCliTests(unittest.TestCase):
                 [
                     sys.executable,
                     "-m",
-                    "rikdom.cli",
+                    "klenodi.cli",
                     "compact",
                     "--snapshots",
                     str(path),
@@ -204,7 +204,7 @@ class CompactCliTests(unittest.TestCase):
                 [
                     sys.executable,
                     "-m",
-                    "rikdom.cli",
+                    "klenodi.cli",
                     "compact",
                     "--snapshots",
                     str(path),
@@ -233,7 +233,7 @@ class CompactCliTests(unittest.TestCase):
                 [
                     sys.executable,
                     "-m",
-                    "rikdom.cli",
+                    "klenodi.cli",
                     "compact",
                     "--snapshots",
                     str(path),

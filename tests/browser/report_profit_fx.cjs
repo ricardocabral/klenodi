@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const {chromium} = require(process.env.RIKDOM_PLAYWRIGHT_MODULE || 'playwright');
+const {chromium} = require(process.env.KLENODI_PLAYWRIGHT_MODULE || 'playwright');
 (async () => {
   const payload = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
   const browser = await chromium.launch({headless:true});
@@ -12,9 +12,9 @@ const {chromium} = require(process.env.RIKDOM_PLAYWRIGHT_MODULE || 'playwright')
         page.on('pageerror', error => errors.push(error.message));
         await page.route('**/*', route => route.abort());
         await page.setContent(`<div id="${mode === 'full' ? 'rk-app' : 'fallback-app'}"></div>`);
-        await page.evaluate(data => {window.RIKDOM_REPORT_DATA = data;}, payload);
+        await page.evaluate(data => {window.KLENODI_REPORT_DATA = data;}, payload);
         await page.addScriptTag({path:'plugins/quarto-portfolio-report/templates/report-runtime.js'});
-        await page.evaluate(mode => mode === 'full' ? window.RIKDOM_REPORT.mount(() => {}) : window.RIKDOM_REPORT.mountFallback(), mode);
+        await page.evaluate(mode => mode === 'full' ? window.KLENODI_REPORT.mount(() => {}) : window.KLENODI_REPORT.mountFallback(), mode);
         let text = await page.locator('#performance-view').innerText();
         assert.match(text, /Cash currency effect/);
         assert.match(text, /FX conversion result/);
@@ -34,12 +34,12 @@ const {chromium} = require(process.env.RIKDOM_PLAYWRIGHT_MODULE || 'playwright')
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
         assert.deepEqual(errors, []);
         await page.evaluate(mode => {
-          const data = window.RIKDOM_REPORT_DATA;
+          const data = window.KLENODI_REPORT_DATA;
           data.sections.performance.profit_attribution.decomposition.status = 'unavailable';
           data.sections.performance.profit_attribution.diagnostics = ['Missing historical FX'];
           document.body.innerHTML = `<div id="${mode === 'full' ? 'rk-app' : 'fallback-app'}"></div>`;
-          if (mode === 'full') window.RIKDOM_REPORT.mount(() => {});
-          else window.RIKDOM_REPORT.mountFallback();
+          if (mode === 'full') window.KLENODI_REPORT.mount(() => {});
+          else window.KLENODI_REPORT.mountFallback();
         }, mode);
         assert.equal(await page.locator('#profit-fx-breakdown').count(), 0);
         assert.match(await page.locator('#performance-view').innerText(), /Missing historical FX/);

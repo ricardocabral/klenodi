@@ -2,7 +2,7 @@
 
 These invented inputs are dedicated under CC0-1.0. They demonstrate mechanics,
 not investment advice, maintained provider coverage, or user adoption. Run from
-the repository root after installing Rikdom. All calculations and reports work
+the repository root after installing Klenodi. All calculations and reports work
 offline. No source statements, portfolio files or service connections are needed
 outside this directory.
 
@@ -24,7 +24,7 @@ task_history_dir="$(mktemp -d)"
 cp -R data-sample/historical-workflow/. "$task_history_dir/"
 cp "$task_history_dir/seed-portfolio.json" "$task_history_dir/portfolio.json"
 
-uv run rikdom import-statement --plugin normalized-statement-json \
+uv run klenodi import-statement --plugin normalized-statement-json \
   --input "$task_history_dir/statement.json" \
   --portfolio "$task_history_dir/portfolio.json" \
   --review-file "$task_history_dir/import-review.json" \
@@ -32,7 +32,7 @@ uv run rikdom import-statement --plugin normalized-statement-json \
   --ingested-at 2027-01-02T00:00:00Z --import-run-id reference-first --write
 
 # Repeat the unchanged source without resupplying the review. Nine decisions survive.
-uv run rikdom import-statement --plugin normalized-statement-json \
+uv run klenodi import-statement --plugin normalized-statement-json \
   --input "$task_history_dir/statement.json" \
   --portfolio "$task_history_dir/portfolio.json" \
   --data-dir "$task_history_dir/data" --import-log "$task_history_dir/imports.jsonl" \
@@ -48,13 +48,13 @@ than silently retaining an invalid review.
 ## Apply and revise the split
 
 ```bash
-uv run rikdom market-events apply --input "$task_history_dir/market-events.json" \
+uv run klenodi market-events apply --input "$task_history_dir/market-events.json" \
   --event synthetic-fund-split --as-of 2027-01-01T00:00:00Z \
   --retrieved-before 2026-08-01T00:00:00Z \
   --portfolio "$task_history_dir/portfolio.json" \
   --review "$task_history_dir/split-review.json" --write
 
-uv run rikdom market-events apply --input "$task_history_dir/market-events.json" \
+uv run klenodi market-events apply --input "$task_history_dir/market-events.json" \
   --event synthetic-fund-split --as-of 2027-01-01T00:00:00Z \
   --portfolio "$task_history_dir/portfolio.json" \
   --review "$task_history_dir/split-revision-review.json" --write
@@ -80,8 +80,8 @@ task_history_args=(
   --benchmarks-dir "$task_history_dir/benchmarks"
   --data-dir "$task_history_dir/data"
 )
-uv run rikdom performance "${task_history_args[@]}"
-uv run rikdom viz "${task_history_args[@]}" --out "$task_history_dir/report/dashboard.html"
+uv run klenodi performance "${task_history_args[@]}"
+uv run klenodi viz "${task_history_args[@]}" --out "$task_history_dir/report/dashboard.html"
 ```
 
 The tracked `snapshots.jsonl` is deliberately empty. Explicit dated full-position
@@ -130,12 +130,12 @@ unavailable rather than being interpolated from these annual bookends.
 ## Capture, export, restore and replay
 
 ```bash
-uv run rikdom capture-analysis "${task_history_args[@]}" --output "$task_history_dir/run"
-uv run rikdom export-analysis --run "$task_history_dir/run" --output "$task_history_dir/run.zip"
-uv run rikdom restore-analysis --bundle "$task_history_dir/run.zip" --output "$task_history_dir/restored"
-uv run rikdom replay-analysis --run "$task_history_dir/restored"
+uv run klenodi capture-analysis "${task_history_args[@]}" --output "$task_history_dir/run"
+uv run klenodi export-analysis --run "$task_history_dir/run" --output "$task_history_dir/run.zip"
+uv run klenodi restore-analysis --bundle "$task_history_dir/run.zip" --output "$task_history_dir/restored"
+uv run klenodi replay-analysis --run "$task_history_dir/restored"
 # Or restore and reproduce together into another fresh directory:
-uv run rikdom replay-export --bundle "$task_history_dir/run.zip" --restore-dir "$task_history_dir/reproduced"
+uv run klenodi replay-export --bundle "$task_history_dir/run.zip" --restore-dir "$task_history_dir/reproduced"
 ```
 
 The captured effective portfolio includes import-review and source-event evidence.

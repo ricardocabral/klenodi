@@ -10,7 +10,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from rikdom.cli import main
+from klenodi.cli import main
 
 
 FIXTURE = Path("tests/fixtures/portfolio.json")
@@ -44,7 +44,7 @@ class ExportBundleCliTests(unittest.TestCase):
         )
 
     def test_export_writes_manifest_with_schema_refs_and_checksums(self) -> None:
-        bundle = self.tmp / "rikdom.zip"
+        bundle = self.tmp / "klenodi.zip"
 
         code, stdout, stderr = _run(
             [
@@ -78,7 +78,7 @@ class ExportBundleCliTests(unittest.TestCase):
         self.assertEqual(manifest["format"], "rikdom-export")
 
     def test_verify_rejects_checksum_mismatch(self) -> None:
-        bundle = self.tmp / "rikdom.zip"
+        bundle = self.tmp / "klenodi.zip"
         _run(
             [
                 "export",
@@ -118,7 +118,7 @@ class ExportBundleCliTests(unittest.TestCase):
         self.assertFalse(restored.exists())
 
     def test_export_rejects_missing_explicit_optional_input(self) -> None:
-        bundle = self.tmp / "rikdom.zip"
+        bundle = self.tmp / "klenodi.zip"
 
         code, _, stderr = _run(
             [
@@ -188,7 +188,7 @@ class ExportBundleCliTests(unittest.TestCase):
         self.assertIn("Duplicate manifest kind", stderr)
 
     def test_import_rejects_policy_account_id_mismatch_before_writing(self) -> None:
-        bundle = self.tmp / "rikdom.zip"
+        bundle = self.tmp / "klenodi.zip"
         sample_portfolio = self.tmp / "sample-portfolio.json"
         bad_policy = self.tmp / "bad-policy.json"
         shutil.copy2(SAMPLE_PORTFOLIO, sample_portfolio)
@@ -232,7 +232,7 @@ class ExportBundleCliTests(unittest.TestCase):
         self.assertFalse(target_policy.exists())
 
     def test_import_verifies_then_applies_all_payloads_with_backups(self) -> None:
-        bundle = self.tmp / "rikdom.zip"
+        bundle = self.tmp / "klenodi.zip"
         _run(
             [
                 "export",
@@ -278,7 +278,7 @@ class ExportBundleCliTests(unittest.TestCase):
 
 class CreateBundleSafetyTests(unittest.TestCase):
     def test_refuses_to_overwrite_input_file(self) -> None:
-        from rikdom.export_bundle import ExportBundleError, create_export_bundle
+        from klenodi.export_bundle import ExportBundleError, create_export_bundle
 
         with TemporaryDirectory() as td:
             tmp = Path(td)
@@ -297,7 +297,7 @@ class CreateBundleSafetyTests(unittest.TestCase):
             self.assertEqual(portfolio.read_bytes(), original_bytes)
 
     def test_refuses_when_output_resolves_to_optional_input(self) -> None:
-        from rikdom.export_bundle import ExportBundleError, create_export_bundle
+        from klenodi.export_bundle import ExportBundleError, create_export_bundle
 
         with TemporaryDirectory() as td:
             tmp = Path(td)
@@ -331,8 +331,8 @@ class ReadVerifiedPayloadsAtomicityTests(unittest.TestCase):
         """
         from unittest import mock
 
-        from rikdom import export_bundle
-        from rikdom.export_bundle import (
+        from klenodi import export_bundle
+        from klenodi.export_bundle import (
             create_export_bundle,
         )
 
@@ -412,8 +412,8 @@ class ReadVerifiedPayloadsAtomicityTests(unittest.TestCase):
         previous verify-then-reopen implementation called it twice."""
         from unittest import mock
 
-        from rikdom import export_bundle
-        from rikdom.export_bundle import (
+        from klenodi import export_bundle
+        from klenodi.export_bundle import (
             create_export_bundle,
             read_verified_payloads,
         )

@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from rikdom.storage import save_json
+from klenodi.storage import save_json
 
 
 def _is_zero_value_irpf_holding(holding: dict[str, Any]) -> bool:
@@ -61,7 +61,7 @@ def enrich_active_legacy_holdings(portfolio: dict[str, Any]) -> dict[str, Any]:
 
 def _load_irpf_importer():
     path = Path(__file__).resolve().parents[1] / "plugins" / "irpf-xml" / "importer.py"
-    spec = importlib.util.spec_from_file_location("rikdom_irpf_history_importer", path)
+    spec = importlib.util.spec_from_file_location("klenodi_irpf_history_importer", path)
     if spec is None or spec.loader is None:
         raise RuntimeError(f"Unable to load IRPF importer at {path}")
     module = importlib.util.module_from_spec(spec)

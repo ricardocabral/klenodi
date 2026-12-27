@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import unittest
 
-from rikdom.storage import load_json
-from rikdom.validate import validate_portfolio
+from klenodi.storage import load_json
+from klenodi.validate import validate_portfolio
 
 
 def _portfolio_with_activities(activities: list[dict]) -> dict:

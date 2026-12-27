@@ -1,7 +1,7 @@
 # Render a portfolio report
 
 Use this guide to produce HTML dashboards and reports from your local
-portfolio. Visualization in rikdom is plugin-driven through the
+portfolio. Visualization in klenodi is plugin-driven through the
 `output` hook (e.g. `quarto-portfolio-report`).
 
 ## Quick render
@@ -23,13 +23,13 @@ To add a synthetic snapshot for "right now" in addition to the recorded
 history:
 
 ```bash
-uv run rikdom viz --data-dir data --out-root out --include-current
+uv run klenodi viz --data-dir data --out-root out --include-current
 ```
 
 ## Use a different output plugin
 
 ```bash
-uv run rikdom viz \
+uv run klenodi viz \
   --plugin quarto-portfolio-report \
   --plugins-dir plugins \
   --data-dir data --out-root out
@@ -39,7 +39,7 @@ Any plugin declaring the `output` hook can be selected with `--plugin`.
 List available plugins:
 
 ```bash
-uv run rikdom plugins list --plugins-dir plugins
+uv run klenodi plugins list --plugins-dir plugins
 ```
 
 ## Inputs
@@ -65,7 +65,7 @@ checks, optional browser tests, and the current English/Portuguese limitations.
 
 ## See also
 
-- [Received-income JSON/Markdown reports](summarize-income.md) — separate artifacts generated with `rikdom income`.
+- [Received-income JSON/Markdown reports](summarize-income.md) — separate artifacts generated with `klenodi income`.
 - [CLI reference: visualization](../reference/cli.md#visualization)
 - [Plugin architecture](../explanation/plugin-architecture.md)
 
@@ -86,7 +86,7 @@ is not made current by generating a new report.
 ## Include offline investment performance
 
 The Quarto plugin and fallback HTML display the same performance contract as
-`rikdom performance`, with the actual snapshot window, return method,
+`klenodi performance`, with the actual snapshot window, return method,
 annualization, fees/taxes convention, growth bridge and warnings. Select local
 flow-valuation, historical FX, policy and benchmark inputs through
 `extensions.rikdom_report.performance`; see the
@@ -108,7 +108,7 @@ for working local examples and supported scope/date behavior.
 
 The performance panel includes monthly and yearly tables in both full and
 fallback HTML. They use the same `calendar_performance` payload as
-`rikdom performance`, with UTC periods, selected TWR methods, annualized XIRR,
+`klenodi performance`, with UTC periods, selected TWR methods, annualized XIRR,
 net external flows and valuation/FX status. Expand calendar evidence to inspect
 warnings and benchmark provenance.
 

@@ -6,9 +6,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from rikdom import market_series
-from rikdom.plugin_engine import pipeline
-from rikdom.plugin_engine.errors import PluginEngineError, PluginManifestError
+from klenodi import market_series
+from klenodi.plugin_engine import pipeline
+from klenodi.plugin_engine.errors import PluginEngineError, PluginManifestError
 
 
 STAMP = '2026-01-02T00:00:00Z'
@@ -50,7 +50,7 @@ class EnrichmentTests(unittest.TestCase):
             'plugin_types': ['enrichment'], 'module': 'plugin', 'class_name': 'Plugin',
         }))
         (directory / 'plugin.py').write_text(
-            'from rikdom.plugin_engine.hookspecs import hookimpl\n'
+            'from klenodi.plugin_engine.hookspecs import hookimpl\n'
             f'DOCUMENT = {DOCUMENT!r}\n'
             'class Plugin:\n    @hookimpl\n    def enrichment(self, ctx, request):\n'
             + ''.join(f'        {line}\n' for line in body.splitlines())
@@ -129,8 +129,8 @@ class EnrichmentTests(unittest.TestCase):
         manifest = json.loads(path.read_text())
         manifest['plugin_types'] = ['source/input']
         path.write_text(json.dumps(manifest))
-        from rikdom.plugin_engine.loader import plugin_index
-        from rikdom.plugin_engine.runtime import load_plugin_instance
+        from klenodi.plugin_engine.loader import plugin_index
+        from klenodi.plugin_engine.runtime import load_plugin_instance
         with self.assertRaises(PluginEngineError):
             load_plugin_instance(path.parent, plugin_index(self.root)['probe'])
 
@@ -143,13 +143,13 @@ class EnrichmentTests(unittest.TestCase):
         code = path.parent / 'plugin.py'
         code.write_text(code.read_text().replace('@hookimpl', '@hookimpl(specname="enrichment")')
                         .replace('def enrichment(', 'def augment('))
-        from rikdom.plugin_engine.loader import plugin_index
-        from rikdom.plugin_engine.runtime import load_plugin_instance
+        from klenodi.plugin_engine.loader import plugin_index
+        from klenodi.plugin_engine.runtime import load_plugin_instance
         with self.assertRaises(PluginEngineError):
             load_plugin_instance(path.parent, plugin_index(self.root)['probe'])
 
     def test_contract_coverage_requires_fixture_for_enrichment_and_alias(self):
-        from rikdom.plugin_engine.contract_runner import coverage_report
+        from klenodi.plugin_engine.contract_runner import coverage_report
         for aliased in (False, True):
             with self.subTest(aliased=aliased):
                 self.install("return {'contract_version': '1.0', 'market_series': DOCUMENT}")
@@ -178,7 +178,7 @@ class EnrichmentTests(unittest.TestCase):
         (fixture / 'case.json').write_text(json.dumps({'hook': 'source_input', 'input': 'input.txt'}))
         (fixture / 'input.txt').write_text('unused')
         (fixture / 'expected.json').write_text(json.dumps({'provider': 'legacy'}))
-        from rikdom.plugin_engine.contract_runner import coverage_report, discover_fixtures, run_case
+        from klenodi.plugin_engine.contract_runner import coverage_report, discover_fixtures, run_case
         cases = discover_fixtures(self.root)
         result = run_case(cases[0], self.root, self.root / 'out')
         self.assertIsNone(result.error)
@@ -194,7 +194,7 @@ class EnrichmentTests(unittest.TestCase):
         fixture.mkdir(parents=True)
         (fixture / 'case.json').write_text(json.dumps({'hook': 'enrichment', 'request': request()}))
         (fixture / 'expected_error.json').write_text(json.dumps({'type': 'PluginEngineError'}))
-        from rikdom.plugin_engine.contract_runner import discover_fixtures, run_case
+        from klenodi.plugin_engine.contract_runner import discover_fixtures, run_case
         case = discover_fixtures(self.root)[0]
         result = run_case(case, self.root, self.root / 'out')
         self.assertIsInstance(result.error, PluginEngineError)

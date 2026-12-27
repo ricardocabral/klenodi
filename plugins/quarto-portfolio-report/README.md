@@ -24,7 +24,7 @@ make viz
 Full command:
 
 ```bash
-uv run rikdom viz \
+uv run klenodi viz \
   --portfolio data-sample/portfolio.json \
   --snapshots data-sample/snapshots.jsonl \
   --out out/reports/dashboard.html
@@ -51,7 +51,7 @@ quantity comparison counts, exclusions, warnings, and local links to:
 - `holding_trust.json` and `holding_trust.md`
 - `reconciliation.json` and `reconciliation.md`
 
-These artifacts use the same report builder and writer as `rikdom reconcile`.
+These artifacts use the same report builder and writer as `klenodi reconcile`.
 Zero findings do not establish complete history. Coverage describes only the
 explicitly declared source scopes and periods.
 
@@ -121,7 +121,7 @@ only exact known enum labels.
 ## Offline investment performance
 
 `sections.performance` retains the core `performance_result_to_dict` fields and
-adds the same profit, valuation and treatment evidence as `rikdom performance`. Both Quarto pages and fallback pages display the selected
+adds the same profit, valuation and treatment evidence as `klenodi performance`. Both Quarto pages and fallback pages display the selected
 TWR method, legacy Dietz approximation, XIRR, period versus annualized basis,
 actual snapshot window, currency, warnings and growth bridge. The bridge is a
 residual reconciliation, not a realized/unrealized or FX attribution engine.

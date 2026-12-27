@@ -109,7 +109,7 @@ past retrieval time.
 | `contract_version` | `"1.0"`. |
 | `base_currency` | Reporting currency requested by the caller. |
 | `status` | `complete` only when every position of every requested snapshot can be valued and every position list is asserted complete; otherwise `unavailable`. |
-| `snapshots` | Chronologically sorted, schema-compatible Rikdom snapshots when the whole replay is complete. Always `[]` if any requested snapshot is unavailable. |
+| `snapshots` | Chronologically sorted, schema-compatible Klenodi snapshots when the whole replay is complete. Always `[]` if any requested snapshot is unavailable. |
 | `valuations` | Evidence for every requested snapshot, including failed dates and all positions. Each row contains `as_of`, `source`, `positions_complete`, `status`, `portfolio_value_base`, `positions`, and `diagnostics`. |
 | `diagnostics` | Per-date unavailability reasons. Empty for complete replay. |
 
@@ -169,7 +169,7 @@ contain no personal holdings or live-market coverage claim. Sample observation
 license metadata declares CC0 and uses an explicitly nonresolving example URI.
 
 ```python
-from rikdom.historical_valuation import replay_historical_valuations
+from klenodi.historical_valuation import replay_historical_valuations
 
 result = replay_historical_valuations(
     "data-sample/historical-valuation-replay/replay.json", base_currency="BRL"

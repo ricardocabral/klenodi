@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from rikdom.plugin_engine.pipeline import run_import_pipeline
+from klenodi.plugin_engine.pipeline import run_import_pipeline
 
 
 class WealthfolioExportJsonPluginTests(unittest.TestCase):

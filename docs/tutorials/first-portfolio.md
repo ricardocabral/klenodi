@@ -34,7 +34,7 @@ preserves existing files. Expected numbers below assume a fresh directory.
 ## 2. Preview the statement
 
 ```bash
-uv run --offline --no-sync rikdom import-statement \
+uv run --offline --no-sync klenodi import-statement \
   --data-dir data/tutorial --out-root out/tutorial \
   --plugin csv-generic --input data-sample/sample_statement.csv --dry-run
 ```
@@ -47,7 +47,7 @@ reports **unknown** history coverage.
 ## 3. Apply and repeat the import
 
 ```bash
-uv run --offline --no-sync rikdom import-statement \
+uv run --offline --no-sync klenodi import-statement \
   --data-dir data/tutorial --out-root out/tutorial \
   --plugin csv-generic --input data-sample/sample_statement.csv --write --reconcile
 ```
@@ -65,7 +65,7 @@ holdings. Zero findings do not establish complete transaction history.
 ## 4. Validate the result
 
 ```bash
-uv run --offline --no-sync rikdom validate \
+uv run --offline --no-sync klenodi validate \
   --data-dir data/tutorial --out-root out/tutorial
 ```
 
@@ -77,7 +77,7 @@ on totals. Re-run validation after editing the portfolio.
 Use a fixed sample date so the lesson is reproducible:
 
 ```bash
-uv run --offline --no-sync rikdom snapshot \
+uv run --offline --no-sync klenodi snapshot \
   --data-dir data/tutorial --out-root out/tutorial \
   --timestamp 2026-04-21T10:00:00Z --no-fx-auto-ingest
 ```
@@ -89,7 +89,7 @@ FX history. These are example historical rates, not current market prices.
 ## 6. Read received income
 
 ```bash
-uv run --offline --no-sync rikdom income \
+uv run --offline --no-sync klenodi income \
   --data-dir data/tutorial --out-root out/tutorial \
   --start 2026-01-01 --end 2026-12-31
 ```
@@ -112,7 +112,7 @@ Income reporting leaves holdings and snapshots unchanged.
 ## 7. Generate the offline fallback report
 
 ```bash
-RIKDOM_DISABLE_QUARTO=1 uv run --offline --no-sync rikdom viz \
+KLENODI_DISABLE_QUARTO=1 uv run --offline --no-sync klenodi viz \
   --data-dir data/tutorial --out-root out/tutorial
 ```
 
@@ -120,7 +120,7 @@ Open `out/tutorial/dashboard.html` and `out/tutorial/portfolio-report.html` in a
 browser. Both show **Fallback Portfolio Report**, valuation, history and data
 quality evidence. This path works without Quarto and does not provide the full
 interactive charts. To render the full dashboard after separately installing
-Quarto, run the command without `RIKDOM_DISABLE_QUARTO=1`; that rendering path is
+Quarto, run the command without `KLENODI_DISABLE_QUARTO=1`; that rendering path is
 outside this offline lesson.
 
 You have previewed, applied, and replayed an import, checked trust and income,

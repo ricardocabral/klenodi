@@ -1,4 +1,4 @@
-# Rikdom Roadmap
+# Klenodi Roadmap
 
 Make local portfolio records a dependable reference for users, scripts, and
 external LLMs. Keep the core small and stable: durable facts, declared intent,
@@ -58,7 +58,7 @@ concrete supported consumer:
 
 ## Repeat personal portfolio questions
 
-Rikdom is currently used personally by its experienced owner with AI assistance;
+Klenodi is currently used personally by its experienced owner with AI assistance;
 there are no independent users. The primary progress signal is whether recurring
 portfolio questions can be answered from existing records with inspectable
 evidence, explicit uncertainty, and understood manual work after statement updates.

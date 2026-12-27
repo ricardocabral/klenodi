@@ -7,9 +7,9 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from rikdom.income import build_income_report
-from rikdom.plugin_engine.pipeline import run_import_pipeline
-from rikdom.plugins import merge_activities
+from klenodi.income import build_income_report
+from klenodi.plugin_engine.pipeline import run_import_pipeline
+from klenodi.plugins import merge_activities
 
 
 class ImporterIncomeTests(unittest.TestCase):

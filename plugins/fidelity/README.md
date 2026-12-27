@@ -1,6 +1,6 @@
 # Fidelity source/input plugin
 
-Imports Fidelity-style CSV statement exports into Rikdom canonical statement JSON.
+Imports Fidelity-style CSV statement exports into Klenodi canonical statement JSON.
 
 ## Supported input
 
@@ -26,7 +26,7 @@ The importer normalizes these Fidelity activity patterns:
 ## Usage
 
 ```bash
-rikdom import-statement \
+klenodi import-statement \
   --plugin fidelity \
   --plugins-dir plugins \
   --input plugins/fidelity/fixtures/taxable-brokerage/input.csv \

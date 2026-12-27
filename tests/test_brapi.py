@@ -11,8 +11,8 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, urlsplit
 from urllib.request import HTTPRedirectHandler
 
-from rikdom.plugin_engine.manifest import load_manifest
-from rikdom.plugin_engine.runtime import load_plugin_instance
+from klenodi.plugin_engine.manifest import load_manifest
+from klenodi.plugin_engine.runtime import load_plugin_instance
 
 _PLUGIN_DIR = Path(__file__).resolve().parents[1] / "plugins" / "brapi"
 _plugin = load_plugin_instance(_PLUGIN_DIR, load_manifest(_PLUGIN_DIR))

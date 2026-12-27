@@ -8,8 +8,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from rikdom.plugin_engine.errors import PluginEngineError
-from rikdom.plugin_engine.pipeline import run_storage_sync_pipeline
+from klenodi.plugin_engine.errors import PluginEngineError
+from klenodi.plugin_engine.pipeline import run_storage_sync_pipeline
 
 
 class DuckDBStoragePluginTests(unittest.TestCase):
@@ -18,7 +18,7 @@ class DuckDBStoragePluginTests(unittest.TestCase):
             self.skipTest("duckdb is not installed in the test environment")
 
         with tempfile.TemporaryDirectory() as tmpdir:
-            db_path = str(Path(tmpdir) / "rikdom.duckdb")
+            db_path = str(Path(tmpdir) / "klenodi.duckdb")
             report = run_storage_sync_pipeline(
                 plugin_name="duckdb-storage",
                 plugins_dir="plugins",
@@ -66,7 +66,7 @@ class DuckDBStoragePluginTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmpdir:
             tmp = Path(tmpdir)
-            db_path = str(tmp / "rikdom.duckdb")
+            db_path = str(tmp / "klenodi.duckdb")
             portfolio_path = tmp / "portfolio.json"
             snapshots_path = tmp / "snapshots.jsonl"
 
@@ -155,7 +155,7 @@ class DuckDBStoragePluginTests(unittest.TestCase):
                     plugins_dir="plugins",
                     portfolio_path="tests/fixtures/portfolio.json",
                     snapshots_path="tests/fixtures/snapshots.jsonl",
-                    options={"db_path": "out/rikdom.duckdb"},
+                    options={"db_path": "out/klenodi.duckdb"},
                 )
 
         self.assertIn("duckdb Python package is required", str(ctx.exception))
@@ -170,7 +170,7 @@ class DuckDBStoragePluginTests(unittest.TestCase):
             plugins_dir="plugins",
             portfolio_path="tests/fixtures/portfolio.json",
             snapshots_path="tests/fixtures/snapshots.jsonl",
-            options={"db_path": "out/rikdom.duckdb"},
+            options={"db_path": "out/klenodi.duckdb"},
         )
         self.assertIn("rows_written", report)
         self.assertIn("holdings", report["rows_written"])

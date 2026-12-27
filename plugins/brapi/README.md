@@ -14,8 +14,8 @@ another REST or MCP provider, see the [connector contract](../../docs/reference/
 From the repository root:
 
 ```bash
-uv run rikdom connector describe --plugin brapi --plugins-dir plugins
-uv run rikdom connector query --plugin brapi --operation quote \
+uv run klenodi connector describe --plugin brapi --plugins-dir plugins
+uv run klenodi connector query --plugin brapi --operation quote \
   --params '{"symbols":["PETR4","VALE3"]}' --plugins-dir plugins
 ```
 
@@ -64,19 +64,19 @@ Transport uses Python's standard-library `urllib.request`.
 Copyable examples for each data category:
 
 ```bash
-uv run rikdom connector query --plugin brapi --operation historical \
+uv run klenodi connector query --plugin brapi --operation historical \
   --params '{"symbols":["PETR4","VALE3"],"range":"1mo","interval":"1d"}' --plugins-dir plugins
-uv run rikdom connector query --plugin brapi --operation dividends \
+uv run klenodi connector query --plugin brapi --operation dividends \
   --params '{"symbols":["PETR4","VALE3"]}' --plugins-dir plugins
-uv run rikdom connector query --plugin brapi --operation fii-indicators \
+uv run klenodi connector query --plugin brapi --operation fii-indicators \
   --params '{"symbols":["MXRF11","HGLG11"]}' --plugins-dir plugins
-uv run rikdom connector query --plugin brapi --operation fii-dividends \
+uv run klenodi connector query --plugin brapi --operation fii-dividends \
   --params '{"symbols":["MXRF11","HGLG11"]}' --plugins-dir plugins
-uv run rikdom connector query --plugin brapi --operation currency \
+uv run klenodi connector query --plugin brapi --operation currency \
   --params '{"symbols":["USD-BRL","EUR-BRL"]}' --plugins-dir plugins
-uv run rikdom connector query --plugin brapi --operation macro \
+uv run klenodi connector query --plugin brapi --operation macro \
   --params '{"symbols":["selic","ipca"]}' --plugins-dir plugins
-uv run rikdom connector query --plugin brapi --operation macro-latest \
+uv run klenodi connector query --plugin brapi --operation macro-latest \
   --params '{"symbols":["selic","ipca"]}' --plugins-dir plugins
 ```
 
@@ -104,7 +104,7 @@ To save a quote response locally:
 
 ```bash
 mkdir -p out
-uv run rikdom connector query --plugin brapi --operation quote \
+uv run klenodi connector query --plugin brapi --operation quote \
   --params '{"symbols":["PETR4","VALE3"]}' --plugins-dir plugins \
   > out/brapi-quote.json
 ```

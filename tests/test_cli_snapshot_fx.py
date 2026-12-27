@@ -8,8 +8,8 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest import mock
 
-from rikdom.cli import cmd_snapshot
-from rikdom.storage import load_jsonl
+from klenodi.cli import cmd_snapshot
+from klenodi.storage import load_jsonl
 
 
 class CliSnapshotFxTests(unittest.TestCase):
@@ -47,8 +47,8 @@ class CliSnapshotFxTests(unittest.TestCase):
             }
 
             with (
-                mock.patch("rikdom.cli.load_json", return_value=portfolio),
-                mock.patch("rikdom.cli.ensure_snapshot_fx_lock", return_value=(lock, [])) as mock_fx,
+                mock.patch("klenodi.cli.load_json", return_value=portfolio),
+                mock.patch("klenodi.cli.ensure_snapshot_fx_lock", return_value=(lock, [])) as mock_fx,
             ):
                 stdout = io.StringIO()
                 with redirect_stdout(stdout):

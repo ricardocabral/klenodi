@@ -7,7 +7,7 @@ through a `source/input` plugin. For the full plugin model, see
 ## Discover available importers
 
 ```bash
-uv run rikdom plugins list --plugins-dir plugins
+uv run klenodi plugins list --plugins-dir plugins
 ```
 
 Statement importers shipped in this repo:
@@ -33,14 +33,14 @@ income, trust evidence, a local-FX snapshot, and fallback HTML.
 Use `make bootstrap DATA_DIR=data OUT_DIR=out` only when you want the tracked
 sample portfolio, policy, history, and FX files. Existing files are preserved.
 After `make sync`, the sample workflow runs without network access using
-`uv run --offline --no-sync rikdom ...`.
+`uv run --offline --no-sync klenodi ...`.
 
 ## Dry-run an import
 
 Always preview first:
 
 ```bash
-uv run rikdom import-statement \
+uv run klenodi import-statement \
   --plugin csv-generic \
   --input path/to/statement.csv \
   --data-dir data --out-root out \
@@ -61,7 +61,7 @@ conflict preview and retained source/effective versions.
 ## Write the import
 
 ```bash
-uv run rikdom import-statement \
+uv run klenodi import-statement \
   --plugin csv-generic \
   --input path/to/statement.csv \
   --data-dir data --out-root out \
@@ -84,7 +84,7 @@ Behavior:
 ## Validate the result
 
 ```bash
-uv run rikdom validate --data-dir data --out-root out
+uv run klenodi validate --data-dir data --out-root out
 ```
 
 Inspect any reconciliation findings — see

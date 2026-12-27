@@ -1,7 +1,7 @@
 # Use portfolio context in an external agent
 
 Use this procedure to answer a portfolio question with identifiable local inputs,
-supported calculations and explicit limits. It requires an installed Rikdom and
+supported calculations and explicit limits. It requires an installed Klenodi and
 existing local files. The commands below use only tracked synthetic samples;
 replace them with an authorized scope for actual use. No model or service is
 required. The [read contract](../reference/agent-read-contract.md) defines the
@@ -50,7 +50,7 @@ This synthetic example captures explicit historical valuation, dated FX and
 flow-boundary evidence. Choose a new output directory each time:
 
 ```sh
-rikdom capture-analysis \
+klenodi capture-analysis \
   --portfolio data-sample/historical-valuation-replay/portfolio.json \
   --snapshots data-sample/snapshots.jsonl \
   --fx-history data-sample/fx_rates.jsonl \
@@ -58,7 +58,7 @@ rikdom capture-analysis \
   --historical-fx data-sample/historical-valuation-replay/historical-fx.json \
   --flow-valuations data-sample/historical-valuation-replay/flow-valuations.json \
   --output out/agent-context
-rikdom replay-analysis --run out/agent-context
+klenodi replay-analysis --run out/agent-context
 ```
 
 Read `out/agent-context/analysis-run.json`, its `inputs`/`files` inventory and
@@ -71,10 +71,10 @@ arbitrary external sidecars are not automatically collected.
 For current aggregate evidence, use the separate bundle route:
 
 ```sh
-rikdom aggregate --portfolio data-sample/portfolio.json \
+klenodi aggregate --portfolio data-sample/portfolio.json \
   --fx-history data-sample/fx_rates.jsonl --bundle out/agent-aggregate.zip
-rikdom verify-export --bundle out/agent-aggregate.zip
-rikdom replay-export --bundle out/agent-aggregate.zip \
+klenodi verify-export --bundle out/agent-aggregate.zip
+klenodi replay-export --bundle out/agent-aggregate.zip \
   --restore-dir out/agent-aggregate-restored
 ```
 
@@ -161,12 +161,12 @@ Route an accepted proposal through the existing validation path:
 - Preview `activity correct` with a complete replacement and reason; preserve
   originals and respect unsupported dependency restrictions.
 - Review policy intent with the user, preserve unrelated policy fields and
-  validate the candidate with `rikdom.policy.validate_policy`. Before saving an
+  validate the candidate with `klenodi.policy.validate_policy`. Before saving an
   authorized policy edit, also run the cross-file check against the selected
   portfolio (replace the placeholders with existing input paths):
 
   ```sh
-  rikdom validate --portfolio <selected> --policy <candidate>
+  klenodi validate --portfolio <selected> --policy <candidate>
   ```
 
   Require no policy validation errors and a successful CLI exit; stop on errors

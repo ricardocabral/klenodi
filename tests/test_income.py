@@ -2,7 +2,7 @@ import copy
 import json
 import unittest
 
-from rikdom import income
+from klenodi import income
 
 
 def event(aid='a', amount=100, currency='USD', date='2026-01-01T00:00:00Z', **fields):

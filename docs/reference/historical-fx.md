@@ -1,6 +1,6 @@
 # Historical cashflow FX
 
-`rikdom.historical_fx` resolves dated, directional exchange rates from the
+`klenodi.historical_fx` resolves dated, directional exchange rates from the
 [local market-series contract](market-series.md). It reads local files and
 performs no provider calls, current-rate acquisition, or canonical writes.
 

@@ -1,6 +1,6 @@
 ---
-name: rikdom-design
-description: Use this skill to generate well-branded interfaces and assets for rikdom, either for production or throwaway prototypes/mocks. Contains essential design guidelines, colors, type, fonts, assets, and UI kit components for prototyping.
+name: klenodi-design
+description: Use this skill to generate well-branded interfaces and assets for klenodi, either for production or throwaway prototypes/mocks. Contains essential design guidelines, colors, type, fonts, assets, and UI kit components for prototyping.
 user-invocable: true
 ---
 
@@ -22,7 +22,7 @@ Copy `colors_and_type.css` and relevant `assets/` into your artifact folder. `@i
 
 ## If working on production code
 
-Read the README's visual foundations in full before making component decisions. The rules are opinionated: no emoji, no gradients (except the one permitted), no bounces, hairlines over shadows, sentence case everywhere, `rikdom` always lowercase in running text. These are not suggestions — they are what makes the brand feel like rikdom.
+Read the README's visual foundations in full before making component decisions. The rules are opinionated: no emoji, no gradients (except the one permitted), no bounces, hairlines over shadows, sentence case everywhere, `klenodi` always lowercase in running text. These are not suggestions — they are what makes the brand feel like klenodi.
 
 ## If invoked with no guidance
 

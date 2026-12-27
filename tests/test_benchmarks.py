@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from rikdom.benchmarks import (
+from klenodi.benchmarks import (
     BenchmarkPoint,
     benchmark_native_twr,
     load_benchmark_series,

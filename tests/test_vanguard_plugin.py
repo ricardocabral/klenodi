@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import unittest
 
-from rikdom.plugin_engine.pipeline import run_import_pipeline
-from rikdom.plugins import merge_activities, merge_holdings
+from klenodi.plugin_engine.pipeline import run_import_pipeline
+from klenodi.plugins import merge_activities, merge_holdings
 
 
 class VanguardPluginTests(unittest.TestCase):

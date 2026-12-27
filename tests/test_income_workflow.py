@@ -7,8 +7,8 @@ import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
-from rikdom.cli import main
-from rikdom.storage import load_json, save_json
+from klenodi.cli import main
+from klenodi.storage import load_json, save_json
 
 ROOT = Path(__file__).resolve().parents[1]
 

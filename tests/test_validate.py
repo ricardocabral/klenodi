@@ -4,8 +4,8 @@ import copy
 import unittest
 from unittest.mock import patch
 
-from rikdom.storage import load_json
-from rikdom.validate import validate_portfolio
+from klenodi.storage import load_json
+from klenodi.validate import validate_portfolio
 
 
 class ValidateTests(unittest.TestCase):
@@ -123,7 +123,7 @@ class ValidateTests(unittest.TestCase):
         candidate = copy.deepcopy(portfolio)
         candidate["schema_version"] = "1.0.0"
 
-        with patch("rikdom.validate.MIN_COMPATIBLE_SCHEMA_VERSION", (1, 1, 0)):
+        with patch("klenodi.validate.MIN_COMPATIBLE_SCHEMA_VERSION", (1, 1, 0)):
             errors = validate_portfolio(candidate)
         self.assertTrue(
             any("below minimum compatible" in e for e in errors),

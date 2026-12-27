@@ -5,5 +5,5 @@
 	"plugin_types": ["source/input"],
 	"module": "plugin",
 	"class_name": "Plugin",
-	"description": "Import Charles Schwab CSV statement exports into canonical Rikdom statement JSON"
+	"description": "Import Charles Schwab CSV statement exports into canonical Klenodi statement JSON"
 }

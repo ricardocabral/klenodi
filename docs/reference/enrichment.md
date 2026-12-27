@@ -119,5 +119,5 @@ covers this hook and requires a fixture for every declared implementation.
 
 The bundled `template-enrichment` resource includes a manifest, working
 file-only provider, synthetic input, `case.json`, expected result, and an
-executable runtime unittest. `rikdom plugin init NAME --type enrichment`
+executable runtime unittest. `klenodi plugin init NAME --type enrichment`
 selects this resource; the default remains `source/input`.

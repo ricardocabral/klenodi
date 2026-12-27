@@ -1,7 +1,7 @@
 import copy
 import unittest
 
-from rikdom import reviewed_imports
+from klenodi import reviewed_imports
 
 
 def statement(amount=10):
@@ -9,7 +9,7 @@ def statement(amount=10):
 
 
 def apply(portfolio, raw, review=None):
-    from rikdom.plugins import merge_holdings, merge_activities
+    from klenodi.plugins import merge_holdings, merge_activities
     effective, report, state = reviewed_imports.prepare_reviewed_import(portfolio, raw, review)
     if not report["ok"]:
         return portfolio, report
@@ -93,8 +93,8 @@ class ReviewedImportsTests(unittest.TestCase):
         import json
         import tempfile
         from pathlib import Path
-        from rikdom.cli import main
-        from rikdom.storage import load_json, save_json
+        from klenodi.cli import main
+        from klenodi.storage import load_json, save_json
         root = Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as temp:
             directory = Path(temp)
@@ -169,8 +169,8 @@ class ReviewedImportsTests(unittest.TestCase):
         import json
         import tempfile
         from pathlib import Path
-        from rikdom.cli import main
-        from rikdom.storage import load_json, save_json
+        from klenodi.cli import main
+        from klenodi.storage import load_json, save_json
         root = Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as temp:
             directory = Path(temp)

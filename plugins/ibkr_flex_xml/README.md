@@ -19,7 +19,7 @@ Pluggy `source/input` plugin that imports activities from Interactive Brokers Fl
 ## CLI Example
 
 ```bash
-uv run rikdom import-statement \
+uv run klenodi import-statement \
   --plugin ibkr_flex_xml \
   --plugins-dir plugins \
   --input tests/fixtures/ibkr_flex_statement_sample.xml \

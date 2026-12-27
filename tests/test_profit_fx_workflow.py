@@ -10,8 +10,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from rikdom.cli import main
-from rikdom.activities import effective_activities
+from klenodi.cli import main
+from klenodi.activities import effective_activities
 
 
 SAMPLE = Path('data-sample/profit-attribution-fx')
@@ -35,7 +35,7 @@ class ProfitFxWorkflowTests(unittest.TestCase):
         code, out, err = self.invoke('performance', *common)
         self.assertEqual((code, err), (0, ''))
         calculated = json.loads(out)
-        with patch.dict(os.environ, {'RIKDOM_DISABLE_QUARTO': '1'}):
+        with patch.dict(os.environ, {'KLENODI_DISABLE_QUARTO': '1'}):
             code, out, err = self.invoke('viz', *common, '--out', root / 'report/dashboard.html')
         self.assertEqual((code, err), (0, ''))
         report = json.loads((root / 'report/quarto-input.json').read_text())

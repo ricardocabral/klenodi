@@ -1,9 +1,9 @@
 # Storage Durability
 
-Rikdom keeps every piece of user state in plain-text, line-oriented files on
+Klenodi keeps every piece of user state in plain-text, line-oriented files on
 the local disk. That portability is only useful if those files survive a
 crash, a full disk, or `Ctrl+C` at a bad moment. This document explains the
-rules Rikdom follows and the reasoning behind them. For the recipe to
+rules Klenodi follows and the reasoning behind them. For the recipe to
 recover from a torn write, see
 [recover from a crash](../how-to/recover-from-crash.md). For the file
 inventory, see [storage layout](../reference/storage-layout.md).
@@ -52,7 +52,7 @@ callers that accept a shorter durability window (none in core today).
 
 ## Compaction policy
 
-`rikdom compact` rewrites a snapshots journal keeping only a policy-driven
+`klenodi compact` rewrites a snapshots journal keeping only a policy-driven
 subset. Defaults mirror the PRD guidance:
 
 * **< 30 days old** — keep every snapshot (per-timestamp bucket).
@@ -69,10 +69,10 @@ For the commands and flags, see [CLI reference](../reference/cli.md#compaction).
 ## Rotation policy
 
 Journals grow without bound by default. Rotation is opt-in per command via
-`--rotate-bytes <N>`. Rotated files are never deleted by Rikdom — archive
+`--rotate-bytes <N>`. Rotated files are never deleted by Klenodi — archive
 or prune them yourself.
 
-## What Rikdom will not do
+## What Klenodi will not do
 
 - No opaque binary checkpoints. Everything stays `cat`-able.
 - No cloud-hosted WAL. The filesystem is the durability boundary.

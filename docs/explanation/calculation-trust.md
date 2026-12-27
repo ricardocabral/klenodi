@@ -1,6 +1,6 @@
 # Calculation Trust and Reconciliation Reports
 
-This document explains rikdom's Calculation Trust UX and Reconciliation
+This document explains klenodi's Calculation Trust UX and Reconciliation
 Reports — the contracts that make portfolio totals reproducible and surface
 actionable data-quality issues. For the issue-code table, see
 [reconciliation codes reference](../reference/reconciliation-codes.md). For
@@ -20,12 +20,12 @@ FX-specific behavior, see
 
 | Component | Role | Status |
 | --- | --- | --- |
-| `src/rikdom/reconciliation/codes.py` | Frozen registry of issue codes + default severities | shipped |
-| `src/rikdom/reconciliation/findings.py` | `Finding` dataclass and `record_finding` helper | shipped |
+| `src/klenodi/reconciliation/codes.py` | Frozen registry of issue codes + default severities | shipped |
+| `src/klenodi/reconciliation/findings.py` | `Finding` dataclass and `record_finding` helper | shipped |
 | `aggregate_portfolio()` `findings` field | Structured siblings of the existing `warnings` strings | shipped |
 | `out/reports/holding_trust.{json,md}` | Per-holding traceability artifact | shipped |
 | `out/reports/reconciliation.{json,md}` | Aggregated reconciliation report | shipped |
-| `rikdom reconcile` CLI | Generates the two reports above | shipped |
+| `klenodi reconcile` CLI | Generates the two reports above | shipped |
 
 ## The `Finding` shape
 
@@ -73,7 +73,7 @@ gap is reported as `RECON_FX_MISSING` and the affected holding is excluded
 from the total — making the gap directly visible rather than silently
 zeroing out.
 
-For an inline evidence read, `rikdom aggregate --include-trust` exposes the same
+For an inline evidence read, `klenodi aggregate --include-trust` exposes the same
 calculation's existing holding records, structured findings and selected FX lock
 under `trust`, without writing report artifacts. Unavailable optional values stay
 omitted, known zeros stay zero, and exclusions retain their reasons. This adds an
@@ -90,7 +90,7 @@ inputs.
 
 - [Reconciliation codes reference](../reference/reconciliation-codes.md) — every issue code.
 - [Multi-currency engine](multi-currency-engine.md) — FX resolution.
-- `src/rikdom/aggregate.py` — emission sites for each finding.
+- `src/klenodi/aggregate.py` — emission sites for each finding.
 
 ## Current values, history, and corrected events
 
@@ -132,7 +132,7 @@ a historical observation, use its original holdings and saved `metadata.fx_lock`
 Today's `reconcile` against a current portfolio does not reconstruct older holdings.
 Missing archived inputs remain a limitation, even if the rate lock survives.
 
-Run `rikdom reconcile --data-dir data --out-root out` for the four trust artifacts,
+Run `klenodi reconcile --data-dir data --out-root out` for the four trust artifacts,
 or add `--reconcile` to a successful import. Import previews include candidate
 quality/coverage summaries and write no artifacts. Quarto renders the same core
 aggregate/trust results and links to the local JSON/Markdown files.

@@ -15,12 +15,12 @@ existing [capture and restore workflow](../how-to/capture-and-replay-analysis.md
 to obtain complete run directories.
 
 ```sh
-rikdom compare-analysis --before out/original-run --after out/corrected-run
+klenodi compare-analysis --before out/original-run --after out/corrected-run
 ```
 
 ```python
-from rikdom.analysis_comparison import compare_analysis_runs
-from rikdom.analysis_runs import AnalysisRunError
+from klenodi.analysis_comparison import compare_analysis_runs
+from klenodi.analysis_runs import AnalysisRunError
 
 try:
     comparison = compare_analysis_runs("out/original-run", "out/corrected-run")

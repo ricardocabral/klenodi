@@ -3,7 +3,7 @@
  * only selects recorded rows, formats them and draws existing charts. */
 (() => {
   'use strict';
-  const payload = window.RIKDOM_REPORT_DATA || {};
+  const payload = window.KLENODI_REPORT_DATA || {};
   const escapeHtml = value => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   const copy = {
     'Language':'Idioma', 'Scope':'Escopo', 'All portfolio':'Carteira completa', 'Account':'Conta', 'Asset type':'Tipo de ativo', 'Currency':'Moeda',
@@ -294,9 +294,9 @@
       const focused = restoreFocus || document.activeElement?.id;
       document.documentElement.lang = locale();
       const pageName = host.id === 'fallback-app' ? t('Fallback Portfolio Report') : host.id === 'rk-app' ? (language === 'pt' ? 'Relatório da carteira' : 'Portfolio Report') : (language === 'pt' ? 'Visão resumida' : 'Portfolio quickview');
-      document.title = 'rikdom · ' + pageName;
+      document.title = 'klenodi · ' + pageName;
       const generatedTitle = document.querySelector('#title-block-header h1');
-      if (generatedTitle) generatedTitle.textContent = 'rikdom · ' + pageName;
+      if (generatedTitle) generatedTitle.textContent = 'klenodi · ' + pageName;
       const selected = (payload.report_views || []).find(view => `${view.dimension}:${view.value}` === scope);
       const invalid = start && end && start > end;
       const sections = {...(selected?.sections || payload.sections || {})};
@@ -349,5 +349,5 @@
       host.innerHTML = `<h1>${t('Fallback Portfolio Report')}</h1><p>${t('Fallback mode; charts and detailed holdings table are unavailable.')}</p><details><summary>${t('Raw source text')}</summary><p data-source-text>${escapeHtml(host.dataset.reason)}</p></details><p><a href="${escapeHtml(host.dataset.sibling)}">${t(host.dataset.sibling === 'dashboard.html' ? 'Open dashboard quickview' : 'Open deep-dive report')}</a></p><section class="report-panel"><h2>${t('Current valuation')}</h2><p data-current-value>${escapeHtml(money(v.total_value_base, v.base_currency))}</p><h2>${t('Historical snapshot')}</h2><p>${history.length ? `${escapeHtml(money(history.at(-1).portfolio_value_base, v.base_currency))} · ${escapeHtml(date(history.at(-1).timestamp))}` : labels[language].unknown}</p><h2>${t('Data quality')}</h2><p>${t('History coverage')}: ${t(q.coverage?.status || 'unknown')}. ${t('Zero findings do not prove complete history.')}</p><p>${t('Quantity')}: ${Number(q.quantity?.matched || 0)} ${t('matched')}, ${Number(q.quantity?.mismatched || 0)} ${t('mismatched')}, ${Number(q.quantity?.not_computable || 0)} ${t('not computable')}.</p><p>${t('Excluded holdings')}: <span data-source-text>${escapeHtml((q.excluded_holding_ids || []).join(', ') || t('none'))}</span></p><p>${t('Raw source text')}</p><ul data-source-text>${(q.warnings || []).map(row => `<li>${escapeHtml(row)}</li>`).join('')}</ul><p>${(q.artifacts || []).map(row => `<a href="${escapeHtml(row.href)}">${escapeHtml(row.label)}</a>`).join(' · ')}</p></section>`;
     });
   }
-  window.RIKDOM_REPORT = {mount, mountFallback, sourceDate:date, sourceDateTime};
+  window.KLENODI_REPORT = {mount, mountFallback, sourceDate:date, sourceDateTime};
 })();

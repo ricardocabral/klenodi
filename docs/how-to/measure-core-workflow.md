@@ -1,10 +1,10 @@
 # Measure independent completion of the core workflow
 
 Use this voluntary, local protocol to measure first-real-statement → review →
-portfolio answer/report completion for [issue #45](https://github.com/ricardocabral/rikdom/issues/45).
+portfolio answer/report completion for [issue #45](https://github.com/ricardocabral/klenodi/issues/45).
 
 This protocol applies when you choose to study independent onboarding, matched
-baseline effort, or repeat adoption. Rikdom currently has one experienced,
+baseline effort, or repeat adoption. Klenodi currently has one experienced,
 AI-assisted owner and no independent users. For routine personal use, follow the
 lighter [personal workflow review](review-personal-workflows.md); this research
 protocol is optional future expansion, not a gate for roadmap progress. Owner
@@ -33,7 +33,7 @@ python3 -m json.tool "$measurement_dir/measurement.json" > /dev/null
 printf '%s\n' "$measurement_dir/measurement.json"
 ```
 
-The JSON is an optional note template, not a Rikdom input or core schema. Its
+The JSON is an optional note template, not a Klenodi input or core schema. Its
 empty `attempts` list and null measurements are not a completed pilot. Copy
 `attempt_template` into `attempts` for each actual run, fill it in, and change
 `synthetic_only` only when recording actual observations. Never edit or commit
@@ -45,7 +45,7 @@ any later sharing needs your explicit choice and a preview of the exact summary.
 
 ## 2. Fix the task and clocks before starting
 
-Write down the observation-window start/end (with timezone), Rikdom commit or
+Write down the observation-window start/end (with timezone), Klenodi commit or
 version, OS, importer/version, prior experience, and any prior rehearsal. Choose
 one statement/account scope, statement date range, reporting currency, and a
 specific supported question. For example: “What gross income was recorded in
@@ -54,7 +54,7 @@ this period, in each native currency, and what remains unknown?” Use the
 choose the required figures and evidence before running it; rendering HTML alone
 is not completion. Record required calculation methods and tolerances in advance.
 
-Record installation separately: start before obtaining/installing Rikdom and
+Record installation separately: start before obtaining/installing Klenodi and
 required importer/report tools, stop when they are ready, and note elapsed time,
 failures, downloads, and already-installed dependencies. Record equivalent setup
 for the baseline. Do not hide task-specific preparation in installation: locating
@@ -112,7 +112,7 @@ for name in ("snapshots.jsonl", "fx_rates.jsonl"):
     with Path(path).with_name(name).open("x"):
         pass
 PY
-uv run --offline --no-sync rikdom validate \
+uv run --offline --no-sync klenodi validate \
   --portfolio "$portfolio" --data-dir "$data_dir" --out-root "$out_root"
 ```
 
@@ -135,12 +135,12 @@ of the empty structure does not establish statement coverage.
    ```sh
    importer="csv-generic"
    statement="/absolute/private/path/to/statement.csv"
-   uv run --offline --no-sync rikdom import-statement \
+   uv run --offline --no-sync klenodi import-statement \
      --plugin "$importer" --plugins-dir plugins --input "$statement" \
      --portfolio "$portfolio" --data-dir "$data_dir" --out-root "$out_root" \
      --fx-history "$data_dir/fx_rates.jsonl" --dry-run
    # Run only after inspecting and accepting the preview:
-   uv run --offline --no-sync rikdom import-statement \
+   uv run --offline --no-sync klenodi import-statement \
      --plugin "$importer" --plugins-dir plugins --input "$statement" \
      --portfolio "$portfolio" --data-dir "$data_dir" --out-root "$out_root" \
      --fx-history "$data_dir/fx_rates.jsonl" --write --reconcile
@@ -154,7 +154,7 @@ of the empty structure does not establish statement coverage.
    no discrepancy was found.
 
    ```sh
-   uv run --offline --no-sync rikdom validate \
+   uv run --offline --no-sync klenodi validate \
      --portfolio "$portfolio" --data-dir "$data_dir" --out-root "$out_root"
    ```
 
@@ -172,7 +172,7 @@ of the empty structure does not establish statement coverage.
    ```sh
    start_date="2026-01-01"
    end_date="2026-12-31"
-   uv run --offline --no-sync rikdom income \
+   uv run --offline --no-sync klenodi income \
      --portfolio "$portfolio" --data-dir "$data_dir" --out-root "$out_root" \
      --out-dir "$out_root/reports" --start "$start_date" --end "$end_date"
    ```
@@ -181,7 +181,7 @@ of the empty structure does not establish statement coverage.
    totals remain in native currencies. If HTML was the predeclared output, use:
 
    ```sh
-   RIKDOM_DISABLE_QUARTO=1 uv run --offline --no-sync rikdom viz \
+   KLENODI_DISABLE_QUARTO=1 uv run --offline --no-sync klenodi viz \
      --portfolio "$portfolio" --data-dir "$data_dir" --out-root "$out_root" \
      --snapshots "$data_dir/snapshots.jsonl" --fx-history "$data_dir/fx_rates.jsonl" \
      --plugins-dir plugins --out "$out_root/dashboard.html" --include-current

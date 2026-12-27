@@ -1,8 +1,8 @@
 import copy
 import unittest
 
-from rikdom.activities import effective_activities, validate_activity_import, check_financial_contract
-from rikdom.plugins import merge_activities
+from klenodi.activities import effective_activities, validate_activity_import, check_financial_contract
+from klenodi.plugins import merge_activities
 
 
 def activity(name, quantity=1, target=None, key=None):
@@ -74,7 +74,7 @@ class CorrectionTests(unittest.TestCase):
             validate_activity_import(p, {"activities": [activity("b", 2, "a")], "tax_lots": [{"id": "new-lot", "acquisition_activity_id": "a"}]})
 
     def test_cancellation_removes_original_cashflow_from_calculations(self):
-        from rikdom.performance import extract_external_cashflows
+        from klenodi.performance import extract_external_cashflows
 
         original = {**activity("a"), "event_type": "contribution", "money": {"amount": 100, "currency": "EUR"}}
         cancelled = {**activity("cancel", 1, "a"), "event_type": "contribution", "status": "cancelled", "money": {"amount": 100, "currency": "EUR"}}

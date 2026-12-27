@@ -5,10 +5,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from rikdom.aggregate import aggregate_portfolio
-from rikdom.plugin_engine.pipeline import run_import_pipeline
-from rikdom.plugins import merge_activities, merge_holdings
-from rikdom.storage import load_json
+from klenodi.aggregate import aggregate_portfolio
+from klenodi.plugin_engine.pipeline import run_import_pipeline
+from klenodi.plugins import merge_activities, merge_holdings
+from klenodi.storage import load_json
 
 
 class CharlesSchwabPluginTests(unittest.TestCase):

@@ -10,7 +10,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import mock
 
-from rikdom.performance import (
+from klenodi.performance import (
     Cashflow,
     PerformanceResult,
     compute_performance,
@@ -798,7 +798,7 @@ class ComputePerformanceByStrategicBucketTests(unittest.TestCase):
 
 class CliPerformanceTests(unittest.TestCase):
     def test_cmd_performance_requests_fx_for_external_cashflows(self) -> None:
-        from rikdom.cli import cmd_performance
+        from klenodi.cli import cmd_performance
 
         portfolio = {
             "settings": {"base_currency": "BRL"},
@@ -843,13 +843,13 @@ class CliPerformanceTests(unittest.TestCase):
         )
 
         with (
-            mock.patch("rikdom.cli.load_json", return_value=portfolio),
-            mock.patch("rikdom.cli.load_jsonl", return_value=snapshots),
+            mock.patch("klenodi.cli.load_json", return_value=portfolio),
+            mock.patch("klenodi.cli.load_jsonl", return_value=snapshots),
             mock.patch(
-                "rikdom.cli.ensure_snapshot_fx_lock",
+                "klenodi.cli.ensure_snapshot_fx_lock",
                 return_value=({"rates_to_base": {"EUR": 5.0}}, []),
             ) as mock_fx,
-            mock.patch("rikdom.cli.compute_performance", return_value=result),
+            mock.patch("klenodi.cli.compute_performance", return_value=result),
         ):
             stdout = io.StringIO()
             with redirect_stdout(stdout):
@@ -865,7 +865,7 @@ class CliPerformanceTests(unittest.TestCase):
         )
 
     def test_cmd_performance_requests_fx_only_for_effective_window(self) -> None:
-        from rikdom.cli import cmd_performance
+        from klenodi.cli import cmd_performance
 
         portfolio = {
             "settings": {"base_currency": "BRL"},
@@ -921,13 +921,13 @@ class CliPerformanceTests(unittest.TestCase):
         )
 
         with (
-            mock.patch("rikdom.cli.load_json", return_value=portfolio),
-            mock.patch("rikdom.cli.load_jsonl", return_value=snapshots),
+            mock.patch("klenodi.cli.load_json", return_value=portfolio),
+            mock.patch("klenodi.cli.load_jsonl", return_value=snapshots),
             mock.patch(
-                "rikdom.cli.ensure_snapshot_fx_lock",
+                "klenodi.cli.ensure_snapshot_fx_lock",
                 return_value=({"rates_to_base": {"USD": 5.0}}, []),
             ) as mock_fx,
-            mock.patch("rikdom.cli.compute_performance", return_value=result),
+            mock.patch("klenodi.cli.compute_performance", return_value=result),
         ):
             stdout = io.StringIO()
             with redirect_stdout(stdout):
@@ -937,7 +937,7 @@ class CliPerformanceTests(unittest.TestCase):
         self.assertEqual(mock_fx.call_args.kwargs["extra_quote_currencies"], ["USD"])
 
     def test_cli_runs_against_sample(self) -> None:
-        from rikdom.cli import main
+        from klenodi.cli import main
 
         with TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)

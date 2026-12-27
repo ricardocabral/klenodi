@@ -38,7 +38,7 @@ Estimated time: 10 minutes.
 The slug must match `^[a-z][a-z0-9-]{1,63}$`:
 
 ```bash
-uv run rikdom plugin init my-plugin --dest plugins --description "Parse my broker statement"
+uv run klenodi plugin init my-plugin --dest plugins --description "Parse my broker statement"
 ```
 
 The command refuses to overwrite an existing directory. Result:
@@ -58,7 +58,7 @@ Open `plugins/my-plugin/plugin.py`. The scaffold already implements
 `source_input`. The minimal shape looks like:
 
 ```python
-from rikdom.plugin_engine.hookspecs import hookimpl
+from klenodi.plugin_engine.hookspecs import hookimpl
 
 
 class Plugin:
@@ -98,7 +98,7 @@ The scaffold's test imports `plugin` directly, so no packaging or
 From the repo root:
 
 ```bash
-uv run rikdom plugins list --plugins-dir plugins
+uv run klenodi plugins list --plugins-dir plugins
 ```
 
 Look for `my-plugin` in the output. Each entry includes `api_version`,
@@ -109,7 +109,7 @@ Look for `my-plugin` in the output. Each entry includes `api_version`,
 Dry-run first to see the merge plan without touching `data/portfolio.json`:
 
 ```bash
-uv run rikdom import-statement \
+uv run klenodi import-statement \
   --plugin my-plugin \
   --input plugins/my-plugin/fixtures/sample.csv \
   --data-dir data --out-root out \
@@ -119,7 +119,7 @@ uv run rikdom import-statement \
 Then `--write` to merge into the workspace portfolio:
 
 ```bash
-uv run rikdom import-statement \
+uv run klenodi import-statement \
   --plugin my-plugin \
   --input plugins/my-plugin/fixtures/sample.csv \
   --data-dir data --out-root out \
@@ -129,8 +129,8 @@ uv run rikdom import-statement \
 ## 6. Confirm the import
 
 ```bash
-uv run rikdom validate --data-dir data --out-root out
-uv run rikdom aggregate --data-dir data --out-root out
+uv run klenodi validate --data-dir data --out-root out
+uv run klenodi aggregate --data-dir data --out-root out
 ```
 
 Your imported holdings now flow through validation and aggregation just

@@ -1,7 +1,7 @@
 """Calendar rows reuse the return engine with exact UTC bookends."""
 import unittest
 
-from rikdom.performance_periods import compute_calendar_performance
+from klenodi.performance_periods import compute_calendar_performance
 
 
 def snapshot(timestamp, value):
@@ -87,8 +87,8 @@ class CalendarPerformanceTests(unittest.TestCase):
         import json
         from pathlib import Path
         from tempfile import TemporaryDirectory
-        from rikdom.historical_fx import HistoricalFx
-        from rikdom.market_series import load_market_series
+        from klenodi.historical_fx import HistoricalFx
+        from klenodi.market_series import load_market_series
         from tests.test_historical_fx import fx_document
         with TemporaryDirectory() as tmp:
             path = Path(tmp) / 'series.json'
@@ -110,7 +110,7 @@ class CalendarPerformanceTests(unittest.TestCase):
         import json
         from pathlib import Path
         from tempfile import TemporaryDirectory
-        from rikdom.benchmarks import make_dir_loader
+        from klenodi.benchmarks import make_dir_loader
         snaps = [snapshot('2026-01-01T00:00:00Z', 100), snapshot('2026-02-01T00:00:00Z', 110)]
         replay = {'status': 'complete', 'snapshots': snaps, 'valuations': [], 'diagnostics': []}
         policy = {'benchmarks': [{'id': 'index', 'label': 'Synthetic index', 'kind': 'index', 'currency': 'BRL'}],
@@ -119,7 +119,7 @@ class CalendarPerformanceTests(unittest.TestCase):
             Path(tmp, 'index.jsonl').write_text(''.join(json.dumps({'as_of': s['timestamp'],
                 'level': value, 'currency': 'BRL', 'return_convention': 'total_return',
                 'source': 'manual:synthetic'}) + '\n' for s, value in zip(snaps, (100, 105))))
-            from rikdom.historical_fx import load_historical_fx
+            from klenodi.historical_fx import load_historical_fx
             fx = load_historical_fx('data-sample/performance-fx/historical-fx.json', base_currency='BRL')
             row = self.compute([], valuation_replay=replay, policy=policy, historical_fx=fx,
                                benchmark_loader=make_dir_loader(tmp))['monthly'][0]

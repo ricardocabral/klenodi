@@ -1,18 +1,18 @@
-# Rikdom Export Bundle Format
+# Klenodi Export Bundle Format
 
 A `rikdom-export` bundle is a ZIP file for archival and interchange. It
-stores canonical rikdom data files plus a checksum manifest that importers
+stores canonical klenodi data files plus a checksum manifest that importers
 verify before writing anything.
 
 ## Archival data bundles (v1)
 
-`rikdom export` continues to write format `1.0.0`. These bundles preserve data;
+`klenodi export` continues to write format `1.0.0`. These bundles preserve data;
 they do not claim to capture a calculation.
 
 ### Layout
 
 ```text
-rikdom-export.zip
+klenodi-export.zip
 ├── rikdom-export.json
 └── data/
     ├── portfolio.json
@@ -63,19 +63,19 @@ Example:
 Create a bundle:
 
 ```sh
-rikdom export --output out/rikdom-export.zip
+klenodi export --output out/klenodi-export.zip
 ```
 
 Verify a bundle without applying it:
 
 ```sh
-rikdom verify-export --bundle out/rikdom-export.zip
+klenodi verify-export --bundle out/klenodi-export.zip
 ```
 
 Import after checksum verification:
 
 ```sh
-rikdom import-export --bundle out/rikdom-export.zip
+klenodi import-export --bundle out/klenodi-export.zip
 ```
 
 Import supports workspace path options (`--data-dir`, `--portfolio-name`,
@@ -89,9 +89,9 @@ archive contract. Both formats remain supported. Capture the actual inputs and
 result of an aggregation:
 
 ```sh
-rikdom aggregate --data-dir data --bundle out/aggregate.zip
-rikdom verify-export --bundle out/aggregate.zip
-rikdom replay-export --bundle out/aggregate.zip --restore-dir restored-analysis
+klenodi aggregate --data-dir data --bundle out/aggregate.zip
+klenodi verify-export --bundle out/aggregate.zip
+klenodi replay-export --bundle out/aggregate.zip --restore-dir restored-analysis
 ```
 
 `--restore-dir` must not exist. Install the required runtime/dependencies before
@@ -116,7 +116,7 @@ Every v3 bundle requires portfolio, run, and result payloads. The run manifest h
 - `inputs.portfolio` and `result` path/SHA-256 references matching the payloads.
 - `parameters.strict`, the exact selected `fx_lock` (rates, dates, sources and
   valuation timestamp), and the FX diagnostics emitted during selection.
-- `environment`: Python version/implementation, installed Rikdom package version,
+- `environment`: Python version/implementation, installed Klenodi package version,
   a hash of installed core Python source, and dependency versions. This first
   slice requires an exact environment match. `plugins: []` explicitly records
   that no plugins participated in this calculation.
@@ -209,7 +209,7 @@ See [capture and replay instructions](../how-to/capture-and-replay-analysis.md).
 
 ### Restore and reproduce a historical archive in one command
 
-`rikdom replay-export --bundle out/analysis.zip --restore-dir restored-analysis`
+`klenodi replay-export --bundle out/analysis.zip --restore-dir restored-analysis`
 accepts both v2 performance archives and v3 aggregate archives. For v2, it uses
 the existing performance run reader and calculation, checks exact canonical JSON
 result equality, and only then publishes the restored run. It does not convert

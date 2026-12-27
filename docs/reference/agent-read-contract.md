@@ -1,6 +1,6 @@
 # External-agent read contract
 
-External agents consume Rikdom's local records, CLI JSON and Python calculations.
+External agents consume Klenodi's local records, CLI JSON and Python calculations.
 There is no required agent server, model runtime or new context protocol. This
 reference connects the existing surfaces; [use portfolio context](../how-to/use-portfolio-context.md)
 gives the working procedure.
@@ -101,7 +101,7 @@ relative to an explicit query and age rule, not automatically relative to today.
 ## Stable selection across files
 
 `capture_performance_run(output, *, inputs, parameters=None)` in
-`rikdom.analysis_runs` copies selected local inputs into a private staging
+`klenodi.analysis_runs` copies selected local inputs into a private staging
 directory, calculates using those copies, and publishes a new run directory.
 CLI `capture-analysis` uses this path. Existing destinations are refused.
 Subsequent analysis should read the captured manifest, copied inputs and
@@ -185,8 +185,8 @@ performance can still exit zero.
 
 ## Calculation and write boundaries
 
-Use `rikdom.aggregate.aggregate_portfolio` for shared valuation and diagnostics;
-use `rikdom.performance.compute_performance` with
+Use `klenodi.aggregate.aggregate_portfolio` for shared valuation and diagnostics;
+use `klenodi.performance.compute_performance` with
 `performance_result_to_dict` for its shared portfolio return/bridge contract.
 The CLI additionally assembles calendar rows and optional historical valuation
 and profit evidence. See [performance output](performance-output.md),
@@ -208,10 +208,10 @@ The supported routes remain:
   <text>` preview, followed by authorized `--write`. Originals remain in the audit
   ledger; dependent lots/corporate actions have documented restrictions.
 - Policy changes: user-reviewed policy-file authoring, validated with
-  `rikdom.policy.validate_policy`, or the existing
+  `klenodi.policy.validate_policy`, or the existing
   [define-policy workflow](../../.codex/skills/define-policy/SKILL.md).
   Before an authorized save, also validate the candidate against the selected
-  portfolio with `rikdom validate --portfolio <selected> --policy <candidate>`.
+  portfolio with `klenodi validate --portfolio <selected> --policy <candidate>`.
   This CLI checks portfolio structure and cross-file account references; it does
   not replace `validate_policy`. Any validation error or unreadable input blocks
   the save; inspect warnings before proceeding. Cross-file account validation

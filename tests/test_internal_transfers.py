@@ -7,16 +7,16 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from rikdom.performance import (
+from klenodi.performance import (
     compute_performance,
     compute_performance_by_account,
     compute_performance_by_strategic_bucket,
     extract_external_cashflows,
     performance_result_to_dict,
 )
-from rikdom.profit_attribution import compute_profit_attribution
-from rikdom.historical_fx import HistoricalFx
-from rikdom.market_series import load_market_series
+from klenodi.profit_attribution import compute_profit_attribution
+from klenodi.historical_fx import HistoricalFx
+from klenodi.market_series import load_market_series
 from tests.test_historical_fx import FIRST, fx_document
 from tests.test_profit_attribution import evidence, trades, portfolio, performance
 

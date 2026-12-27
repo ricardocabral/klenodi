@@ -12,8 +12,8 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from rikdom.cli import main
-from rikdom.plugin_engine.pipeline import run_output_pipeline
+from klenodi.cli import main
+from klenodi.plugin_engine.pipeline import run_output_pipeline
 
 
 ARTIFACTS = (
@@ -32,7 +32,7 @@ class ReportInputProtectionTests(unittest.TestCase):
         self.snapshots = self.inputs / 'snapshots.jsonl'
         self.output = self.root / 'output'
         self.reset_case()
-        disable_quarto = patch.dict(os.environ, {'RIKDOM_DISABLE_QUARTO': '1'})
+        disable_quarto = patch.dict(os.environ, {'KLENODI_DISABLE_QUARTO': '1'})
         disable_quarto.start()
         self.addCleanup(disable_quarto.stop)
 
@@ -311,7 +311,7 @@ class ReportInputProtectionTests(unittest.TestCase):
         before = asset.read_bytes()
         error = None
         with patch.dict(os.environ):
-            os.environ.pop('RIKDOM_DISABLE_QUARTO', None)
+            os.environ.pop('KLENODI_DISABLE_QUARTO', None)
             try:
                 self.run_pipeline()
             except ValueError as exc:

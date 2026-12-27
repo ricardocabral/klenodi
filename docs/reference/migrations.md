@@ -1,11 +1,11 @@
 # Migration Version History
 
-Rikdom maintains two independent schema tracks, each evolved under its own semver:
+Klenodi maintains two independent schema tracks, each evolved under its own semver:
 
-- **Portfolio** — `CURRENT_SCHEMA_VERSION` in `src/rikdom/validate.py`, upgraded by
-  `rikdom migrate`.
+- **Portfolio** — `CURRENT_SCHEMA_VERSION` in `src/klenodi/validate.py`, upgraded by
+  `klenodi migrate`.
 - **Policy** (Investment Policy Statement) — `CURRENT_POLICY_SCHEMA_VERSION` in
-  `src/rikdom/policy.py`, upgraded by `rikdom migrate-policy`.
+  `src/klenodi/policy.py`, upgraded by `klenodi migrate-policy`.
 
 Both files are long-lived JSON; migrations move them forward while preserving
 unknown user data under `metadata` / `extensions`.

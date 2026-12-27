@@ -2,8 +2,8 @@ import json
 import unittest
 from pathlib import Path
 
-from rikdom.funded_ratio import compute_funded_ratios
-from rikdom.policy import validate_policy
+from klenodi.funded_ratio import compute_funded_ratios
+from klenodi.policy import validate_policy
 
 
 class PolicyNeutralityTests(unittest.TestCase):

@@ -6,7 +6,7 @@ the saved enrichment without requiring the review file again. Preview with
 `--dry-run`; add `--write` to persist the validated candidate.
 
 ```sh
-rikdom import-statement --plugin normalized-statement-json \
+klenodi import-statement --plugin normalized-statement-json \
   --input statement.json --review-file review.json --data-dir data --dry-run
 ```
 
@@ -171,7 +171,7 @@ only valid internal pairs; account calculations retain the boundary flows.
 
 ## Library boundary
 
-`rikdom.reviewed_imports` exposes three functions for the existing import pipeline:
+`klenodi.reviewed_imports` exposes three functions for the existing import pipeline:
 
 1. `prepare_reviewed_import(portfolio, source, review=None, *, collapse_canonical=False)`
    returns a detached

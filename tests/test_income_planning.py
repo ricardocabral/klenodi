@@ -4,8 +4,8 @@ import json
 from pathlib import Path
 import unittest
 
-from rikdom.income import build_income_report
-from rikdom.income_planning import build_income_planning_report
+from klenodi.income import build_income_report
+from klenodi.income_planning import build_income_planning_report
 
 
 def source(reference='reviewed local statement'):

@@ -5,8 +5,8 @@ from datetime import datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from rikdom import historical_fx
-from rikdom.market_series import load_market_series
+from klenodi import historical_fx
+from klenodi.market_series import load_market_series
 
 FIRST = '2026-01-02T00:00:00Z'
 SECOND = '2026-01-06T00:00:00Z'

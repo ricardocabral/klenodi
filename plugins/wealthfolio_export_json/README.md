@@ -25,7 +25,7 @@ Unknown types fall back to `event_type=other` with `subtype=wealthfolio:<raw>`.
 ## CLI Example
 
 ```bash
-uv run rikdom import-statement \
+uv run klenodi import-statement \
   --plugin wealthfolio_export_json \
   --plugins-dir plugins \
   --input tests/fixtures/wealthfolio_export_sample.json \

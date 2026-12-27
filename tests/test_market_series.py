@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from rikdom.market_series import load_market_series
+from klenodi.market_series import load_market_series
 
 
 def observation(**changes):

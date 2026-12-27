@@ -7,7 +7,7 @@ from argparse import Namespace
 from contextlib import redirect_stderr, redirect_stdout
 from unittest import mock
 
-from rikdom.cli import cmd_aggregate, cmd_snapshot
+from klenodi.cli import cmd_aggregate, cmd_snapshot
 
 
 class CliQualityGuardrailsTests(unittest.TestCase):
@@ -31,9 +31,9 @@ class CliQualityGuardrailsTests(unittest.TestCase):
         }
 
         with (
-            mock.patch("rikdom.cli.load_json", return_value=portfolio),
+            mock.patch("klenodi.cli.load_json", return_value=portfolio),
             mock.patch(
-                "rikdom.cli.ensure_snapshot_fx_lock",
+                "klenodi.cli.ensure_snapshot_fx_lock",
                 return_value=({"rates_to_base": {}}, []),
             ),
         ):
@@ -71,12 +71,12 @@ class CliQualityGuardrailsTests(unittest.TestCase):
         }
 
         with (
-            mock.patch("rikdom.cli.load_json", return_value=portfolio),
+            mock.patch("klenodi.cli.load_json", return_value=portfolio),
             mock.patch(
-                "rikdom.cli.ensure_snapshot_fx_lock",
+                "klenodi.cli.ensure_snapshot_fx_lock",
                 return_value=({"rates_to_base": {}}, []),
             ),
-            mock.patch("rikdom.cli.append_jsonl") as mock_append,
+            mock.patch("klenodi.cli.append_jsonl") as mock_append,
         ):
             stderr = io.StringIO()
             with redirect_stderr(stderr):

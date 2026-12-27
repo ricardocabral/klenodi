@@ -5,7 +5,7 @@ import json
 import unittest
 from pathlib import Path
 
-from rikdom.policy import validate_policy
+from klenodi.policy import validate_policy
 
 
 SAMPLE_PATH = Path(__file__).resolve().parents[1] / "data-sample" / "policy.json"

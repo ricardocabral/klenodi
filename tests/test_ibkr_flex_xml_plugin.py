@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 from unittest import mock
 
 from plugins.ibkr_flex_xml import importer as ibkr_importer
-from rikdom.plugin_engine.pipeline import run_import_pipeline
+from klenodi.plugin_engine.pipeline import run_import_pipeline
 
 
 class IbkrFlexXmlPluginTests(unittest.TestCase):

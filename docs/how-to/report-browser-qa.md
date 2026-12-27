@@ -9,15 +9,15 @@ real portfolios and their output private.
 From the repository root, with dependencies installed:
 
 ```bash
-uv run rikdom viz \
+uv run klenodi viz \
   --portfolio tests/fixtures/portfolio.json \
   --snapshots tests/fixtures/snapshots.jsonl \
-  --out /tmp/rikdom-report-qa/full/dashboard.html
+  --out /tmp/klenodi-report-qa/full/dashboard.html
 
-RIKDOM_DISABLE_QUARTO=1 uv run rikdom viz \
+KLENODI_DISABLE_QUARTO=1 uv run klenodi viz \
   --portfolio tests/fixtures/portfolio.json \
   --snapshots tests/fixtures/snapshots.jsonl \
-  --out /tmp/rikdom-report-qa/fallback/dashboard.html
+  --out /tmp/klenodi-report-qa/fallback/dashboard.html
 ```
 
 The full run requires Quarto (`quarto --version`); a rendering failure produces
@@ -78,8 +78,8 @@ Set the module name (`playwright`, if resolvable by Node) or its absolute module
 path:
 
 ```bash
-RIKDOM_PLAYWRIGHT_MODULE=/absolute/path/to/node_modules/playwright \
-RIKDOM_QA_SCREENSHOTS=/tmp/rikdom-report-qa/screenshots \
+KLENODI_PLAYWRIGHT_MODULE=/absolute/path/to/node_modules/playwright \
+KLENODI_QA_SCREENSHOTS=/tmp/klenodi-report-qa/screenshots \
 uv run python -m unittest tests.test_quarto_report_browser -v
 ```
 
@@ -88,7 +88,7 @@ cleanup, opens it using `file://`, and aborts every remote browser request. It
 checks desktop/mobile loading, real chart geometry, sample current valuation,
 all local trust links, keyboard navigation and table scrolling, visible focus,
 page overflow, and console health. A full-render failure fails this opt-in test
-instead of silently accepting fallback. Without `RIKDOM_PLAYWRIGHT_MODULE`, the
+instead of silently accepting fallback. Without `KLENODI_PLAYWRIGHT_MODULE`, the
 browser test is explicitly skipped. The ordinary alias tests still exercise real
 fallback generation through `viz`, `visualize`, and `render-report`, including
 legacy output-directory routing and custom output-file precedence.

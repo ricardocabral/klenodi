@@ -1,6 +1,6 @@
 # vanguard
 
-Pluggy `source/input` plugin that imports Vanguard CSV statement exports into Rikdom canonical statement JSON.
+Pluggy `source/input` plugin that imports Vanguard CSV statement exports into Klenodi canonical statement JSON.
 
 ## Supported Input (v1)
 
@@ -48,14 +48,14 @@ Supports OFX investment statement sections used by Vanguard exports, including:
 ## CLI Example
 
 ```bash
-uv run rikdom import-statement \
+uv run klenodi import-statement \
   --plugin vanguard \
   --plugins-dir plugins \
   --input plugins/vanguard/fixtures/etf-heavy/input.csv \
   --portfolio tests/fixtures/portfolio.json
 
 # OFX example
-uv run rikdom import-statement \
+uv run klenodi import-statement \
   --plugin vanguard \
   --plugins-dir plugins \
   --input plugins/vanguard/fixtures/ofx-brokerage/input.ofx \

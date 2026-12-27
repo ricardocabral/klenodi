@@ -6,8 +6,8 @@ import unittest
 from contextlib import redirect_stdout, redirect_stderr
 from pathlib import Path
 
-from rikdom.cli import main
-from rikdom.storage import load_json, save_json
+from klenodi.cli import main
+from klenodi.storage import load_json, save_json
 from tests.test_quantity_coverage import portfolio as quantity_portfolio
 
 

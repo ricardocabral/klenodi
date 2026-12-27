@@ -4,8 +4,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from rikdom.plugin_engine.errors import PluginEngineError
-from rikdom.plugin_engine.hookspecs import hookimpl
+from klenodi.plugin_engine.errors import PluginEngineError
+from klenodi.plugin_engine.hookspecs import hookimpl
 
 
 def _unique_object(pairs):

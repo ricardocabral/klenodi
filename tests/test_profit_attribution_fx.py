@@ -5,10 +5,10 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from rikdom.historical_fx import HistoricalFx, load_historical_fx
-from rikdom.market_series import load_market_series
-from rikdom.performance import compute_performance
-from rikdom.profit_attribution import compute_profit_attribution, load_profit_basis
+from klenodi.historical_fx import HistoricalFx, load_historical_fx
+from klenodi.market_series import load_market_series
+from klenodi.performance import compute_performance
+from klenodi.profit_attribution import compute_profit_attribution, load_profit_basis
 
 ACQUIRED = '2025-12-01T00:00:00Z'
 START = '2026-01-01T00:00:00Z'

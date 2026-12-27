@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://example.org/rikdom/schema/plugin-statement.schema.json",
-  "title": "Rikdom Plugin Import Statement",
+  "title": "Klenodi Plugin Import Statement",
   "type": "object",
   "required": [
     "provider",

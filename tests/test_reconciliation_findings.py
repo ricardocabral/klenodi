@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import unittest
 
-from rikdom.aggregate import aggregate_portfolio
-from rikdom.reconciliation import Finding, ISSUE_CODES, Severity, record_finding
+from klenodi.aggregate import aggregate_portfolio
+from klenodi.reconciliation import Finding, ISSUE_CODES, Severity, record_finding
 
 
 class ReconciliationCodesTests(unittest.TestCase):

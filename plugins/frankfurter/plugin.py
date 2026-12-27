@@ -11,8 +11,8 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-from rikdom.plugin_engine.errors import PluginEngineError
-from rikdom.plugin_engine.hookspecs import hookimpl
+from klenodi.plugin_engine.errors import PluginEngineError
+from klenodi.plugin_engine.hookspecs import hookimpl
 
 
 _DESCRIPTION = {
@@ -77,7 +77,7 @@ class Plugin:
             query = urlencode({"from": quote, "to": base})
             request = Request(
                 f"https://api.frankfurter.app/{requested_date}?{query}",
-                headers={"User-Agent": "rikdom-frankfurter/0.1.0", "Accept": "application/json"},
+                headers={"User-Agent": "klenodi-frankfurter/0.1.0", "Accept": "application/json"},
             )
             try:
                 # Provider scheme/host are fixed; dates and currency codes are validated.

@@ -1,6 +1,6 @@
 # Review recurring personal portfolio questions
 
-Use an actual portfolio question to check what Rikdom already answers and choose
+Use an actual portfolio question to check what Klenodi already answers and choose
 the next bounded improvement. This is the primary [roadmap](../../ROADMAP.md)
 progress signal for personal use; AI-assisted owner use does not establish
 independent onboarding or adoption.

@@ -10,14 +10,14 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from rikdom.income import build_income_report
-from rikdom.income_planning import build_income_planning_report
-from rikdom.plugin_engine.pipeline import run_output_pipeline
+from klenodi.income import build_income_report
+from klenodi.income_planning import build_income_planning_report
+from klenodi.plugin_engine.pipeline import run_output_pipeline
 
 
 @unittest.skipUnless(
-    os.environ.get("RIKDOM_PLAYWRIGHT_MODULE") and shutil.which("node"),
-    "Set RIKDOM_PLAYWRIGHT_MODULE to an installed Playwright module for browser QA",
+    os.environ.get("KLENODI_PLAYWRIGHT_MODULE") and shutil.which("node"),
+    "Set KLENODI_PLAYWRIGHT_MODULE to an installed Playwright module for browser QA",
 )
 class OfflineReportBrowserTests(unittest.TestCase):
     def test_planning_reasons_localize_by_code_and_escape_unknown_or_legacy_text(self):
@@ -42,9 +42,9 @@ class OfflineReportBrowserTests(unittest.TestCase):
                 root = Path(tmp)
                 generated = root / "generated"
                 environment = dict(os.environ)
-                environment.pop("RIKDOM_DISABLE_QUARTO", None)
+                environment.pop("KLENODI_DISABLE_QUARTO", None)
                 if fallback:
-                    environment["RIKDOM_DISABLE_QUARTO"] = "1"
+                    environment["KLENODI_DISABLE_QUARTO"] = "1"
                 portfolio = json.loads(Path("tests/fixtures/portfolio.json").read_text())
                 for index, holding in enumerate(portfolio["holdings"]):
                     holding["account_id"] = "qa-a" if index == 0 else "qa-b"
@@ -66,7 +66,7 @@ class OfflineReportBrowserTests(unittest.TestCase):
                 plan["announcements"][0]["money"]["amount"] = 12.5
                 plan["announcements"][0]["payment_date"] = "2026-04-02"
                 plan["estimates"][0]["payment_date"] = "2026-05-01"
-                plan["estimates"][0]["assumptions"] = '<img src=x onerror="window.RIKDOM_XSS=true"> source assumption'
+                plan["estimates"][0]["assumptions"] = '<img src=x onerror="window.KLENODI_XSS=true"> source assumption'
                 plan["payment_links"][0]["activity_id"] = "qa-income-april"
                 plan["cost_bases"][0]["money"]["amount"] = 250
                 plan["cost_bases"][0]["period"] = {"start": "2026-04-01", "end": "2026-04-10"}
@@ -122,9 +122,9 @@ class OfflineReportBrowserTests(unittest.TestCase):
                 (root / 'portfolio.json').write_text(json.dumps(portfolio))
                 (root / 'snapshots.jsonl').write_text(''.join(json.dumps(row) + '\n' for row in snapshots))
                 environment = dict(os.environ)
-                environment.pop('RIKDOM_DISABLE_QUARTO', None)
+                environment.pop('KLENODI_DISABLE_QUARTO', None)
                 if fallback:
-                    environment['RIKDOM_DISABLE_QUARTO'] = '1'
+                    environment['KLENODI_DISABLE_QUARTO'] = '1'
                 with patch.dict(os.environ, environment, clear=True):
                     result = run_output_pipeline(
                         plugin_name='quarto-portfolio-report', plugins_dir='plugins',

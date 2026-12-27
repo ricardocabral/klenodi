@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest import mock
 
-from rikdom.funded_ratio import compute_funded_ratios
+from klenodi.funded_ratio import compute_funded_ratios
 
 
 class FundedRatioTests(unittest.TestCase):
@@ -170,7 +170,7 @@ class FundedRatioTests(unittest.TestCase):
 
 class FundedRatioCliTests(unittest.TestCase):
     def test_funded_ratio_cli_requests_policy_only_fx_currencies(self) -> None:
-        from rikdom.cli import cmd_funded_ratio
+        from klenodi.cli import cmd_funded_ratio
 
         portfolio = {
             "settings": {"base_currency": "BRL"},
@@ -222,12 +222,12 @@ class FundedRatioCliTests(unittest.TestCase):
         )
 
         with (
-            mock.patch("rikdom.cli.load_json", side_effect=[portfolio, policy]),
-            mock.patch("rikdom.cli.validate_policy", return_value=[]),
+            mock.patch("klenodi.cli.load_json", side_effect=[portfolio, policy]),
+            mock.patch("klenodi.cli.validate_policy", return_value=[]),
             mock.patch(
-                "rikdom.cli.ensure_snapshot_fx_lock", return_value=(lock, [])
+                "klenodi.cli.ensure_snapshot_fx_lock", return_value=(lock, [])
             ) as mock_fx,
-            mock.patch("rikdom.cli.aggregate_portfolio", return_value=aggregate),
+            mock.patch("klenodi.cli.aggregate_portfolio", return_value=aggregate),
             contextlib.redirect_stdout(io.StringIO()),
         ):
             rc = cmd_funded_ratio(args)
@@ -238,7 +238,7 @@ class FundedRatioCliTests(unittest.TestCase):
         )
 
     def test_cli_runs_against_sample(self) -> None:
-        from rikdom.cli import main
+        from klenodi.cli import main
 
         with TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)

@@ -1,7 +1,7 @@
 // Exercise the shared offline controller with precomputed financial facts.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const {chromium} = require(process.env.RIKDOM_PLAYWRIGHT_MODULE || 'playwright');
+const {chromium} = require(process.env.KLENODI_PLAYWRIGHT_MODULE || 'playwright');
 (async () => {
   const payload = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
   const browser = await chromium.launch({headless:true});
@@ -13,10 +13,10 @@ const {chromium} = require(process.env.RIKDOM_PLAYWRIGHT_MODULE || 'playwright')
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
       await page.setContent('<div id="fallback-app"></div>');
-      await page.evaluate(data => {window.RIKDOM_REPORT_DATA = data;}, payload);
+      await page.evaluate(data => {window.KLENODI_REPORT_DATA = data;}, payload);
       await page.addScriptTag({path:'plugins/quarto-portfolio-report/templates/report-runtime.js'});
-      await page.evaluate(() => window.RIKDOM_REPORT.mountFallback());
-      assert.match(await page.title(), /rikdom/);
+      await page.evaluate(() => window.KLENODI_REPORT.mountFallback());
+      assert.match(await page.title(), /klenodi/);
       assert.match(await page.locator('h1').innerText(), /Report/);
       let text = await page.locator('#performance-view').innerText();
       assert.match(text, /21/);
@@ -35,7 +35,7 @@ const {chromium} = require(process.env.RIKDOM_PLAYWRIGHT_MODULE || 'playwright')
       text = await page.locator('#performance-view').innerText();
       assert.match(text, /Resultado dos investimentos/);
       assert.match(text, /21/);
-      await page.screenshot({path:`/tmp/rikdom-performance-${width}.png`,fullPage:true});
+      await page.screenshot({path:`/tmp/klenodi-performance-${width}.png`,fullPage:true});
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       assert.deepEqual(errors, []);
       await context.close();

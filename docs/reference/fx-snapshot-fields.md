@@ -1,6 +1,6 @@
 # FX Snapshot Fields
 
-Every snapshot row written by `rikdom snapshot` carries a `metadata.fx_lock`
+Every snapshot row written by `klenodi snapshot` carries a `metadata.fx_lock`
 block recording the conversion context used to compute base-currency totals.
 This page documents the fields. For the operational recipe see
 [work with multi-currency holdings](../how-to/work-with-multi-currency.md);

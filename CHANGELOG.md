@@ -7,9 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added
+### Changed
 
-- Pending.
+- Renamed rikdom to klenodi across the Python package, CLI, reports and
+  documentation. The previous CLI command remains available. Existing
+  portfolios and export formats require no migration.
 
 ## [0.1.0] - 2026-04-21
 
@@ -29,5 +31,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Hardened CSV statement import and activity deduplication paths.
 - Strengthened aggregation quality guardrails and merge validation behavior.
 
-[Unreleased]: https://github.com/ricardocabral/rikdom/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/ricardocabral/rikdom/releases/tag/v0.1.0
+[Unreleased]: https://github.com/ricardocabral/klenodi/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/ricardocabral/klenodi/releases/tag/v0.1.0

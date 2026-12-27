@@ -9,13 +9,13 @@ import unittest
 from contextlib import redirect_stdout, redirect_stderr
 from pathlib import Path
 
-from rikdom.activities import check_financial_contract, validate_activity_import
-from rikdom.aggregate import aggregate_portfolio
-from rikdom.cli import main
-from rikdom.import_preflight import build_preflight_report
-from rikdom.performance import compute_performance
-from rikdom.plugins import merge_activities
-from rikdom.storage import save_json, append_jsonl, load_json
+from klenodi.activities import check_financial_contract, validate_activity_import
+from klenodi.aggregate import aggregate_portfolio
+from klenodi.cli import main
+from klenodi.import_preflight import build_preflight_report
+from klenodi.performance import compute_performance
+from klenodi.plugins import merge_activities
+from klenodi.storage import save_json, append_jsonl, load_json
 from tests.test_activity_corrections import activity
 from tests.test_import_diagnostics import event, diagnostics
 from tests.test_quantity_coverage import portfolio
@@ -77,12 +77,12 @@ class FinalReviewRegressions(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             site = root / "site"
-            shutil.copytree(ROOT / "src/rikdom", site / "rikdom", ignore=shutil.ignore_patterns("__pycache__"))
+            shutil.copytree(ROOT / "src/klenodi", site / "klenodi", ignore=shutil.ignore_patterns("__pycache__"))
             p = load_json(ROOT / "tests/fixtures/portfolio.json")
             p["activities"] = [activity("a")]
             save_json(root / "data/portfolio.json", p)
             save_json(root / "replacement.json", activity("new", 2))
             env = {**os.environ, "PYTHONPATH": str(site)}
-            result = subprocess.run([sys.executable, "-m", "rikdom", "activity", "correct", "a", "--input", str(root / "replacement.json"), "--reason", "Verified", "--data-dir", str(root / "data"), "--plugins-dir", str(ROOT / "plugins")], cwd=root, env=env, capture_output=True, text=True)
+            result = subprocess.run([sys.executable, "-m", "klenodi", "activity", "correct", "a", "--input", str(root / "replacement.json"), "--reason", "Verified", "--data-dir", str(root / "data"), "--plugins-dir", str(ROOT / "plugins")], cwd=root, env=env, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(load_json(root / "data/portfolio.json")["schema_version"], p["schema_version"])

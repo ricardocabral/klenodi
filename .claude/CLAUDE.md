@@ -1,4 +1,4 @@
-# Claude Instructions For Rikdom
+# Claude Instructions For Klenodi
 
 You are working on a local-first wealth portfolio schema project.
 
@@ -14,13 +14,13 @@ You are working on a local-first wealth portfolio schema project.
 1. `README.md`
 2. `docs/index.md` (Diataxis landing) and `docs/explanation/plugin-architecture.md`
 3. `plugins/README.md`
-4. `src/rikdom/cli.py`
-5. `src/rikdom/plugin_engine/*`
-6. `src/rikdom/plugins.py` (portfolio merge / provenance helpers)
+4. `src/klenodi/cli.py`
+5. `src/klenodi/plugin_engine/*`
+6. `src/klenodi/plugins.py` (portfolio merge / provenance helpers)
 
 ## Plugin System: Current Reality (Important)
 
-All plugins are Pluggy plugins loaded through `src/rikdom/plugin_engine/`.
+All plugins are Pluggy plugins loaded through `src/klenodi/plugin_engine/`.
 There is no subprocess-style plugin path; the manifest schema rejects any
 field outside the Pluggy set.
 
@@ -33,10 +33,10 @@ Do not assume all plugin types are wired into CLI entrypoints yet.
 - Manifest required fields: `name`, `version`, `api_version`, `plugin_types`, `module`, `class_name`
 
 Source of truth for taxonomy:
-- `src/rikdom/plugin_engine/contracts.py` (`PhaseName`)
+- `src/klenodi/plugin_engine/contracts.py` (`PhaseName`)
 
 Source of truth for hooks:
-- `src/rikdom/plugin_engine/hookspecs.py`
+- `src/klenodi/plugin_engine/hookspecs.py`
 
 Dispatch semantics:
 - `firstresult=True`: `source_input`, `output`, `state_storage_sync`, `state_storage_query`, `state_storage_health`, `connector_describe`, `connector_query`
@@ -61,7 +61,7 @@ Dispatch semantics:
 - On clean checkouts, bootstrap local `data/*` files from tracked `data-sample/*` before running commands that reference `data/*`.
 - For plugin changes, update tests and docs together.
 - If touching manifests or engine contracts, verify:
-  - `uv run rikdom plugins list --plugins-dir plugins`
+  - `uv run klenodi plugins list --plugins-dir plugins`
   - relevant tests in `tests/`
 - Keep behavior explicit; avoid hidden magic or implicit network dependencies.
 
@@ -88,15 +88,15 @@ Direct command equivalents (useful for focused debugging):
 
 ```bash
 uv sync --extra schema
-uv run rikdom validate --data-dir data --out-root out
-uv run rikdom validate --portfolio tests/fixtures/portfolio.json
-uv run rikdom aggregate --data-dir data --out-root out
-uv run rikdom snapshot --data-dir data --out-root out
-uv run rikdom viz --data-dir data --out-root out --include-current
-uv run rikdom plugins list --plugins-dir plugins
-uv run rikdom import-statement --data-dir data --out-root out --plugin csv-generic --input data-sample/sample_statement.csv --write
-uv run rikdom storage-sync --data-dir data --out-root out --plugin duckdb-storage --plugins-dir plugins
-uv run rikdom migrate --portfolio data-sample/portfolio.json --dry-run
+uv run klenodi validate --data-dir data --out-root out
+uv run klenodi validate --portfolio tests/fixtures/portfolio.json
+uv run klenodi aggregate --data-dir data --out-root out
+uv run klenodi snapshot --data-dir data --out-root out
+uv run klenodi viz --data-dir data --out-root out --include-current
+uv run klenodi plugins list --plugins-dir plugins
+uv run klenodi import-statement --data-dir data --out-root out --plugin csv-generic --input data-sample/sample_statement.csv --write
+uv run klenodi storage-sync --data-dir data --out-root out --plugin duckdb-storage --plugins-dir plugins
+uv run klenodi migrate --portfolio data-sample/portfolio.json --dry-run
 uv run ruff check .
 uv run python -m unittest tests.test_cli_reconcile -v
 ```

@@ -3,15 +3,15 @@ from __future__ import annotations
 import copy
 import unittest
 
-from rikdom.migrations import (
+from klenodi.migrations import (
     MIGRATIONS,
     MigrationPlanError,
     apply_migrations,
     parse_version,
     plan_migrations,
 )
-from rikdom.storage import load_json
-from rikdom.validate import validate_portfolio
+from klenodi.storage import load_json
+from klenodi.validate import validate_portfolio
 
 
 FIXTURE_PATH = "tests/fixtures/portfolio_v1_0_0.json"

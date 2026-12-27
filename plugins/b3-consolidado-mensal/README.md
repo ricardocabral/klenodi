@@ -67,7 +67,7 @@ sobrepostas são bloqueadas para [revisão explícita](../../docs/reference/impo
 ## Execução (CLI)
 
 ```bash
-uv run rikdom import-statement \
+uv run klenodi import-statement \
   --portfolio data-sample/portfolio.json \
   --plugin b3-consolidado-mensal \
   --input /caminho/relatorio-consolidado-mensal.xlsx
@@ -77,7 +77,7 @@ uv run rikdom import-statement \
 
 ```bash
 uv run python - <<'PY'
-from rikdom.plugin_engine.pipeline import run_import_pipeline
+from klenodi.plugin_engine.pipeline import run_import_pipeline
 
 payload = run_import_pipeline(
     plugin_name="b3-consolidado-mensal",

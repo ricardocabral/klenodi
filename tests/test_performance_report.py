@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import unittest
 
-from rikdom.performance import compute_performance
+from klenodi.performance import compute_performance
 
 
 START = '2026-01-01T00:00:00Z'
@@ -40,7 +40,7 @@ def scenario():
 
 class PerformanceReportTests(unittest.TestCase):
     def test_selected_return_contract_is_detached_and_preserves_legacy_fields(self):
-        from rikdom.performance_report import performance_to_dict
+        from klenodi.performance_report import performance_to_dict
         portfolio, snapshots = scenario()
         result = compute_performance(snapshots, portfolio['activities'], base_currency='BRL')
         output = performance_to_dict(result)

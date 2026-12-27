@@ -5,8 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from rikdom.cli import main as cli_main
-from rikdom.storage import save_json
+from klenodi.cli import main as cli_main
+from klenodi.storage import save_json
 
 
 def _portfolio() -> dict:

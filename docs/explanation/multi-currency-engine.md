@@ -1,6 +1,6 @@
 # Multi-Currency Engine
 
-This page explains how rikdom handles multi-currency portfolios at snapshot
+This page explains how klenodi handles multi-currency portfolios at snapshot
 time and why the design favors locked, history-backed FX rates over
 per-holding ad-hoc rates. For the operational recipe see
 [work with multi-currency holdings](../how-to/work-with-multi-currency.md);
@@ -9,7 +9,7 @@ for the on-disk fields see
 
 ## How snapshot valuation works
 
-When you run `rikdom snapshot`, rikdom performs this flow:
+When you run `klenodi snapshot`, klenodi performs this flow:
 
 1. Inspect all holding currencies in the portfolio.
 2. For each non-base currency, read the best available historical rate from
@@ -38,7 +38,7 @@ snapshot was taken so the row's totals stay stable forever.
 ## Compatibility fallback
 
 If a holding still carries `metadata.fx_rate_to_base` (older portfolios),
-rikdom uses it as a fallback and emits `TRUST_FX_FALLBACK_USED`. The total
+klenodi uses it as a fallback and emits `TRUST_FX_FALLBACK_USED`. The total
 is correct under the recorded rate, but the rate did not come from the
 auditable FX history, so the trust report cannot pin a timestamp/source.
 Migrating to history-driven FX is a one-direction trip: once the history

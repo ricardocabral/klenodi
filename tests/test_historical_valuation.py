@@ -65,7 +65,7 @@ class HistoricalValuationTests(unittest.TestCase):
     def replay(self):
         self.path.write_text(json.dumps(self.config), encoding='utf-8')
         self.market_path.write_text(json.dumps(self.market), encoding='utf-8')
-        module = importlib.import_module('rikdom.historical_valuation')
+        module = importlib.import_module('klenodi.historical_valuation')
         return module.replay_historical_valuations(self.path, base_currency='BRL')
 
     def test_replays_explicit_quantities_cash_and_directional_fx(self):
@@ -89,10 +89,10 @@ class HistoricalValuationTests(unittest.TestCase):
 
     def test_reviewed_full_nav_convention_supports_exact_window_benchmark(self):
         from datetime import datetime
-        from rikdom.benchmarks import BenchmarkPoint
-        from rikdom.historical_fx import HistoricalFx
-        from rikdom.market_series import load_market_series
-        from rikdom.performance import compute_performance
+        from klenodi.benchmarks import BenchmarkPoint
+        from klenodi.historical_fx import HistoricalFx
+        from klenodi.market_series import load_market_series
+        from klenodi.performance import compute_performance
         self.config['return_convention'] = {
             'version': 1, 'kind': 'total_return',
             'source': 'reviewed full NAV includes posted income and cash',
@@ -118,7 +118,7 @@ class HistoricalValuationTests(unittest.TestCase):
                          'reviewed full NAV includes posted income and cash')
 
     def test_undeclared_and_price_nav_do_not_claim_total_return(self):
-        from rikdom.performance import compute_performance
+        from klenodi.performance import compute_performance
         result = compute_performance(self.replay()['snapshots'], [], base_currency='BRL')
         self.assertEqual(result.return_convention, 'unspecified')
         self.config['return_convention'] = {'version': 1, 'kind': 'price_return', 'source': 'price-only statement'}
@@ -249,7 +249,7 @@ class HistoricalValuationTests(unittest.TestCase):
     def test_repeat_is_deterministic_detached_and_never_mutates_files(self):
         first = self.replay()
         before = {p.name: p.read_bytes() for p in self.directory.iterdir()}
-        replay = importlib.import_module('rikdom.historical_valuation').replay_historical_valuations
+        replay = importlib.import_module('klenodi.historical_valuation').replay_historical_valuations
         self.assertEqual(first, replay(self.path, base_currency='BRL'))
         first['valuations'][0]['positions'][0]['price']['observation']['value'] = 999
         self.assertEqual(replay(self.path, base_currency='BRL')['snapshots'][0]['totals']['portfolio_value_base'], 135)
@@ -297,7 +297,7 @@ class HistoricalValuationTests(unittest.TestCase):
 
     def test_duplicate_json_keys_and_nonfinite_numbers_are_rejected(self):
         self.replay()
-        replay = importlib.import_module('rikdom.historical_valuation').replay_historical_valuations
+        replay = importlib.import_module('klenodi.historical_valuation').replay_historical_valuations
         texts = [json.dumps(self.config).replace('"contract_version": "1.0"',
                    '"contract_version":"1.0","contract_version":"1.0"'),
                  json.dumps(self.config).replace('"quantity": 2', '"quantity": NaN')]

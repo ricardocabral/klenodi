@@ -1,7 +1,7 @@
 import copy
 import unittest
 
-from rikdom.aggregate import aggregate_portfolio
+from klenodi.aggregate import aggregate_portfolio
 
 
 def portfolio():

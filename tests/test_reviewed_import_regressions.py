@@ -7,8 +7,8 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from rikdom.cli import main
-from rikdom.storage import load_json, save_json
+from klenodi.cli import main
+from klenodi.storage import load_json, save_json
 from tests.test_reviewed_imports import statement
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -154,8 +154,8 @@ class ReviewedImportReviewRegressions(unittest.TestCase):
             self.assertEqual(log.read_bytes(), log_before)
 
     def test_preexisting_aliased_review_blocks_later_canonical_collapse(self):
-        from rikdom.plugins import merge_holdings, stamp_provenance
-        from rikdom.reviewed_imports import prepare_reviewed_import, retain_reviewed_import
+        from klenodi.plugins import merge_holdings, stamp_provenance
+        from klenodi.reviewed_imports import prepare_reviewed_import, retain_reviewed_import
 
         raw = statement()
         raw['holdings'][0].update(account_id='acct', metadata={'canonical_key': 'fund:x'})
@@ -222,7 +222,7 @@ class ReviewedImportReviewRegressions(unittest.TestCase):
 
 
     def test_old_retention_hash_and_snapshot_are_unchanged_on_equivalent_replay(self):
-        from rikdom.reviewed_imports import _digest
+        from klenodi.reviewed_imports import _digest
 
         raw = statement()
         raw['metadata'] = {'source_file': 'original.csv', 'rikdom_import_diagnostics': {'version': 1, 'document_fingerprint': 'stable-document', 'history_coverage': [], 'unsupported_events': []}}

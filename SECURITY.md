@@ -15,7 +15,7 @@ Please do not report security issues in public GitHub issues.
 
 Preferred channel:
 
-- Use GitHub's private vulnerability reporting (Security Advisories) for this repository: https://github.com/ricardocabral/rikdom/security/advisories/new
+- Use GitHub's private vulnerability reporting (Security Advisories) for this repository: https://github.com/ricardocabral/klenodi/security/advisories/new
 
 Fallback channel:
 

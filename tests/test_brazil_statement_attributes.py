@@ -3,8 +3,8 @@ import json
 from pathlib import Path
 import unittest
 
-from rikdom.plugin_engine.pipeline import build_asset_type_catalog
-from rikdom.validate import validate_portfolio
+from klenodi.plugin_engine.pipeline import build_asset_type_catalog
+from klenodi.validate import validate_portfolio
 
 
 class BrazilStatementAttributeTests(unittest.TestCase):

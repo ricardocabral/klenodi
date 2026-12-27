@@ -31,7 +31,7 @@ Dates without a timezone use UTC. Dates accept ISO 8601 and the German
 ## CLI Example
 
 ```bash
-uv run rikdom import-statement \
+uv run klenodi import-statement \
   --plugin portfolio_performance_csv \
   --plugins-dir plugins \
   --input tests/fixtures/portfolio_performance_export_de.csv \

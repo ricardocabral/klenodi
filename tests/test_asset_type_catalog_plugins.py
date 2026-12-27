@@ -3,8 +3,8 @@ from __future__ import annotations
 import unittest
 from unittest import mock
 
-from rikdom.plugin_engine.loader import discover_plugins
-from rikdom.plugin_engine.pipeline import (
+from klenodi.plugin_engine.loader import discover_plugins
+from klenodi.plugin_engine.pipeline import (
     build_asset_type_catalog,
     build_asset_type_catalog_with_warnings,
 )
@@ -194,7 +194,7 @@ class AssetTypeCatalogPluginTests(unittest.TestCase):
 class AssetTypeCatalogDiscoveryResilienceTests(unittest.TestCase):
     def test_discovery_failure_returns_warning_not_exception(self) -> None:
         with mock.patch(
-            "rikdom.plugin_engine.pipeline.discover_plugins_with_warnings",
+            "klenodi.plugin_engine.pipeline.discover_plugins_with_warnings",
             side_effect=RuntimeError("boom"),
         ):
             catalog, warnings = build_asset_type_catalog_with_warnings("plugins")
@@ -206,7 +206,7 @@ class AssetTypeCatalogDiscoveryResilienceTests(unittest.TestCase):
         )
 
     def test_partial_discovery_warnings_propagate_and_valid_plugins_still_load(self) -> None:
-        from rikdom.plugin_engine.loader import discover_plugins_with_warnings
+        from klenodi.plugin_engine.loader import discover_plugins_with_warnings
 
         real_manifests, _ = discover_plugins_with_warnings("plugins")
         self.assertTrue(real_manifests, "expected real plugins to be discoverable")
@@ -218,7 +218,7 @@ class AssetTypeCatalogDiscoveryResilienceTests(unittest.TestCase):
             ]
 
         with mock.patch(
-            "rikdom.plugin_engine.pipeline.discover_plugins_with_warnings",
+            "klenodi.plugin_engine.pipeline.discover_plugins_with_warnings",
             side_effect=fake_discovery,
         ):
             catalog, warnings = build_asset_type_catalog_with_warnings("plugins")

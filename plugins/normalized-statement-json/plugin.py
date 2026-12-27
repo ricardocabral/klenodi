@@ -6,15 +6,15 @@ from importlib.resources import files
 
 from jsonschema import Draft202012Validator, FormatChecker
 
-from rikdom.import_normalization import with_import_diagnostics
-from rikdom.plugin_engine.hookspecs import hookimpl
+from klenodi.import_normalization import with_import_diagnostics
+from klenodi.plugin_engine.hookspecs import hookimpl
 
 
 class Plugin:
     @hookimpl
     def source_input(self, ctx, input_path):
         payload = json.loads(Path(input_path).read_text(encoding="utf-8"))
-        schema = json.loads(files("rikdom._resources").joinpath("plugin-statement.schema.json").read_text(encoding="utf-8"))
+        schema = json.loads(files("klenodi._resources").joinpath("plugin-statement.schema.json").read_text(encoding="utf-8"))
         errors = list(Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(payload))
         if errors:
             error = errors[0]

@@ -4,8 +4,8 @@ import importlib.util
 from pathlib import Path
 import subprocess
 
-from rikdom.import_normalization import with_import_diagnostics
-from rikdom.plugin_engine.hookspecs import hookimpl
+from klenodi.import_normalization import with_import_diagnostics
+from klenodi.plugin_engine.hookspecs import hookimpl
 
 spec = importlib.util.spec_from_file_location(
     "btg_investment_pdf_parser", Path(__file__).with_name("parser.py")
