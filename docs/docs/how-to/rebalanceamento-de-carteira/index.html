@@ -89,7 +89,7 @@ uv run --offline --no-sync klenodi viz \
 <td style="text-align: right;">60%</td>
 <td style="text-align: right;">+6,55 p.p.</td>
 <td style="text-align: right;">50%–65%</td>
-<td>Acima da faixa</td>
+<td>Indisponível</td>
 </tr>
 <tr>
 <td><code>debt</code> (dívida)</td>
@@ -98,17 +98,17 @@ uv run --offline --no-sync klenodi viz \
 <td style="text-align: right;">40%</td>
 <td style="text-align: right;">−6,55 p.p.</td>
 <td style="text-align: right;">30%–50%</td>
-<td>Dentro da faixa</td>
+<td>Indisponível</td>
 </tr>
 </tbody>
 </table>
-<p>Todas as posições valorizadas têm classificação e meta nesse exemplo. O aviso sobre dois registros sem data de observação refere-se às posições importadas do Excel. Confira o mês de referência no relatório original antes de usar esses valores na sua revisão.</p>
+<p>Todas as posições valorizadas têm classificação e meta nesse exemplo. As duas posições importadas do Excel estão sem data de observação, por isso o relatório deixa o status das faixas indisponível. Confira o mês de referência no relatório original.</p>
 <h2 id="use-os-dados-da-sua-carteira">Use os dados da sua carteira</h2>
 <ol type="1">
 <li>Use os caminhos da sua carteira e da sua política no comando. Confira se <code>profile.portfolio_id</code> corresponde a <code>identity.portfolio_id</code> na política e se as moedas-base coincidem.</li>
 <li>Revise as posições das duas corretoras e os tipos no catálogo da carteira. Em <code>asset_class</code>, os nomes dos grupos vêm desse catálogo. Use os mesmos identificadores em <code>strategic_allocation.targets[].bucket</code> na política. As metas e faixas do exemplo são fictícias.</li>
 <li>Confira a proporção <strong>unclassified</strong> da dimensão selecionada. Ela mantém no total o valor que ainda precisa de classificação. Confira também <strong>classified without targets</strong>, que identifica grupos conhecidos sem meta. Um ativo sem valor ou sem câmbio utilizável aparece em <strong>Excluded holdings</strong> e fica fora do total valorizado.</li>
-<li>Se houver posições excluídas ou valor sem classificação na dimensão, o relatório mostra percentuais sobre os dados disponíveis e marca o status da faixa como indisponível. Para posições em moeda estrangeira, confira as datas efetivas das taxas locais no campo <code>fx_lock</code> do JSON. Se o total valorizado for zero, os percentuais e os desvios ficam indisponíveis.</li>
+<li>O relatório calcula percentuais sobre os dados disponíveis. O status da faixa fica indisponível se houver posições excluídas, lacunas de classificação na dimensão ou posições sem uma data comum de observação em UTC. Para posições em moeda estrangeira, consulte as taxas aplicadas em <code>holding_valuations</code> e as datas efetivas das taxas em <code>fx_locks_by_date</code> no JSON. Se o total valorizado for zero, os percentuais e os desvios ficam indisponíveis.</li>
 </ol>
 <p>A comparação usa <code>strategic_allocation</code> como política estática e considera somente as posições salvas, entre elas o caixa registrado como posição. Para detalhes sobre as dimensões, as taxas de câmbio e os artefatos, consulte a <a href="/plugins/allocation-drift-report/">referência do plugin</a>. Para um exemplo em dólar com classificação parcial por região, veja o <a href="/docs/how-to/portfolio-rebalancing-example/">guia em inglês</a>.</p>
 </article></div></main><footer lang="en"><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
