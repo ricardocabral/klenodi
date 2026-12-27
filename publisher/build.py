@@ -22,6 +22,12 @@ FOOTER = re.search(r"<footer>.+?</footer>", HOME, re.S)[0]
 MENU = HOME.partition("<script>")[2].partition("const copy=")[0]
 PROJECT = """<a href="/docs/">Handbook</a><a href="/docs/contributing/">Contributing</a>
 <a href="/docs/roadmap/">Roadmap</a><a href="/docs/changelog/">Changelog</a><a href="/docs/security/">Security</a>"""
+PORTUGUESE_ARTICLES = {
+    "/docs/how-to/calendario-de-proventos/",
+    "/docs/how-to/compare-tesouro-direto-statements/",
+    "/docs/how-to/importar-extrato-b3/",
+    "/plugins/clear-brokerage-notes/",
+}
 
 
 def plain(fragment):
@@ -95,12 +101,12 @@ def layout(url, title, body):
 """
 
 
-def contents(fragment):
+def contents(fragment, label="On this page"):
     headings = re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', fragment, re.S)
     if len(headings) < 3:
         return fragment
     links = "".join(f'<li><a href="#{anchor}">{escape(plain(label))}</a></li>' for anchor,label in headings)
-    toc = f'<details class="toc"><summary>On this page</summary><ol>{links}</ol></details>'
+    toc = f'<details class="toc"><summary>{escape(label)}</summary><ol>{links}</ol></details>'
     return fragment.replace("</h1>", "</h1>" + toc, 1)
 
 
@@ -118,7 +124,9 @@ def build(root):
         title = titles.get(url) or plain(re.search(r"<h1[^>]*>(.*?)</h1>", fragment, re.S)[1])
         sidebar = (directory if url.startswith("/plugins/") else handbook).sidebar(root,url)
         sidebar = sidebar or f'<nav class="project" aria-label="Project">{PROJECT}</nav>'
-        return url,(title,f'<div class="read">{sidebar}<article class="prose">{contents(fragment)}</article></div>')
+        language, label = (' lang="pt-BR"', "Nesta página") if url in PORTUGUESE_ARTICLES else ("", "On this page")
+        body = f'<article class="prose"{language}>{contents(fragment, label)}</article>'
+        return url, (title, f'<div class="read">{sidebar}{body}</div>')
 
     with ThreadPoolExecutor(max_workers=4) as pool:
         pages.update(pool.map(article,render.articles(root).items()))

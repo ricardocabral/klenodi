@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Robinhood U.S. Activity CSV plugin · Klenodi</title>
+<meta name="description" content="Import trades, cash dividends and cash interest from a U.S. Robinhood Account activity report. The plugin reads the downloaded file locally and creates activity records. It…">
+<link rel="canonical" href="https://klenodi.com/plugins/robinhood-csv/">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+<link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="/favicon.ico">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<meta property="og:site_name" content="Klenodi">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://klenodi.com/plugins/robinhood-csv/">
+<meta property="og:title" content="Robinhood U.S. Activity CSV plugin · Klenodi">
+<meta property="og:description" content="Import trades, cash dividends and cash interest from a U.S. Robinhood Account activity report. The plugin reads the downloaded file locally and creates activity records. It…">
+<meta property="og:image" content="https://klenodi.com/assets/social.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Klenodi — Your portfolio in plain files. A sailboat crosses a fjord at sunset.">
+<meta property="og:image" content="https://klenodi.com/assets/klenodi-512.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="Klenodi's faceted K logo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Robinhood U.S. Activity CSV plugin · Klenodi">
+<meta name="twitter:description" content="Import trades, cash dividends and cash interest from a U.S. Robinhood Account activity report. The plugin reads the downloaded file locally and creates activity records. It…">
+<meta name="twitter:image" content="https://klenodi.com/assets/social.png">
+<meta name="twitter:image:alt" content="Klenodi — Your portfolio in plain files. A sailboat crosses a fjord at sunset.">
+
+<link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" aria-current="true" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read">
+<div class="kd-plugin-sidebar">
+
+<p class="kd-plugin-sidebar-heading">Plugin manifest</p>
+<dl>
+  <dt>Plugin ID</dt><dd><code>robinhood-csv</code></dd>
+  <dt>Plugin version</dt><dd><code>0.1.0</code></dd>
+  <dt>API version</dt><dd><code>1.0</code></dd>
+  <dt>Capabilities</dt><dd><code>source/input</code></dd>
+</dl>
+  <nav aria-label="Plugin documentation">
+    <p class="kd-plugin-sidebar-heading">Plugin documentation</p>
+    <ul role="list"><li><a href="/plugins/">Plugin directory</a></li><li><a href="/plugins/guide/">Plugin quickstart</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li></ul>
+  </nav>
+</div>
+<article class="prose"><h1 id="robinhood-us-activity-csv">Robinhood U.S. activity CSV</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#download-the-report">Download the report</a></li><li><a href="#preview-an-import">Preview an import</a></li><li><a href="#coverage-and-evidence">Coverage and evidence</a></li></ol></details>
+<p>Import trades, cash dividends and cash interest from a U.S. Robinhood <strong>Account activity report</strong>. The plugin reads the downloaded file locally and creates activity records. It requires no Robinhood credentials or network access.</p>
+<h2 id="download-the-report">Download the report</h2>
+<ol type="1">
+<li>In Robinhood, open <strong>Account → Reports and statements → Reports</strong>.</li>
+<li>Choose <strong>Generate new report</strong>. Select the brokerage account and date range.</li>
+<li>When the report is ready, download the original CSV.</li>
+</ol>
+<p>The plugin expects the activity, process and settlement date columns, instrument, description, transaction code, quantity, price and amount, with U.S. dates (<code>M/D/YYYY</code>) and USD amounts. It also accepts saved exports with the optional <code>Account Type</code> and <code>Suppressed</code> columns.</p>
+<p><a href="https://robinhood.com/us/en/support/articles/finding-your-reports-and-statements/">Robinhood instructions</a> · <a href="https://github.com/GrantBirki/ghostfolio/blob/main/docs/imports/robinhood.md">Public nine-column layout example</a> · <a href="https://trademetria.com/integrations/robinhood">Public layout with optional columns</a></p>
+<h2 id="preview-an-import">Preview an import</h2>
+<p>From the Klenodi checkout, preview the tracked synthetic report.</p>
+<pre class="sh"><code>uv run klenodi import-statement \
+  --portfolio data-sample/portfolio.json \
+  --plugin robinhood-csv \
+  --input plugins/robinhood-csv/fixtures/activity/input.csv \
+  --dry-run</code></pre>
+<p>For a real import, point <code>--portfolio</code> to your portfolio and <code>--input</code> to the downloaded CSV. Review the activity counts and <code>import_diagnostics.unsupported_events</code> before rerunning with <code>--write</code> in place of <code>--dry-run</code>.</p>
+<h2 id="coverage-and-evidence">Coverage and evidence</h2>
+<ul>
+<li><code>Buy</code> and <code>Sell</code> import the reported share quantity and signed USD amount. <code>CDIV</code> and <code>INT</code> import cash dividends and interest. A separately reported reinvestment purchase and its cash dividend are distinct events.</li>
+<li>Options, transfers, corporate actions, other transaction codes and suppressed rows appear under unsupported events. A malformed supported row with an invalid number or date fails the import.</li>
+<li>Each activity uses the reported activity day. UTC midnight represents that calendar day at day precision. Optional reported process and settlement days remain metadata. The normalized statement timestamp is the last observed activity day. The file supplies no execution time, holdings, cash balance, account identifier, or coverage dates.</li>
+<li>Reported USD amounts retain their sign. The plugin preserves a reported price as metadata and leaves separate fees, withholding and dividend gross/net basis unknown. Free-text descriptions are omitted from the resulting records.</li>
+<li>Use CSVs from <strong>one Robinhood account per Klenodi portfolio</strong>. The report has no source event ID or verified account ID. Identical source rows within one file remain separate occurrences. Reimporting the same report, even reordered, skips those occurrences. Export nonoverlapping periods for subsequent imports. An overlapping export with the same activity date, code and ticker requires <a href="/docs/reference/import-diagnostics/#reviewed-recovery">reviewed recovery</a>, including when the report changes the amount or quantity.</li>
+</ul>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

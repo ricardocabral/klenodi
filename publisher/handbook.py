@@ -37,6 +37,8 @@ SECTIONS = {
                 "Maintain your portfolio",
                 (
                     "import-a-statement",
+                    "importar-extrato-b3",
+                    "compare-tesouro-direto-statements",
                     "enter-and-correct-activities",
                     "work-with-multi-currency",
                     "summarize-income",
@@ -53,7 +55,7 @@ SECTIONS = {
                     "historical-workflow",
                 ),
             ),
-            ("Render and check reports", ("render-a-report", "report-browser-qa")),
+            ("Render and check reports", ("render-a-report", "calendario-de-proventos", "report-browser-qa")),
             (
                 "Connect other tools",
                 (

@@ -67,6 +67,7 @@ quarto --version</code></pre>
   --portfolio data-sample/portfolio.json \
   --snapshots data-sample/snapshots.jsonl \
   --out out/reports/dashboard.html</code></pre>
+<p>For an optional offline calendar of BrAPI payment dates for current Brazilian holdings, see <a href="/docs/how-to/calendario-de-proventos/">montar um calendário de proventos</a>. The report reads local <code>dividend_calendar_paths</code> selected in <code>extensions.rikdom_report</code>. Its input protection includes these saved connector responses.</p>
 <h2 id="current-values-and-trust-artifacts">Current values and trust artifacts</h2>
 <p>The output plugin builds core aggregation results for the current holdings and each available single-dimension scope. Its total, base-currency holding amounts, allocations, and excluded holdings all use that result. Historical snapshot totals remain a separate timeline; they do not replace the current valuation.</p>
 <p>The current valuation uses the latest supplied compatible snapshot FX lock, then the existing per-holding metadata fallback. It never acquires rates or contacts a provider. Available lock effective dates and sources appear in trust context; unknown or older rate dates stay visible as warnings. Report generation time is separate from the rate's effective date.</p>

@@ -48,6 +48,11 @@ CATALOG_COPY = {
         "Imports positions, cash, and transactions from Charles Schwab CSV statement exports.",
         "CSV",
     ),
+    "clear-brokerage-notes": (
+        "Clear Brokerage Notes",
+        "Preserves spot-market executions and note-level costs from Clear Bovespa notas de corretagem for review.",
+        "PDF · Text",
+    ),
     "csv-generic": (
         "Generic CSV",
         "Imports holdings and activities from CSV using Klenodi’s column names.",
@@ -105,8 +110,13 @@ CATALOG_COPY = {
     ),
     "quarto-portfolio-report": (
         "Quarto Portfolio Report",
-        "Renders a portfolio report and dashboard, with an HTML fallback when Quarto is unavailable.",
+        "Renders a portfolio report and dashboard with an HTML fallback and an optional dividend calendar from saved BrAPI data.",
         "HTML",
+    ),
+    "robinhood-csv": (
+        "Robinhood U.S. Activity CSV",
+        "Imports buys, sells, cash dividends, and interest from a Robinhood U.S. brokerage activity report.",
+        "CSV",
     ),
     "vanguard": (
         "Vanguard",

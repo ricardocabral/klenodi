@@ -51,12 +51,12 @@
       <label for="kd-plugin-query">Search plugins</label>
       <input id="kd-plugin-query" type="search" placeholder="Name, format, or capability" autocomplete="off">
     </div>
-    <p class="kd-directory-status" role="status" aria-atomic="true">21 plugins</p>
+    <p class="kd-directory-status" role="status" aria-atomic="true">23 plugins</p>
   </div>
   <div class="kd-directory-content">
     <div class="kd-directory-filters" role="group" aria-label="Filter by plugin capability" hidden>
       <p aria-hidden="true">Capabilities</p>
-      <button type="button" data-kd-filter="" aria-pressed="true">All plugins<span aria-hidden="true">21</span></button><button type="button" data-kd-filter="source/input" aria-pressed="false">Statement importers<span aria-hidden="true">15</span></button><button type="button" data-kd-filter="external/connector" aria-pressed="false">External connectors<span aria-hidden="true">3</span></button><button type="button" data-kd-filter="enrichment" aria-pressed="false">Market data enrichment<span aria-hidden="true">1</span></button><button type="button" data-kd-filter="asset-type/catalog" aria-pressed="false">Asset type catalogs<span aria-hidden="true">2</span></button><button type="button" data-kd-filter="output" aria-pressed="false">Reports<span aria-hidden="true">1</span></button><button type="button" data-kd-filter="state/storage" aria-pressed="false">Storage mirrors<span aria-hidden="true">1</span></button>
+      <button type="button" data-kd-filter="" aria-pressed="true">All plugins<span aria-hidden="true">23</span></button><button type="button" data-kd-filter="source/input" aria-pressed="false">Statement importers<span aria-hidden="true">17</span></button><button type="button" data-kd-filter="external/connector" aria-pressed="false">External connectors<span aria-hidden="true">3</span></button><button type="button" data-kd-filter="enrichment" aria-pressed="false">Market data enrichment<span aria-hidden="true">1</span></button><button type="button" data-kd-filter="asset-type/catalog" aria-pressed="false">Asset type catalogs<span aria-hidden="true">2</span></button><button type="button" data-kd-filter="output" aria-pressed="false">Reports<span aria-hidden="true">1</span></button><button type="button" data-kd-filter="state/storage" aria-pressed="false">Storage mirrors<span aria-hidden="true">1</span></button>
     </div>
     <div class="kd-directory-results">
       <ul class="kd-plugin-grid" role="list">
@@ -95,6 +95,12 @@
         <h2><a href="/plugins/charles-schwab/">Charles Schwab<span aria-hidden="true">→</span></a></h2>
         <p>Imports positions, cash, and transactions from Charles Schwab CSV statement exports.</p>
         <div class="kd-plugin-card-meta"><code>charles-schwab</code><span>CSV</span></div>
+      </li>
+      <li class="kd-plugin-card" data-kd-category="source/input" data-kd-search="clear-brokerage-notes Clear Brokerage Notes Preserves spot-market executions and note-level costs from Clear Bovespa notas de corretagem for review. PDF · Text source/input Statement importer">
+        <ul class="kd-plugin-tags" aria-label="Capabilities" role="list"><li>Statement importer</li></ul>
+        <h2><a href="/plugins/clear-brokerage-notes/">Clear Brokerage Notes<span aria-hidden="true">→</span></a></h2>
+        <p>Preserves spot-market executions and note-level costs from Clear Bovespa notas de corretagem for review.</p>
+        <div class="kd-plugin-card-meta"><code>clear-brokerage-notes</code><span>PDF · Text</span></div>
       </li>
       <li class="kd-plugin-card" data-kd-category="state/storage" data-kd-search="duckdb-storage DuckDB Mirrors canonical portfolio JSON into a DuckDB database for querying. DuckDB state/storage Storage mirror">
         <ul class="kd-plugin-tags" aria-label="Capabilities" role="list"><li>Storage mirror</li></ul>
@@ -162,11 +168,17 @@
         <p>Imports activity exports with English or German headers and the corresponding number formats.</p>
         <div class="kd-plugin-card-meta"><code>portfolio_performance_csv</code><span>CSV</span></div>
       </li>
-      <li class="kd-plugin-card" data-kd-category="output" data-kd-search="quarto-portfolio-report Quarto Portfolio Report Renders a portfolio report and dashboard, with an HTML fallback when Quarto is unavailable. HTML output Report">
+      <li class="kd-plugin-card" data-kd-category="output" data-kd-search="quarto-portfolio-report Quarto Portfolio Report Renders a portfolio report and dashboard with an HTML fallback and an optional dividend calendar from saved BrAPI data. HTML output Report">
         <ul class="kd-plugin-tags" aria-label="Capabilities" role="list"><li>Report</li></ul>
         <h2><a href="/plugins/quarto-portfolio-report/">Quarto Portfolio Report<span aria-hidden="true">→</span></a></h2>
-        <p>Renders a portfolio report and dashboard, with an HTML fallback when Quarto is unavailable.</p>
+        <p>Renders a portfolio report and dashboard with an HTML fallback and an optional dividend calendar from saved BrAPI data.</p>
         <div class="kd-plugin-card-meta"><code>quarto-portfolio-report</code><span>HTML</span></div>
+      </li>
+      <li class="kd-plugin-card" data-kd-category="source/input" data-kd-search="robinhood-csv Robinhood U.S. Activity CSV Imports buys, sells, cash dividends, and interest from a Robinhood U.S. brokerage activity report. CSV source/input Statement importer">
+        <ul class="kd-plugin-tags" aria-label="Capabilities" role="list"><li>Statement importer</li></ul>
+        <h2><a href="/plugins/robinhood-csv/">Robinhood U.S. Activity CSV<span aria-hidden="true">→</span></a></h2>
+        <p>Imports buys, sells, cash dividends, and interest from a Robinhood U.S. brokerage activity report.</p>
+        <div class="kd-plugin-card-meta"><code>robinhood-csv</code><span>CSV</span></div>
       </li>
       <li class="kd-plugin-card" data-kd-category="source/input" data-kd-search="vanguard Vanguard Imports holdings and activities from Vanguard CSV and OFX investment statements. CSV · OFX · QFX source/input Statement importer">
         <ul class="kd-plugin-tags" aria-label="Capabilities" role="list"><li>Statement importer</li></ul>
