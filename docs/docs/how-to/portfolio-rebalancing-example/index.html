@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Check allocation drift before rebalancing a portfolio · Klenodi</title>
+<meta name="description" content="Use your saved holdings and policy to see how observed allocation compares with target weights and bands. This example uses synthetic USD and EUR positions, a local FX file, and…">
+<link rel="canonical" href="https://klenodi.com/docs/how-to/portfolio-rebalancing-example/">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+<link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="/favicon.ico">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<meta property="og:site_name" content="Klenodi">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://klenodi.com/docs/how-to/portfolio-rebalancing-example/">
+<meta property="og:title" content="Check allocation drift before rebalancing a portfolio · Klenodi">
+<meta property="og:description" content="Use your saved holdings and policy to see how observed allocation compares with target weights and bands. This example uses synthetic USD and EUR positions, a local FX file, and…">
+<meta property="og:image" content="https://klenodi.com/assets/social.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Klenodi — Your portfolio in plain files. A sailboat crosses a fjord at sunset.">
+<meta property="og:image" content="https://klenodi.com/assets/klenodi-512.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="Klenodi's faceted K logo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Check allocation drift before rebalancing a portfolio · Klenodi">
+<meta name="twitter:description" content="Use your saved holdings and policy to see how observed allocation compares with target weights and bands. This example uses synthetic USD and EUR positions, a local FX file, and…">
+<meta name="twitter:image" content="https://klenodi.com/assets/social.png">
+<meta name="twitter:image:alt" content="Klenodi — Your portfolio in plain files. A sailboat crosses a fjord at sunset.">
+
+<link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" aria-current="true" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read"><aside class="kb-aside"><div class="kb-aside-desktop"><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li class="kb-aside-section"><a href="/docs/how-to/">How-to guides</a><details><summary>Import and maintain your portfolio</summary><ul><li><a href="/docs/how-to/offline-portfolio-tracker/">Track an investment portfolio offline</a></li><li><a href="/docs/how-to/import-a-statement/">Import a broker statement</a></li><li><a href="/docs/how-to/importar-extrato-b3/" lang="pt-BR">Como baixar e importar o extrato da B3</a></li><li><a href="/docs/how-to/consolidar-carteira-b3/" lang="pt-BR">Consolidar duas corretoras com o Excel da B3</a></li><li><a href="/docs/how-to/compare-tesouro-direto-statements/" lang="pt-BR">Conferir extratos do Tesouro Direto e da B3</a></li><li><a href="/docs/how-to/import-clear-brokerage-notes/" lang="pt-BR">Como importar notas de corretagem da Clear</a></li><li><a href="/docs/how-to/import-notas-de-corretagem/" lang="pt-BR">Importar notas de corretagem de XP, Nubank, Inter e Rico</a></li><li><a href="/docs/how-to/import-fidelity-csv/">Import Fidelity activity history CSV</a></li><li><a href="/docs/how-to/import-vanguard-ofx/">Import a Vanguard OFX statement</a></li><li><a href="/docs/how-to/import-ibkr-flex-xml/">Import Interactive Brokers Flex Query XML</a></li><li><a href="/docs/how-to/import-robinhood-activity/">Import Robinhood account activity CSV into Klenodi</a></li><li><a href="/docs/how-to/enter-and-correct-activities/">Enter and correct activities</a></li><li><a href="/docs/how-to/desdobramento-e-grupamento-de-acoes/" lang="pt-BR">Conferir desdobramento e grupamento de ações</a></li><li><a href="/docs/how-to/track-stock-splits/">Record stock splits and reverse splits</a></li><li><a href="/docs/how-to/work-with-multi-currency/">Work with multi-currency holdings</a></li><li><a href="/docs/how-to/summarize-income/">Summarize received dividends and interest</a></li><li><a href="/docs/how-to/conferir-dividendos-recebidos/" lang="pt-BR">Conferir dividendos recebidos por corretora</a></li><li><a href="/docs/how-to/review-personal-workflows/">Review recurring personal portfolio questions</a></li></ul></details><details open><summary>Analyze performance</summary><ul><li><a href="/docs/how-to/compute-performance/">Compute portfolio TWR / MWR</a></li><li><a href="/docs/how-to/compare-twr-and-mwr/">Compare time-weighted and money-weighted returns</a></li><li><a href="/docs/how-to/portfolio-benchmark/">Benchmark a portfolio in your own currency</a></li><li><a href="/docs/how-to/portfolio-rebalancing-example/" aria-current="page">Compare portfolio allocation with target weights</a></li><li><a href="/docs/how-to/rebalanceamento-de-carteira/" lang="pt-BR">Conferir o rebalanceamento da carteira</a></li><li><a href="/docs/how-to/replay-performance-data/">Reproduce historical valuations and profit offline</a></li><li><a href="/docs/how-to/capture-and-replay-analysis/">Capture, export and replay a saved analysis</a></li><li><a href="/docs/how-to/reconcile-profit-fx-and-split-revisions/">Reconcile profit, currency effects and revised splits</a></li><li><a href="/docs/how-to/historical-workflow/">Run the reviewed historical reference workflow</a></li></ul></details><details><summary>Render and check reports</summary><ul><li><a href="/docs/how-to/render-a-report/">Render a portfolio report</a></li><li><a href="/docs/how-to/calendario-de-proventos/" lang="pt-BR">Montar um calendário de proventos da carteira</a></li><li><a href="/docs/how-to/report-browser-qa/">Check reports offline in a browser</a></li></ul></details><details><summary>Connect other tools</summary><ul><li><a href="/docs/how-to/query-external-data/">Query external data through a connector</a></li><li><a href="/docs/how-to/analyze-portfolio-with-ai/">Analyze a portfolio with an AI assistant using local files</a></li><li><a href="/docs/how-to/use-portfolio-context/">Use portfolio context with an external agent</a></li><li><a href="/docs/how-to/read-portfolio-context-example/">Run the read-only portfolio context example</a></li><li><a href="/docs/how-to/measure-core-workflow/">Measure independent completion of the core workflow</a></li></ul></details><details><summary>Migrate and recover data</summary><ul><li><a href="/docs/how-to/migrate-a-portfolio/">Migrate Ghostfolio, Wealthfolio, or Portfolio Performance to Klenodi</a></li><li><a href="/docs/how-to/migrate-from-sharesight/">Migrate trades from Sharesight</a></li><li><a href="/docs/how-to/back-up-before-migration/">Back up before a migration</a></li><li><a href="/docs/how-to/run-a-migration/">Run a schema migration</a></li><li><a href="/docs/how-to/author-a-migration/">Author a new migration</a></li><li><a href="/docs/how-to/recover-from-crash/">Recover from a crash or torn write</a></li></ul></details></li><li><a href="/docs/reference/">Reference</a></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></div><details class="kb-aside-mobile"><summary>Browse documentation</summary><nav class="kb-aside-nav" aria-label="Documentation"><a class="kb-back" href="/docs/"><span class="kb-arrow" aria-hidden="true">←</span> Documentation</a><ul class="kb-aside-sections"><li><a href="/docs/tutorials/">Tutorials</a></li><li class="kb-aside-section"><a href="/docs/how-to/">How-to guides</a><details><summary>Import and maintain your portfolio</summary><ul><li><a href="/docs/how-to/offline-portfolio-tracker/">Track an investment portfolio offline</a></li><li><a href="/docs/how-to/import-a-statement/">Import a broker statement</a></li><li><a href="/docs/how-to/importar-extrato-b3/" lang="pt-BR">Como baixar e importar o extrato da B3</a></li><li><a href="/docs/how-to/consolidar-carteira-b3/" lang="pt-BR">Consolidar duas corretoras com o Excel da B3</a></li><li><a href="/docs/how-to/compare-tesouro-direto-statements/" lang="pt-BR">Conferir extratos do Tesouro Direto e da B3</a></li><li><a href="/docs/how-to/import-clear-brokerage-notes/" lang="pt-BR">Como importar notas de corretagem da Clear</a></li><li><a href="/docs/how-to/import-notas-de-corretagem/" lang="pt-BR">Importar notas de corretagem de XP, Nubank, Inter e Rico</a></li><li><a href="/docs/how-to/import-fidelity-csv/">Import Fidelity activity history CSV</a></li><li><a href="/docs/how-to/import-vanguard-ofx/">Import a Vanguard OFX statement</a></li><li><a href="/docs/how-to/import-ibkr-flex-xml/">Import Interactive Brokers Flex Query XML</a></li><li><a href="/docs/how-to/import-robinhood-activity/">Import Robinhood account activity CSV into Klenodi</a></li><li><a href="/docs/how-to/enter-and-correct-activities/">Enter and correct activities</a></li><li><a href="/docs/how-to/desdobramento-e-grupamento-de-acoes/" lang="pt-BR">Conferir desdobramento e grupamento de ações</a></li><li><a href="/docs/how-to/track-stock-splits/">Record stock splits and reverse splits</a></li><li><a href="/docs/how-to/work-with-multi-currency/">Work with multi-currency holdings</a></li><li><a href="/docs/how-to/summarize-income/">Summarize received dividends and interest</a></li><li><a href="/docs/how-to/conferir-dividendos-recebidos/" lang="pt-BR">Conferir dividendos recebidos por corretora</a></li><li><a href="/docs/how-to/review-personal-workflows/">Review recurring personal portfolio questions</a></li></ul></details><details open><summary>Analyze performance</summary><ul><li><a href="/docs/how-to/compute-performance/">Compute portfolio TWR / MWR</a></li><li><a href="/docs/how-to/compare-twr-and-mwr/">Compare time-weighted and money-weighted returns</a></li><li><a href="/docs/how-to/portfolio-benchmark/">Benchmark a portfolio in your own currency</a></li><li><a href="/docs/how-to/portfolio-rebalancing-example/" aria-current="page">Compare portfolio allocation with target weights</a></li><li><a href="/docs/how-to/rebalanceamento-de-carteira/" lang="pt-BR">Conferir o rebalanceamento da carteira</a></li><li><a href="/docs/how-to/replay-performance-data/">Reproduce historical valuations and profit offline</a></li><li><a href="/docs/how-to/capture-and-replay-analysis/">Capture, export and replay a saved analysis</a></li><li><a href="/docs/how-to/reconcile-profit-fx-and-split-revisions/">Reconcile profit, currency effects and revised splits</a></li><li><a href="/docs/how-to/historical-workflow/">Run the reviewed historical reference workflow</a></li></ul></details><details><summary>Render and check reports</summary><ul><li><a href="/docs/how-to/render-a-report/">Render a portfolio report</a></li><li><a href="/docs/how-to/calendario-de-proventos/" lang="pt-BR">Montar um calendário de proventos da carteira</a></li><li><a href="/docs/how-to/report-browser-qa/">Check reports offline in a browser</a></li></ul></details><details><summary>Connect other tools</summary><ul><li><a href="/docs/how-to/query-external-data/">Query external data through a connector</a></li><li><a href="/docs/how-to/analyze-portfolio-with-ai/">Analyze a portfolio with an AI assistant using local files</a></li><li><a href="/docs/how-to/use-portfolio-context/">Use portfolio context with an external agent</a></li><li><a href="/docs/how-to/read-portfolio-context-example/">Run the read-only portfolio context example</a></li><li><a href="/docs/how-to/measure-core-workflow/">Measure independent completion of the core workflow</a></li></ul></details><details><summary>Migrate and recover data</summary><ul><li><a href="/docs/how-to/migrate-a-portfolio/">Migrate Ghostfolio, Wealthfolio, or Portfolio Performance to Klenodi</a></li><li><a href="/docs/how-to/migrate-from-sharesight/">Migrate trades from Sharesight</a></li><li><a href="/docs/how-to/back-up-before-migration/">Back up before a migration</a></li><li><a href="/docs/how-to/run-a-migration/">Run a schema migration</a></li><li><a href="/docs/how-to/author-a-migration/">Author a new migration</a></li><li><a href="/docs/how-to/recover-from-crash/">Recover from a crash or torn write</a></li></ul></details></li><li><a href="/docs/reference/">Reference</a></li><li><a href="/docs/explanation/">Explanation</a></li></ul></nav></details></aside><article class="prose"><h1 id="check-allocation-drift-before-rebalancing-a-portfolio">Check allocation drift before rebalancing a portfolio</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#run-the-example-offline">Run the example offline</a></li><li><a href="#read-the-asset-class-comparison">Read the asset-class comparison</a></li><li><a href="#read-the-regional-coverage">Read the regional coverage</a></li><li><a href="#check-two-b3-brokers-in-one-report">Check two B3 brokers in one report</a></li><li><a href="#review-your-own-policy-and-observations">Review your own policy and observations</a></li></ol></details>
+<p>Use your saved holdings and policy to see how observed allocation compares with target weights and bands. This example uses synthetic USD and EUR positions, a local FX file, and an investment policy. The report provides figures for your review. Any rebalancing decision is yours.</p>
+<h2 id="run-the-example-offline">Run the example offline</h2>
+<p>From the repository root after <code>make sync</code>, run the allocation output plugin against the tracked example.</p>
+<pre class="sh"><code>sample=plugins/allocation-drift-report/fixtures/observed
+scratch=$(mktemp -d)
+
+uv run --offline --no-sync klenodi viz \
+  --plugin allocation-drift-report --plugins-dir plugins \
+  --portfolio &quot;$sample/portfolio.json&quot; --policy &quot;$sample/policy.json&quot; \
+  --fx-history &quot;$sample/fx_rates.jsonl&quot; --snapshots &quot;$sample/snapshots.jsonl&quot; \
+  --out &quot;$scratch/allocation-drift.html&quot;</code></pre>
+<p>Open <code>allocation-drift.html</code> in a browser. The adjacent <code>allocation-drift.json</code> contains the figures at full precision, exclusions and FX evidence. The plugin reads the latest <strong>saved holding observations</strong> in the portfolio file. The snapshot path is part of the CLI invocation.</p>
+<h2 id="read-the-asset-class-comparison">Read the asset-class comparison</h2>
+<p>The total is <strong>USD 1,000</strong>. The stocks contribute USD 700, the bonds USD 200 and the EUR 80 cash holding USD 100 at the recorded rate of USD 1.25 per euro on April 30, 2026.</p>
+<table>
+<thead>
+<tr>
+<th>Asset class</th>
+<th style="text-align: right;">Observed weight</th>
+<th style="text-align: right;">Target</th>
+<th style="text-align: right;">Drift</th>
+<th style="text-align: right;">Policy band</th>
+<th>Band status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stocks</code></td>
+<td style="text-align: right;">70%</td>
+<td style="text-align: right;">60%</td>
+<td style="text-align: right;">+10 pp</td>
+<td style="text-align: right;">55%–65%</td>
+<td>Above band</td>
+</tr>
+<tr>
+<td><code>debt</code></td>
+<td style="text-align: right;">20%</td>
+<td style="text-align: right;">40%</td>
+<td style="text-align: right;">−20 pp</td>
+<td style="text-align: right;">30%–50%</td>
+<td>Below band</td>
+</tr>
+</tbody>
+</table>
+<p>Each weight divides the observed class value by the full valued holdings total. Drift is observed weight minus the target, in percentage points. Cash accounts for the other <strong>10%</strong> and appears under <strong>Buckets without targets</strong>. It still contributes to the denominator. The holdings all have asset classes, so the band status is available for both targets.</p>
+<h2 id="read-the-regional-coverage">Read the regional coverage</h2>
+<p>The same policy also sets targets by region. The catalog attributes the stocks and bonds to the US and supplies no regional breakdown for the cash.</p>
+<table>
+<thead>
+<tr>
+<th>Region</th>
+<th style="text-align: right;">Observed weight</th>
+<th style="text-align: right;">Target</th>
+<th style="text-align: right;">Observed drift</th>
+<th>Band status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>US</code></td>
+<td style="text-align: right;">90%</td>
+<td style="text-align: right;">80%</td>
+<td style="text-align: right;">+10 pp</td>
+<td>Unavailable</td>
+</tr>
+<tr>
+<td><code>EU</code></td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">20%</td>
+<td style="text-align: right;">−20 pp</td>
+<td>Unavailable</td>
+</tr>
+</tbody>
+</table>
+<p>The report shows <strong>10% unclassified</strong> in this dimension. The EU row shows zero value classified as EU in the supplied records. The cash holding's currency is insufficient evidence for the regional bucket. With a classification gap, the observed differences remain visible and the report withholds both band comparisons.</p>
+<h2 id="check-two-b3-brokers-in-one-report">Check two B3 brokers in one report</h2>
+<p>Use the <a href="https://raw.githubusercontent.com/ricardocabral/klenodi/main/data-sample/b3-consolidation/positions.xlsx">synthetic B3 position workbook</a> and a separate BRL example. The opening portfolio has one debt holding. The monthly position sheet adds two stock positions, one per broker.</p>
+<pre class="sh"><code>demo=$(mktemp -d)
+br=plugins/allocation-drift-report/examples/b3
+cp &quot;$br/portfolio.json&quot; &quot;$demo/portfolio.json&quot;
+: &gt; &quot;$demo/snapshots.jsonl&quot;
+: &gt; &quot;$demo/fx_rates.jsonl&quot;
+
+uv run --offline --no-sync klenodi import-statement \
+  --data-dir &quot;$demo&quot; --out-root &quot;$demo/out&quot; --plugins-dir plugins \
+  --plugin b3-consolidado-mensal --reconcile --write \
+  --input data-sample/b3-consolidation/positions.xlsx
+
+uv run --offline --no-sync klenodi viz --plugin allocation-drift-report \
+  --plugins-dir plugins --data-dir &quot;$demo&quot; --policy &quot;$br/policy.json&quot; \
+  --out &quot;$demo/report/allocation-drift.html&quot;</code></pre>
+<p>Check that stocks total BRL 199.64 of BRL 300.00, or 66.55%. That is 6.55 percentage points above the example target of 60%. The two imported positions lack observation timestamps. Confirm their date against the original workbook before using this comparison.</p>
+<h2 id="review-your-own-policy-and-observations">Review your own policy and observations</h2>
+<p>Pass your own portfolio, policy and local FX file. Match the policy portfolio ID and base currency to the portfolio. Compare the bucket IDs in your <code>strategic_allocation.targets</code> with the classifications recorded for the supported dimensions. The report compares the static targets and their optional minimum and maximum values.</p>
+<p>Check the holding observation window and the number of positions valued. Excluded positions, such as a holding lacking usable FX, reduce coverage and stay outside the denominator. Unclassified positions with a value stay in the denominator. The output measures only the positions represented in the file. Either limit can stand alone. A row without limits has no band.</p>
+<p>See the <a href="/plugins/allocation-drift-report/">plugin reference</a> for supported dimensions, FX behavior and failure diagnostics. For the same workflow after a two-broker B3 import, see the <a href="/docs/how-to/rebalanceamento-de-carteira/">Portuguese guide</a>.</p>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

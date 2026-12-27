@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Notas de corretagem em PDF · XP · Klenodi</title>
+<meta name="description" content="Importa observações da nota Bovespa de uma página no perfil Sinacor. O cabeçalho deve identificar a corretora como XP INVESTIMENTOS. O perfil exige código de cliente, número da…">
+<link rel="canonical" href="https://klenodi.com/plugins/xp-brokerage-notes/">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+<link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="/favicon.ico">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<meta property="og:site_name" content="Klenodi">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://klenodi.com/plugins/xp-brokerage-notes/">
+<meta property="og:title" content="Notas de corretagem em PDF · XP · Klenodi">
+<meta property="og:description" content="Importa observações da nota Bovespa de uma página no perfil Sinacor. O cabeçalho deve identificar a corretora como XP INVESTIMENTOS. O perfil exige código de cliente, número da…">
+<meta property="og:image" content="https://klenodi.com/assets/social.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Klenodi — Your portfolio in plain files. A sailboat crosses a fjord at sunset.">
+<meta property="og:image" content="https://klenodi.com/assets/klenodi-512.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="Klenodi's faceted K logo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Notas de corretagem em PDF · XP · Klenodi">
+<meta name="twitter:description" content="Importa observações da nota Bovespa de uma página no perfil Sinacor. O cabeçalho deve identificar a corretora como XP INVESTIMENTOS. O perfil exige código de cliente, número da…">
+<meta name="twitter:image" content="https://klenodi.com/assets/social.png">
+<meta name="twitter:image:alt" content="Klenodi — Your portfolio in plain files. A sailboat crosses a fjord at sunset.">
+
+<link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Pular para o conteúdo</a><header lang="en">
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" aria-current="true" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read">
+<div class="kd-plugin-sidebar" lang="en">
+
+<p class="kd-plugin-sidebar-heading">Plugin manifest</p>
+<dl>
+  <dt>Plugin ID</dt><dd><code>xp-brokerage-notes</code></dd>
+  <dt>Plugin version</dt><dd><code>0.1.0</code></dd>
+  <dt>API version</dt><dd><code>1.0</code></dd>
+  <dt>Capabilities</dt><dd><code>source/input</code></dd>
+</dl>
+  <nav aria-label="Plugin documentation">
+    <p class="kd-plugin-sidebar-heading">Plugin documentation</p>
+    <ul role="list"><li><a href="/plugins/">Plugin directory</a></li><li><a href="/plugins/guide/">Plugin quickstart</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li></ul>
+  </nav>
+</div>
+<article class="prose"><h1 id="notas-de-corretagem-da-xp">Notas de corretagem da XP</h1>
+<p>Importa observações da nota Bovespa de uma página no perfil Sinacor. O cabeçalho deve identificar a corretora como <strong>XP INVESTIMENTOS</strong>. O perfil exige código de cliente, número da nota, data do pregão, negócios à vista ou no mercado fracionário e resumo financeiro com o líquido a liquidar.</p>
+<p>No portal, abra <strong>Minha Conta → Notas de Negociação</strong> e selecione a versão B3/Sinacor. O portal também pode oferecer o formato próprio da XP. <a href="https://web.xpi.com.br/xp/documentos/guia-xp-ir/#page=6">Guia da XP</a>, <a href="https://github.com/cvscarlos/Leitor-De-Notas/blob/main/docs/nota-corretagem/xp-formato-de-nota-suportado-pelo-leitor.md">referência dos formatos de exportação</a>.</p>
+<h2 id="experimente-com-um-pdf-fictício">Experimente com um PDF fictício</h2>
+<p>Use a pasta <code>plugins/</code> completa do repositório. Os importadores usam o mesmo leitor Sinacor incluído em <code>plugins/_shared/</code>. Instale o Poppler e confirme que <code>pdftotext -v</code> funciona. Para conferir a extração ou executar o importador sem Poppler, use um <code>.txt</code> em UTF-8 obtido com <code>pdftotext -layout -enc UTF-8</code>.</p>
+<pre class="sh"><code>uv run --offline --no-sync klenodi import-statement \
+  --plugins-dir plugins \
+  --plugin xp-brokerage-notes \
+  --input plugins/xp-brokerage-notes/fixtures/spot-note/synthetic-note.pdf \
+  --portfolio data-sample/portfolio.json \
+  --dry-run</code></pre>
+<p>O <a href="/docs/how-to/import-notas-de-corretagem/">guia de importação</a> mostra como conferir os valores, gravar na sua carteira e revisar conflitos entre versões de uma nota.</p>
+<h2 id="evidências-e-limites">Evidências e limites</h2>
+<ul>
+<li>A observação identifica a data do pregão. Cada compra ou venda registra descrição reportada, mercado, quantidade, preço, valor bruto, indicação de débito ou crédito e código de observação. A descrição é preservada mesmo quando o título vem sem ticker.</li>
+<li>O resumo guarda os valores identificados na nota, como taxa de liquidação, registro, emolumentos, custos operacionais, IRRF e líquido. A data de liquidação é registrada quando informada. Esses valores ficam no nível da nota, sem rateio por execução.</li>
+<li>A observação guarda o SHA-256 e a referência à linha extraída. O código de cliente participa da identidade da nota, sem ser copiado para a observação. A gravação mantém as posições, movimentações e lotes da carteira. O log local registra o caminho do arquivo de entrada.</li>
+<li>PDFs protegidos por senha, digitalizações, várias páginas, outros layouts, mercados derivativos, operações a termo, repasses por agente qualificado e notas mistas ficam fora do perfil implementado. Rótulos desconhecidos em linhas com valores monetários no resumo financeiro também bloqueiam a importação. Os exemplos e testes usam documentos sintéticos. A compatibilidade com demais versões emitidas pela corretora depende de amostras adicionais.</li>
+</ul>
+</article></div></main><footer lang="en"><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>

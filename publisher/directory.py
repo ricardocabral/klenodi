@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from html import escape
 from pathlib import Path
 
-from localization import language
+from localization import NOTE_ISSUERS, language
 
 
 CATEGORIES = {
@@ -20,6 +20,19 @@ CATEGORIES = {
 
 # These summaries and format labels describe the inputs and outputs in the READMEs.
 CATALOG_COPY = {
+    **{
+        slug: (
+            f"{issuer} Brokerage Notes",
+            f"Reads spot trades and totals from supported single-page {issuer} Sinacor notes.",
+            "PDF · Text",
+        )
+        for slug, issuer in NOTE_ISSUERS.items()
+    },
+    "allocation-drift-report": (
+        "Allocation Drift Report",
+        "Compares current portfolio weights with the targets and ranges in a local policy.",
+        "HTML · JSON",
+    ),
     "asset-types-br-catalog": (
         "Brazilian Asset Types",
         "Defines Brazilian stocks, FIIs, BDRs, funds, and public and private debt instruments.",
@@ -67,7 +80,7 @@ CATALOG_COPY = {
     ),
     "fidelity": (
         "Fidelity",
-        "Imports positions, cash, and transactions from normalized Fidelity-style CSV statements.",
+        "Reads supported Activity & Orders history and normalized Fidelity statements.",
         "CSV",
     ),
     "frankfurter": (
@@ -143,6 +156,14 @@ CATALOG_COPY = {
 }
 
 SEARCH_TERMS = {
+    **{
+        slug: "nota de corretagem notas de negociação Bovespa à vista "
+        + ("NuInvest" if slug == "nubank-brokerage-notes" else "")
+        for slug in NOTE_ISSUERS
+    },
+    "allocation-drift-report": "rebalanceamento de carteira portfolio rebalancing target allocation",
+    "fidelity": "Fidelity CSV export transaction activity history offline dividend",
+    "vanguard": "Vanguard investment statement offline transactions",
     "b3-consolidado-mensal": (
         "extrato de movimentação B3 área do investidor relatório consolidado mensal posição Excel "
         "consolidar carteira de investimentos corretoras"
@@ -155,6 +176,13 @@ SEARCH_TERMS = {
 }
 
 ARTICLE_TITLES = {
+    **{
+        slug: f"Notas de corretagem em PDF · {issuer}"
+        for slug, issuer in NOTE_ISSUERS.items()
+    },
+    "allocation-drift-report": "Compare portfolio allocation with policy targets",
+    "fidelity": "Import Fidelity Activity & Orders CSV",
+    "vanguard": "Import Vanguard OFX, QFX and CSV statements",
     "b3-consolidado-mensal": "Importar extrato da B3 em Excel",
     "clear-brokerage-notes": "Importar notas de corretagem da Clear",
     "robinhood-csv": "Import Robinhood account activity CSV",
@@ -245,7 +273,7 @@ def page(root: Path) -> str:
   <div class="kd-directory-heading">
     <div>
       <h1 id="kd-directory-title">Plugin directory</h1>
-      <p>Find importers, market data connectors, and report plugins.</p>
+      <p>Find importers, market data connectors, and report plugins. <a href="/docs/how-to/offline-portfolio-tracker/">Check offline compatibility</a>.</p>
     </div>
     <a class="kd-directory-guide" href="/plugins/guide/">Plugin quickstart <span aria-hidden="true">→</span></a>
   </div>
