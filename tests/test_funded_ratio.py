@@ -4,12 +4,10 @@ import contextlib
 import io
 import json
 import unittest
-from argparse import Namespace
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from types import SimpleNamespace
-from unittest import mock
 
+from klenodi.cli import main
 from klenodi.funded_ratio import compute_funded_ratios
 
 
@@ -169,77 +167,41 @@ class FundedRatioTests(unittest.TestCase):
 
 
 class FundedRatioCliTests(unittest.TestCase):
-    def test_funded_ratio_cli_requests_policy_only_fx_currencies(self) -> None:
-        from klenodi.cli import cmd_funded_ratio
-
+    def test_cli_converts_policy_targets_and_contributions(self) -> None:
         portfolio = {
             "settings": {"base_currency": "BRL"},
             "holdings": [
-                {
-                    "id": "brl-cash",
-                    "asset_type_id": "cash",
-                    "market_value": {"amount": 10_000, "currency": "BRL"},
-                }
+                {"id": "brl-cash", "asset_type_id": "cash",
+                 "market_value": {"amount": 10_000, "currency": "BRL"}},
             ],
         }
-        policy = {
-            "identity": {"policy_base_currency": "BRL"},
-            "objectives": [
-                {
-                    "id": "education",
-                    "kind": "education",
-                    "priority": "important",
-                    "target_amount": {"amount": 10_000, "currency": "USD"},
-                    "target_date": "2026-01-01",
-                }
-            ],
-            "cashflow_policy": {
-                "contributions": [
-                    {
-                        "amount": {"amount": 100, "currency": "EUR"},
-                        "cadence": {"frequency": "monthly"},
-                    }
-                ]
-            },
-        }
-        lock = {
-            "base_currency": "BRL",
-            "rates_to_base": {"USD": 5.0, "EUR": 6.0},
-        }
-        aggregate = SimpleNamespace(
-            total_value_base=10_000,
-            base_currency="BRL",
-            by_account={},
-            warnings=[],
-            errors=[],
-        )
-        args = Namespace(
-            portfolio="portfolio.json",
-            policy="policy.json",
-            fx_history="fx.jsonl",
-            as_of="2026-01-01",
-            strict_quality=False,
-        )
+        policy = json.loads(Path("data-sample/policy.json").read_text())
+        emergency = next(row for row in policy["objectives"] if row["id"] == "emergency")
+        emergency["target_amount"] = {"amount": 10_000, "currency": "USD"}
+        policy["cashflow_policy"]["contributions"][0]["amount"] = {"amount": 100, "currency": "EUR"}
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "portfolio.json").write_text(json.dumps(portfolio))
+            (root / "policy.json").write_text(json.dumps(policy))
+            (root / "fx_rates.jsonl").write_text(
+                '{"as_of_date":"2026-01-01","base_currency":"BRL","quote_currency":"USD","rate_to_base":5}\n'
+                '{"as_of_date":"2026-01-01","base_currency":"BRL","quote_currency":"EUR","rate_to_base":6}\n'
+            )
+            stdout = io.StringIO()
+            with contextlib.redirect_stdout(stdout):
+                code = main([
+                    "funded-ratio", "--data-dir", str(root),
+                    "--policy", str(root / "policy.json"), "--as-of", "2026-01-01",
+                ])
 
-        with (
-            mock.patch("klenodi.cli.load_json", side_effect=[portfolio, policy]),
-            mock.patch("klenodi.cli.validate_policy", return_value=[]),
-            mock.patch(
-                "klenodi.cli.ensure_snapshot_fx_lock", return_value=(lock, [])
-            ) as mock_fx,
-            mock.patch("klenodi.cli.aggregate_portfolio", return_value=aggregate),
-            contextlib.redirect_stdout(io.StringIO()),
-        ):
-            rc = cmd_funded_ratio(args)
-
-        self.assertEqual(rc, 0)
-        self.assertEqual(
-            mock_fx.call_args.kwargs["extra_quote_currencies"], ["EUR", "USD"]
-        )
+        self.assertEqual(code, 0, stdout.getvalue())
+        result = json.loads(stdout.getvalue())
+        objective = next(row for row in result["objectives"] if row["objective_id"] == "emergency")
+        self.assertEqual(objective["target_amount_today_base"], 50_000)
+        self.assertEqual(objective["net_annual_contribution_base"], 7_200)
+        self.assertEqual(objective["ratio"], 0.2)
 
     def test_cli_runs_against_sample(self) -> None:
-        from klenodi.cli import main
-
         with TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
             portfolio_dst = tmp_path / "portfolio.json"

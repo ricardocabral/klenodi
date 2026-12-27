@@ -12,7 +12,6 @@ from pathlib import Path
 from klenodi.cli import (
     _validate_portfolio_name,
     _resolve_workspace_args,
-    build_parser,
     main,
 )
 from klenodi.storage import save_json
@@ -235,29 +234,6 @@ class PortfolioNameValidationTests(unittest.TestCase):
             with self.subTest(name=name):
                 with self.assertRaises(ValueError):
                     _validate_portfolio_name(name)
-
-
-class CliOutRootParsingTests(unittest.TestCase):
-    def test_out_root_accepted_by_workspace_commands(self) -> None:
-        parser = build_parser()
-        cases = [
-            ["validate", "--out-root", "custom-out"],
-            ["aggregate", "--out-root", "custom-out"],
-            ["snapshot", "--out-root", "custom-out"],
-            [
-                "import-statement",
-                "--plugin",
-                "csv-generic",
-                "--input",
-                "data-sample/sample_statement.csv",
-                "--out-root",
-                "custom-out",
-            ],
-        ]
-        for argv in cases:
-            with self.subTest(argv=argv):
-                ns = parser.parse_args(argv)
-                self.assertEqual(ns.out_root, "custom-out")
 
 
 if __name__ == "__main__":

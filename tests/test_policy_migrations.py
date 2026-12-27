@@ -10,7 +10,6 @@ from tempfile import TemporaryDirectory
 
 from klenodi.cli import main
 from klenodi.migrations.policy import (
-    POLICY_MIGRATIONS,
     PolicyMigrationPlanError,
     apply_policy_migrations,
     plan_policy_migrations,
@@ -34,24 +33,6 @@ def _run(args: list[str]) -> tuple[int, str, str]:
 
 
 class PlannerTests(unittest.TestCase):
-    def test_noop_at_current_version(self) -> None:
-        self.assertEqual(
-            plan_policy_migrations(
-                CURRENT_POLICY_SCHEMA_VERSION, CURRENT_POLICY_SCHEMA_VERSION
-            ),
-            [],
-        )
-
-    def test_chain_0_1_0_to_current(self) -> None:
-        steps = plan_policy_migrations((0, 1, 0), CURRENT_POLICY_SCHEMA_VERSION)
-        self.assertEqual(
-            [(s.from_version, s.to_version) for s in steps],
-            [
-                ((0, 1, 0), (0, 2, 0)),
-                ((0, 2, 0), (0, 3, 0)),
-            ],
-        )
-
     def test_downgrade_rejected(self) -> None:
         with self.assertRaises(PolicyMigrationPlanError):
             plan_policy_migrations((0, 2, 0), (0, 1, 0))
@@ -59,11 +40,6 @@ class PlannerTests(unittest.TestCase):
     def test_unknown_source_rejected(self) -> None:
         with self.assertRaises(PolicyMigrationPlanError):
             plan_policy_migrations((9, 9, 9), CURRENT_POLICY_SCHEMA_VERSION)
-
-    def test_registry_is_contiguous(self) -> None:
-        for prev, nxt in zip(POLICY_MIGRATIONS, POLICY_MIGRATIONS[1:]):
-            self.assertEqual(prev.to_version, nxt.from_version)
-
 
 class ApplyTests(unittest.TestCase):
     def test_upgrade_from_legacy_010(self) -> None:

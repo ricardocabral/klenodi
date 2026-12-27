@@ -5,68 +5,47 @@ import json
 import unittest
 from argparse import Namespace
 from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest import mock
 
-from klenodi.cli import cmd_import_statement
+from klenodi.cli import cmd_import_statement, main
 from klenodi.plugin_engine.errors import PluginEngineError
 
 
 class CliImportStatementTests(unittest.TestCase):
-    def test_cmd_import_statement_runs_pluggy_pipeline(self) -> None:
-        args = Namespace(
-            portfolio="tests/fixtures/portfolio.json",
-            plugin="csv-generic",
-            input="tests/fixtures/sample_statement.csv",
-            plugins_dir="plugins",
-            write=False,
-            dry_run=False,
-            import_log=None,
-            import_run_id="run-test",
-            ingested_at="2026-04-20T00:00:00Z",
-        )
-        imported = {
-            "holdings": [
-                {
-                    "id": "new-aapl",
-                    "asset_type_id": "stock",
-                    "label": "Apple Inc.",
-                    "market_value": {"amount": 1000.0, "currency": "USD"},
-                }
-            ],
-            "activities": [
-                {
-                    "id": "act-aapl-div-2026q1",
-                    "event_type": "dividend",
-                    "money": {"amount": 1.2, "currency": "USD"},
-                    "effective_at": "2026-02-13T00:00:00Z",
-                    "idempotency_key": "us-aapl-2026q1-div",
-                }
-            ],
-        }
+    def test_cli_previews_import_without_changing_portfolio_or_journal(self) -> None:
+        for flags in ([], ["--write", "--dry-run"]):
+            with self.subTest(flags=flags), TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                portfolio = root / "portfolio.json"
+                original = Path("tests/fixtures/portfolio.json").read_bytes()
+                portfolio.write_bytes(original)
+                journal = root / "import_log.jsonl"
+                stdout = io.StringIO()
+                with redirect_stdout(stdout):
+                    code = main([
+                        "import-statement", "--portfolio", str(portfolio), "--plugin", "csv-generic",
+                        "--plugins-dir", "plugins", "--input", "tests/fixtures/sample_statement.csv",
+                        "--import-log", str(journal), "--import-run-id", "run-test",
+                        "--ingested-at", "2026-04-20T00:00:00Z", *flags,
+                    ])
 
-        with (
-            mock.patch("klenodi.cli.load_json", return_value={"holdings": [], "activities": []}),
-            mock.patch("klenodi.cli.run_import_pipeline", return_value=imported) as mock_run,
-        ):
-            stdout = io.StringIO()
-            with redirect_stdout(stdout):
-                code = cmd_import_statement(args)
-
-        self.assertEqual(code, 0)
-        mock_run.assert_called_once_with("csv-generic", "plugins", "tests/fixtures/sample_statement.csv")
-
-        payload = json.loads(stdout.getvalue())
-        self.assertEqual(payload["holdings"], {"inserted": 1, "updated": 0, "skipped": 0})
-        self.assertEqual(payload["activities"], {"inserted": 1, "updated": 0, "skipped": 0})
-        self.assertEqual(payload["import_run_id"], "run-test")
-        self.assertEqual(payload["ingested_at"], "2026-04-20T00:00:00Z")
-        self.assertEqual(payload["source_system"], "csv-generic")
-        self.assertFalse(payload["write"])
-        self.assertIn("preflight", payload)
-        self.assertTrue(payload["preflight"]["ok"])
-        self.assertIn("dry_run_diff", payload)
-        self.assertEqual(payload["dry_run_diff"]["summary"]["holdings"]["create"], 1)
-        self.assertEqual(payload["dry_run_diff"]["summary"]["activities"]["create"], 1)
+                self.assertEqual(code, 0)
+                payload = json.loads(stdout.getvalue())
+                self.assertEqual(payload["holdings"], {"inserted": 2, "updated": 0, "skipped": 0})
+                self.assertEqual(payload["activities"], {"inserted": 3, "updated": 0, "skipped": 0})
+                self.assertEqual(payload["import_run_id"], "run-test")
+                self.assertEqual(payload["ingested_at"], "2026-04-20T00:00:00Z")
+                self.assertEqual(payload["source_system"], "csv-generic")
+                self.assertEqual(payload["write_requested"], bool(flags))
+                self.assertEqual(payload["dry_run"], bool(flags))
+                self.assertFalse(payload["write"])
+                self.assertTrue(payload["preflight"]["ok"])
+                self.assertEqual(payload["dry_run_diff"]["summary"]["holdings"]["create"], 2)
+                self.assertEqual(payload["dry_run_diff"]["summary"]["activities"]["create"], 3)
+                self.assertEqual(portfolio.read_bytes(), original)
+                self.assertFalse(journal.exists())
 
     def test_cmd_import_statement_returns_error_for_pipeline_failure(self) -> None:
         args = Namespace(
@@ -301,49 +280,6 @@ class CliImportStatementTests(unittest.TestCase):
         payload = json.loads(stdout.getvalue())
         self.assertEqual(payload["catalog_sync"], {"added": 0, "total": 1})
         self.assertTrue(payload["preflight"]["ok"])
-
-    def test_cmd_import_statement_dry_run_overrides_write(self) -> None:
-        args = Namespace(
-            portfolio="tests/fixtures/portfolio.json",
-            plugin="csv-generic",
-            input="tests/fixtures/sample_statement.csv",
-            plugins_dir="plugins",
-            write=True,
-            dry_run=True,
-            import_log="tests/fixtures/import_log.jsonl",
-            import_run_id="run-test",
-            ingested_at="2026-04-20T00:00:00Z",
-        )
-        imported = {
-            "holdings": [
-                {
-                    "id": "new-aapl",
-                    "asset_type_id": "stock",
-                    "label": "Apple Inc.",
-                    "market_value": {"amount": 1000.0, "currency": "USD"},
-                }
-            ],
-            "activities": [],
-        }
-
-        with (
-            mock.patch("klenodi.cli.load_json", return_value={"holdings": [], "activities": []}),
-            mock.patch("klenodi.cli.run_import_pipeline", return_value=imported),
-            mock.patch("klenodi.cli.save_json") as mock_save,
-            mock.patch("klenodi.cli.append_jsonl") as mock_append,
-        ):
-            stdout = io.StringIO()
-            with redirect_stdout(stdout):
-                code = cmd_import_statement(args)
-
-        self.assertEqual(code, 0)
-        payload = json.loads(stdout.getvalue())
-        self.assertTrue(payload["write_requested"])
-        self.assertFalse(payload["write"])
-        self.assertTrue(payload["dry_run"])
-        mock_save.assert_not_called()
-        mock_append.assert_not_called()
-
 
 if __name__ == "__main__":
     unittest.main()

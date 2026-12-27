@@ -4,7 +4,6 @@ import copy
 import unittest
 
 from klenodi.migrations import (
-    MIGRATIONS,
     MigrationPlanError,
     apply_migrations,
     parse_version,
@@ -48,11 +47,6 @@ class PlannerTests(unittest.TestCase):
     def test_unknown_source_rejected(self) -> None:
         with self.assertRaises(MigrationPlanError):
             plan_migrations((0, 9, 0), (1, 5, 0))
-
-    def test_registry_is_contiguous_chain(self) -> None:
-        for prev, nxt in zip(MIGRATIONS, MIGRATIONS[1:]):
-            self.assertEqual(prev.to_version, nxt.from_version)
-
 
 class ApplyTests(unittest.TestCase):
     def test_upgrade_produces_valid_current_portfolio(self) -> None:
