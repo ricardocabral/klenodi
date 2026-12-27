@@ -13,7 +13,10 @@ parser = module_from_spec(spec)
 spec.loader.exec_module(parser)
 
 
+ISSUER = r"nu\s*invest(?:imentos\b|\s+corretora\b)|easynvest\b"
+
+
 class Plugin:
     @hookimpl
     def source_input(self, ctx, input_path):
-        return parser.parse_statement(Path(input_path), "nubank-brokerage-notes")
+        return parser.parse_statement(Path(input_path), "nubank-brokerage-notes", ISSUER)

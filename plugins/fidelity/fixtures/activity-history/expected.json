@@ -67,7 +67,8 @@
           "signature": "73b1175d39494967218845b17178570bedb6c7317ee5e69d460222c6b847f7bf",
           "document_fingerprint": "c205e1422cdfc63b5a36eb6ba521b7d0a1f5990b4af90d9d43f32b6cf2b9b5a8",
           "occurrence": 0,
-          "kind": "anonymous"
+          "kind": "anonymous",
+          "unscoped_signature": "aa992fdbc75fd8259765f9abb502ef6b7955363cf2944a13168c1411d729f0bb"
         }
       },
       "instrument": {
@@ -104,7 +105,8 @@
           "signature": "5e638c737295f64128a4d876ea99f64b1505872b29bff6884700b2c94edb2b89",
           "document_fingerprint": "c205e1422cdfc63b5a36eb6ba521b7d0a1f5990b4af90d9d43f32b6cf2b9b5a8",
           "occurrence": 0,
-          "kind": "anonymous"
+          "kind": "anonymous",
+          "unscoped_signature": "3125dee86277c4e529c7732d07b28516cd3f95890470b26fb55181809ee51db2"
         }
       },
       "instrument": {
@@ -140,7 +142,8 @@
           "signature": "b58f15b84ff342ddc377d29826fd2a969743305a4da0850fc441a163a8ff690d",
           "document_fingerprint": "c205e1422cdfc63b5a36eb6ba521b7d0a1f5990b4af90d9d43f32b6cf2b9b5a8",
           "occurrence": 0,
-          "kind": "anonymous"
+          "kind": "anonymous",
+          "unscoped_signature": "75176552291eecaff2c331319fe3afc8254d7ac220bfdcf5e757f97118cfa4dc"
         }
       },
       "instrument": {
@@ -179,7 +182,8 @@
           "signature": "b58f15b84ff342ddc377d29826fd2a969743305a4da0850fc441a163a8ff690d",
           "document_fingerprint": "c205e1422cdfc63b5a36eb6ba521b7d0a1f5990b4af90d9d43f32b6cf2b9b5a8",
           "occurrence": 1,
-          "kind": "anonymous"
+          "kind": "anonymous",
+          "unscoped_signature": "75176552291eecaff2c331319fe3afc8254d7ac220bfdcf5e757f97118cfa4dc"
         }
       },
       "instrument": {
@@ -213,7 +217,8 @@
           "signature": "ef4642d4e45e2b766fe1015b7e5def4258fa9b5c58cb081a48f3b9111ef22b91",
           "document_fingerprint": "c205e1422cdfc63b5a36eb6ba521b7d0a1f5990b4af90d9d43f32b6cf2b9b5a8",
           "occurrence": 0,
-          "kind": "anonymous"
+          "kind": "anonymous",
+          "unscoped_signature": "dba61db3d14ffc1c4a22e274c10218d771845e3a093f6302f99c60776f246c0b"
         }
       },
       "instrument": {

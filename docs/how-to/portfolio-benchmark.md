@@ -7,7 +7,7 @@ exchange rate and shows whether the comparison is supported by the records.
 ## Why can a 10% index return become 32%?
 
 In this synthetic example the portfolio is in Brazilian reais and the
-[total-return index](../../data-sample/portfolio-benchmark/benchmarks/demo-usd.jsonl)
+[total-return index](https://raw.githubusercontent.com/ricardocabral/klenodi/main/data-sample/portfolio-benchmark/benchmarks/demo-usd.jsonl)
 is in US dollars.
 
 | At midnight UTC | Index in USD | BRL per USD | Index in BRL |
@@ -22,9 +22,9 @@ Using the closing exchange rate for both dates would hide the currency change.
 ## Reproduce the comparison offline
 
 Run from the repository root after [installation](../tutorials/first-portfolio.md).
-The [sample policy](../../data-sample/portfolio-benchmark/policy.json) selects
-one synthetic index. The [portfolio snapshots](../../data-sample/performance-fx/snapshots.jsonl)
-record total values including income. The [FX series](../../data-sample/performance-fx/market-series.json)
+The [sample policy](https://raw.githubusercontent.com/ricardocabral/klenodi/main/data-sample/portfolio-benchmark/policy.json) selects
+one synthetic index. The [portfolio snapshots](https://raw.githubusercontent.com/ricardocabral/klenodi/main/data-sample/performance-fx/snapshots.jsonl)
+record total values including income. The [FX series](https://raw.githubusercontent.com/ricardocabral/klenodi/main/data-sample/performance-fx/market-series.json)
 covers the contribution as well as both endpoints.
 
 ```sh

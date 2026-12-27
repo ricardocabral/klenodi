@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from contextlib import redirect_stderr, redirect_stdout
 import io
+import shutil
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -90,6 +91,18 @@ class AllocationDriftReportTests(unittest.TestCase):
         self._viz(self.policy)
         self.assertEqual(first_artifacts, {path.name: path.read_bytes() for path in self.output.iterdir()})
         self.assertEqual(before, {path: path.read_bytes() for path in before})
+
+    def test_custom_portfolio_uses_adjacent_fx_without_seeding_workspace(self):
+        workspace = self.root / "other"
+        shutil.copyfile(self.fx, self.root / "fx_rates.jsonl")
+        self._cli([
+            "viz", "--plugin", "allocation-drift-report", "--plugins-dir", str(PLUGINS),
+            "--portfolio", str(self.portfolio), "--data-dir", str(workspace),
+            "--out", str(self.output / "custom.html"),
+        ])
+        report = load_json(self.output / "allocation-drift.json")
+        self.assertEqual(report["valued_holdings_total_base"], 1000)
+        self.assertFalse(workspace.exists())
 
     def test_missing_fx_marks_all_dimensions_partial(self):
         self.fx.write_text("", encoding="utf-8")

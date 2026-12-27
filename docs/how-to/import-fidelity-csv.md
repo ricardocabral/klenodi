@@ -76,6 +76,9 @@ and leaves history completeness unestablished.
 
 For a CSV without `Account Number`, dedicate the destination portfolio to one
 Fidelity account. Use the same export layout and account selection on later runs.
+If a matching payment appears with and without an account number, Klenodi
+blocks the ambiguous import in either order. Download both periods with the
+same account detail and reconcile the overlapping rows before retrying.
 Plan future exports with nonoverlapping date ranges. A changed document with
 overlapping anonymous rows can block the write. Follow the
 [reviewed recovery procedure](../reference/import-diagnostics.md#reviewed-recovery)

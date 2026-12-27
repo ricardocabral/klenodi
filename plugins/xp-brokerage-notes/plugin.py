@@ -13,7 +13,10 @@ parser = module_from_spec(spec)
 spec.loader.exec_module(parser)
 
 
+ISSUER = r"xp investimentos\b"
+
+
 class Plugin:
     @hookimpl
     def source_input(self, ctx, input_path):
-        return parser.parse_statement(Path(input_path), "xp-brokerage-notes")
+        return parser.parse_statement(Path(input_path), "xp-brokerage-notes", ISSUER)

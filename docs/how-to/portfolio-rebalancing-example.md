@@ -59,6 +59,34 @@ currency is insufficient evidence for the regional bucket. With a
 classification gap, the observed differences remain visible and the report
 withholds both band comparisons.
 
+## Check two B3 brokers in one report
+
+Use the [synthetic B3 position workbook](https://raw.githubusercontent.com/ricardocabral/klenodi/main/data-sample/b3-consolidation/positions.xlsx)
+and a separate BRL example. The opening portfolio has one debt holding.
+The monthly position sheet adds two stock positions, one per broker.
+
+```sh
+demo=$(mktemp -d)
+br=plugins/allocation-drift-report/examples/b3
+cp "$br/portfolio.json" "$demo/portfolio.json"
+: > "$demo/snapshots.jsonl"
+: > "$demo/fx_rates.jsonl"
+
+uv run --offline --no-sync klenodi import-statement \
+  --data-dir "$demo" --out-root "$demo/out" --plugins-dir plugins \
+  --plugin b3-consolidado-mensal --reconcile --write \
+  --input data-sample/b3-consolidation/positions.xlsx
+
+uv run --offline --no-sync klenodi viz --plugin allocation-drift-report \
+  --plugins-dir plugins --data-dir "$demo" --policy "$br/policy.json" \
+  --out "$demo/report/allocation-drift.html"
+```
+
+Check that stocks total BRL 199.64 of BRL 300.00, or 66.55%. That is
+6.55 percentage points above the example target of 60%. The two imported
+positions lack observation timestamps. Confirm their date against the
+original workbook before using this comparison.
+
 ## Review your own policy and observations
 
 Pass your own portfolio, policy and local FX file. Match the policy portfolio

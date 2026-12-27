@@ -745,7 +745,16 @@ def identity_conflicts(portfolio: dict[str, Any], imported: dict[str, Any]) -> l
         overlaps = []
         for previous in existing.values():
             old = (previous.get("metadata") or {}).get("rikdom_source_identity", {})
-            if old.get("scope") == identity["scope"] and old.get("signature") == identity["signature"]:
+            # A plugin may recognize the same anonymous row in a less specific
+            # export. Never compare two fallback signatures to each other.
+            if old.get("scope") != identity["scope"]:
+                if identity["kind"] == old.get("kind") == "anonymous" and (
+                    old.get("unscoped_signature") == identity["signature"]
+                    or (identity.get("unscoped_signature") and identity["unscoped_signature"] == old.get("signature"))
+                ):
+                    overlaps.append(previous.get("id"))
+                continue
+            if old.get("signature") == identity["signature"]:
                 if old.get("document_fingerprint") == identity["document_fingerprint"] and old.get("occurrence") == identity["occurrence"]:
                     if previous.get("id") != activity.get("id") or previous.get("idempotency_key") != activity.get("idempotency_key"):
                         errors.append("A source occurrence must retain its existing ID and idempotency key")

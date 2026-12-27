@@ -1,6 +1,1 @@
-{
-  "hook": "output",
-  "portfolio": "../observed/portfolio.json",
-  "snapshots": "../observed/snapshots.jsonl",
-  "options": {"policy": "missing-allocation-policy-fixture.json"}
-}
+{"hook": "output"}

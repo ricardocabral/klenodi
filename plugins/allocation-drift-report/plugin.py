@@ -349,11 +349,14 @@ class Plugin:
         fx_path = Path(options.get("fx_history") or portfolio_path.with_name("fx_rates.jsonl"))
         output_dir = Path(request.output_dir)
         html_path, json_path = output_dir / HTML_NAME, output_dir / JSON_NAME
+        dashboards = [html_path]
+        if options.get("dashboard_path"):
+            dashboards.append(Path(options["dashboard_path"]))
         reject_report_collisions(
-            [html_path, json_path],
+            [*dashboards, json_path],
             [portfolio_path, policy_path, Path(request.snapshots_path), fx_path],
         )
-        reject_report_collisions([html_path], [json_path])
+        reject_report_collisions(dashboards, [json_path])
         portfolio = _read_object(portfolio_path, "portfolio")
         policy = _read_object(policy_path, "policy")
         report = _build_report(portfolio, policy, fx_path)

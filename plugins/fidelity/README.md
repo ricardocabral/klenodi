@@ -47,7 +47,9 @@ same document, including reordered rows, keeps both payments without adding
 duplicates. Changed input that overlaps an anonymous event signature requires
 [identity review](../../docs/reference/import-diagnostics.md#reviewed-recovery).
 When `Account Number` is absent, use a portfolio dedicated to one Fidelity
-account. Compare any activity previously imported through normalized CSV or
+account. A potential match between numbered and unnumbered History rows
+requires review. Two distinct reported accounts can retain identical payments.
+Compare any activity previously imported through normalized CSV or
 another account scope before importing the same period again.
 
 See the [offline Fidelity import guide](../../docs/how-to/import-fidelity-csv.md)

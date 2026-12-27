@@ -7,12 +7,12 @@ como estavam.
 
 ## Obtenha o PDF da nota
 
-| Corretora | Plugin | Onde obter a nota |
+| Corretora e PDF fictício | Plugin | Onde obter a nota |
 | --- | --- | --- |
-| XP | [`xp-brokerage-notes`](../../plugins/xp-brokerage-notes/README.md) | No portal da XP, abra **Minha Conta → Notas de Negociação** e escolha a nota B3/Sinacor. [Guia da XP](https://web.xpi.com.br/xp/documentos/guia-xp-ir/#page=6) |
-| Nubank | [`nubank-brokerage-notes`](../../plugins/nubank-brokerage-notes/README.md) | Solicite a nota **no padrão Sinacor** pelo atendimento oficial. Informe a data do pregão. [Instruções do Nubank](https://blog.nubank.com.br/nota-de-corretagem/) |
-| Inter | [`inter-brokerage-notes`](../../plugins/inter-brokerage-notes/README.md) | Em **Renda Variável → Notas de Corretagem**, selecione o período e baixe o PDF da nota Bovespa. [Instruções do Inter](https://blog.inter.co/novidades-para-investidores) |
-| Rico | [`rico-brokerage-notes`](../../plugins/rico-brokerage-notes/README.md) | No portal da Rico, procure **Notas de Negociação** na seção **Minha Conta** e baixe a nota Bovespa. [Instruções da Rico](https://riconnect.rico.com.vc/blog/corretagem-como-funciona/) |
+| [XP](https://raw.githubusercontent.com/ricardocabral/klenodi/main/plugins/xp-brokerage-notes/fixtures/spot-note/synthetic-note.pdf) | [`xp-brokerage-notes`](../../plugins/xp-brokerage-notes/README.md) | No portal da XP, abra **Minha Conta → Notas de Negociação** e escolha a nota B3/Sinacor. [Guia da XP](https://web.xpi.com.br/xp/documentos/guia-xp-ir/#page=6) |
+| [Nubank](https://raw.githubusercontent.com/ricardocabral/klenodi/main/plugins/nubank-brokerage-notes/fixtures/spot-note/synthetic-note.pdf) | [`nubank-brokerage-notes`](../../plugins/nubank-brokerage-notes/README.md) | Solicite a nota **no padrão Sinacor** pelo atendimento oficial. Informe a data do pregão. [Instruções do Nubank](https://blog.nubank.com.br/nota-de-corretagem/) |
+| [Inter](https://raw.githubusercontent.com/ricardocabral/klenodi/main/plugins/inter-brokerage-notes/fixtures/spot-note/synthetic-note.pdf) | [`inter-brokerage-notes`](../../plugins/inter-brokerage-notes/README.md) | Em **Renda Variável → Notas de Corretagem**, selecione o período e baixe o PDF da nota Bovespa. [Instruções do Inter](https://blog.inter.co/novidades-para-investidores) |
+| [Rico](https://raw.githubusercontent.com/ricardocabral/klenodi/main/plugins/rico-brokerage-notes/fixtures/spot-note/synthetic-note.pdf) | [`rico-brokerage-notes`](../../plugins/rico-brokerage-notes/README.md) | No portal da Rico, procure **Notas de Negociação** na seção **Minha Conta** e baixe a nota Bovespa. [Instruções da Rico](https://riconnect.rico.com.vc/blog/corretagem-como-funciona/) |
 
 Escolha uma nota Sinacor de uma página, com texto selecionável, código de
 cliente, número da nota, data do pregão, tabela **Negócios realizados** e

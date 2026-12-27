@@ -14,12 +14,6 @@ from zoneinfo import ZoneInfo
 from klenodi.import_normalization import normalize_datetime, with_import_diagnostics
 
 
-ISSUERS = {
-    "xp-brokerage-notes": r"xp investimentos\b",
-    "nubank-brokerage-notes": r"nu\s*invest(?:imentos\b|\s+corretora\b)|easynvest\b",
-    "inter-brokerage-notes": r"inter (?:distribuidora de titulos\b|dtvm\b)|banco inter(?:\s+s\.?a\.?)?\s*$",
-    "rico-brokerage-notes": r"rico corretora\b",
-}
 DATE = r"[0-9]{2}/[0-9]{2}/[0-9]{4}"
 INTEGER = r"(?:[0-9]{1,3}(?:\.[0-9]{3})+|[0-9]+)"
 MONEY = rf"{INTEGER},[0-9]{{2}}"
@@ -138,19 +132,14 @@ def _reference(index: int) -> str:
     return f"page:1:line:{index + 1}"
 
 
-def _identity(header: list[str], provider: str) -> tuple[str, date]:
+def _identity(header: list[str], provider: str, issuer: str) -> tuple[str, date]:
     _one_line(header, re.compile(r"^\s*nota de (?:negociacao|corretagem)\b"), "brokerage note title")
     client_index, _ = _one_line(header, CLIENT_HEADER, "client header")
     issuer_lines = header[:client_index]
-    issuers = {
-        issuer for issuer, pattern in ISSUERS.items()
-        if any(re.match(rf"^\s*(?:{pattern})", line) for line in issuer_lines)
-    }
-    clear_header = any(re.match(r"^\s*clear corretora\b", line) for line in issuer_lines)
-    if issuers != {provider} or clear_header:
-        raise ValueError(f"Broker header does not identify {provider}")
-
     note_index, _ = _one_line(issuer_lines, NOTE_HEADER, "note header")
+    issuer_line = next((line.strip() for line in issuer_lines[note_index + 2:] if line.strip()), "")
+    if not re.match(issuer, issuer_line):
+        raise ValueError(f"Broker header does not identify {provider}")
     if client_index + 1 >= len(header):
         raise ValueError("Missing Bovespa client reference")
     note = re.fullmatch(rf"\s*([0-9]{{1,24}})\s+1\s+({DATE})\s*", header[note_index + 1])
@@ -238,8 +227,11 @@ def _financial(
 ) -> list[dict]:
     rows = {}
     for index, line in enumerate(lines, start):
+        # Match the whole right-hand cell, never a suffix such as "corretagem"
+        # in a different label. Allow slight text extraction misalignment.
+        cell = line[max(0, financial_column - 2):].strip()
         for field, pattern in FINANCIAL_LINES.items():
-            match = pattern.search(line)
+            match = pattern.fullmatch(cell)
             if not match:
                 continue
             if field in rows:
@@ -267,14 +259,14 @@ def _financial(
             rows[field] = row
             break
         else:
-            if "note_net_settlement" not in rows and FINANCIAL_AMOUNT.search(line[financial_column:]):
+            if FINANCIAL_AMOUNT.search(cell):
                 raise ValueError(f"Unsupported financial line in brokerage note at {_reference(index)}")
     if "note_net_settlement" not in rows:
         raise ValueError("Missing net settlement amount in brokerage note")
     return list(rows.values())
 
 
-def parse_statement(path: Path, provider: str) -> dict:
+def parse_statement(path: Path, provider: str, issuer: str) -> dict:
     layout, digest = _read_layout(path)
     pages = layout.rstrip("\r\n").removesuffix("\f").split("\f")
     if len(pages) != 1:
@@ -285,7 +277,7 @@ def parse_statement(path: Path, provider: str) -> dict:
     summary, headings = _one_line(folded, SUMMARY, "financial summary")
     if summary <= trade_heading + 2:
         raise ValueError("Bovespa financial summary must follow the execution table")
-    observation_id, trade_date = _identity(folded[:trade_heading], provider)
+    observation_id, trade_date = _identity(folded[:trade_heading], provider, issuer)
     first_row, columns = _trade_columns(folded, trade_heading + 1, summary)
     trades, totals = _trades(lines, folded, first_row, summary, columns)
     summary_lines = folded[summary + 1:]

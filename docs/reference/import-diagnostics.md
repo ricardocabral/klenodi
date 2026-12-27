@@ -87,6 +87,14 @@ overlapping anonymous signatures in the same scope blocks before writing.
 This preserves legitimate identical executions without guessing whether an
 overlapping row describes an old execution or an additional one.
 
+When two exports can differ in account detail, the plugin may add an opaque
+`unscoped_signature` to an anonymous row with a known account. Its value is
+the signature the plugin would emit without that account. Matching this value
+against a different scope’s primary anonymous signature blocks an ambiguous
+import in either order. Two known accounts remain distinct even when their
+fallback signatures match. Re-export with consistent account detail before
+retrying. Core never interprets the account or generates a fallback signature.
+
 ## Reviewed recovery
 
 Prepare a normalized statement containing full copies of the already stored

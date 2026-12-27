@@ -106,6 +106,33 @@ class FidelityHistoryTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, error):
                         _import_csv(path)
 
+    def test_account_scope_change_blocks_possible_duplicate_in_both_directions(self):
+        columns = ["Run Date", "Action", "Symbol", "Description", "Quantity", "Amount ($)"]
+        row = ["03/12/2026", "DIVIDEND RECEIVED", "XDEM", "Demo", "", "9.25"]
+        for first, second in ((None, "X123"), ("X123", None), ("X123", "X321")):
+            with self.subTest(first=first, second=second), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                portfolio = root / "portfolio.json"
+                shutil.copy("data-sample/portfolio.json", portfolio)
+                source = root / "activity.csv"
+                for account in (first, second):
+                    _write_rows(source, columns + (["Account Number"] if account else []),
+                                [row + ([account] if account else [])])
+                    before = portfolio.read_bytes()
+                    with redirect_stdout(io.StringIO()) as output, redirect_stderr(io.StringIO()):
+                        status = main([
+                            "import-statement", "--data-dir", tmp, "--out-root", str(root / "out"),
+                            "--plugins-dir", "plugins", "--plugin", "fidelity",
+                            "--input", str(source), "--write",
+                        ])
+                    if account == first or (first and second):
+                        self.assertEqual(status, 0)
+                        self.assertEqual(json.loads(output.getvalue())["activities"]["inserted"], 1)
+                    else:
+                        self.assertEqual(status, 1)
+                        self.assertIn("AMBIGUOUS_IMPORT_IDENTITY", output.getvalue())
+                        self.assertEqual(portfolio.read_bytes(), before)
+
     def test_cli_keeps_both_dividends_and_blocks_ambiguous_overlap(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

@@ -651,13 +651,9 @@ def _history_column(value: str) -> str:
     return _HISTORY_ALIASES.get(column, column)
 
 
-def _parse_history_statement(
-    path: Path, reader: Any, columns: list[str]
-) -> dict[str, Any]:
-    columns = [_history_column(column) for column in columns]
-    if len(set(columns)) != len(columns) or not _HISTORY_REQUIRED.issubset(columns):
-        raise ValueError("Fidelity History CSV has missing or duplicate columns")
-
+def _read_history_rows(
+    reader: Any, columns: list[str]
+) -> tuple[dict[str, list[_HistoryRecord]], set[str]]:
     records: dict[str, list[_HistoryRecord]] = defaultdict(list)
     account_numbers: set[str] = set()
     account_labels_without_number: set[str] = set()
@@ -690,6 +686,17 @@ def _parse_history_statement(
     if not records:
         raise ValueError("Fidelity History CSV contains no activity rows")
 
+    return records, account_numbers
+
+
+def _parse_history_statement(
+    path: Path, reader: Any, columns: list[str]
+) -> dict[str, Any]:
+    columns = [_history_column(column) for column in columns]
+    if len(set(columns)) != len(columns) or not _HISTORY_REQUIRED.issubset(columns):
+        raise ValueError("Fidelity History CSV has missing or duplicate columns")
+
+    records, account_numbers = _read_history_rows(reader, columns)
     activities, unsupported, history = [], [], []
     documents = {}
     for scope, rows in sorted(records.items()):
@@ -717,6 +724,11 @@ def _parse_history_statement(
                 "occurrence": occurrence,
                 "kind": "anonymous",
             }
+            if scope != _UNVERIFIED_HISTORY_ACCOUNT:
+                ticker = activity.get("instrument", {}).get("ticker", "")
+                activity["metadata"]["rikdom_source_identity"]["unscoped_signature"] = _history_digest(
+                    [_UNVERIFIED_HISTORY_ACCOUNT, record.day, activity["event_type"], ticker]
+                )
             event_types.add(activity["event_type"])
             activities.append(activity)
 
@@ -773,7 +785,7 @@ def parse_statement(path: Path) -> dict[str, Any]:
             if "record_type" not in header:
                 raise ValueError("Expected a Fidelity Activity & Orders History or normalized record_type CSV")
         except (csv.Error, UnicodeError) as error:
-            raise ValueError(f"Malformed Fidelity CSV near line {reader.line_num + 1}") from error
+            raise ValueError(f"Malformed Fidelity CSV near line {max(reader.line_num, 1)}") from error
         stream.seek(0)
         return _parse_normalized_statement(path, _read_normalized_rows(stream))
 

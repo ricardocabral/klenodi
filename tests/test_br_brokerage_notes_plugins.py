@@ -89,6 +89,8 @@ class BrazilianBrokerageNotesTests(unittest.TestCase):
             "147,45": ("147,46", "gross trade balance does not match"),
             "146,75": ("---", "Missing net settlement amount"),
             "Taxa Operacional": ("Taxa desconhecida", "Unsupported financial line"),
+            "Taxa de Registro": ("Estorno de corretagem", "Unsupported financial line"),
+            "D - Day Trade": (" " * 80 + "Tarifa extra  2,00 D\nD - Day Trade", "Unsupported financial line"),
             "30/03/2026": ("25/03/2026", "settlement date precedes"),
         }
         with TemporaryDirectory() as workdir:

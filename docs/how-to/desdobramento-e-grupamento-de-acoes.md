@@ -22,12 +22,18 @@ a variação no histórico sem alterar o saldo informado pela corretora.
 | Desdobramento de uma ação em duas | 10 | 2 | 20 | +10 |
 | Grupamento de cinco ações em uma | 100 | 0,2 | 20 | −80 |
 
+Em um grupamento de cinco para uma, 103 ações resultariam em 20,6.
+Se o extrato mostrar 20, deixe a diferença de 0,6 em revisão. Se o
+comprovante de liquidação informar R$ 12 pela fração, confira esse crédito
+separadamente na movimentação. O aviso de grupamento sozinho não comprova
+o pagamento. Informar 20 como resultado exato de 103 × 0,2 falha na revisão.
+
 ## Simule os dois casos
 
 Depois de [instalar o Klenodi](../tutorials/first-portfolio.md), execute na raiz
-do projeto. A [carteira fictícia](../../data-sample/market-events/portfolio.json)
-tem 20 ações. Os [avisos de exemplo](../../data-sample/market-events/us.json) e
-o [aviso de grupamento](../../data-sample/market-events/reverse.json) representam
+do projeto. A [carteira fictícia](https://raw.githubusercontent.com/ricardocabral/klenodi/main/data-sample/market-events/portfolio.json)
+tem 20 ações. Os [avisos de exemplo](https://raw.githubusercontent.com/ricardocabral/klenodi/main/data-sample/market-events/us.json) e
+o [aviso de grupamento](https://raw.githubusercontent.com/ricardocabral/klenodi/main/data-sample/market-events/reverse.json) representam
 duas histórias alternativas para esse saldo. Use apenas uma delas na cópia.
 
 ```sh

@@ -42,7 +42,9 @@ writes only these report artifacts. When no policy option is supplied, it reads
   `enforce_sum_to_100` to false.
 - Local `fx_rates.jsonl` supplies cached conversion rates on or before the
   latest dated holding observation in UTC. The CLI accepts `--fx-history`
-  for an explicit file. JSON output includes the rates used from this file,
+  for an explicit file. Otherwise a named workspace uses its configured history
+  and a standalone portfolio uses the adjacent `fx_rates.jsonl`. The plugin
+  reads saved positions directly and rejects `--include-current`. JSON output includes the rates used from this file,
   their effective dates and sources in `fx_lock`. The core aggregation can
   also use a holding's `metadata.fx_rate_to_base` with a warning. If no usable
   timestamp exists, valuation uses base-currency values and any available

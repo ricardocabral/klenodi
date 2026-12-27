@@ -18,11 +18,23 @@ and **unadjusted** quantities on either side. If a fractional share was
 settled in cash, keep the settlement evidence for separate review. Klenodi
 cannot infer cash or round shares to make a review pass.
 
+For Brazilian shares, compare the monthly B3 position sheets with the
+Movimentação activity export for the same broker, account and security.
+Use the [B3 spreadsheet guide](importar-extrato-b3.md) to identify the files.
+Separate intervening purchases and sales. The B3 statements are evidence
+for a manual review. You still supply the notice and review JSON below.
+
+For example, 103 shares in a 1-for-5 reverse split imply 20.6 shares. If the
+statement lists 20, leave the 0.6 difference unresolved until you can check
+the broker's fractional settlement. If a separate notice shows a payment of
+USD 12 for that fraction, compare it with the cash entry independently.
+Do not enter 20 as the exact result of 103 × 0.2.
+
 ## Preview two alternatives offline
 
 After [installing Klenodi](../tutorials/first-portfolio.md), run these commands
-at the repository root. The [split review](../../data-sample/market-events/split-review.json)
-and [reverse split review](../../data-sample/market-events/reverse-review.json)
+at the repository root. The [split review](https://raw.githubusercontent.com/ricardocabral/klenodi/main/data-sample/market-events/split-review.json)
+and [reverse split review](https://raw.githubusercontent.com/ricardocabral/klenodi/main/data-sample/market-events/reverse-review.json)
 describe alternative histories of a synthetic holding. Apply only one to the copy.
 
 ```sh

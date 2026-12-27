@@ -32,7 +32,7 @@ uv run --offline --no-sync klenodi aggregate \
   --fx-history data-sample/fx_rates.jsonl --include-trust
 ```
 
-The [synthetic portfolio](../../data-sample/portfolio.json) totals BRL 165,830
+The [synthetic portfolio](https://raw.githubusercontent.com/ricardocabral/klenodi/main/data-sample/portfolio.json) totals BRL 165,830
 in `portfolio_value_base`. Inspect the recorded valuation dates and
 `trust.fx_context` before comparing a total to a broker's latest balance.
 

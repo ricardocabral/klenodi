@@ -13,7 +13,10 @@ parser = module_from_spec(spec)
 spec.loader.exec_module(parser)
 
 
+ISSUER = r"inter (?:distribuidora de titulos\b|dtvm\b)|banco inter(?:\s+s\.?a\.?)?\s*$"
+
+
 class Plugin:
     @hookimpl
     def source_input(self, ctx, input_path):
-        return parser.parse_statement(Path(input_path), "inter-brokerage-notes")
+        return parser.parse_statement(Path(input_path), "inter-brokerage-notes", ISSUER)
