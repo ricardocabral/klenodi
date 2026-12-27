@@ -1880,7 +1880,9 @@ def cmd_verify_export(args: argparse.Namespace) -> int:
 
 def cmd_replay_export(args: argparse.Namespace) -> int:
     try:
-        response = replay_export_bundle(args.bundle, args.restore_dir)
+        response = replay_export_bundle(
+            args.bundle, args.restore_dir, include_trust=args.include_trust,
+        )
     except (OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile) as exc:
         print(f"Analysis replay failed: {exc}", file=sys.stderr)
         return 1
@@ -2838,6 +2840,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_replay_export.add_argument("--bundle", required=True)
     p_replay_export.add_argument("--restore-dir", required=True)
+    p_replay_export.add_argument(
+        "--include-trust", action="store_true",
+        help="Return recomputed per-holding evidence alongside the verified result (v3 aggregate only)",
+    )
     p_replay_export.set_defaults(func=cmd_replay_export)
 
     p_import_export = sub.add_parser(

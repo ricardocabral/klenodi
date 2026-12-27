@@ -127,8 +127,11 @@ included. Additional source evidence must be preserved and identified separately
 `aggregate --bundle` instead captures the calculation's actual in-memory portfolio,
 selected FX lock and supported compact result. With `--include-trust`, stdout
 additionally includes a `trust` object from the same calculation, after compact
-capture. This optional evidence is not in `analysis/result.json` or replay output;
-preserve stdout separately if it is part of your evidence read. The v3 bundle,
+capture. To inspect exclusions without the original stdout, use
+`replay-export --include-trust` and read `recomputed_trust` beside `result`.
+Cite the verified portfolio and FX lock as inputs. Only the compact result is
+checked against the archived answer. Preserve the original stdout separately
+if you need evidence of what appeared during capture. The v3 bundle,
 `aggregate/1.0.0` method and recorded parameters/equality contract stay unchanged,
 including the matching-environment requirement. Capture does not reread the
 portfolio or archive the entire FX history or policy. This also supplies no atomic

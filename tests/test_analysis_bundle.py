@@ -149,6 +149,7 @@ class AnalysisBundleTests(unittest.TestCase):
                 str(self.bundle),
                 "--restore-dir",
                 str(restored),
+                "--include-trust",
             ],
             cwd=self.root,
             env=env,
@@ -160,6 +161,10 @@ class AnalysisBundleTests(unittest.TestCase):
         replayed = json.loads(process.stdout)
         self.assertEqual(replayed["status"], "reproduced")
         self.assertEqual(replayed["result"], captured)
+        evidence = replayed["recomputed_trust"]
+        self.assertEqual(evidence["fx_context"], run["parameters"]["fx_lock"])
+        self.assertEqual(evidence["holdings"][0]["base_amount"], 50)
+        self.assertEqual(evidence["holdings"][0]["fx_rate"], 5)
         self.assertEqual(
             json.loads((restored / "analysis/result.json").read_text()), captured
         )
@@ -268,10 +273,16 @@ class AnalysisBundleTests(unittest.TestCase):
             payloads["analysis/run.json"] = json.dumps(run).encode()
 
         self.rewrite(mutate)
-        code, _, stderr = self.replay()
-        self.assertEqual(code, 1)
-        self.assertIn("financial result does not match", stderr)
-        self.assertFalse((self.root / "restored").exists())
+        target = self.root / "restored"
+        for flags in ([], ["--include-trust"]):
+            with self.subTest(flags=flags):
+                code, out, stderr = run_cli([
+                    "replay-export", "--bundle", str(self.bundle),
+                    "--restore-dir", str(target), *flags,
+                ])
+                self.assertEqual((code, out), (1, ""))
+                self.assertIn("financial result does not match", stderr)
+                self.assertFalse(target.exists())
 
     def test_replay_rejects_incomplete_or_inconsistent_fx_evidence(self) -> None:
         for index, change in enumerate(

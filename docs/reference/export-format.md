@@ -133,15 +133,22 @@ observations. Currency, dimension keys, warnings and errors must match; finite
 numbers must satisfy the fixed tolerances. Generation timestamps and ZIP/JSON
 byte identity are not financial equality requirements.
 
-Capture uses the calculation's in-memory portfolio and FX selection rather than
-rereading mutable workspace inputs. `aggregate` retains its compact JSON output
-by default. Optional `--include-trust` adds existing per-holding trust records,
-findings and selected FX context to stdout after compact capture. That `trust`
-object is not archived as part of `analysis/result.json` and is not emitted by
-replay; retain stdout separately when needed. This option changes neither the
-bundle/method version nor the recorded parameters or equality contract. Existing
-compact v3 results keep their shape; the exact-environment requirement still
-applies to older captures.
+Capture saves the in-memory portfolio and selected FX lock. The optional
+`aggregate --include-trust` flag prints per-holding records, findings and FX
+context to stdout. Only the compact result goes into `analysis/result.json`.
+
+For a local reader investigating a missing position, use
+`replay-export --include-trust` or call
+`klenodi.analysis_bundle.replay_export_bundle(bundle, restore_dir, include_trust=True)`.
+After a successful replay, the response includes `recomputed_trust.holdings`,
+`recomputed_trust.findings` and `recomputed_trust.fx_context` beside `result`.
+These diagnostics come from the same calculation that reproduced the compact
+result, even if capture omitted `--include-trust`. They have no separate archived
+hash or equality check. The archive, restored files and default response stay
+unchanged. The flag requires a v3 aggregate bundle and matching runtime. A v2
+performance archive fails before restoration with CLI exit 1 or a Python
+`ExportBundleError`.
+
 A strict-quality calculation failure does not create a bundle. A successful
 non-strict calculation may exclude holdings or have missing FX; those warnings
 are preserved. `status: reproduced` means the captured result matched, including

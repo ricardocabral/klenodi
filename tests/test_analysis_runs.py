@@ -73,6 +73,11 @@ class AnalysisRunTests(unittest.TestCase):
         self.assertEqual(run_cli('export-analysis', '--run', str(self.run), '--output', str(bundle))[0], 0)
         with zipfile.ZipFile(bundle) as archive:
             self.assertEqual(json.loads(archive.read('rikdom-export.json'))['format_version'], '2.0.0')
+        code, out, err = run_cli('replay-export', '--bundle', str(bundle),
+                                 '--restore-dir', str(restored), '--include-trust')
+        self.assertEqual((code, out), (1, ''))
+        self.assertIn('v3 aggregate', err)
+        self.assertFalse(restored.exists())
         code, out, err = run_cli('replay-export', '--bundle', str(bundle), '--restore-dir', str(restored))
         self.assertEqual((code, err), (0, ''))
         self.assertEqual(json.loads(out)['status'], 'reproduced')
