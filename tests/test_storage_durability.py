@@ -47,9 +47,23 @@ class SaveJsonAtomicityTests(unittest.TestCase):
     def test_save_json_fsyncs_parent_dir(self) -> None:
         with TemporaryDirectory() as tmp:
             path = Path(tmp) / "portfolio.json"
-            with mock.patch("klenodi.storage.fsync_dir") as spy:
+            try:
+                directory = os.open(path.parent, os.O_RDONLY)
+            except (OSError, NotImplementedError):
+                self.skipTest("This platform cannot open a directory descriptor")
+            os.close(directory)
+            parent = path.parent.stat()
+            synced = []
+            fsync = os.fsync
+
+            def track_sync(fd: int) -> None:
+                info = os.fstat(fd)
+                synced.append((info.st_dev, info.st_ino))
+                fsync(fd)
+
+            with mock.patch("klenodi.storage.os.fsync", side_effect=track_sync):
                 save_json(path, {"ok": 1})
-            spy.assert_called_once_with(path.parent)
+            self.assertIn((parent.st_dev, parent.st_ino), synced)
 
 
 class AppendJsonlDurabilityTests(unittest.TestCase):

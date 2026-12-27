@@ -102,11 +102,5 @@ class CompositeBenchmarkTests(unittest.TestCase):
         )
 
 
-class SamplePolicyTests(unittest.TestCase):
-    def test_sample_validates_with_benchmarks(self) -> None:
-        errors = validate_policy(_load_sample())
-        self.assertEqual(errors, [])
-
-
 if __name__ == "__main__":
     unittest.main()

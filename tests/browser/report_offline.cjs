@@ -37,6 +37,31 @@ const {chromium} = require(process.env.KLENODI_PLAYWRIGHT_MODULE || 'playwright'
           try { fn(); } catch (error) { failures.push(`${filename} ${width}px ${name}: ${error.message}`); }
         };
         await page.goto(pathToFileURL(path.join(root, filename)).href);
+        if (!fallback && width === 1440) {
+          const chartColors = async () => {
+            if (filename === 'dashboard.html') {
+              return page.locator('#asset-donut circle[stroke-dasharray]').evaluateAll(
+                slices => slices.map(slice => getComputedStyle(slice).stroke)
+              );
+            }
+            return [
+              await page.locator('.rk-donut').first().evaluate(chart => getComputedStyle(chart).backgroundImage),
+              await page.locator('.rk-chart-shell svg path').evaluate(line => getComputedStyle(line).stroke),
+              await page.locator('.rk-chart-shell svg line').evaluate(axis => getComputedStyle(axis).stroke),
+            ];
+          };
+          const light = await chartColors();
+          await page.emulateMedia({colorScheme: 'dark'});
+          await page.reload();
+          const dark = await chartColors();
+          check('chart colors adapt to dark mode', () => {
+            assert.ok(light.length > 0);
+            assert.equal(dark.length, light.length);
+            light.forEach((color, index) => assert.notEqual(dark[index], color));
+          });
+          await page.emulateMedia({colorScheme: 'light'});
+          await page.reload();
+        }
         check('identity', () => assert.equal(path.basename(fileURLToPath(page.url())), filename));
         const title = await page.title();
         check('meaningful title', () => assert.match(title, /klenodi|Portfolio Report/));

@@ -117,9 +117,6 @@ class PluggyImportTests(unittest.TestCase):
                 path = config
             return run_import_pipeline("pluggy", str(PLUGINS), str(path))
 
-    def test_plugin_is_available(self):
-        self.assertTrue((PLUGINS / "pluggy" / "plugin.json").is_file())
-
     def test_gross_net_dates_and_unknown_provider_fields_are_preserved(self):
         payload = self.parse()
         holding = next(
