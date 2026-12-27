@@ -16,11 +16,14 @@
 <url><loc>https://klenodi.com/docs/how-to/</loc></url>
 <url><loc>https://klenodi.com/docs/how-to/author-a-migration/</loc></url>
 <url><loc>https://klenodi.com/docs/how-to/back-up-before-migration/</loc></url>
+<url><loc>https://klenodi.com/docs/how-to/calendario-de-proventos/</loc></url>
 <url><loc>https://klenodi.com/docs/how-to/capture-and-replay-analysis/</loc></url>
+<url><loc>https://klenodi.com/docs/how-to/compare-tesouro-direto-statements/</loc></url>
 <url><loc>https://klenodi.com/docs/how-to/compute-performance/</loc></url>
 <url><loc>https://klenodi.com/docs/how-to/enter-and-correct-activities/</loc></url>
 <url><loc>https://klenodi.com/docs/how-to/historical-workflow/</loc></url>
 <url><loc>https://klenodi.com/docs/how-to/import-a-statement/</loc></url>
+<url><loc>https://klenodi.com/docs/how-to/importar-extrato-b3/</loc></url>
 <url><loc>https://klenodi.com/docs/how-to/measure-core-workflow/</loc></url>
 <url><loc>https://klenodi.com/docs/how-to/query-external-data/</loc></url>
 <url><loc>https://klenodi.com/docs/how-to/read-portfolio-context-example/</loc></url>
@@ -73,6 +76,7 @@
 <url><loc>https://klenodi.com/plugins/btg-investment-pdf/</loc></url>
 <url><loc>https://klenodi.com/plugins/btg_wm_conta_internacional/</loc></url>
 <url><loc>https://klenodi.com/plugins/charles-schwab/</loc></url>
+<url><loc>https://klenodi.com/plugins/clear-brokerage-notes/</loc></url>
 <url><loc>https://klenodi.com/plugins/csv-generic/</loc></url>
 <url><loc>https://klenodi.com/plugins/duckdb-storage/</loc></url>
 <url><loc>https://klenodi.com/plugins/fidelity/</loc></url>
@@ -86,6 +90,7 @@
 <url><loc>https://klenodi.com/plugins/pluggy/</loc></url>
 <url><loc>https://klenodi.com/plugins/portfolio_performance_csv/</loc></url>
 <url><loc>https://klenodi.com/plugins/quarto-portfolio-report/</loc></url>
+<url><loc>https://klenodi.com/plugins/robinhood-csv/</loc></url>
 <url><loc>https://klenodi.com/plugins/vanguard/</loc></url>
 <url><loc>https://klenodi.com/plugins/wealthfolio_activity_csv/</loc></url>
 <url><loc>https://klenodi.com/plugins/wealthfolio_export_json/</loc></url>

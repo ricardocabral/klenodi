@@ -48,6 +48,11 @@ CATALOG_COPY = {
         "Imports positions, cash, and transactions from Charles Schwab CSV statement exports.",
         "CSV",
     ),
+    "clear-brokerage-notes": (
+        "Clear Brokerage Notes",
+        "Preserves spot-market executions and note-level costs from Clear Bovespa notas de corretagem for review.",
+        "PDF · Text",
+    ),
     "csv-generic": (
         "Generic CSV",
         "Imports holdings and activities from CSV using Klenodi’s column names.",
@@ -105,8 +110,13 @@ CATALOG_COPY = {
     ),
     "quarto-portfolio-report": (
         "Quarto Portfolio Report",
-        "Renders a portfolio report and dashboard, with an HTML fallback when Quarto is unavailable.",
+        "Renders a portfolio report and dashboard with an HTML fallback and an optional dividend calendar from saved BrAPI data.",
         "HTML",
+    ),
+    "robinhood-csv": (
+        "Robinhood U.S. Activity CSV",
+        "Imports buys, sells, cash dividends, and interest from a Robinhood U.S. brokerage activity report.",
+        "CSV",
     ),
     "vanguard": (
         "Vanguard",
@@ -123,6 +133,11 @@ CATALOG_COPY = {
         "Imports holdings and activities from a Wealthfolio JSON export.",
         "JSON",
     ),
+}
+
+SEARCH_ALIASES = {
+    "b3-consolidado-mensal": ("extrato B3", "Área do Investidor", "movimentação", "relatório consolidado mensal"),
+    "quarto-portfolio-report": ("calendário de proventos", "calendário de dividendos"),
 }
 
 
@@ -177,7 +192,8 @@ def _card(plugin: Plugin) -> str:
     labels = [_category(key)[1] for key in plugin.categories]
     badges = "".join(f"<li>{escape(label)}</li>" for label in labels)
     search_fields = " ".join(
-        (plugin.name, plugin.title, plugin.description, plugin.formats, *plugin.categories, *labels)
+        (plugin.name, plugin.title, plugin.description, plugin.formats, *plugin.categories, *labels,
+         *SEARCH_ALIASES.get(plugin.name, ()))
     )
     return f"""
       <li class="kd-plugin-card" data-kd-category="{categories}" data-kd-search="{escape(search_fields)}">
