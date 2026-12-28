@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from rikdom.cli import main
+from klenodi.cli import main
 
 START = '2026-01-01T00:00:00Z'
 MID = '2026-07-02T00:00:00Z'
@@ -133,12 +133,18 @@ class HistoricalFxCliTests(unittest.TestCase):
         self.assertEqual(output['twr_return_pct'], 21)
 
     def test_missing_and_stale_fx_never_use_current_or_metadata_rate(self):
+        from tests.test_performance_report import report_plugin
+
+        legacy_cache = self.root / 'fx_rates.jsonl'
+        legacy_cache.write_text(json.dumps({'as_of_date': '2026-01-01', 'base_currency': 'BRL',
+            'quote_currency': 'USD', 'rate_to_base': 99, 'source': 'manual:synthetic-test'}) + '\n')
         for kind in ['missing', 'stale']:
             with self.subTest(kind=kind):
                 payload = copy.deepcopy(self.series_payload)
                 payload['series'][0]['observations'] = payload['series'][0]['observations'][:1] if kind == 'stale' else []
                 self.series.write_text(json.dumps(payload))
-                rc, out, err = self.run_cli('--policy', self.policy, '--benchmarks-dir', self.root)
+                rc, out, err = self.run_cli('--policy', self.policy, '--benchmarks-dir', self.root,
+                                            '--fx-history', legacy_cache)
                 self.assertEqual((rc, err), (0, ''))
                 output = json.loads(out)
                 self.assertEqual(output['fx_status'], 'unavailable')
@@ -147,6 +153,13 @@ class HistoricalFxCliTests(unittest.TestCase):
                 self.assertTrue(output['warnings'])
                 self.assertIsNone(output['benchmarks'][0]['twr_pct'])
                 self.assertIsNone(output['benchmarks'][0]['excess_pct'])
+                sections = report_plugin()._build_report_payload(
+                    self.payload, self.snapshots, source_dir=self.root, generated_at=END,
+                    performance_options={'historical_fx': str(self.config), 'policy': str(self.policy),
+                                         'benchmarks_dir': str(self.root), 'fx_history': str(legacy_cache)},
+                )['sections']
+                self.assertEqual(sections['performance'], output)
+                self.assertNotIn('fx_history_path', sections['performance_context']['inputs'])
 
     def test_scoped_rows_keep_dated_evidence(self):
         account = self.payload['accounts'][0]['id']

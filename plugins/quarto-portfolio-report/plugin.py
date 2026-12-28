@@ -14,21 +14,17 @@ from html import escape
 from pathlib import Path
 from typing import Any
 
-from rikdom.activities import effective_activities
-from rikdom.aggregate import aggregate_portfolio
-from rikdom.benchmarks import make_dir_loader
-from rikdom.fx import ensure_snapshot_fx_lock
-from rikdom.income import build_income_report
-from rikdom.performance_report import (
-    performance_to_dict, recorded_contributions, load_performance_inputs,
-    protect_report_inputs, REPORT_PERFORMANCE_PATH_OPTIONS,
+from klenodi.aggregate import aggregate_portfolio
+from klenodi.income import build_income_report
+from klenodi.performance_report import (
+    recorded_contributions, load_performance_inputs,
+    protect_report_inputs, report_dividend_calendar_paths, REPORT_PERFORMANCE_PATH_OPTIONS,
 )
-from rikdom.performance import (
-    compute_performance, external_cashflow_currencies, performance_period_bounds,
-)
-from rikdom.plugin_engine.hookspecs import hookimpl
-from rikdom.reconciliation.reports import build_trust_reports, write_trust_reports
-from rikdom.storage import load_json, load_jsonl
+from klenodi.performance_workflow import build_performance_payload
+from klenodi.plugin_engine.connectors import CONNECTOR_CONTRACT_VERSION
+from klenodi.plugin_engine.hookspecs import hookimpl
+from klenodi.reconciliation.reports import build_trust_reports, write_trust_reports
+from klenodi.storage import load_json, load_jsonl
 
 QUARTO_TIMEOUT_SECONDS = 120
 REPORT_FILENAME = "portfolio-report.html"
@@ -200,6 +196,7 @@ def _build_performance_section(
             raise ValueError("rikdom_report.performance must contain only documented local input options")
         options = dict(options)
         aliases = REPORT_PERFORMANCE_PATH_OPTIONS
+        overridden_paths = set()
         for name, value in (overrides or {}).items():
             key = aliases.get(name, name)
             if key not in allowed:
@@ -207,7 +204,7 @@ def _build_performance_section(
             if key.endswith('_path') or key == 'benchmarks_dir':
                 if not isinstance(value, str) or not value.strip() or '://' in value:
                     raise ValueError(f'{name} must be a local filesystem path')
-                value = str(Path(value).resolve())
+                overridden_paths.add(key)
             options[key] = value
 
         def local_path(key: str, default: str | None = None) -> Path | None:
@@ -217,7 +214,9 @@ def _build_performance_section(
             if not isinstance(raw, str) or not raw.strip() or "://" in raw:
                 raise ValueError(f"{key} must be a local filesystem path")
             path = Path(raw)
-            if not path.is_absolute():
+            if key in overridden_paths:
+                path = path.resolve()
+            elif not path.is_absolute():
                 path = source_dir / path
             if key in options:
                 context["inputs"][key] = path.name
@@ -231,54 +230,120 @@ def _build_performance_section(
             if selected is not None:
                 paths[name] = str(selected)
         inputs = load_performance_inputs(paths, base_currency=base)
-        flow, historical = inputs['flow_valuations'], inputs['historical_fx']
-        replay = inputs['valuation_replay']
-        if replay is not None:
-            snapshots = replay['snapshots']
         policy_path = local_path("policy_path")
         policy = load_json(str(policy_path)) if policy_path else None
         if policy_path is not None and not isinstance(policy, dict):
             raise ValueError("policy_path must contain a policy JSON object")
         benchmark_dir = local_path("benchmarks_dir", "benchmarks")
-        activities = portfolio.get("activities") or []
         since, until = options.get("since"), options.get("until")
         for key, value in (("since", since), ("until", until)):
             if value is not None and (not isinstance(value, str) or not value.strip()):
                 raise ValueError(f"{key} must be an ISO date or timestamp")
         context["requested_window"] = {"since": since, "until": until}
-        lock, fx_warnings = {}, []
-        if historical is None:
-            start, end = performance_period_bounds(snapshots, since=since, until=until)
-            lock, fx_warnings = ensure_snapshot_fx_lock(
-                portfolio, fx_history_path=str(local_path("fx_history_path", "fx_rates.jsonl")),
-                snapshot_timestamp=generated_at, auto_ingest=False,
-                extra_quote_currencies=external_cashflow_currencies(
-                    effective_activities(activities), base, period_start=start, period_end=end),
-            )
-        result = compute_performance(
-            snapshots, activities, base_currency=base, fx_rates_to_base=lock.get("rates_to_base"),
-            historical_fx=historical, since=since, until=until, policy=policy,
-            benchmark_loader=make_dir_loader(benchmark_dir) if policy is not None else None,
-            flow_valuations=flow,
+        fx_history_path = (
+            local_path("fx_history_path", "fx_rates.jsonl") if inputs['historical_fx'] is None else None
         )
-        result.warnings.extend(fx_warnings)
-        if flow is not None:
-            context["flow_valuations"] = flow
-        payload = performance_to_dict(result, portfolio=portfolio, profit_basis=inputs['profit_basis'],
-                                      historical_fx=historical, valuation_replay=replay)
-        from rikdom.performance_periods import compute_calendar_performance
-        payload['calendar_performance'] = compute_calendar_performance(
-            snapshots, activities, base_currency=base, since=since, until=until,
-            fx_rates_to_base=lock.get('rates_to_base'), historical_fx=historical,
-            flow_valuations=flow, valuation_replay=replay, policy=policy,
-            benchmark_loader=make_dir_loader(benchmark_dir) if policy is not None else None,
+        payload = build_performance_payload(
+            portfolio, snapshots, inputs, base_currency=base, as_of=generated_at,
+            fx_history_path=fx_history_path, since=since, until=until,
+            policy=policy, benchmarks_dir=benchmark_dir,
         )
+        if inputs['flow_valuations'] is not None:
+            context["flow_valuations"] = inputs['flow_valuations']
         return payload, context
     except (OSError, ValueError, TypeError, KeyError, OverflowError) as exc:
         # OSError text contains absolute filenames; report only its explanation.
         detail = exc.strerror if isinstance(exc, OSError) else str(exc)
         context.update(status="unavailable", warnings=[f"Performance unavailable: {detail}"])
         return None, context
+
+
+def _brazilian_tickers(holdings: list[dict[str, Any]]) -> set[str]:
+    tickers = set()
+    for holding in holdings:
+        identifiers = holding.get("identifiers")
+        jurisdiction = holding.get("jurisdiction")
+        market_value = holding.get("market_value")
+        if not all(isinstance(value, dict) for value in (identifiers, jurisdiction, market_value)):
+            continue
+        ticker = identifiers.get("ticker")
+        if (jurisdiction.get("country") == "BR" and market_value.get("currency") == "BRL"
+                and holding.get("quantity") != 0 and isinstance(ticker, str) and ticker.strip()):
+            tickers.add(ticker.strip().upper())
+    return tickers
+
+
+def _provider_date(value: Any) -> str | None:
+    if not isinstance(value, str):
+        return None
+    timestamp = value.replace("Z", "+00:00")
+    if len(timestamp) > 10:
+        # BrAPI also uses PostgreSQL short offsets; Python 3.10 expects minutes.
+        timestamp = re.sub(r"([+-]\d{2})$", r"\1:00", timestamp)
+    try:
+        return datetime.fromisoformat(timestamp).date().isoformat()
+    except ValueError:
+        return None
+
+
+def _brapi_dividend_records(envelope: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
+    if envelope["contractVersion"] != CONNECTOR_CONTRACT_VERSION or envelope["plugin"]["name"] != "brapi":
+        raise ValueError("Expected a supported BrAPI connector envelope")
+    operation = envelope["operation"]
+    data = envelope["data"]
+    if operation == "dividends":
+        return [(group["symbol"], row) for group in data["results"]
+                for row in group["data"]["cashDividends"]]
+    if operation == "fii-dividends":
+        return [(row["symbol"], row) for row in data["dividends"]]
+    raise ValueError("Expected a BrAPI dividend operation")
+
+
+def _build_dividend_calendar(
+    config: Any, source_dir: Path, holdings: list[dict[str, Any]],
+) -> dict[str, Any]:
+    paths = report_dividend_calendar_paths(config, source_dir)
+    failed = len(config) - len(paths) if isinstance(config, list) and config else 1
+    skipped = 0
+    tickers = _brazilian_tickers(holdings)
+    rows = {}
+    for path in paths:
+        try:
+            envelope = load_json(path)
+            captured_at = datetime.fromisoformat(envelope["retrievedAt"].replace("Z", "+00:00"))
+            if captured_at.utcoffset() is None:
+                raise ValueError("Expected a connector retrieval timestamp with offset")
+            captured = captured_at.astimezone(timezone.utc).isoformat()
+            records = _brapi_dividend_records(envelope)
+            if envelope["data"].get("errors") or envelope["data"].get("warnings"):
+                failed += 1
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            failed += 1
+            continue
+        for symbol, item in records:
+            if not isinstance(symbol, str) or symbol.upper() not in tickers:
+                continue
+            if not isinstance(item, dict):
+                skipped += 1
+                continue
+            label = item.get("label")
+            if label not in ("DIVIDENDO", "JCP", "RENDIMENTO"):
+                continue
+            payment = _provider_date(item.get("paymentDate"))
+            if item.get("verified") is not True or not payment:
+                skipped += 1
+                continue
+            last_with_rights = _provider_date(item.get("lastDatePrior"))
+            ex_date = _provider_date(item.get("exDate"))
+            deadline = item.get("paymentDateIsDeadline") is True
+            key = (payment, symbol.upper(), label, last_with_rights or "", ex_date or "", deadline)
+            if key not in rows or rows[key]["retrieved_at"] < captured:
+                rows[key] = {
+                    "symbol": symbol.upper(), "label": label, "payment_date": payment,
+                    "last_with_rights": last_with_rights, "ex_date": ex_date,
+                    "payment_deadline": deadline, "retrieved_at": captured,
+                }
+    return {"rows": [rows[key] for key in sorted(rows)], "inputs_with_issues": failed, "unverified_rows": skipped}
 
 
 def _build_report_payload(
@@ -494,6 +559,12 @@ def _build_report_payload(
         contributions = recorded_contributions(portfolio.get('activities', []))
         account_contributions = recorded_contributions(portfolio.get('activities', []), include_internal_transfers=True)
         payload["sections"].update(income=income, contributions=contributions, historical_status="recorded")
+        calendar = None
+        if "dividend_calendar_paths" in report_preferences:
+            calendar = _build_dividend_calendar(
+                report_preferences["dividend_calendar_paths"], source_dir or Path("."), normalized_holdings,
+            )
+            payload["sections"]["dividend_calendar"] = calendar
         # A single asserted dimension per view keeps the artifact linear in the
         # number of accounts/types/currencies. Today's holdings never attribute
         # historical snapshots or activities to a scope.
@@ -536,6 +607,11 @@ def _build_report_payload(
                     contributions=[row for row in view_contributions if row.get(dimension) == value],
                     historical_status="unavailable_for_scope",
                 )
+                if calendar is not None:
+                    tickers = _brazilian_tickers(scoped["holdings"])
+                    scoped_sections["dividend_calendar"] = {
+                        **calendar, "rows": [row for row in calendar["rows"] if row["symbol"] in tickers],
+                    }
                 views.append({"dimension": dimension, "value": value, "sections": scoped_sections})
         payload["report_views"] = views
     return payload
@@ -567,7 +643,7 @@ def _write_fallback_html(
         (
             '<!doctype html><html lang="en"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width, initial-scale=1">'
-            '<title>rikdom fallback Portfolio Report</title>'
+            '<title>klenodi fallback Portfolio Report</title>'
             '<style>body{max-width:70rem;margin:0 auto;padding:1rem;overflow-wrap:anywhere;}'
             'a{display:inline-block;margin:.25rem 0;}'
             'a:focus-visible{outline:2px solid currentColor;outline-offset:2px;}</style>'
@@ -575,14 +651,14 @@ def _write_fallback_html(
             "<h1>Fallback Portfolio Report</h1>"
             f"<p>{escape(reason)}</p>"
             f'<p><a href="{escape(link_href)}">{escape(link_label)}</a></p>'
-            + quality_html + '</main><script src="report-data.js"></script><script>if(window.RIKDOM_REPORT) window.RIKDOM_REPORT.mountFallback();</script></body></html>'
+            + quality_html + '</main><script src="report-data.js"></script><script>if(window.KLENODI_REPORT) window.KLENODI_REPORT.mountFallback();</script></body></html>'
         ),
         encoding="utf-8",
     )
 
 
 def _find_quarto_bin() -> str | None:
-    if os.environ.get("RIKDOM_DISABLE_QUARTO"):
+    if os.environ.get("KLENODI_DISABLE_QUARTO", os.environ.get("RIKDOM_DISABLE_QUARTO")):
         return None
     quarto_bin = shutil.which("quarto")
     if quarto_bin:
@@ -621,7 +697,7 @@ def _prepare_render_workspace(
 
     data_js = render_dir / "report-data.js"
     data_js.write_text(
-        "window.RIKDOM_REPORT_DATA = "
+        "window.KLENODI_REPORT_DATA = "
         + json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
         + ";\n" + (templates_dir / "report-runtime.js").read_text(encoding="utf-8"),
         encoding="utf-8",
@@ -709,7 +785,7 @@ class Plugin:
         runtime = runtime_path.read_text(encoding="utf-8") if runtime_path.exists() else ""
         output_js_path = out_dir / "report-data.js"
         output_js_path.write_text(
-            "window.RIKDOM_REPORT_DATA = "
+            "window.KLENODI_REPORT_DATA = "
             + json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
             + ";\n" + runtime,
             encoding="utf-8",

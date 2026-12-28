@@ -109,7 +109,8 @@ past retrieval time.
 | `contract_version` | `"1.0"`. |
 | `base_currency` | Reporting currency requested by the caller. |
 | `status` | `complete` only when every position of every requested snapshot can be valued and every position list is asserted complete; otherwise `unavailable`. |
-| `snapshots` | Chronologically sorted, schema-compatible Rikdom snapshots when the whole replay is complete. Always `[]` if any requested snapshot is unavailable. |
+| `snapshots` | Chronologically sorted, schema-compatible Klenodi snapshots when the whole replay is complete. Always `[]` if any requested snapshot is unavailable. |
+| `complete_snapshots` | Present on unavailable replays. Lists only individually complete dates, in snapshot format, for calendar rows with exact endpoints. |
 | `valuations` | Evidence for every requested snapshot, including failed dates and all positions. Each row contains `as_of`, `source`, `positions_complete`, `status`, `portfolio_value_base`, `positions`, and `diagnostics`. |
 | `diagnostics` | Per-date unavailability reasons. Empty for complete replay. |
 
@@ -151,6 +152,9 @@ pair, and numeric overflow produce explicit unavailable evidence. Failed
 snapshot totals are `null`; available positions remain visible without
 forming a partial portfolio total. A single failed date suppresses the entire
 usable `snapshots` list so bookend selection cannot silently skip that date.
+An unavailable result includes `complete_snapshots`, containing the individually
+complete snapshots for [exact calendar endpoints](calendar-performance.md).
+The selected-period calculation still uses `snapshots`.
 `reason` keeps the first failure; `diagnostics` retains all failures, including
 both price and FX defects on the same position. The raw lookup may be
 `available` while the position is unavailable because identity or adjustment
@@ -169,7 +173,7 @@ contain no personal holdings or live-market coverage claim. Sample observation
 license metadata declares CC0 and uses an explicitly nonresolving example URI.
 
 ```python
-from rikdom.historical_valuation import replay_historical_valuations
+from klenodi.historical_valuation import replay_historical_valuations
 
 result = replay_historical_valuations(
     "data-sample/historical-valuation-replay/replay.json", base_currency="BRL"

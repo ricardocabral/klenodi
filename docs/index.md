@@ -1,6 +1,5 @@
-# Rikdom Documentation
+# Klenodi Documentation
 
-Documentation is organized along the [Diataxis](https://diataxis.fr/) framework.
 Pick the section that matches what you are trying to do right now.
 
 ## [Tutorials](tutorials/) — learn by doing
@@ -14,18 +13,39 @@ Hands-on lessons for newcomers. Start here.
 
 Goal-oriented recipes for users who already know the basics.
 
+- [Track an investment portfolio offline](how-to/offline-portfolio-tracker.md) — choose a supported file and check the results.
+- [Importar notas de corretagem de XP, Nubank, Inter e Rico](how-to/import-notas-de-corretagem.md)
+- [Import Fidelity activity history CSV](how-to/import-fidelity-csv.md)
+- [Import a Vanguard OFX statement](how-to/import-vanguard-ofx.md)
 - [Import a broker statement](how-to/import-a-statement.md)
+- [Como baixar e importar o extrato da B3](how-to/importar-extrato-b3.md)
+- [Consolidar duas corretoras com o Excel da B3](how-to/consolidar-carteira-b3.md)
+- [Como importar notas de corretagem da Clear](how-to/import-clear-brokerage-notes.md) — confira os negócios e totais informados na nota.
+- [Import Interactive Brokers Flex Query XML](how-to/import-ibkr-flex-xml.md)
+- [Import Robinhood account activity CSV into Klenodi](how-to/import-robinhood-activity.md) — preview a U.S. export locally.
+- [Migrate Ghostfolio, Wealthfolio, or Portfolio Performance to Klenodi](how-to/migrate-a-portfolio.md) — choose the export and check what it preserves.
+- [Migrate trades from Sharesight](how-to/migrate-from-sharesight.md)
+- [Conferir extratos do Tesouro Direto e da B3](how-to/compare-tesouro-direto-statements.md)
 - [Enter and correct activities](how-to/enter-and-correct-activities.md)
 - [Query external data through a connector](how-to/query-external-data.md)
 - [Render a portfolio report](how-to/render-a-report.md)
+- [Montar um calendário de proventos da carteira](how-to/calendario-de-proventos.md)
+- [Conferir dividendos recebidos por corretora](how-to/conferir-dividendos-recebidos.md)
 - [Run a schema migration](how-to/run-a-migration.md)
 - [Author a new migration](how-to/author-a-migration.md)
 - [Back up before a migration](how-to/back-up-before-migration.md)
 - [Summarize received dividends and interest](how-to/summarize-income.md)
+- [Conferir desdobramento e grupamento de ações](how-to/desdobramento-e-grupamento-de-acoes.md)
+- [Record stock splits and reverse splits](how-to/track-stock-splits.md)
+- [Benchmark a portfolio in your own currency](how-to/portfolio-benchmark.md)
+- [Conferir o rebalanceamento da carteira](how-to/rebalanceamento-de-carteira.md)
+- [Compare portfolio allocation with target weights](how-to/portfolio-rebalancing-example.md)
 - [Compute portfolio TWR / MWR](how-to/compute-performance.md)
+- [Compare time-weighted and money-weighted returns](how-to/compare-twr-and-mwr.md) — reproduce both measures with two contribution schedules.
 - [Reproduce historical valuations and profit offline](how-to/replay-performance-data.md)
 - [Capture, export and replay a saved analysis](how-to/capture-and-replay-analysis.md)
 - [Use portfolio context with an external agent](how-to/use-portfolio-context.md)
+- [Analyze a portfolio with an AI assistant using local files](how-to/analyze-portfolio-with-ai.md) — answer sample questions about holdings, allocation, and received income.
 - [Run the read-only portfolio context example](how-to/read-portfolio-context-example.md)
 - [Review recurring personal portfolio questions](how-to/review-personal-workflows.md)
 - [Measure independent completion of the core workflow](how-to/measure-core-workflow.md)

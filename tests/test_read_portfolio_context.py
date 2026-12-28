@@ -14,7 +14,7 @@ import unittest
 from unittest.mock import patch
 from contextlib import redirect_stderr, redirect_stdout
 
-from rikdom.analysis_runs import capture_performance_run
+from klenodi.analysis_runs import capture_performance_run
 
 SCRIPT = Path('scripts/read_portfolio_context.py')
 SAMPLE = Path('data-sample/historical-valuation-replay')
@@ -303,14 +303,14 @@ class ReadPortfolioContextTests(unittest.TestCase):
     def test_mutation_after_snapshot_cannot_change_result_or_cited_hashes(self):
         self.capture()
         manifest_bytes = (self.run / 'analysis-run.json').read_bytes()
-        from rikdom.cli import cmd_performance
+        from klenodi.cli import cmd_performance
 
         def change_saved_run_then_calculate(args):
             (self.run / 'inputs/portfolio.json').write_text('{}')
             (self.run / 'analysis-run.json').write_text('{}')
             return cmd_performance(args)
 
-        with patch('rikdom.cli.cmd_performance', side_effect=change_saved_run_then_calculate):
+        with patch('klenodi.cli.cmd_performance', side_effect=change_saved_run_then_calculate):
             code, out, err = self.read()
         self.assertEqual((code, err), (0, ''))
         context = json.loads(out)

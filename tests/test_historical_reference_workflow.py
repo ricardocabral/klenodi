@@ -10,8 +10,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from rikdom.activities import effective_activities
-from rikdom.cli import main
+from klenodi.activities import effective_activities
+from klenodi.cli import main
 
 SAMPLE = Path('data-sample/historical-workflow')
 
@@ -65,7 +65,7 @@ class HistoricalReferenceWorkflowTests(unittest.TestCase):
 
     def cli_and_report(self):
         calculated = self.invoke('performance', *self.common())
-        with patch.dict(os.environ, {'RIKDOM_DISABLE_QUARTO': '1'}):
+        with patch.dict(os.environ, {'KLENODI_DISABLE_QUARTO': '1'}):
             self.invoke('viz', *self.common(), '--out', self.root / 'report/dashboard.html')
         report = json.loads((self.root / 'report/quarto-input.json').read_text())
         self.assertEqual(report['sections']['performance'], calculated)

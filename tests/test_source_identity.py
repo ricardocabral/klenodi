@@ -6,7 +6,7 @@ import unittest
 from tempfile import TemporaryDirectory
 from xml.etree.ElementTree import fromstring
 
-from rikdom.plugin_engine.pipeline import run_import_pipeline
+from klenodi.plugin_engine.pipeline import run_import_pipeline
 
 
 def load_importer(name):

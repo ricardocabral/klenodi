@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 from unittest import mock
 
 from plugins.btg_wm_conta_internacional import importer
-from rikdom.plugin_engine.pipeline import run_import_pipeline
+from klenodi.plugin_engine.pipeline import run_import_pipeline
 
 
 class BtgWmContaInternacionalPluginTests(unittest.TestCase):

@@ -6,9 +6,9 @@ from datetime import datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from rikdom.historical_fx import HistoricalFx
-from rikdom.market_series import load_market_series
-from rikdom.performance import (
+from klenodi.historical_fx import HistoricalFx
+from klenodi.market_series import load_market_series
+from klenodi.performance import (
     compute_performance, compute_performance_by_account,
     compute_performance_by_strategic_bucket, extract_external_cashflows,
 )

@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import unittest
 
-from rikdom.fx import attach_fx_refs_to_holdings
-from rikdom.validate import validate_fx_provenance, validate_portfolio
+from klenodi.fx import attach_fx_refs_to_holdings
+from klenodi.validate import validate_fx_provenance, validate_portfolio
 
 
 def _minimal_portfolio_v1_5_0(extra: dict | None = None) -> dict:

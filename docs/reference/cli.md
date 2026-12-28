@@ -1,8 +1,8 @@
 # CLI Reference
 
-`rikdom` exposes a single CLI entrypoint with subcommands for the canonical
+`klenodi` exposes a single CLI entrypoint with subcommands for the canonical
 flows. This page lists each command, its primary flags, and the make
-shortcut where one exists. Run `uv run rikdom <command> --help` for the
+shortcut where one exists. Run `uv run klenodi <command> --help` for the
 authoritative flag list.
 
 Most commands accept these workspace flags:
@@ -12,22 +12,41 @@ Most commands accept these workspace flags:
 - `--portfolio-name` (multi-portfolio mode): selects a registered portfolio.
 - `--registry`: explicit path to a portfolio registry file.
 
+## Upgrading from rikdom
+
+Run `uv sync --extra schema` in the updated checkout. Use `uv run klenodi`
+or `python -m klenodi` in the installed environment. The `rikdom` command
+and `python -m rikdom` remain available for existing scripts.
+
+Change Python imports to `klenodi`, including
+`from klenodi.plugin_engine.hookspecs import hookimpl`. The previous plugin
+decorators and common plugin imports still work. Use `KLENODI_DISABLE_QUARTO=1`
+to force fallback rendering. The older `RIKDOM_DISABLE_QUARTO` setting works
+when the new setting is absent.
+
+Keep existing files as they are. Schema URIs, `rikdom_*` metadata and extension
+keys, source identifiers and [archive formats](export-format.md) stay unchanged.
+Replaying [captured analyses](../how-to/capture-and-replay-analysis.md) still
+requires the original recorded environment, including the exact core files.
+New DuckDB mirrors default to `klenodi.duckdb`. A workspace with only
+`rikdom.duckdb` continues to use it. Use `--db-path` to choose explicitly.
+
 ## Workspace setup
 
 | Command                                   | Make shortcut | Purpose                                                         |
 | ----------------------------------------- | ------------- | --------------------------------------------------------------- |
-| `rikdom workspace init --data-dir data`   | —             | Initialize a multi-portfolio registry with isolated data paths. |
-| `rikdom workspace list --data-dir data`   | —             | List registered portfolios.                                     |
-| `rikdom workspace rollup --data-dir data` | —             | Cross-portfolio rollup.                                         |
+| `klenodi workspace init --data-dir data`   | —             | Initialize a multi-portfolio registry with isolated data paths. |
+| `klenodi workspace list --data-dir data`   | —             | List registered portfolios.                                     |
+| `klenodi workspace rollup --data-dir data` | —             | Cross-portfolio rollup.                                         |
 
 ## Validate, aggregate, snapshot
 
 | Command                                           | Make shortcut           | Purpose                                                                                     |
 | ------------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------- |
-| `rikdom validate --data-dir data --out-root out`  | `make validate`         | Schema + structural validation + reconciliation.                                            |
-| `rikdom validate --portfolio <path>`              | `make validate-fixture` | Validate a specific portfolio file.                                                         |
-| `rikdom aggregate --data-dir data --out-root out` | `make aggregate`        | Aggregate by asset class.                                                                   |
-| `rikdom snapshot --data-dir data --out-root out`  | `make snapshot`         | Append a historical snapshot with FX lock. See [FX snapshot fields](fx-snapshot-fields.md). |
+| `klenodi validate --data-dir data --out-root out`  | `make validate`         | Schema + structural validation + reconciliation.                                            |
+| `klenodi validate --portfolio <path>`              | `make validate-fixture` | Validate a specific portfolio file.                                                         |
+| `klenodi aggregate --data-dir data --out-root out` | `make aggregate`        | Aggregate by asset class.                                                                   |
+| `klenodi snapshot --data-dir data --out-root out`  | `make snapshot`         | Append a historical snapshot with FX lock. See [FX snapshot fields](fx-snapshot-fields.md). |
 
 `aggregate` prints compact, unrounded JSON by default. Optional flags:
 
@@ -42,7 +61,7 @@ Most commands accept these workspace flags:
 For “which holdings were excluded, and why?”, use:
 
 ```sh
-rikdom aggregate --portfolio portfolio.json --fx-history fx_rates.jsonl --include-trust
+klenodi aggregate --portfolio portfolio.json --fx-history fx_rates.jsonl --include-trust
 ```
 
 `trust.holdings` uses the existing `HoldingTrustRecord.to_dict()` shape: holding
@@ -63,10 +82,12 @@ unknown effective date and need not appear in the cache lock. This option expose
 existing evidence, adds no calculation or completeness check, and writes no
 additional artifacts or source changes. See [agent read contract](agent-read-contract.md#completeness-and-uncertainty).
 
-With `--include-trust --bundle <zip>`, capture first saves the supported compact
-result under `analysis/result.json`; stdout then includes the optional `trust`
-object. The evidence is **stdout-only**, so save stdout separately if needed.
-`replay-export` reproduces the compact result and does not emit that object.
+With `--include-trust --bundle <zip>`, capture saves the compact result in
+`analysis/result.json` and prints the additional `trust` object to stdout.
+To investigate exclusions later, use `replay-export --include-trust` on the
+v3 bundle. Its response keeps `result` compact and adds `recomputed_trust`
+with the same fields. Save the original stdout if you need the exact record
+of what was printed at capture time.
 Bundle v3, method `aggregate/1.0.0`, recorded parameters and equality rules are
 unchanged. Replay still requires the recorded matching environment.
 
@@ -81,8 +102,8 @@ unchanged. Replay still requires the recorded matching environment.
 
 | Command                                                                         | Make shortcut       | Purpose                                                                                         |
 | ------------------------------------------------------------------------------- | ------------------- | ----------------------------------------------------------------------------------------------- |
-| `rikdom performance --since <date> --until <date>`                              | `make performance`  | Linked TWR or disclosed Dietz fallback + XIRR MWR over the window. See [performance output](performance-output.md). |
-| `rikdom funded-ratio --portfolio data/portfolio.json --policy data/policy.json` | `make funded-ratio` | Deterministic funded-ratio projections for policy objectives.                                   |
+| `klenodi performance --since <date> --until <date>`                              | `make performance`  | Linked TWR or disclosed Dietz fallback + XIRR MWR over the window. See [performance output](performance-output.md). |
+| `klenodi funded-ratio --portfolio data/portfolio.json --policy data/policy.json` | `make funded-ratio` | Deterministic funded-ratio projections for policy objectives.                                   |
 
 Defaults: `--since` falls back to the earliest snapshot, `--until` to the
 most recent.
@@ -110,7 +131,7 @@ return assumptions. Pass `--as-of YYYY-MM-DD` to pin the projection start date.
 
 ## Income
 
-`rikdom income` reads the effective activity ledger and reports posted dividends
+`klenodi income` reads the effective activity ledger and reports posted dividends
 and interest, grouped by calendar month/year and native currency. It runs offline.
 
 | Flag | Default | Meaning |
@@ -197,7 +218,7 @@ See [summarize income](../how-to/summarize-income.md) for usage and import limit
 
 | Command                                                             | Make shortcut                 | Purpose                                                    |
 | ------------------------------------------------------------------- | ----------------------------- | ---------------------------------------------------------- |
-| `rikdom viz --data-dir data --out-root out --include-current` | `make viz` | Render `out/dashboard.html` + `out/portfolio-report.html`. |
+| `klenodi viz --data-dir data --out-root out --include-current` | `make viz` | Render `out/dashboard.html` + `out/portfolio-report.html`. |
 
 `visualize` and `render-report` (and their make targets) are deprecated
 compatibility aliases for `viz`. Use `--plugin` to select an output plugin.
@@ -210,23 +231,23 @@ including inside the generated Quarto asset trees.
 
 | Command                                                             | Make shortcut        | Purpose                                                                                                         |
 | ------------------------------------------------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `rikdom plugins list --plugins-dir plugins`                         | `make plugins-list`  | Discover installed plugins.                                                                                     |
-| `rikdom plugin init <name> --dest plugins`                          | —                    | Scaffold a new plugin from the bundled SDK template. See [first plugin tutorial](../tutorials/first-plugin.md). |
-| `rikdom import-statement --plugin <name> --input <file> --dry-run`  | —                    | Preview an import.                                                                                              |
-| `rikdom import-statement --plugin <name> --input <file> --write`    | `make import-sample` | Import a statement and write to `data/portfolio.json`.                                                          |
-| `rikdom viz --plugin quarto-portfolio-report`                       | `make viz`           | Render reports through an `output` plugin.                                                                     |
-| `rikdom storage-sync --plugin duckdb-storage --plugins-dir plugins` | `make storage-sync`  | Mirror canonical state to a `state/storage` backend.                                                            |
+| `klenodi plugins list --plugins-dir plugins`                         | `make plugins-list`  | Discover installed plugins.                                                                                     |
+| `klenodi plugin init <name> --dest plugins`                          | —                    | Scaffold a new plugin from the bundled SDK template. See [first plugin tutorial](../tutorials/first-plugin.md). |
+| `klenodi import-statement --plugin <name> --input <file> --dry-run`  | —                    | Preview an import.                                                                                              |
+| `klenodi import-statement --plugin <name> --input <file> --write`    | `make import-sample` | Import a statement and write to `data/portfolio.json`.                                                          |
+| `klenodi viz --plugin quarto-portfolio-report`                       | `make viz`           | Render reports through an `output` plugin.                                                                     |
+| `klenodi storage-sync --plugin duckdb-storage --plugins-dir plugins` | `make storage-sync`  | Mirror canonical state to a `state/storage` backend.                                                            |
 
 ## Normalized local enrichment
 
-`rikdom enrichment --plugin local-market-series --request request.json` reads a
+`klenodi enrichment --plugin local-market-series --request request.json` reads a
 strict version 1.0 request and prints normalized data plus host-selected lookup
 evidence. `--plugins-dir` defaults to `plugins`. It accepts no workspace flags,
 loads no portfolio and writes no canonical files. Missing/stale lookups are
 successful JSON results; malformed requests, invalid provider data or loading
 errors exit 1 with stderr; argument errors exit 2.
 
-`rikdom plugin init NAME --type enrichment --dest plugins` scaffolds an
+`klenodi plugin init NAME --type enrichment --dest plugins` scaffolds an
 executable API 1.2 local provider and its tests/contract fixtures. The default
 `--type source/input` preserves the existing importer scaffold. See the
 [enrichment contract](enrichment.md).
@@ -235,8 +256,8 @@ executable API 1.2 local provider and its tests/contract fixtures. The default
 
 | Command | Purpose |
 | --- | --- |
-| `rikdom connector describe --plugin <name>` | Describe a selected connector's declared operations and parameters. Offline by plugin contract. |
-| `rikdom connector query --plugin <name> --operation <operation> --params '<json>'` | Query one declared operation and print JSON with acquisition provenance. |
+| `klenodi connector describe --plugin <name>` | Describe a selected connector's declared operations and parameters. Offline by plugin contract. |
+| `klenodi connector query --plugin <name> --operation <operation> --params '<json>'` | Query one declared operation and print JSON with acquisition provenance. |
 
 Connector flags:
 
@@ -271,17 +292,17 @@ Plugin-owned REST and MCP clients use the same CLI contract.
 
 | Command                                                     | Make shortcut                 | Purpose                               |
 | ----------------------------------------------------------- | ----------------------------- | ------------------------------------- |
-| `rikdom migrate --portfolio data/portfolio.json --dry-run`  | `make migrate-dry-run`        | Preview portfolio migration plan.     |
-| `rikdom migrate --portfolio data/portfolio.json`            | —                             | Migrate in place with sibling backup. |
-| `rikdom migrate-policy --policy data/policy.json --dry-run` | `make migrate-dry-run-policy` | Preview policy migration plan.        |
-| `rikdom migrate-policy --policy data/policy.json`           | —                             | Migrate policy in place.              |
+| `klenodi migrate --portfolio data/portfolio.json --dry-run`  | `make migrate-dry-run`        | Preview portfolio migration plan.     |
+| `klenodi migrate --portfolio data/portfolio.json`            | —                             | Migrate in place with sibling backup. |
+| `klenodi migrate-policy --policy data/policy.json --dry-run` | `make migrate-dry-run-policy` | Preview policy migration plan.        |
+| `klenodi migrate-policy --policy data/policy.json`           | —                             | Migrate policy in place.              |
 
 Migration flags: `--to <version>`, `--output <path>`, `--no-backup`. See
 [run a migration](../how-to/run-a-migration.md).
 
 ## Compare saved performance runs
 
-`rikdom compare-analysis --before PATH --after PATH` reads two captured performance
+`klenodi compare-analysis --before PATH --after PATH` reads two captured performance
 run directories, including restored v2 archives, and prints versioned comparison
 JSON. It performs no replay, provider queries or writes. Numerical deltas require
 compatible portfolio/account scope, dates, reporting currency, methods and runtime
@@ -297,11 +318,11 @@ evidence contract, supported input formats and isolation limits.
 
 | Command                                        | Make shortcut | Purpose                             |
 | ---------------------------------------------- | ------------- | ----------------------------------- |
-| `rikdom export --output out/rikdom-export.zip` | —             | Build a `rikdom-export` ZIP bundle. |
-| `rikdom verify-export --bundle <zip>`          | —             | Verify checksums without applying.  |
-| `rikdom import-export --bundle <zip>`          | —             | Import a verified bundle.           |
-| `rikdom aggregate --bundle <zip>`             | —             | Capture the aggregate calculation as a v3 aggregate analysis bundle. |
-| `rikdom replay-export --bundle <zip> --restore-dir <new-dir>` | — | Reproduce offline and restore captured inputs/results. |
+| `klenodi export --output out/klenodi-export.zip` | —             | Build a `rikdom-export` ZIP bundle. |
+| `klenodi verify-export --bundle <zip>`          | —             | Verify checksums without applying.  |
+| `klenodi import-export --bundle <zip>`          | —             | Import a verified bundle.           |
+| `klenodi aggregate --bundle <zip>`             | —             | Capture the aggregate calculation as a v3 aggregate analysis bundle. |
+| `klenodi replay-export --bundle <zip> --restore-dir <new-dir> [--include-trust]` | — | Reproduce offline and restore captured inputs/results. Only v3 aggregate bundles accept the optional flag. |
 
 Bundle layout and checksum manifest: [export format reference](export-format.md).
 `replay-export` requires a matching installed environment and a nonexistent
@@ -316,10 +337,10 @@ including incomplete/redacted archives that cannot replay.
 
 | Command | Purpose |
 | --- | --- |
-| `rikdom capture-analysis [performance options] --output <new-run>` | Copy the selected calculation inputs and record the financial result. Required CLI inputs must already exist. |
-| `rikdom export-analysis --run <run> --output <zip> [--dry-run]` | Preview or write a version 2 analysis bundle. |
-| `rikdom restore-analysis --bundle <zip> --output <new-run>` | Verify and restore into a new directory. |
-| `rikdom replay-analysis --run <run>` | Verify the recorded environment and inputs, then reproduce the financial JSON offline. |
+| `klenodi capture-analysis [performance options] [--analysis-as-of <timestamp>] --output <new-run>` | Copy the selected calculation inputs and record the financial result. Inputs must already exist. Use the same RFC 3339 timestamp with a timezone to hold legacy FX selection fixed across captures. |
+| `klenodi export-analysis --run <run> --output <zip> [--dry-run]` | Preview or write a version 2 analysis bundle. |
+| `klenodi restore-analysis --bundle <zip> --output <new-run>` | Verify and restore into a new directory. |
+| `klenodi replay-analysis --run <run>` | Verify the recorded environment and inputs, then reproduce the financial JSON offline. |
 
 `export-analysis --redacted` excludes private inputs/results;
 `--omit-input ROLE --omission-reason user|license` excludes selected evidence.
@@ -333,9 +354,9 @@ compatibility, precision and input selection.
 
 | Command                                                     | Purpose                                         |
 | ----------------------------------------------------------- | ----------------------------------------------- |
-| `rikdom compact --snapshots data/snapshots.jsonl --dry-run` | Plan a compaction (no write).                   |
-| `rikdom compact --snapshots data/snapshots.jsonl`           | Apply with `<journal>.bak` safety net.          |
-| `rikdom compact --rotate --rotate-bytes <N>`                | Rotate aside, then compact the new active file. |
+| `klenodi compact --snapshots data/snapshots.jsonl --dry-run` | Plan a compaction (no write).                   |
+| `klenodi compact --snapshots data/snapshots.jsonl`           | Apply with `<journal>.bak` safety net.          |
+| `klenodi compact --rotate --rotate-bytes <N>`                | Rotate aside, then compact the new active file. |
 
 Default retention: keep all rows < 30 days, weekly buckets 30 days–1 year,
 monthly buckets > 1 year. See [storage durability](../explanation/storage-durability.md).
@@ -382,7 +403,7 @@ for correction-bearing data.
 Read a versioned local price/FX input without writing files:
 
 ```bash
-uv run rikdom market-series --input data-sample/market-series.json \
+uv run klenodi market-series --input data-sample/market-series.json \
   --series example-price --as-of 2026-01-03T16:00:00Z --max-age-seconds 86400
 ```
 

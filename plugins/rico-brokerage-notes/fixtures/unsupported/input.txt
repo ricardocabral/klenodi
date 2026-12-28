@@ -1,0 +1,29 @@
+                                           NOTA DE NEGOCIAÇÃO | AMOSTRA FICTÍCIA
+                                                                                                                 Nr. nota       Folha          Data pregão
+                                                                                                                 00198461       1              23/06/2026
+RICO CORRETORA - GRUPO XP
+
+
+Cliente                                                                                                 C.P.F./C.N.P.J/C.V.M./C.O.B.
+    62587243                EXEMPLO SEM TITULAR
+
+
+Negócios realizados
+Q    Negociação         C/V     Tipo mercado          Prazo    Especificação do título           Obs.
+      (*)      Quantidade       Preço / Ajuste    Valor Operação / Ajuste    D/C
+     1-BOVESPA          C       EXERC OPC COMPRA                          SOL NASCENTE SIMULADA PN          #                125                  3,104                 388,00   D
+     1-BOVESPA          V       VISTA                          FUNDO FICTÍCIO CAFÉ CI            D#                18                  36,17                 651,06   C
+Resumo dos Negócios                                                                Resumo Financeiro
+Debêntures                                        0,00                             Clearing
+Vendas à vista                                    651,06                           Valor líquido das operações                          263,06           C
+Compras à vista                                   388,00                           Taxa de liquidação                                   0,20             D
+Opções - compras                                  0,00                             Taxa de Registro                                     0,04             D
+Opções - vendas                                   0,00                             Bolsa
+Operações à termo                                 0,00                             Emolumentos                                          0,04             D
+Especificações diversas                                                            Custos Operacionais
+                                                                                   Execução                                             0,91
+                                                                                   Impostos                                             0,00
+                                                                                   Total corretagem / Despesas                          0,91             D
+(*) Observações                                                                    Líquido para 25/06/2026                              261,87           C
+D - Day Trade                                                                      Observação: operações a termo têm tratamento específico.
+

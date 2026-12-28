@@ -5,8 +5,8 @@ import unittest
 import unittest.mock
 from pathlib import Path
 
-from rikdom.fx import ensure_snapshot_fx_lock
-from rikdom.storage import append_jsonl, load_jsonl
+from klenodi.fx import ensure_snapshot_fx_lock
+from klenodi.storage import append_jsonl, load_jsonl
 
 
 class FxTests(unittest.TestCase):

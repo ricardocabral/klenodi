@@ -1,6 +1,6 @@
 # Schema Design
 
-This page explains *why* the rikdom schema is shaped the way it is and the
+This page explains *why* the klenodi schema is shaped the way it is and the
 evolution rules that keep portfolios readable for years. For the field-level
 contracts, see [schemas reference](../reference/schemas.md). For migration
 mechanics, see [run a migration](../how-to/run-a-migration.md) and
@@ -69,13 +69,13 @@ Top-level schema contract fields:
 
 ### 1.2 Compatibility policy
 
-Rikdom follows a deliberate semver-based compatibility contract so
+Klenodi follows a deliberate semver-based compatibility contract so
 long-lived portfolios stay readable across years of tooling evolution.
 
 **Writer obligations**
 
 - Emit the current `schema_version` (see `CURRENT_SCHEMA_VERSION` in
-  `src/rikdom/validate.py`).
+  `src/klenodi/validate.py`).
 - Emit the canonical `schema_uri`.
 - Never remove required fields from a stored portfolio. Prefer additive
   evolution.
@@ -193,7 +193,7 @@ These fields reduce duplicate imports and make reconciliation auditable.
 
 ### Correction-aware contract 2.0.0
 
-Rikdom 0.2.0 is the first correction-aware application version. Uncorrected 1.x
+Klenodi 0.2.0 is the first correction-aware application version. Uncorrected 1.x
 portfolios remain supported without forced migration. The first successful manual
 or normalized-input correction writes `schema_version: "2.0.0"` and its linked
 replacement in the same atomic update; previews show the transition without

@@ -15,7 +15,7 @@ in BRL). Activities are not emitted.
 ## Run
 
 ```bash
-uv run rikdom import-statement \
+uv run klenodi import-statement \
   --plugin irpf-xml --plugins-dir plugins \
   --input ~/Documents/ProgramasRFB/IRPF2026/aplicacao/dados/<cpf>/<cpf>-<id>.xml \
   --data-dir data --out-root out --dry-run

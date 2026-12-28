@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report a bug in rikdom
+about: Report a bug in klenodi
 title: "[Bug] "
 labels: bug
 assignees: ''

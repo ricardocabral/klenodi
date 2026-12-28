@@ -1,4 +1,4 @@
-"""Meu Pluggy acquisition and offline import; portfolio writes stay in Rikdom.
+"""Meu Pluggy acquisition and offline import; portfolio writes stay in Klenodi.
 
 Provider IDs identify records, not economic similarity. Reviewed mappings bind
 positions to existing holdings/accounts; absent rows never establish a closure.
@@ -17,12 +17,12 @@ from datetime import timezone
 from pathlib import Path
 from typing import Any
 
-from rikdom.import_normalization import (
+from klenodi.import_normalization import (
     normalize_currency,
     normalize_datetime,
     with_import_diagnostics,
 )
-from rikdom.plugin_engine.hookspecs import hookimpl
+from klenodi.plugin_engine.hookspecs import hookimpl
 
 
 def _load_client():

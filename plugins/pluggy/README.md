@@ -36,7 +36,7 @@ Run commands from the repository root after the usual `uv sync` setup.
 4. Inspect capabilities without authentication:
 
    ```bash
-   uv run rikdom connector describe --plugin pluggy
+   uv run klenodi connector describe --plugin pluggy
    ```
 
 5. Replace the example UUID with a copied item ID; include additional bank IDs in
@@ -45,7 +45,7 @@ Run commands from the repository root after the usual `uv sync` setup.
    ```bash
    mkdir -p data/pluggy
    umask 077
-   uv run rikdom connector query --plugin pluggy --operation portfolio \
+   uv run klenodi connector query --plugin pluggy --operation portfolio \
      --params '{"item_ids":["11111111-1111-4111-8111-111111111111"],"env_file":".env"}' \
      > data/pluggy/acquisition-2026-11-05.json
    ```
@@ -69,7 +69,7 @@ For a portfolio with existing holdings, first prepare reviewed mappings as
 described below. For a new portfolio, preview the saved envelope directly:
 
 ```bash
-uv run rikdom import-statement --plugin pluggy \
+uv run klenodi import-statement --plugin pluggy \
   --input data/pluggy/acquisition-2026-11-05.json --dry-run
 ```
 
@@ -79,7 +79,7 @@ and unsupported-event diagnostics. Once the preview matches your intended
 changes, run the same input against the same portfolio with `--write --reconcile`:
 
 ```bash
-uv run rikdom import-statement --plugin pluggy \
+uv run klenodi import-statement --plugin pluggy \
   --input data/pluggy/acquisition-2026-11-05.json --write --reconcile
 ```
 
@@ -131,7 +131,7 @@ Transaction mappings accept `skip` and an `event_type` of `income`, `interest`,
 or `dividend`; classification overrides apply only to provider `INTEREST` rows.
 Destination asset-type IDs must exist in the portfolio or available catalogs.
 Account IDs should name existing policy accounts; check them with
-`rikdom validate --portfolio path/to/portfolio.json --policy path/to/policy.json`.
+`klenodi validate --portfolio path/to/portfolio.json --policy path/to/policy.json`.
 These mappings do not create policy accounts.
 
 Default holding IDs are `pluggy:investment:<investment-id>` and

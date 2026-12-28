@@ -10,8 +10,8 @@ history selection has no provider default.
 From the repository root:
 
 ```bash
-uv run rikdom connector describe --plugin frankfurter --plugins-dir plugins
-uv run rikdom connector query --plugin frankfurter --operation daily-rates \
+uv run klenodi connector describe --plugin frankfurter --plugins-dir plugins
+uv run klenodi connector query --plugin frankfurter --operation daily-rates \
   --params '{"base_currency":"BRL","quote_currencies":["USD","EUR"],"as_of_date":"2026-04-19"}' \
   --plugins-dir plugins
 ```

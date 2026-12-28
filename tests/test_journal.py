@@ -9,13 +9,13 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import mock
 
-from rikdom.journal import (
+from klenodi.journal import (
     compact_snapshots,
     rotate_journal,
     select_compacted,
     verify_journal,
 )
-from rikdom.storage import append_jsonl, load_jsonl
+from klenodi.storage import append_jsonl, load_jsonl
 
 
 def _snap(ts: datetime, value: float = 100.0) -> dict:
@@ -124,7 +124,7 @@ class CompactSnapshotsTests(unittest.TestCase):
                 append_jsonl(path, row)
             original = path.read_bytes()
 
-            with mock.patch("rikdom.journal.os.replace", side_effect=OSError("boom")):
+            with mock.patch("klenodi.journal.os.replace", side_effect=OSError("boom")):
                 with self.assertRaises(OSError):
                     compact_snapshots(path, keep_backup=False)
 
@@ -165,86 +165,144 @@ class RotateJournalTests(unittest.TestCase):
             append_jsonl(path, {"i": 0})
             self.assertIsNone(rotate_journal(path, max_bytes=10_000_000))
 
+    def test_preserves_every_archive_at_the_same_instant(self) -> None:
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "snapshots.jsonl"
+            now = datetime(2026, 4, 20, 12, tzinfo=timezone.utc)
+            existing = path.with_name("snapshots.jsonl.20260420T120000Z")
+            existing.write_bytes(b'{"already":"archived"}\n')
+            first_bytes = b'{"i":1}\n{"torn"'
+            second_bytes = b'{"i":2}\n'
+
+            path.write_bytes(first_bytes)
+            first_archive = rotate_journal(path, max_bytes=len(first_bytes), now=now)
+            self.assertEqual(path.read_bytes(), b"")
+            path.write_bytes(second_bytes)
+            second_archive = rotate_journal(path, max_bytes=len(second_bytes), now=now)
+
+            self.assertEqual(path.read_bytes(), b"")
+            self.assertEqual(len({first_archive, second_archive, existing}), 3)
+            self.assertEqual(existing.read_bytes(), b'{"already":"archived"}\n')
+            self.assertEqual(first_archive.read_bytes(), first_bytes)
+            self.assertEqual(second_archive.read_bytes(), second_bytes)
+
 
 class CompactCliTests(unittest.TestCase):
-    def test_cli_dry_run_reports_plan(self) -> None:
+    def _compact(self, cwd: Path, *args: str) -> dict:
+        result = subprocess.run(
+            [sys.executable, "-B", "-m", "klenodi.cli", "compact", *args],
+            cwd=cwd,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return json.loads(result.stdout)
+
+    def test_cli_dry_run_matches_applied_compaction(self) -> None:
+        original = (
+            b'{"timestamp":"2000-01-01T00:00:00Z"}\n'
+            b'{"timestamp":"2000-01-02T00:00:00Z"}\n'
+            b'{"torn"'
+        )
+        for threshold in (len(original) - 1, len(original), len(original) + 1, None):
+            with self.subTest(threshold=threshold), TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                path = root / "snapshots.jsonl"
+                path.write_bytes(original)
+                before = path.stat()
+                backup = path.with_name(path.name + ".bak")
+                backup.write_bytes(b"previous backup\n")
+                flags = ["--snapshots", str(path)]
+                if threshold is None:
+                    flags.extend(("--rotate-bytes", "1"))
+                else:
+                    flags.extend(("--rotate", "--rotate-bytes", str(threshold)))
+
+                plan = self._compact(root, *flags, "--dry-run")
+
+                self.assertEqual(plan["status"], "planned")
+                self.assertEqual(path.read_bytes(), original)
+                self.assertEqual(path.stat().st_ino, before.st_ino)
+                self.assertEqual(path.stat().st_mtime_ns, before.st_mtime_ns)
+                self.assertEqual(backup.read_bytes(), b"previous backup\n")
+                self.assertEqual(set(root.iterdir()), {path, backup})
+
+                result = self._compact(root, *flags)
+                self.assertEqual(result["status"], "written")
+                for field in ("verify", "rows_before", "rows_after"):
+                    self.assertEqual(plan[field], result[field])
+                self.assertEqual(result["verify"], {
+                    "ok_rows": 2, "torn_tail_bytes": 7, "total_bytes": len(original),
+                })
+                if threshold is None:
+                    self.assertNotIn("rotation", plan)
+                else:
+                    self.assertEqual(plan["rotation"], {
+                        "requested": True, "threshold_bytes": threshold,
+                        "current_bytes": len(original), "would_rotate": len(original) >= threshold,
+                    })
+                if threshold is not None and len(original) >= threshold:
+                    self.assertEqual((result["rows_before"], result["rows_after"]), (0, 0))
+                    self.assertEqual(Path(result["rotated_to"]).read_bytes(), original)
+                    self.assertEqual(path.read_bytes(), b"")
+                    self.assertNotIn("backup", result)
+                    self.assertEqual(backup.read_bytes(), b"previous backup\n")
+                else:
+                    self.assertEqual((result["rows_before"], result["rows_after"]), (2, 1))
+                    self.assertEqual(load_jsonl(path), [{"timestamp": "2000-01-02T00:00:00Z"}])
+                    self.assertEqual(Path(result["backup"]).read_bytes(), original)
+                    self.assertNotIn("rotated_to", result)
+
+    def test_cli_rotation_skips_retention_on_original_rows(self) -> None:
         with TemporaryDirectory() as tmp:
-            path = Path(tmp) / "snapshots.jsonl"
-            for row in _synthetic_history(120):
-                append_jsonl(path, row)
+            root = Path(tmp)
+            path = root / "snapshots.jsonl"
+            original = b'["valid JSON, outside the snapshot schema"]\n'
+            path.write_bytes(original)
+            flags = ("--snapshots", str(path), "--rotate")
 
-            result = subprocess.run(
-                [
-                    sys.executable,
-                    "-m",
-                    "rikdom.cli",
-                    "compact",
-                    "--snapshots",
-                    str(path),
-                    "--dry-run",
-                ],
-                capture_output=True,
-                text=True,
-                check=True,
-            )
-            payload = json.loads(result.stdout)
-            self.assertEqual(payload["status"], "planned")
-            self.assertGreater(payload["rows_before"], payload["rows_after"])
-            # File untouched.
-            self.assertEqual(len(load_jsonl(path)), 120)
+            plan = self._compact(root, *flags, "--dry-run")
+            result = self._compact(root, *flags)
 
-    def test_cli_dry_run_with_rotate_does_not_mutate_journal(self) -> None:
+            self.assertEqual(plan["rotation"]["threshold_bytes"], 0)
+            self.assertEqual((plan["rows_before"], plan["rows_after"]), (0, 0))
+            self.assertEqual(result["verify"]["ok_rows"], 1)
+            self.assertEqual(Path(result["rotated_to"]).read_bytes(), original)
+            self.assertEqual(path.read_bytes(), b"")
+
+    def test_cli_compact_with_no_backup(self) -> None:
         with TemporaryDirectory() as tmp:
-            path = Path(tmp) / "snapshots.jsonl"
-            for row in _synthetic_history(120):
-                append_jsonl(path, row)
-            before = load_jsonl(path)
+            root = Path(tmp)
+            path = root / "snapshots.jsonl"
+            path.write_bytes(b"")
 
-            result = subprocess.run(
-                [
-                    sys.executable,
-                    "-m",
-                    "rikdom.cli",
-                    "compact",
-                    "--snapshots",
-                    str(path),
-                    "--dry-run",
-                    "--rotate",
-                    "--rotate-bytes",
-                    "1",
-                ],
-                capture_output=True,
-                text=True,
-                check=True,
-            )
-            payload = json.loads(result.stdout)
-            self.assertEqual(payload["status"], "planned")
-            self.assertTrue(payload["rotation"]["would_rotate"])
-            self.assertEqual(load_jsonl(path), before)
-            self.assertEqual(list(path.parent.glob("snapshots.jsonl.*")), [])
+            result = self._compact(root, "--snapshots", str(path), "--no-backup")
 
-    def test_cli_compact_writes_and_leaves_backup(self) -> None:
+            self.assertEqual((result["rows_before"], result["rows_after"]), (0, 0))
+            self.assertNotIn("backup", result)
+            self.assertEqual(list(root.iterdir()), [path])
+
+    def test_cli_dry_run_on_missing_default_journal_does_not_bootstrap(self) -> None:
         with TemporaryDirectory() as tmp:
-            path = Path(tmp) / "snapshots.jsonl"
-            for row in _synthetic_history(120):
-                append_jsonl(path, row)
+            root = Path(tmp)
+            sample = root / "data-sample" / "snapshots.jsonl"
+            sample.parent.mkdir()
+            sample.write_bytes(b'{"sample":true}\n')
+            path = root / "data" / "snapshots.jsonl"
+            flags = ("--rotate",)
 
-            result = subprocess.run(
-                [
-                    sys.executable,
-                    "-m",
-                    "rikdom.cli",
-                    "compact",
-                    "--snapshots",
-                    str(path),
-                ],
-                capture_output=True,
-                text=True,
-                check=True,
-            )
-            payload = json.loads(result.stdout)
-            self.assertEqual(payload["status"], "written")
-            self.assertTrue(path.with_name("snapshots.jsonl.bak").exists())
+            plan = self._compact(root, *flags, "--dry-run")
+            self.assertFalse(path.parent.exists())
+            result = self._compact(root, *flags)
+
+            self.assertFalse(plan["rotation"]["would_rotate"])
+            self.assertEqual(plan["verify"], {"ok_rows": 0, "torn_tail_bytes": 0, "total_bytes": 0})
+            for field in ("verify", "rows_before", "rows_after"):
+                self.assertEqual(plan[field], result[field])
+            self.assertNotIn("backup", result)
+            self.assertNotIn("rotated_to", result)
+            self.assertEqual(list(path.parent.iterdir()), [path])
+            self.assertEqual(path.read_bytes(), b"")
 
 
 if __name__ == "__main__":

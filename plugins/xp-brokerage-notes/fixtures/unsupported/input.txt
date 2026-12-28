@@ -1,0 +1,29 @@
+                                         NOTA DE NEGOCIAÇÃO | AMOSTRA FICTÍCIA
+                                                                                                                 Nr. nota       Folha          Data pregão
+                                                                                                                 00074168       1              26/03/2026
+CLEAR CORRETORA - GRUPO XP
+
+
+Cliente                                                                                                C.P.F./C.N.P.J/C.V.M./C.O.B.
+    69425178              EXEMPLO SEM TITULAR
+
+
+Negócios realizados
+Q    Negociação       C/V     Tipo mercado      Prazo      Especificação do título         Obs. (*)     Quantidade      Preço / Ajuste      Valor Operação / Ajuste   D/C
+     1-BOVESPA        C       VISTA                        ALVORADA SINTÉTICA ON                             3                 18,72                          56,16   D
+     1-BOVESPA        C       VISTA                        ALVORADA SINTÉTICA ON                             3                 18,72                          56,16   D
+     1-BOVESPA        V       VISTA                        CAMINHO DEMONSTRAÇÃO PN         H                 7                 37,11                         259,77   C
+Resumo dos Negócios                                                          Resumo Financeiro
+Debêntures                                        0,00                       Clearing
+Vendas à vista                                    259,77                     Valor líquido das operações                                147,45           C
+Compras à vista                                   112,32                     Taxa de liquidação                                         0,14             D
+Opções - compras                                  0,00                       Taxa de Registro                                           0,02             D
+Opções - vendas                                   0,00                       Bolsa
+Operações à termo                                 0,00                       Emolumentos                                                0,03             D
+Especificações diversas                                                      Custos Operacionais
+                                                                             Taxa Operacional                                           0,50             D
+                                                                             I.R.R.F. s/ operações, base R$259,77                       0,01
+                                                                             Total Custos / Despesas                                    0,50             D
+(*) Observações                                                              Líquido para 30/03/2026                                    146,75           C
+D - Day Trade                                                                Observação: operações a termo têm tratamento específico.
+

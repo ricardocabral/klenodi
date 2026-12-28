@@ -17,7 +17,7 @@ import sys
 from tempfile import TemporaryDirectory, gettempdir
 from typing import Any
 
-from rikdom.analysis_runs import replay_analysis_run
+from klenodi.analysis_runs import replay_analysis_run
 
 MANIFEST = 'analysis-run.json'
 
@@ -131,7 +131,7 @@ def read_context(run: Path, scratch_dir: Path) -> dict[str, Any]:
 
     # Freeze each declared file once. Core replay verifies every copied byte and
     # recalculates from that snapshot, even if another process changes the run.
-    with TemporaryDirectory(prefix='rikdom-context-', dir=scratch_dir) as temporary:
+    with TemporaryDirectory(prefix='klenodi-context-', dir=scratch_dir) as temporary:
         snapshot = Path(temporary)
         (snapshot / MANIFEST).write_bytes(manifest_bytes)
         for relative, evidence in files.items():

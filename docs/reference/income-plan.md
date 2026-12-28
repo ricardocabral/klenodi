@@ -91,9 +91,16 @@ effective activity/announcement deduplicate, even when both an original and its
 replacement are linked. Assignments of one effective activity to different
 announcements fail. Links to pending or cancelled effective activities are ignored
 with diagnostics. Links to buys or reinvestment buy legs fail; only posted declared
-dividend/interest events can match. Scope, native currency, event type and requested
-gross/net availability must agree. Gross can be derived from net (or vice versa)
-only under the received engine's explicit withholding and fee rules.
+dividend/interest events can match. A direct link requires matching scope, native
+currency, and event type, plus known announcement and receipt amount bases.
+Gross and net derivations follow the received engine's withholding and fee
+rules. A linked receipt with a known basis can still lack the requested amount.
+For example, a gross receipt with unreported withholding leaves a net comparison
+unavailable. If an effective correction invalidates a link to an earlier
+activity, the reconciliation keeps both IDs and flags the assignment for review.
+This warning takes precedence even when the corrected payment falls outside
+the selected dates. Its amounts remain excluded. Other valid linked receipts
+remain visible as a known subtotal.
 
 Links are checked against the entire effective history. Payments outside selected
 start/end dates are excluded from the selected comparison and explained in the row
@@ -166,7 +173,7 @@ The result contains `version: 1`, `start`, `end`, and these lists:
 | --- | --- |
 | `announced` | Latest selected input row, plus `currency`, `expected_amount` (number or null), `reason` (text or null), and `reason_code` (text or null). Cancelled revisions remain visible with null expected amount. |
 | `estimates` | Selected input row, plus `currency` and `estimated_amount`. Always visibly separate from actual income. |
-| `reconciliation` | `announcement_id`, `scope`, `income_type`, `payment_date`, `currency`, `amount_basis`, `expected_amount`, `received_amount`, `known_received_subtotal`, `activity_ids`, `status`, `reason`, `reason_code`. |
+| `reconciliation` | `announcement_id`, `scope`, `income_type`, `payment_date`, `currency`, `amount_basis`, `expected_amount`, `received_amount`, `known_received_subtotal`, `received_minus_expected`, `activity_ids`, `payment_details`, `status`, `reason`, `reason_code`. |
 | `yield_on_cost` | `id`, `scope`, `source`, `method`, `period`, `currency`, `amount_basis`, `coverage`, `income_source_system` (text or null), `cost_basis`, `received_amount`, `activity_ids`, `ratio`, `status`, `reason`, `reason_code`. |
 | `diagnostics` | `id` (announcement ID or null) and `message` (source-aware explanatory text). |
 
@@ -185,6 +192,8 @@ reason code when cancellation or unavailable entitlement causes its decision.
 | `entitlement_quantity_missing` | Per-unit announcement lacks historical entitlement quantity. |
 | `payment_link_missing` | No reviewed payment link in the selected period; coverage is unknown. |
 | `payment_outside_period` | Reviewed payments are outside the selected period. |
+| `linked_payment_correction_incompatible` | An effective correction changed facts required by the reviewed link. |
+| `linked_payment_basis_unavailable` | A reviewed payment with a known basis lacks the requested gross or net amount. |
 | `additional_payments_outside_period` | Comparison includes selected payments; additional reviewed payments are outside the period. |
 | `cost_basis_unavailable` | Declared cost is unavailable. |
 | `income_coverage_incomplete` | Declared income coverage is not complete. |
@@ -208,12 +217,28 @@ without a code display escaped original reason text, labeled as source text in
 Portuguese. English audit text is preserved. Filtering never rewrites the saved
 planning evidence.
 
-Reconciliation `activity_ids` are unique effective IDs, sorted lexically. Status
+Each `payment_details` entry describes one effective linked activity. It includes
+`activity_id`, the sorted `linked_activity_ids` from the plan, `reviewed_links`
+with their source evidence, asserted `account_id` and `source_system`, calendar
+`date`, `currency`, `amount_basis`, `gross`, `withholding`, `fees`, and `net`.
+Unknown attribution and amounts are null. Amounts are also null for receipts
+outside the selected period. Entry `status` is `included`, `outside_period`,
+`review_required`, `basis_unavailable`, `not_posted`, or
+`announcement_cancelled`. An entry with `review_required` or
+`basis_unavailable` includes the corresponding `reason_code`.
+
+Reconciliation `activity_ids` lists the unique effective IDs in the known
+subtotal, sorted lexically. Status
 is `matched`, `partial`, `overpaid`, `unlinked`, `unavailable`, or `cancelled`.
 Partial/overpaid compares only explicitly linked received amounts against the
 explicit expectation. It does not assert complete payment coverage. With no
 selected payment, `received_amount` is null and `known_received_subtotal` is zero;
-`unlinked` never alleges a late or missing payment. Yield status is `available` or
+`unlinked` leaves payment coverage unknown. When a selected linked receipt needs
+review or lacks the requested amount, `received_amount` is null and
+`known_received_subtotal` shows what can be counted. The signed
+`received_minus_expected` is present when a comparison is available and uses
+the selected period. A negative value is the amount below the expectation.
+Yield status is `available` or
 `unavailable`; an unavailable result has null `ratio` and `received_amount` plus a
 reason. Every yield row retains its declared `coverage` and `income_source_system`
 (null when absent), including unavailable results, so exported results preserve the

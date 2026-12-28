@@ -8,11 +8,11 @@ import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
-from rikdom.cli import main
-from rikdom.import_preflight import build_preflight_report
-from rikdom.plugin_engine.pipeline import run_import_pipeline
-from rikdom.plugins import merge_activities, stamp_provenance
-from rikdom.storage import load_json, save_json
+from klenodi.cli import main
+from klenodi.import_preflight import build_preflight_report
+from klenodi.plugin_engine.pipeline import run_import_pipeline
+from klenodi.plugins import merge_activities, stamp_provenance
+from klenodi.storage import load_json, save_json
 from tests.test_b3_consolidado_mensal_importer import _write_workbook
 
 

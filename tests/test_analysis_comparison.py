@@ -9,8 +9,8 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from rikdom.analysis_runs import capture_performance_run
-from rikdom.cli import main
+from klenodi.analysis_runs import capture_performance_run
+from klenodi.cli import main
 
 
 class AnalysisComparisonTests(unittest.TestCase):
@@ -45,7 +45,7 @@ class AnalysisComparisonTests(unittest.TestCase):
         return run
 
     def compare(self, before, after):
-        from rikdom.analysis_comparison import compare_analysis_runs
+        from klenodi.analysis_comparison import compare_analysis_runs
         return compare_analysis_runs(before, after)
 
     def inventory(self):
@@ -210,7 +210,7 @@ class AnalysisComparisonTests(unittest.TestCase):
         self.assertIsNone(result['coverage']['before']['history_coverage'])
 
     def test_rejects_malformed_tampered_omitted_and_unsupported_evidence_without_writes(self):
-        from rikdom.analysis_runs import AnalysisRunError
+        from klenodi.analysis_runs import AnalysisRunError
         before = self.capture('before')
         cases = [
             ('tampered', lambda run: (run / 'inputs/portfolio.json').write_bytes(b'{}')),
@@ -249,30 +249,187 @@ class AnalysisComparisonTests(unittest.TestCase):
         self.assertFalse(result['replayed'])
         self.assertEqual(result['changes']['input_roles'], [])
 
+    def import_statement(self, source, review=None):
+        portfolio_path = self.root / 'portfolio.json'
+        source_path = self.root / 'statement.json'
+        portfolio_path.write_text(json.dumps(self.portfolio))
+        source_path.write_text(json.dumps({'provider': 'synthetic',
+                                           'generated_at': '2026-06-01T00:00:00Z', **source}))
+        args = ['import-statement', '--plugin', 'normalized-statement-json',
+                '--plugins-dir', str(Path('plugins').resolve()), '--input', str(source_path),
+                '--data-dir', str(self.root), '--import-log', str(self.root / 'imports.jsonl'),
+                '--ingested-at', '2026-06-02T00:00:00Z', '--write']
+        if review is not None:
+            path = self.root / 'review.json'
+            path.write_text(json.dumps(review))
+            args.extend(['--review-file', str(path)])
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            code = main(args)
+        self.assertEqual(code, 0, err.getvalue())
+        self.portfolio = json.loads(portfolio_path.read_text())
+
+    def amount_decision(self, identifier='flow', amount=5):
+        return {'id': 'review-' + identifier, 'collection': 'activities', 'entity_id': identifier,
+                'changes': {'money': {'amount': amount}},
+                'evidence': {'kind': 'user_declaration', 'source_ref': 'synthetic-review'}}
+
     def test_reviewed_source_revisions_have_exact_captured_pointers(self):
-        from rikdom.reviewed_imports import prepare_reviewed_import, retain_reviewed_import
-        from rikdom.plugins import merge_activities
-        raw = {'provider': 'synthetic', 'activities': [self.add_flow()]}
+        raw = {'activities': [self.add_flow()]}
         self.portfolio['activities'] = []
-        effective, report, state = prepare_reviewed_import(self.portfolio, raw)
-        self.assertTrue(report['ok'])
-        self.portfolio, _ = merge_activities(self.portfolio, effective)
-        retain_reviewed_import(self.portfolio, raw, state)
+        self.import_statement(raw)
         before = self.capture('before')
-        effective, report, state = prepare_reviewed_import(self.portfolio, raw, {
-            'version': 1, 'decisions': [{'id': 'review', 'collection': 'activities',
-                'entity_id': 'flow', 'changes': {'money': {'amount': 5, 'currency': 'USD'}},
-                'evidence': {'kind': 'user_declaration', 'source_ref': 'synthetic-review'}}]})
-        self.assertTrue(report['ok'])
-        self.portfolio, _ = merge_activities(self.portfolio, effective)
-        retain_reviewed_import(self.portfolio, raw, state)
+        self.import_statement(raw, {'version': 1, 'decisions': [self.amount_decision()]})
         after = self.capture('after')
+        inventory = self.inventory()
         result = self.compare(before, after)
-        self.assertEqual(result['explanation']['classification'], 'unresolved')
+        self.assertEqual(result['explanation']['classification'], 'controlled_reviewed_cashflow')
+        self.assertEqual(result['explanation']['causation'], 'not_established_by_recorded_comparison')
+        self.assertEqual(result['explanation']['reviewed_cashflow']['activity_id'], 'flow')
+        self.assertEqual(result['deltas']['net_external_cashflow_base']['delta'], -5)
+        self.assertNotEqual(result['deltas']['twr_pct']['delta'], 0)
+        reviewed = result['changes']['reviewed_import']
+        self.assertIs(reviewed['source_facts_changed'], False)
+        self.assertTrue(reviewed['history_continues'])
+        self.assertEqual(reviewed['after']['source']['pointer'], '/extensions/rikdom_reviewed_imports/revisions/1/source')
+        self.assertEqual(reviewed['decisions'][0]['id'], 'review-flow')
+        self.assertIsNone(reviewed['decisions'][0]['before'])
+        self.assertEqual(reviewed['decisions'][0]['after']['evidence']['pointer'],
+                         '/extensions/rikdom_reviewed_imports/decisions/0')
         revision = result['after']['source_reviews'][1]
         self.assertRegex(revision['source_revision'], '[a-f0-9]{64}')
         self.assertEqual(revision['evidence']['pointer'], '/extensions/rikdom_reviewed_imports/revisions/1')
         self.assertEqual(result['changes']['activities']['modified'][0]['id'], 'flow')
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            code = main(['compare-analysis', '--before', str(before), '--after', str(after)])
+        self.assertEqual((code, err.getvalue()), (0, ''))
+        self.assertEqual(json.loads(out.getvalue()), result)
+        self.assertEqual(self.inventory(), inventory)
+
+        self.import_statement(raw)
+        repeated = self.compare(after, self.capture('unchanged-reimport'))
+        self.assertEqual(repeated['explanation']['classification'], 'unchanged')
+        self.assertFalse(repeated['changes']['reviewed_import']['source_facts_changed'])
+        self.assertEqual(repeated['changes']['reviewed_import']['decisions'], [])
+
+    def test_reviewed_cashflow_leaves_multiple_changes_and_incompatible_dates_unresolved(self):
+        raw = {'activities': [self.add_flow(), self.add_flow(8, 'other')]}
+        self.portfolio['activities'] = []
+        self.import_statement(raw)
+        before = self.capture('before')
+        unreviewed = self.portfolio
+        self.import_statement(raw, {'version': 1, 'decisions': [self.amount_decision()]})
+        incompatible = self.compare(before, self.capture('different-dates', since='2026-02-01'))
+        self.assertEqual(incompatible['explanation']['classification'], 'unresolved')
+        self.assertIn('date_window_changed', incompatible['compatibility']['reasons'])
+        self.assertEqual(incompatible['deltas'], {})
+        self.assertEqual(len(incompatible['changes']['reviewed_import']['decisions']), 1)
+
+        self.snapshots[-1]['totals']['portfolio_value_base'] = 115
+        with_valuation = self.compare(before, self.capture('with-valuation'))
+        self.assertEqual(with_valuation['explanation']['classification'], 'unresolved')
+        self.assertEqual(with_valuation['changes']['input_roles'], ['portfolio', 'snapshots'])
+        self.assertIsNone(with_valuation['explanation']['reviewed_cashflow'])
+        self.snapshots[-1]['totals']['portfolio_value_base'] = 110
+
+        self.portfolio = unreviewed
+        self.import_statement(raw, {'version': 1, 'decisions': [self.amount_decision(), self.amount_decision('other', 4)]})
+        multiple = self.compare(before, self.capture('two-decisions'))
+        self.assertEqual(multiple['explanation']['classification'], 'unresolved')
+        self.assertEqual([row['id'] for row in multiple['changes']['reviewed_import']['decisions']],
+                         ['review-flow', 'review-other'])
+
+    def test_new_envelope_fingerprint_is_distinct_from_changed_source_facts(self):
+        raw = {'activities': [self.add_flow()]}
+        self.portfolio['activities'] = []
+        self.import_statement(raw)
+        before = self.capture('original')
+        self.import_statement({**raw, 'generated_at': '2026-06-02T00:00:00Z'})
+        result = self.compare(before, self.capture('regenerated'))
+        review = result['changes']['reviewed_import']
+        self.assertIs(review['source_facts_changed'], False)
+        self.assertIs(review['document_fingerprint_changed'], True)
+        self.assertNotEqual(review['before']['source_payload_hash'], review['after']['source_payload_hash'])
+        self.assertEqual(result['explanation']['classification'], 'unresolved')
+
+    def test_source_revision_is_distinct_from_changed_review_decisions(self):
+        raw = {'activities': [self.add_flow()]}
+        self.portfolio['activities'] = []
+        self.import_statement(raw)
+        before = self.capture('source-before')
+        raw['activities'][0]['money']['amount'] = 12
+        self.import_statement(raw)
+        revised = self.capture('only-source-changed')
+        self.import_statement(raw, {'version': 1, 'decisions': [self.amount_decision()]})
+        reviewed = self.capture('source-and-review')
+        source_only = self.compare(before, revised)
+        self.assertTrue(source_only['changes']['reviewed_import']['source_facts_changed'])
+        self.assertEqual(source_only['changes']['reviewed_import']['decisions'], [])
+        self.assertEqual(source_only['explanation']['classification'], 'unresolved')
+        self.assertEqual(self.compare(revised, reviewed)['explanation']['classification'],
+                         'controlled_reviewed_cashflow')
+        combined = self.compare(before, reviewed)
+        self.assertTrue(combined['changes']['reviewed_import']['source_facts_changed'])
+        self.assertEqual(combined['changes']['reviewed_import']['decisions'][0]['id'], 'review-flow')
+        self.assertEqual(combined['explanation']['classification'], 'unresolved')
+
+    def test_reviewed_cashflow_rejects_malformed_evidence_and_leaves_residual_unresolved(self):
+        from klenodi.analysis_runs import AnalysisRunError
+
+        raw = {'activities': [self.add_flow()]}
+        self.portfolio['activities'] = []
+        self.import_statement(raw)
+        before = self.capture('before')
+        self.import_statement(raw, {'version': 1, 'decisions': [self.amount_decision()]})
+        after = self.capture('malformed-review')
+        path = 'inputs/portfolio.json'
+        original = (after / path).read_bytes()
+        for field in ('source_payload_hash', 'source_revision', 'content_hash'):
+            with self.subTest(field=field):
+                portfolio = json.loads(original)
+                revision = portfolio['extensions']['rikdom_reviewed_imports']['revisions'][-1]
+                if field == 'source_payload_hash':
+                    revision['source']['activities'][0]['money']['amount'] = 42
+                else:
+                    revision[field] = '0' * 64
+                self.rewrite_payload(after, path, json.dumps(portfolio).encode())
+                inventory = self.inventory()
+                with self.assertRaisesRegex(AnalysisRunError, 'reviewed import.*' + field):
+                    self.compare(before, after)
+                out, err = io.StringIO(), io.StringIO()
+                with redirect_stdout(out), redirect_stderr(err):
+                    code = main(['compare-analysis', '--before', str(before), '--after', str(after)])
+                self.assertEqual((code, out.getvalue()), (1, ''))
+                self.assertIn(field, err.getvalue())
+                self.assertEqual(self.inventory(), inventory)
+
+        for field, value in (('net_external_cashflow_base', 6), ('end_value_base', 111)):
+            with self.subTest(field=field):
+                changed = self.capture(field)
+                recorded = json.loads((changed / 'result.json').read_text())
+                recorded[field] = value
+                self.rewrite_payload(changed, 'result.json', json.dumps(recorded).encode())
+                inventory = self.inventory()
+                result = self.compare(before, changed)
+                self.assertEqual(result['explanation']['classification'], 'unresolved')
+                self.assertIsNone(result['explanation']['reviewed_cashflow'])
+                self.assertEqual(self.inventory(), inventory)
+
+    def test_older_reviewed_source_without_exact_payload_hash_stays_readable(self):
+        from klenodi.reviewed_imports import _digest
+
+        raw = {'activities': [self.add_flow()]}
+        self.portfolio['activities'] = []
+        self.import_statement(raw)
+        revision = self.portfolio['extensions']['rikdom_reviewed_imports']['revisions'][0]
+        revision.pop('source_payload_hash')
+        revision['source_revision'] = _digest(revision['source'])
+        revision['content_hash'] = _digest({key: revision[key] for key in ('source', 'effective', 'reviews')})
+        run = self.capture('legacy-review')
+        result = self.compare(run, run)
+        self.assertEqual(result['explanation']['classification'], 'unchanged')
+        self.assertIsNone(result['changes']['reviewed_import']['before']['source_payload_hash'])
 
     def test_cli_outputs_same_contract_and_does_not_create_default_workspace(self):
         import os
@@ -313,7 +470,7 @@ class AnalysisComparisonTests(unittest.TestCase):
         self.assertEqual(result['explanation']['classification'], 'unresolved')
 
     def test_recorded_coverage_uses_retained_statement_contract_and_pointers(self):
-        from rikdom.plugins import merge_import_diagnostics
+        from klenodi.plugins import merge_import_diagnostics
         self.portfolio = merge_import_diagnostics(self.portfolio, {'provider': 'synthetic', 'metadata': {
             'rikdom_import_diagnostics': {'version': 1, 'document_fingerprint': 'synthetic',
                 'history_coverage': [{'scope': 'synthetic', 'status': 'partial', 'event_types': ['contribution'],
@@ -395,7 +552,7 @@ class AnalysisComparisonTests(unittest.TestCase):
     def test_restored_v2_archives_compare_offline_without_writes(self):
         import socket
         from unittest.mock import patch
-        from rikdom.analysis_runs import export_analysis_run, restore_analysis_run
+        from klenodi.analysis_runs import export_analysis_run, restore_analysis_run
         before = self.capture('before')
         bundle, restored = self.root / 'run.zip', self.root / 'restored'
         export_analysis_run(before, bundle)
@@ -420,7 +577,7 @@ class AnalysisComparisonTests(unittest.TestCase):
         self.assertEqual(result['explanation']['classification'], 'unresolved')
 
     def test_missing_nested_fx_contract_fields_are_rejected_without_writes(self):
-        from rikdom.analysis_runs import AnalysisRunError
+        from klenodi.analysis_runs import AnalysisRunError
         self.historical_fx()
         before, after = self.capture('before'), self.capture('after')
         config = json.loads((after / 'inputs/historical_fx.json').read_text())
@@ -443,7 +600,7 @@ class AnalysisComparisonTests(unittest.TestCase):
         self.assertEqual(result['deltas'], {})
 
     def test_historical_valuation_evidence_is_read_without_replay_and_rejects_omission(self):
-        from rikdom.analysis_runs import AnalysisRunError
+        from klenodi.analysis_runs import AnalysisRunError
         sample = Path('data-sample/historical-valuation-replay')
         self.portfolio = json.loads((sample / 'portfolio.json').read_text())
         self.extra_inputs['historical_valuations'] = sample / 'replay.json'
@@ -529,7 +686,7 @@ class AnalysisComparisonTests(unittest.TestCase):
         self.rewrite_manifest(run, edit)
 
     def test_linked_method_requires_valid_declared_flow_valuations(self):
-        from rikdom.analysis_runs import AnalysisRunError
+        from klenodi.analysis_runs import AnalysisRunError
         before = self.linked_capture('linked')
         self.assertTrue(self.compare(before, before)['compatibility']['comparable'])
         for name, change in [
@@ -543,7 +700,7 @@ class AnalysisComparisonTests(unittest.TestCase):
                     self.compare(before, after)
 
     def test_swapped_snapshot_and_fx_roles_fail_with_matching_inventory_labels(self):
-        from rikdom.analysis_runs import AnalysisRunError
+        from klenodi.analysis_runs import AnalysisRunError
         self.fx = [{'as_of_date': '2026-01-01', 'base_currency': 'USD',
                     'quote_currency': 'EUR', 'rate_to_base': 1.1, 'source': 'synthetic'}]
         before, after = self.capture('before'), self.capture('after')
@@ -558,7 +715,7 @@ class AnalysisComparisonTests(unittest.TestCase):
             self.compare(before, after)
 
     def test_completeness_claims_require_declared_roles_and_assertions(self):
-        from rikdom.analysis_runs import AnalysisRunError
+        from klenodi.analysis_runs import AnalysisRunError
         self.historical_fx()
         fx_run = self.capture('fx')
         self.assertTrue(self.compare(fx_run, fx_run)['compatibility']['comparable'])
@@ -581,7 +738,7 @@ class AnalysisComparisonTests(unittest.TestCase):
             self.compare(omitted, omitted)
 
     def test_supported_nested_result_shapes_are_validated(self):
-        from rikdom.analysis_runs import AnalysisRunError
+        from klenodi.analysis_runs import AnalysisRunError
         before = self.capture('before')
         for name, field, value in [
             ('fx', 'fx_evidence', 'invalid'),
@@ -609,9 +766,9 @@ class AnalysisComparisonTests(unittest.TestCase):
         result['future_optional_evidence'] = {'amount': 'unknown', 'status': 42}
         self.rewrite_payload(before, 'result.json', json.dumps(result).encode())
         inventory = self.inventory()
-        with patch('rikdom.analysis_runs._evaluate', side_effect=AssertionError('replay forbidden')), \
-                patch('rikdom.performance.compute_performance', side_effect=AssertionError('calculation forbidden')), \
-                patch('rikdom.historical_fx.HistoricalFx.resolve', side_effect=AssertionError('lookup forbidden')):
+        with patch('klenodi.analysis_runs._evaluate', side_effect=AssertionError('replay forbidden')), \
+                patch('klenodi.performance.compute_performance', side_effect=AssertionError('calculation forbidden')), \
+                patch('klenodi.historical_fx.HistoricalFx.resolve', side_effect=AssertionError('lookup forbidden')):
             result = self.compare(before, before)
         self.assertTrue(result['compatibility']['comparable'])
         self.assertEqual(self.inventory(), inventory)
@@ -728,7 +885,7 @@ class AnalysisComparisonTests(unittest.TestCase):
         self.assertEqual(result['deltas']['start_value_base']['delta'], 0)
 
     def test_real_profit_decomposition_requires_captured_reviewed_basis(self):
-        from rikdom.analysis_runs import AnalysisRunError
+        from klenodi.analysis_runs import AnalysisRunError
         for fixture in ('profit-attribution', 'profit-attribution-fx'):
             with self.subTest(fixture=fixture):
                 sample = Path('data-sample') / fixture
@@ -751,7 +908,7 @@ class AnalysisComparisonTests(unittest.TestCase):
                     self.compare(run, run)
 
     def test_fx_rows_require_fields_and_captured_effective_event_references(self):
-        from rikdom.analysis_runs import AnalysisRunError
+        from klenodi.analysis_runs import AnalysisRunError
         self.historical_fx()
         corrected = self.add_flow(7, 'corrected')
         corrected['extensions'] = {'rikdom_correction': {
@@ -781,7 +938,7 @@ class AnalysisComparisonTests(unittest.TestCase):
     def test_native_converted_and_unavailable_fx_contracts_without_calculation(self):
         from contextlib import ExitStack
         from unittest.mock import patch
-        from rikdom.analysis_runs import AnalysisRunError
+        from klenodi.analysis_runs import AnalysisRunError
         self.historical_fx()
         flow = self.portfolio['activities'][0]
         for name, currency, amount, date, status in (
@@ -807,9 +964,9 @@ class AnalysisComparisonTests(unittest.TestCase):
                     self.assertNotIn('as_of', row)
                 inventory = self.inventory()
                 with ExitStack() as stack:
-                    for target in ('rikdom.analysis_runs._evaluate', 'rikdom.performance.compute_performance',
-                                   'rikdom.profit_attribution.compute_profit_attribution',
-                                   'rikdom.historical_fx.HistoricalFx.resolve', 'rikdom.market_series.MarketSeries.lookup'):
+                    for target in ('klenodi.analysis_runs._evaluate', 'klenodi.performance.compute_performance',
+                                   'klenodi.profit_attribution.compute_profit_attribution',
+                                   'klenodi.historical_fx.HistoricalFx.resolve', 'klenodi.market_series.MarketSeries.lookup'):
                         stack.enter_context(patch(target, side_effect=AssertionError(target + ' forbidden')))
                     comparison = self.compare(run, run)
                 self.assertTrue(comparison['compatibility']['comparable'])
@@ -826,7 +983,7 @@ class AnalysisComparisonTests(unittest.TestCase):
                             self.compare(run, run)
 
     def test_offset_fx_captures_compare_and_replay_at_exact_utc_bookends_without_writes(self):
-        from rikdom.analysis_runs import replay_analysis_run
+        from klenodi.analysis_runs import replay_analysis_run
         series_path = self.historical_fx()
         for boundary, start, instant, end, timestamps in (
             ('midnight', '2026-06-01T00:00:00Z', '2026-06-01T00:00:00Z', '2026-06-02T00:00:00Z', (
@@ -876,7 +1033,7 @@ class AnalysisComparisonTests(unittest.TestCase):
                     self.assertEqual(self.inventory(), inventory)
 
     def test_offset_fx_evidence_still_requires_bound_source_instant_and_window(self):
-        from rikdom.analysis_runs import AnalysisRunError
+        from klenodi.analysis_runs import AnalysisRunError
         self.historical_fx()
         self.portfolio['activities'][0]['effective_at'] = '2026-05-31T21:00:00-03:00'
         for name, field, value in (
@@ -906,7 +1063,7 @@ class AnalysisComparisonTests(unittest.TestCase):
 
     def test_complete_profit_basis_requires_supported_declarations_and_result_agreement(self):
         from unittest.mock import patch
-        from rikdom.analysis_runs import AnalysisRunError
+        from klenodi.analysis_runs import AnalysisRunError
         for fixture in ('profit-attribution', 'profit-attribution-fx'):
             sample = Path('data-sample') / fixture
             self.portfolio = json.loads((sample / 'portfolio.json').read_text())
@@ -915,8 +1072,8 @@ class AnalysisComparisonTests(unittest.TestCase):
             if fixture.endswith('-fx'):
                 self.extra_inputs['historical_fx'] = sample / 'historical-fx.json'
             before = self.capture(fixture + '-valid')
-            with patch('rikdom.profit_attribution.compute_profit_attribution', side_effect=AssertionError('forbidden')), \
-                    patch('rikdom.multicurrency_profit.decompose_multicurrency', side_effect=AssertionError('forbidden')):
+            with patch('klenodi.profit_attribution.compute_profit_attribution', side_effect=AssertionError('forbidden')), \
+                    patch('klenodi.multicurrency_profit.decompose_multicurrency', side_effect=AssertionError('forbidden')):
                 self.assertTrue(self.compare(before, before)['compatibility']['comparable'])
             for field, value in (('method', 'unsupported-lifo'), ('base_currency', 'USD'),
                                  ('price_adjustment', 'total_return_adjusted'), ('cost_convention', 'ignored')):
@@ -943,7 +1100,7 @@ class AnalysisComparisonTests(unittest.TestCase):
                         self.compare(before, after)
 
     def test_partial_composite_policy_remains_capturable_comparable_and_replayable(self):
-        from rikdom.analysis_runs import replay_analysis_run
+        from klenodi.analysis_runs import replay_analysis_run
         policy = self.root / 'policy.json'
         policy.write_text(json.dumps({
             'benchmarks': [{'id': 'index', 'kind': 'index', 'currency': 'USD'},
@@ -965,7 +1122,7 @@ class AnalysisComparisonTests(unittest.TestCase):
 
     def test_real_instrument_complete_and_incomplete_evidence(self):
         from tests.test_instrument_performance import _portfolio
-        from rikdom.analysis_runs import AnalysisRunError
+        from klenodi.analysis_runs import AnalysisRunError
         self.portfolio = _portfolio()
         complete = self.capture('complete-instrument', by='instrument')
         result = self.compare(complete, complete)
@@ -994,10 +1151,10 @@ class AnalysisComparisonTests(unittest.TestCase):
         inventory = self.inventory()
         with ExitStack() as stack:
             for target in (
-                'rikdom.analysis_runs._evaluate', 'rikdom.performance.compute_performance',
-                'rikdom.profit_attribution.compute_profit_attribution',
-                'rikdom.historical_valuation.replay_historical_valuations',
-                'rikdom.historical_fx.HistoricalFx.resolve', 'rikdom.market_series.MarketSeries.lookup',
+                'klenodi.analysis_runs._evaluate', 'klenodi.performance.compute_performance',
+                'klenodi.profit_attribution.compute_profit_attribution',
+                'klenodi.historical_valuation.replay_historical_valuations',
+                'klenodi.historical_fx.HistoricalFx.resolve', 'klenodi.market_series.MarketSeries.lookup',
                 'subprocess.run', 'socket.create_connection',
             ):
                 stack.enter_context(patch(target, side_effect=AssertionError(target + ' forbidden')))

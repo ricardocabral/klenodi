@@ -1,6 +1,6 @@
 # Calendar performance
 
-`rikdom performance` includes `calendar_performance`. Offline report JSON carries
+`klenodi performance` includes `calendar_performance`. Offline report JSON carries
 that identical object under `sections.performance.calendar_performance`; full and
 fallback HTML render its monthly and yearly tables. Calculations use local inputs
 and the existing performance engine. JavaScript only formats supplied facts.
@@ -19,7 +19,10 @@ Every row requires exact valuations at both its endpoints. A nearby snapshot is
 never substituted. Missing endpoints leave a visible `unavailable` row with
 warnings and a null `performance`. Malformed or duplicate valuation timestamps
 make calendar history unavailable. Explicit historical valuation replay replaces
-recorded snapshots; missing or stale replay evidence never falls back to them.
+recorded snapshots. When replay is unavailable at some dates, calendar rows
+with complete replay evidence at both exact endpoints can still be calculated.
+The requested replay dates bound the calendar even when an endpoint fails.
+Each unavailable endpoint shows its valuation diagnostics when present.
 
 The cashflow interval is **(start, end]**. Opening valuations are assumed to be
 post-flow; a flow exactly at a shared boundary belongs to the ending row, once
@@ -47,7 +50,8 @@ and historical-replay evidence are included when supplied. Each row contains:
 A calculated row preserves the selected TWR method, period-return basis, legacy
 Dietz fields, annualized XIRR basis, cashflow count, growth bridge, FX evidence,
 valuation status, benchmark comparison and source provenance supplied by the core
-calculator. Missing dated FX propagates to unavailable returns. Recorded
+calculator. Its historical replay evidence contains that row's bookends. The
+calendar object preserves the full replay evidence. Missing dated FX propagates to unavailable returns. Recorded
 valuations retain `recorded_unverified` status; having exact timestamps does not
 verify their price or FX history. A selected Modified Dietz result remains an
 approximation and keeps its fallback explanation. Read the result warnings and

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://example.org/rikdom/schema/snapshot.schema.json",
-  "title": "Rikdom Snapshot",
+  "title": "Klenodi Snapshot",
   "description": "One line from snapshots.jsonl.",
   "type": "object",
   "required": [

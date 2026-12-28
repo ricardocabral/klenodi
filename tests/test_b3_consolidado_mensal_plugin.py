@@ -6,7 +6,7 @@ import zipfile
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-from rikdom.plugin_engine.pipeline import run_import_pipeline
+from klenodi.plugin_engine.pipeline import run_import_pipeline
 
 
 def _col_name(index: int) -> str:

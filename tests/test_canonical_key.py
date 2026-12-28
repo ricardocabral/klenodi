@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import unittest
 
-from rikdom.canonical_key import (
+from klenodi.canonical_key import (
     holding_canonical_key,
 )
-from rikdom.plugins import build_import_diff, merge_holdings
+from klenodi.plugins import build_import_diff, merge_holdings
 
 
 class CanonicalKeyTests(unittest.TestCase):

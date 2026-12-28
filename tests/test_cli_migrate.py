@@ -8,8 +8,8 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from rikdom.cli import main
-from rikdom.storage import load_json
+from klenodi.cli import main
+from klenodi.storage import load_json
 
 
 FIXTURE = Path("tests/fixtures/portfolio_v1_0_0.json")

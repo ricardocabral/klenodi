@@ -23,7 +23,7 @@ Pluggy `source/input` plugin that imports holdings and activities from BTG WM "c
 ## CLI example
 
 ```bash
-uv run rikdom import-statement \
+uv run klenodi import-statement \
   --plugin btg_wm_conta_internacional \
   --plugins-dir plugins \
   --input ~/Downloads/btg-wm-monthly-statement.pdf

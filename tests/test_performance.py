@@ -3,16 +3,14 @@ from __future__ import annotations
 import io
 import json
 import unittest
-from argparse import Namespace
 from contextlib import redirect_stdout
 from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest import mock
 
-from rikdom.performance import (
+from klenodi.cli import main
+from klenodi.performance import (
     Cashflow,
-    PerformanceResult,
     compute_performance,
     compute_performance_by_account,
     compute_performance_by_strategic_bucket,
@@ -797,148 +795,43 @@ class ComputePerformanceByStrategicBucketTests(unittest.TestCase):
 
 
 class CliPerformanceTests(unittest.TestCase):
-    def test_cmd_performance_requests_fx_for_external_cashflows(self) -> None:
-        from rikdom.cli import cmd_performance
-
+    def test_cli_converts_cashflows_in_the_selected_window(self) -> None:
         portfolio = {
             "settings": {"base_currency": "BRL"},
             "holdings": [],
             "activities": [
-                {
-                    "id": "cashflow-eur",
-                    "event_type": "contribution",
-                    "status": "posted",
-                    "effective_at": "2026-01-15T00:00:00Z",
-                    "money": {"amount": 100, "currency": "EUR"},
-                }
+                {"id": "old-eur", "event_type": "contribution", "status": "posted",
+                 "effective_at": "2025-06-01T00:00:00Z", "money": {"amount": 10, "currency": "EUR"}},
+                {"id": "period-usd", "event_type": "contribution", "status": "posted",
+                 "effective_at": "2026-06-01T00:00:00Z", "money": {"amount": 20, "currency": "USD"}},
             ],
         }
         snapshots = [
-            {
-                "timestamp": "2026-01-01T00:00:00Z",
-                "totals": {"portfolio_value_base": 100},
-            },
-            {
-                "timestamp": "2026-12-31T00:00:00Z",
-                "totals": {"portfolio_value_base": 110},
-            },
+            {"timestamp": "2025-01-01T00:00:00Z", "totals": {"portfolio_value_base": 100}},
+            {"timestamp": "2026-01-01T00:00:00Z", "totals": {"portfolio_value_base": 180}},
+            {"timestamp": "2026-12-31T00:00:00Z", "totals": {"portfolio_value_base": 310}},
         ]
-        result = PerformanceResult(
-            base_currency="BRL",
-            period_start="2026-01-01T00:00:00Z",
-            period_end="2026-12-31T00:00:00Z",
-            start_value_base=100.0,
-            end_value_base=110.0,
-            net_external_cashflow_base=500.0,
-            twr_pct=10.0,
-            mwr_pct=10.0,
-            cashflow_count=1,
-        )
-        args = Namespace(
-            portfolio="portfolio.json",
-            snapshots="snapshots.jsonl",
-            fx_history="fx.jsonl",
-            since=None,
-            until=None,
-        )
-
-        with (
-            mock.patch("rikdom.cli.load_json", return_value=portfolio),
-            mock.patch("rikdom.cli.load_jsonl", return_value=snapshots),
-            mock.patch(
-                "rikdom.cli.ensure_snapshot_fx_lock",
-                return_value=({"rates_to_base": {"EUR": 5.0}}, []),
-            ) as mock_fx,
-            mock.patch("rikdom.cli.compute_performance", return_value=result),
-        ):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "portfolio.json").write_text(json.dumps(portfolio))
+            (root / "snapshots.jsonl").write_text("".join(json.dumps(row) + "\n" for row in snapshots))
+            (root / "fx_rates.jsonl").write_text(
+                '{"as_of_date":"2026-01-01","base_currency":"BRL","quote_currency":"USD","rate_to_base":5}\n'
+            )
             stdout = io.StringIO()
             with redirect_stdout(stdout):
-                code = cmd_performance(args)
+                code = main([
+                    "performance", "--data-dir", str(root), "--since", "2026-01-01",
+                    "--until", "2026-12-31",
+                ])
 
         self.assertEqual(code, 0)
-        mock_fx.assert_called_once_with(
-            portfolio,
-            fx_history_path="fx.jsonl",
-            snapshot_timestamp=mock.ANY,
-            auto_ingest=False,
-            extra_quote_currencies=["EUR"],
-        )
-
-    def test_cmd_performance_requests_fx_only_for_effective_window(self) -> None:
-        from rikdom.cli import cmd_performance
-
-        portfolio = {
-            "settings": {"base_currency": "BRL"},
-            "holdings": [],
-            "activities": [
-                {
-                    "id": "old-eur",
-                    "event_type": "contribution",
-                    "status": "posted",
-                    "effective_at": "2025-06-01T00:00:00Z",
-                    "money": {"amount": 100, "currency": "EUR"},
-                },
-                {
-                    "id": "period-usd",
-                    "event_type": "contribution",
-                    "status": "posted",
-                    "effective_at": "2026-06-01T00:00:00Z",
-                    "money": {"amount": 100, "currency": "USD"},
-                },
-            ],
-        }
-        snapshots = [
-            {
-                "timestamp": "2025-01-01T00:00:00Z",
-                "totals": {"portfolio_value_base": 90},
-            },
-            {
-                "timestamp": "2026-01-01T00:00:00Z",
-                "totals": {"portfolio_value_base": 100},
-            },
-            {
-                "timestamp": "2026-12-31T00:00:00Z",
-                "totals": {"portfolio_value_base": 110},
-            },
-        ]
-        result = PerformanceResult(
-            base_currency="BRL",
-            period_start="2026-01-01T00:00:00Z",
-            period_end="2026-12-31T00:00:00Z",
-            start_value_base=100.0,
-            end_value_base=110.0,
-            net_external_cashflow_base=500.0,
-            twr_pct=10.0,
-            mwr_pct=10.0,
-            cashflow_count=1,
-        )
-        args = Namespace(
-            portfolio="portfolio.json",
-            snapshots="snapshots.jsonl",
-            fx_history="fx.jsonl",
-            since="2026-01-01",
-            until="2026-12-31",
-        )
-
-        with (
-            mock.patch("rikdom.cli.load_json", return_value=portfolio),
-            mock.patch("rikdom.cli.load_jsonl", return_value=snapshots),
-            mock.patch(
-                "rikdom.cli.ensure_snapshot_fx_lock",
-                return_value=({"rates_to_base": {"USD": 5.0}}, []),
-            ) as mock_fx,
-            mock.patch("rikdom.cli.compute_performance", return_value=result),
-        ):
-            stdout = io.StringIO()
-            with redirect_stdout(stdout):
-                code = cmd_performance(args)
-
-        self.assertEqual(code, 0)
-        self.assertEqual(mock_fx.call_args.kwargs["extra_quote_currencies"], ["USD"])
+        result = json.loads(stdout.getvalue())
+        self.assertEqual(result["cashflow_count"], 1)
+        self.assertEqual(result["net_external_cashflow_base"], 100)
+        self.assertFalse(any("EUR->BRL" in warning for warning in result["warnings"]))
 
     def test_cli_runs_against_sample(self) -> None:
-        from rikdom.cli import main
-
         with TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
             portfolio_src = Path("data-sample/portfolio.json")

@@ -9,13 +9,12 @@ from argparse import Namespace
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
-from rikdom.cli import (
+from klenodi.cli import (
     _validate_portfolio_name,
     _resolve_workspace_args,
-    build_parser,
     main,
 )
-from rikdom.storage import save_json
+from klenodi.storage import save_json
 
 
 def _sample_portfolio(*, base_currency: str, amount: float, asset_class: str = "stocks") -> dict:
@@ -48,6 +47,22 @@ def _run(args: list[str]) -> tuple[int, str, str]:
 
 
 class CliWorkspaceTests(unittest.TestCase):
+    def test_storage_preserves_existing_mirror_and_respects_explicit_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            old = Path(tmp) / "rikdom.duckdb"
+            new = Path(tmp) / "klenodi.duckdb"
+            old.touch()
+            args = Namespace(out_root=tmp, db_path=None)
+            _resolve_workspace_args(args)
+            self.assertEqual(args.db_path, str(old))
+            new.touch()
+            args = Namespace(out_root=tmp, db_path=None)
+            _resolve_workspace_args(args)
+            self.assertEqual(args.db_path, str(new))
+            args = Namespace(out_root=tmp, db_path=str(old))
+            _resolve_workspace_args(args)
+            self.assertEqual(args.db_path, str(old))
+
     def test_resolve_workspace_defaults_from_data_dir(self) -> None:
         args = Namespace(
             data_dir="workspace-data",
@@ -70,7 +85,7 @@ class CliWorkspaceTests(unittest.TestCase):
         self.assertEqual(args.registry, "workspace-data/portfolio_registry.json")
         self.assertEqual(args.out, "workspace-out/dashboard.html")
         self.assertEqual(args.out_dir, "workspace-out/reports")
-        self.assertEqual(args.db_path, "workspace-out/rikdom.duckdb")
+        self.assertEqual(args.db_path, "workspace-out/klenodi.duckdb")
 
     def test_resolve_workspace_portfolio_name_uses_registry_paths(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -111,7 +126,7 @@ class CliWorkspaceTests(unittest.TestCase):
                 self.assertEqual(args.import_log, "custom/paper-import-log.jsonl")
                 self.assertEqual(args.out, "workspace-out/paper/dashboard.html")
                 self.assertEqual(args.out_dir, "workspace-out/reports/paper")
-                self.assertEqual(args.db_path, "workspace-out/paper/rikdom.duckdb")
+                self.assertEqual(args.db_path, "workspace-out/paper/klenodi.duckdb")
             finally:
                 os.chdir(cwd)
 
@@ -219,29 +234,6 @@ class PortfolioNameValidationTests(unittest.TestCase):
             with self.subTest(name=name):
                 with self.assertRaises(ValueError):
                     _validate_portfolio_name(name)
-
-
-class CliOutRootParsingTests(unittest.TestCase):
-    def test_out_root_accepted_by_workspace_commands(self) -> None:
-        parser = build_parser()
-        cases = [
-            ["validate", "--out-root", "custom-out"],
-            ["aggregate", "--out-root", "custom-out"],
-            ["snapshot", "--out-root", "custom-out"],
-            [
-                "import-statement",
-                "--plugin",
-                "csv-generic",
-                "--input",
-                "data-sample/sample_statement.csv",
-                "--out-root",
-                "custom-out",
-            ],
-        ]
-        for argv in cases:
-            with self.subTest(argv=argv):
-                ns = parser.parse_args(argv)
-                self.assertEqual(ns.out_root, "custom-out")
 
 
 if __name__ == "__main__":

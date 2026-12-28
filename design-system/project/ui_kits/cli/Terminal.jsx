@@ -1,7 +1,7 @@
 /* global React */
 const { useState, useRef, useEffect } = React;
 
-function Terminal({ children, title = "~/portfolio — rikdom" }) {
+function Terminal({ children, title = "~/portfolio — klenodi" }) {
   const scrollerRef = useRef(null);
   useEffect(() => {
     const el = scrollerRef.current;

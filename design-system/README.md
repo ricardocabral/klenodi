@@ -1,8 +1,6 @@
-# CODING AGENTS: READ THIS FIRST
+# Klenodi design system
 
-This is a **handoff bundle** from Claude Design (claude.ai/design).
-
-A user mocked up designs in HTML/CSS/JS using an AI design tool, then exported this bundle so a coding agent can implement the designs for real.
+See the [design guide](project/README.md) for Klenodi’s visual foundations, assets, and interface prototypes.
 
 ## What you should do — IMPORTANT
 
@@ -19,4 +17,4 @@ The design medium is **HTML/CSS/JS** — these are prototypes, not production co
 ## Bundle contents
 
 - `design-system/README.md` — this file
-- `design-system/project/` — the `Rikdom Design System` project files (HTML prototypes, assets, components)
+- `design-system/project/` — the `Klenodi Design System` project files (HTML prototypes, assets, components)

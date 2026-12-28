@@ -1,0 +1,27 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: Arial
+    fontSize: 17px
+    lineColor: '#526574'
+    primaryColor: '#f2f6f8'
+    primaryTextColor: '#18354a'
+    primaryBorderColor: '#859ba8'
+    edgeLabelBackground: '#f6f2e8'
+  flowchart:
+    htmlLabels: false
+    curve: rounded
+    nodeSpacing: 16
+    rankSpacing: 19
+    padding: 9
+    diagramPadding: 10
+---
+flowchart TB
+    A("200 JPY × 0.006123<br/>= 1.2246 EUR<br/>+ 10 EUR") --> T("Included total<br/>11.2246 EUR")
+    G("100 GBP<br/>FX rate missing") --> X("Excluded<br/>RECON_FX_MISSING")
+    class T result
+    class X review
+
+    classDef result fill:#244963,color:#fff,stroke:#244963
+    classDef review fill:#fcf1e6,color:#62351f,stroke:#a96945

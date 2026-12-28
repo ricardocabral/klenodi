@@ -15,7 +15,7 @@ an optional retrieval cutoff. Current holdings cannot supply historical units.
 Run the tracked example against a portfolio whose reporting currency is BRL:
 
 ```bash
-uv run rikdom performance \
+uv run klenodi performance \
   --portfolio data-sample/historical-valuation-replay/portfolio.json \
   --historical-valuations data-sample/historical-valuation-replay/replay.json \
   --historical-fx data-sample/historical-valuation-replay/historical-fx.json \
@@ -30,8 +30,9 @@ Valuations alone do not establish
 complete transaction history: returns also depend on the supplied activity ledger.
 `valuation_replay` retains the per-position price/FX, source, revisions and
 coverage evidence. `valuation_status` is `complete` only if every requested
-valuation is available. A missing or stale required input leaves return measures
-unavailable; the command does not substitute today's holdings or recorded totals.
+valuation is available. A missing or stale required input leaves selected-period
+returns unavailable. Inspect [calendar rows](../reference/calendar-performance.md)
+for periods whose exact requested bookends have complete replay evidence.
 
 ## Reconcile the period and inspect FIFO gains
 
@@ -39,7 +40,7 @@ Supply reviewed opening lots, opening/closing positions and cash, and a complete
 period history assertion using the [profit basis contract](../reference/profit-attribution.md):
 
 ```bash
-uv run rikdom performance \
+uv run klenodi performance \
   --portfolio data-sample/profit-attribution/portfolio.json \
   --snapshots data-sample/profit-attribution/snapshots.jsonl \
   --profit-basis data-sample/profit-attribution/basis.json
@@ -63,7 +64,7 @@ foreign lots, corporate actions and unsupported movements remain unavailable.
 Pass the same calculation files and dates to `viz`:
 
 ```bash
-uv run rikdom viz \
+uv run klenodi viz \
   --portfolio data-sample/profit-attribution/portfolio.json \
   --snapshots data-sample/profit-attribution/snapshots.jsonl \
   --profit-basis data-sample/profit-attribution/basis.json \
@@ -73,7 +74,7 @@ uv run rikdom viz \
 For the tracked multi-currency linked-TWR example:
 
 ```bash
-uv run rikdom viz \
+uv run klenodi viz \
   --portfolio data-sample/performance-fx/portfolio.json \
   --snapshots data-sample/performance-fx/snapshots.jsonl \
   --historical-fx data-sample/performance-fx/historical-fx.json \
@@ -100,8 +101,8 @@ Save a request containing an explicit cache path and lookup parameters, followin
 [the enrichment reference](../reference/enrichment.md), then run:
 
 ```bash
-uv run rikdom enrichment --plugin local-market-series --request request.json
-uv run rikdom plugin init my-local-provider --type enrichment --dest plugins
+uv run klenodi enrichment --plugin local-market-series --request request.json
+uv run klenodi plugin init my-local-provider --type enrichment --dest plugins
 ```
 
 The enrichment command prints validated MarketSeries and host-derived lookups.

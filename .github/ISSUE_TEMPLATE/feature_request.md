@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest an idea for rikdom
+about: Suggest an idea for klenodi
 title: "[Feature] "
 labels: enhancement
 assignees: ''

@@ -1,13 +1,15 @@
 # Summarize received dividends and interest
 
-Generate monthly and yearly income reports from your imported local activity
-ledger. Import a statement first using the [statement guide](import-a-statement.md).
-This calculation runs offline and requires no provider account or API key.
+Track dividends and interest received across brokerages with Klenodi's free,
+open-source income report. It groups posted payments by month and currency
+and records which gross or net amounts your evidence supports. Import a statement
+first using the [statement guide](import-a-statement.md). The calculation runs
+offline and requires no provider account or API key.
 
 ## Generate reports
 
 ```bash
-uv run rikdom income --data-dir data --out-root out \
+uv run klenodi income --data-dir data --out-root out \
   --start 2026-01-01 --end 2026-12-31
 ```
 
@@ -24,6 +26,32 @@ using today's exchange rate. Dates use the calendar day in each event's
 `effective_at` timestamp, including its stated offset; the filter endpoints are
 inclusive. This date is the imported accounting/effective date, not proof that
 cash became available that day.
+
+## Reconcile dividends from two brokerages
+
+Use the [synthetic portfolio](../../data-sample/received-dividends/portfolio.json)
+and [income plan](../../data-sample/received-dividends/income-plan.json) from the
+repository root after setup. The files contain two posted dividends, a separate
+withholding entry, and an announcement without a reviewed payment link.
+
+```sh
+scratch=$(mktemp -d)
+sample=data-sample/received-dividends
+
+uv run --offline --no-sync klenodi income \
+  --portfolio "$sample/portfolio.json" \
+  --income-plan "$sample/income-plan.json" \
+  --start 2026-02-01 --end 2026-02-28 \
+  --out-dir "$scratch/income"
+```
+
+Open `income.md` in the output directory. The USD row shows 47.60 gross and
+47.60 net because the source states zero withholding. The BRL row shows 86.40
+gross and an unavailable net amount. The standalone BRL 12.96 withholding is
+retained in the ledger, and the report leaves its linkage unresolved. See
+`events` in `income.json` for the activity and account IDs to trace back to the
+portfolio and statement. The BRL 32.15 announcement appears separately under
+**Announced income**. [Read the guide in Portuguese](conferir-dividendos-recebidos.md).
 
 ## Check incomplete amounts
 
@@ -63,7 +91,7 @@ Pass a local [versioned income plan](../reference/income-plan.md) to keep announ
 entitlements and scenario estimates separate from received money:
 
 ```bash
-uv run rikdom income \
+uv run klenodi income \
   --portfolio tests/fixtures/income_planning_portfolio.json \
   --income-plan tests/fixtures/income_plan.json \
   --out-dir out/income-planning
@@ -86,6 +114,24 @@ Do not create links merely because dates or amounts look alike. Repeated links
 and refreshes do not add income; corrections resolve to the effective activity.
 A reinvestment purchase is not another dividend payment. Unlinked or unavailable
 results describe uncertain evidence, not proof of a missing or delayed payment.
+
+For a payment made in installments, add a reviewed link for each receipt as
+its statement becomes available. A USD 50 gross announcement with one linked
+USD 20 gross receipt shows `partial` and USD -30 in
+`received_minus_expected`. If a second broker reports USD 25 net with USD 5
+withheld, linking that receipt brings the comparable gross total to USD 50.
+For a multi-account entitlement, choose an exact historical scope shared by
+the receipts, such as a common asserted instrument. If the entitlement is
+account-specific, keep that account in the scope. Check `payment_details` in
+the reconciliation JSON for the effective activity, account, source and charges
+behind each linked receipt.
+
+After a correction, rerun the command with the same dates and income plan.
+`linked_payment_correction_incompatible` calls for reviewing the assignment
+against the effective activity's changed facts. For
+`linked_payment_basis_unavailable`, check the recorded withholding and fees
+before comparing net and gross. The report shows the subtotal from usable
+linked receipts while the comparison remains unavailable.
 
 Use the plan's `cost_bases` only when the declared method, period, source,
 currency, and statement coverage are supported. The initial method is

@@ -1,0 +1,27 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: Arial
+    fontSize: 17px
+    lineColor: '#526574'
+    primaryColor: '#f2f6f8'
+    primaryTextColor: '#18354a'
+    primaryBorderColor: '#859ba8'
+    edgeLabelBackground: '#f6f2e8'
+  flowchart:
+    htmlLabels: false
+    curve: rounded
+    nodeSpacing: 16
+    rankSpacing: 19
+    padding: 9
+    diagramPadding: 10
+---
+flowchart TB
+    A("Opening value · 100") -->|"110 ÷ 100 = 1.10"| B("Before contribution · 110")
+    B -->|"+50 contribution"| C("After contribution · 160")
+    C -->|"176 ÷ 160 = 1.10"| D("Closing value · 176")
+    D --- T("1.10 × 1.10 − 1<br/>Period TWR = 21%")
+    class T result
+
+    classDef result fill:#244963,color:#fff,stroke:#244963

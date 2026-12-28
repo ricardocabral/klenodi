@@ -9,10 +9,10 @@ import unittest
 from importlib.resources import files
 from pathlib import Path
 
-from rikdom.cli import _copy_template_tree
-from rikdom.plugin_engine import run_enrichment_pipeline
-from rikdom.plugin_engine.contract_runner import discover_fixtures, run_case
-from rikdom.plugin_engine.errors import PluginEngineError
+from klenodi.cli import _copy_template_tree
+from klenodi.plugin_engine import run_enrichment_pipeline
+from klenodi.plugin_engine.contract_runner import discover_fixtures, run_case
+from klenodi.plugin_engine.errors import PluginEngineError
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -50,7 +50,7 @@ class LocalEnrichmentTests(unittest.TestCase):
                     self.assertEqual(result.raw_normalized, again.raw_normalized)
 
     def test_generated_enrichment_template_runs_its_test_and_contract_fixture(self):
-        resource = files('rikdom._resources').joinpath('template-enrichment')
+        resource = files('klenodi._resources').joinpath('template-enrichment')
         self.assertTrue(resource.is_dir(), 'enrichment SDK template missing')
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

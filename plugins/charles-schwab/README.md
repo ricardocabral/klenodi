@@ -1,6 +1,6 @@
 # charles-schwab
 
-Pluggy `source/input` plugin that imports Charles Schwab CSV statement exports into Rikdom canonical statement JSON.
+Pluggy `source/input` plugin that imports Charles Schwab CSV statement exports into Klenodi canonical statement JSON.
 
 ## Supported Input (v1)
 
@@ -72,7 +72,7 @@ reviewed normalized statement when repairing stored evidence.
 ## CLI Example
 
 ```bash
-uv run rikdom import-statement \
+uv run klenodi import-statement \
   --plugin charles-schwab \
   --plugins-dir plugins \
   --input plugins/charles-schwab/fixtures/taxable-mixed/input.csv \

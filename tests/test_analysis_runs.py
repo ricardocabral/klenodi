@@ -11,7 +11,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from rikdom.cli import main
+from klenodi.cli import main
 
 
 def run_cli(*args):
@@ -51,6 +51,26 @@ class AnalysisRunTests(unittest.TestCase):
         self.assertEqual((code, err), (0, ''))
         return json.loads(out)
 
+    def test_cli_can_hold_the_fx_selection_time_fixed_across_captures(self):
+        cutoff = '2026-12-31T22:00:00-03:00'
+        self.capture('--analysis-as-of', cutoff)
+        before = self.run
+        self.run = self.root / 'second'
+        self.capture('--analysis-as-of', cutoff)
+        code, out, err = run_cli('compare-analysis', '--before', str(before), '--after', str(self.run))
+        self.assertEqual((code, err), (0, ''))
+        comparison = json.loads(out)
+        self.assertEqual(comparison['changes']['parameters'], [])
+        self.assertEqual(comparison['explanation']['classification'], 'unchanged')
+        self.assertEqual(json.loads((before / 'analysis-run.json').read_text())['parameters']['analysis_as_of'], cutoff)
+        invalid = self.root / 'invalid'
+        code, out, err = run_cli('capture-analysis', '--portfolio', str(self.portfolio),
+            '--snapshots', str(self.snapshots), '--fx-history', str(self.fx),
+            '--output', str(invalid), '--analysis-as-of', '2026-12-31T23:30:00')
+        self.assertEqual((code, out), (1, ''))
+        self.assertIn('--analysis-as-of', err)
+        self.assertFalse(invalid.exists())
+
     def test_mutating_originals_cannot_change_restored_offline_financial_results(self):
         self.capture()
         expected = json.loads((self.run / 'result.json').read_text())
@@ -73,6 +93,11 @@ class AnalysisRunTests(unittest.TestCase):
         self.assertEqual(run_cli('export-analysis', '--run', str(self.run), '--output', str(bundle))[0], 0)
         with zipfile.ZipFile(bundle) as archive:
             self.assertEqual(json.loads(archive.read('rikdom-export.json'))['format_version'], '2.0.0')
+        code, out, err = run_cli('replay-export', '--bundle', str(bundle),
+                                 '--restore-dir', str(restored), '--include-trust')
+        self.assertEqual((code, out), (1, ''))
+        self.assertIn('v3 aggregate', err)
+        self.assertFalse(restored.exists())
         code, out, err = run_cli('replay-export', '--bundle', str(bundle), '--restore-dir', str(restored))
         self.assertEqual((code, err), (0, ''))
         self.assertEqual(json.loads(out)['status'], 'reproduced')
@@ -123,7 +148,7 @@ class AnalysisRunTests(unittest.TestCase):
         self.assertFalse(self.run.exists())
 
     def test_malformed_saved_evidence_is_refused_before_replay_export_or_restore(self):
-        from rikdom.export_bundle import write_analysis_bundle
+        from klenodi.export_bundle import write_analysis_bundle
 
         self.capture()
         original = {path.relative_to(self.run).as_posix(): path.read_bytes()
@@ -259,11 +284,11 @@ class AnalysisRunTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn('differs', err)
         self.assertFalse(restored.exists())
-        self.assertEqual(list(self.root.glob('.rikdom-restore-*')), [])
+        self.assertEqual(list(self.root.glob('.klenodi-restore-*')), [])
 
     def test_replay_uses_the_verified_bytes_when_run_changes_during_calculation(self):
         self.capture()
-        from rikdom.cli import cmd_performance
+        from klenodi.cli import cmd_performance
         expected = json.loads((self.run / 'result.json').read_bytes())
         captured = self.run / 'inputs/snapshots.jsonl'
 
@@ -271,7 +296,7 @@ class AnalysisRunTests(unittest.TestCase):
             captured.write_bytes(captured.read_bytes().replace(b'110', b'999'))
             return cmd_performance(args)
 
-        with patch('rikdom.cli.cmd_performance', side_effect=change_original_then_calculate):
+        with patch('klenodi.cli.cmd_performance', side_effect=change_original_then_calculate):
             code, out, err = run_cli('replay-analysis', '--run', str(self.run))
         self.assertEqual((code, err), (0, ''))
         self.assertEqual(json.loads(out), expected)
@@ -318,7 +343,7 @@ class AnalysisRunTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn('omitted', err)
         self.assertFalse(target.exists())
-        self.assertEqual(list(self.root.glob('.rikdom-restore-*')), [])
+        self.assertEqual(list(self.root.glob('.klenodi-restore-*')), [])
 
     def test_replay_export_preserves_existing_directory_and_dangling_symlink(self):
         self.capture()
@@ -346,7 +371,7 @@ class AnalysisRunTests(unittest.TestCase):
         manifest = json.loads(manifest_path.read_text())
         manifest['environment']['python'] = '0.0'
         manifest_path.write_text(json.dumps(manifest))
-        from rikdom.export_bundle import write_analysis_bundle
+        from klenodi.export_bundle import write_analysis_bundle
         bundle, target = self.root / 'incompatible.zip', self.root / 'restored'
         write_analysis_bundle(bundle, {
             path.relative_to(self.run).as_posix(): path.read_bytes()
@@ -356,7 +381,7 @@ class AnalysisRunTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn('incompatible', err)
         self.assertFalse(target.exists())
-        self.assertEqual(list(self.root.glob('.rikdom-restore-*')), [])
+        self.assertEqual(list(self.root.glob('.klenodi-restore-*')), [])
 
     def test_replay_export_interrupted_restore_removes_staging(self):
         self.capture()
@@ -374,7 +399,7 @@ class AnalysisRunTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn('interrupted restore', err)
         self.assertFalse(target.exists())
-        self.assertEqual(list(self.root.glob('.rikdom-restore-*')), [])
+        self.assertEqual(list(self.root.glob('.klenodi-restore-*')), [])
 
     def test_capture_rejects_unknown_parameters_and_keeps_existing_directory(self):
         self.capture()

@@ -4,8 +4,8 @@ import copy
 import tempfile
 import unittest
 
-from rikdom.plugin_engine.pipeline import run_import_pipeline
-from rikdom.plugins import build_import_diff, merge_activities, merge_holdings
+from klenodi.plugin_engine.pipeline import run_import_pipeline
+from klenodi.plugins import build_import_diff, merge_activities, merge_holdings
 
 
 class PluginTests(unittest.TestCase):
@@ -402,7 +402,7 @@ if __name__ == "__main__":
 
 class TaxLotImportTests(unittest.TestCase):
     def test_merge_preserves_history_and_provenance_on_repeat(self):
-        from rikdom import plugins
+        from klenodi import plugins
         imported = {'tax_lots': [{'id': 'lot', 'holding_id': 'h', 'acquired_at': '2025-01-01T00:00:00Z', 'quantity': 10, 'cost_basis': {'amount': 90, 'currency': 'BRL'}, 'extensions': {'history': ['acquired']}}]}
         plugins.stamp_provenance(imported, source_system='broker', import_run_id='one', ingested_at='2026-01-01T00:00:00Z')
         p, counts = plugins.merge_tax_lots({'holdings': [{'id': 'h'}]}, imported)
@@ -416,7 +416,7 @@ class TaxLotImportTests(unittest.TestCase):
         self.assertEqual(plugins.build_import_diff(p, imported)['summary']['tax_lots']['noop'], 1)
 
     def test_tax_lot_identity_preserved_when_broker_changes_row_id(self):
-        from rikdom import plugins
+        from klenodi import plugins
         old = {'id': 'original', 'holding_id': 'h', 'acquired_at': '2025-01-01T00:00:00Z', 'quantity': 10, 'cost_basis': {'amount': 90, 'currency': 'BRL'}, 'provenance': {'idempotency_key': 'stable'}, 'metadata': {'audit': 'keep'}}
         incoming = dict(old, id='new-row', quantity=5)
         incoming.pop('metadata')
@@ -427,7 +427,7 @@ class TaxLotImportTests(unittest.TestCase):
         self.assertEqual(p['tax_lots'][0]['metadata'], {'audit': 'keep'})
 
     def test_invalid_tax_lot_references_rejected_without_partial_merge(self):
-        from rikdom import plugins
+        from klenodi import plugins
         p = {'holdings': [{'id': 'h'}], 'tax_lots': []}
         lot = {'id': 'lot', 'holding_id': 'missing', 'acquired_at': '2025-01-01T00:00:00Z', 'quantity': 10, 'cost_basis': {'amount': 90, 'currency': 'BRL'}}
         with self.assertRaises(ValueError):
@@ -461,7 +461,7 @@ class TaxLotImportTests(unittest.TestCase):
         self.assertEqual(counts.skipped, 1)
 
     def test_tax_lot_conflicting_id_and_idempotency_key_rejected_atomically(self):
-        from rikdom.plugins import merge_tax_lots
+        from klenodi.plugins import merge_tax_lots
         first = {'id': 'one', 'holding_id': 'h', 'acquired_at': '2025-01-01T00:00:00Z', 'quantity': 1, 'cost_basis': {'amount': 90, 'currency': 'BRL'}, 'provenance': {'idempotency_key': 'key-one'}}
         second = dict(first, id='two', provenance={'idempotency_key': 'key-two'})
         portfolio = {'holdings': [{'id': 'h'}], 'tax_lots': [first, second]}
@@ -474,8 +474,8 @@ class TaxLotImportTests(unittest.TestCase):
             build_import_diff(portfolio, incoming)
 
     def test_renamed_lot_references_rejected_before_mutation(self):
-        from rikdom.plugins import merge_tax_lots
-        from rikdom.import_preflight import build_preflight_report
+        from klenodi.plugins import merge_tax_lots
+        from klenodi.import_preflight import build_preflight_report
         old = {'id': 'stable-lot', 'holding_id': 'h', 'acquired_at': '2025-01-01T00:00:00Z', 'quantity': 1, 'cost_basis': {'amount': 90, 'currency': 'BRL'}, 'provenance': {'idempotency_key': 'broker-lot'}}
         for corporate in (False, True):
             with self.subTest(corporate=corporate):

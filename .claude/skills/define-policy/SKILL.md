@@ -13,7 +13,7 @@ Produces `data/policy.json` conforming to `schema/policy.schema.json`. This file
 
 ## Inputs to gather before interviewing
 
-1. Read `src/rikdom/_resources/policy.schema.json` — the authoritative contract. Every field you collect must round-trip through it.
+1. Read `src/klenodi/_resources/policy.schema.json` — the authoritative contract. Every field you collect must round-trip through it.
 2. Read `data-sample/policy.json` for a realistic example to mirror when suggesting defaults.
 3. If `data/portfolio.json` exists, read it to infer defaults (base currency, country, existing accounts via `holdings[].identifiers.provider_account_id`, rough AUM for sizing guardrails like `min_trade_size` and `require_human_confirmation_above`). If `data/policy.json` already exists, read it and treat this as an **update** — reuse existing answers as defaults, only ask what the user flags as stale.
 4. If a previous run left notes in `data/.policy-interview.md`, resume from there.
@@ -48,7 +48,7 @@ Order (hard — do not skip sections, but let the user say "use defaults for thi
 uv run python - <<'PY'
 import json
 from pathlib import Path
-from rikdom.policy import validate_policy
+from klenodi.policy import validate_policy
 path = Path('data/policy.json')
 errors = validate_policy(json.loads(path.read_text()))
 if errors:

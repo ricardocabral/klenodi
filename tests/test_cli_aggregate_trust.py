@@ -9,9 +9,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from rikdom.aggregate import aggregate_portfolio
-from rikdom.cli import main
-from rikdom.validate import validate_portfolio
+from klenodi.aggregate import aggregate_portfolio
+from klenodi.cli import main
+from klenodi.validate import validate_portfolio
 
 
 class AggregateTrustCliTests(unittest.TestCase):
@@ -45,7 +45,7 @@ class AggregateTrustCliTests(unittest.TestCase):
         stdout, stderr = io.StringIO(), io.StringIO()
         with (
             redirect_stdout(stdout), redirect_stderr(stderr),
-            patch("rikdom.cli._now_iso", return_value="2026-11-09T12:00:00Z"),
+            patch("klenodi.cli._now_iso", return_value="2026-11-09T12:00:00Z"),
         ):
             try:
                 code = main([
@@ -195,8 +195,8 @@ class AggregateTrustCliTests(unittest.TestCase):
     def test_opt_in_uses_one_shared_calculation_and_does_not_mutate_inputs(self) -> None:
         before = {p.relative_to(self.root): p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
         with (
-            patch("rikdom.analysis_bundle.aggregate_portfolio", wraps=aggregate_portfolio) as shared,
-            patch("rikdom.cli.aggregate_portfolio", wraps=aggregate_portfolio) as cli_shared,
+            patch("klenodi.analysis_bundle.aggregate_portfolio", wraps=aggregate_portfolio) as shared,
+            patch("klenodi.cli.aggregate_portfolio", wraps=aggregate_portfolio) as cli_shared,
         ):
             code, _, stderr = self.aggregate("--include-trust")
         self.assertEqual((code, stderr), (0, ""))
@@ -208,7 +208,7 @@ class AggregateTrustCliTests(unittest.TestCase):
     def test_bundle_captures_compact_result_and_replays_without_stdout_evidence(self) -> None:
         bundle = self.root / "aggregate.zip"
         original_portfolio, original_fx = self.portfolio_path.read_bytes(), self.fx_path.read_bytes()
-        with patch("rikdom.analysis_bundle.aggregate_portfolio", wraps=aggregate_portfolio) as shared:
+        with patch("klenodi.analysis_bundle.aggregate_portfolio", wraps=aggregate_portfolio) as shared:
             code, enriched, stderr = self.aggregate("--include-trust", "--bundle", str(bundle))
         self.assertEqual(shared.call_count, 1)
         self.assertEqual((code, stderr), (0, ""))
@@ -236,7 +236,29 @@ class AggregateTrustCliTests(unittest.TestCase):
         replayed = json.loads(stdout.getvalue())
         self.assertEqual(replayed["status"], "reproduced")
         self.assertEqual(replayed["result"], compact)
+        self.assertNotIn("recomputed_trust", replayed)
         self.assertEqual(json.loads((restored / "analysis/result.json").read_text()), compact)
+
+    def test_replay_explains_excluded_holding_without_live_fx_or_original_stdout(self) -> None:
+        from klenodi.analysis_bundle import replay_export_bundle
+
+        bundle = self.root / "aggregate.zip"
+        code, compact, stderr = self.aggregate("--bundle", str(bundle))
+        self.assertEqual((code, stderr), (0, ""))
+        self.assertNotIn("trust", compact)
+        self.portfolio_path.unlink()
+        self.fx_path.write_text(
+            '{"as_of_date":"2026-01-01","base_currency":"USD",'
+            '"quote_currency":"EUR","rate_to_base":2,"source":"later"}\n'
+        )
+        replay = replay_export_bundle(bundle, self.root / "restored", include_trust=True)
+        self.assertEqual(replay["result"], compact)
+        evidence = replay["recomputed_trust"]
+        self.assertEqual(evidence["fx_context"]["rates_to_base"], {})
+        self.assertEqual(evidence["holdings"][1]["excluded_reason"], "fx_missing")
+        self.assertEqual(evidence["holdings"][1]["source_amount"], 900)
+        self.assertNotIn("base_amount", evidence["holdings"][1])
+        self.assertEqual(evidence["findings"][0]["refs"], {"holding_id": "foreign"})
 
 
 if __name__ == "__main__":

@@ -36,7 +36,7 @@ Pluggy `asset-type/catalog` plugin with Brazilian asset-type definitions for fix
 
 ## Validations Encoded In Catalog Definitions
 
-These validations are provided by the catalog metadata and are consumed by `rikdom` validation rules for declared instrument attributes.
+These validations are provided by the catalog metadata and are consumed by `klenodi` validation rules for declared instrument attributes.
 
 Fixed-income types optionally retain the reported issuer name, index multiplier
 and original rate label. `indexer_multiplier_pct` records a percentage of an
@@ -65,7 +65,7 @@ make plugins-list
 ```bash
 UV_CACHE_DIR=/tmp/uv-cache PYTHONPATH=src uv run python - <<'PY'
 import json
-from rikdom.plugin_engine.pipeline import build_asset_type_catalog
+from klenodi.plugin_engine.pipeline import build_asset_type_catalog
 
 catalog = build_asset_type_catalog("plugins")
 print(json.dumps(catalog, indent=2, ensure_ascii=False))

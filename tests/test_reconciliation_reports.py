@@ -5,10 +5,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from rikdom.reconciliation import reports
+from klenodi.reconciliation import reports
 
-from rikdom.aggregate import aggregate_portfolio
-from rikdom.reconciliation.reports import (
+from klenodi.aggregate import aggregate_portfolio
+from klenodi.reconciliation.reports import (
     HOLDING_TRUST_SCHEMA_URI,
     RECONCILIATION_SCHEMA_URI,
     render_holding_trust_json,

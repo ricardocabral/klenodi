@@ -1,0 +1,10 @@
+"Activity Date","Process Date","Settle Date","Instrument","Description","Trans Code","Quantity","Price","Amount"
+"11/25/2026","11/25/2026","11/27/2026","ZZXT","Synthetic class-A shares","Sell","1.25","$37.40","$46.72"
+"11/24/2026","11/24/2026","11/24/2026","","Synthetic sweep interest","INT","","","$3.43"
+"11/23/2026","11/23/2026","11/23/2026","ZZXT","Synthetic distribution","CDIV","","","$2.57"
+"11/20/2026","11/20/2026","11/23/2026","ZZXT","Synthetic class-A shares
+Dividend reinvestment example","Buy","1.25","$30.88","($38.60)"
+"11/20/2026","11/20/2026","11/23/2026","ZZXT","Synthetic class-A shares
+Dividend reinvestment example","Buy","1.25","$30.88","($38.60)"
+"11/19/2026","11/19/2026","11/20/2026","","Synthetic bank transfer","ACH","","","$147.65"
+"The data provided is for informational purposes only. Synthetic footer."

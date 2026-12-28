@@ -8,7 +8,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from rikdom.plugins import build_import_diff, merge_holdings
+from klenodi.plugins import build_import_diff, merge_holdings, plan_holding_merge
 
 
 class StatementImportMergeTests(unittest.TestCase):
@@ -22,6 +22,15 @@ class StatementImportMergeTests(unittest.TestCase):
             "metadata": {"review": {"done": True}},
             "extensions": {"custom": {"audited": True}},
         }
+
+    def plan(self, portfolio, imported):
+        before = copy.deepcopy((portfolio, imported))
+        plan = plan_holding_merge(
+            portfolio["holdings"], imported["holdings"],
+            collapse_canonical=True, include_diff=True,
+        )
+        self.assertEqual((portfolio, imported), before)
+        return plan
 
     def test_partial_refresh_keeps_omitted_instrument_and_audit_fields(self):
         existing = self.holding()
@@ -65,7 +74,7 @@ class StatementImportMergeTests(unittest.TestCase):
         self.assertEqual(merged["holdings"][0]["valuation"]["net_value"]["amount"], 118)
         self.assertEqual(merged["holdings"][0]["valuation"]["tax_provisions"], existing["valuation"]["tax_provisions"])
 
-    def test_same_batch_canonical_preview_keeps_newer_position_and_stable_id(self):
+    def test_same_batch_canonical_keeps_newer_position_and_stable_id(self):
         first = self.holding()
         first.update(account_id="synthetic-account")
         first["metadata"]["canonical_key"] = "synthetic:fund:alpha"
@@ -74,33 +83,29 @@ class StatementImportMergeTests(unittest.TestCase):
         older["market_value"]["amount"] = 90
         portfolio = {"holdings": []}
         imported = {"holdings": [first, older]}
-        before = copy.deepcopy((portfolio, imported))
-
-        diff = build_import_diff(portfolio, imported, collapse_canonical=True)
-        self.assertEqual((portfolio, imported), before)
-        merged, counts = merge_holdings(copy.deepcopy(portfolio), copy.deepcopy(imported), collapse_canonical=True)
-        self.assertEqual(counts.inserted, 1)
-        self.assertEqual(counts.collapsed, 1)
-        self.assertEqual(len(merged["holdings"]), 1)
-        actual = merged["holdings"][0]
+        plan = self.plan(portfolio, imported)
+        self.assertEqual((plan.counts.inserted, plan.counts.collapsed), (1, 1))
+        self.assertEqual(len(plan.holdings), 1)
+        actual = plan.holdings[0]
         self.assertEqual(actual["id"], "h")
         self.assertEqual(actual["as_of"], "2026-10-08T23:59:59-03:00")
         self.assertEqual(actual["market_value"]["amount"], 120)
         self.assertEqual(actual["metadata"]["collapsed_from"], ["source-alias"])
 
-        self.assertEqual(diff["summary"]["holdings"], {"create": 1, "update": 1, "noop": 0})
-        self.assertEqual(diff["rows"][1]["collapsed_into_id"], "h")
-        self.assertEqual(diff["rows"][1]["changes"], [
+        self.assertEqual([row["operation"] for row in plan.rows], ["create", "update"])
+        self.assertEqual(plan.rows[1]["collapsed_into_id"], "h")
+        self.assertEqual(plan.rows[1]["changes"], [
             {"field": "metadata.collapsed_from", "before": None, "after": ["source-alias"]},
         ])
 
-        accepted = copy.deepcopy(merged)
-        repeated = build_import_diff(merged, imported, collapse_canonical=True)
-        self.assertEqual(repeated["summary"]["holdings"], {"create": 0, "update": 0, "noop": 2})
-        merge_holdings(merged, copy.deepcopy(imported), collapse_canonical=True)
-        self.assertEqual(merged, accepted)
+        self.assertEqual(plan.position_observations, [(first, None), (older, None)])
 
-    def test_same_batch_preview_compares_alias_against_refreshed_date(self):
+        repeated = self.plan({"holdings": plan.holdings}, imported)
+        self.assertEqual([row["operation"] for row in repeated.rows], ["noop", "noop"])
+        self.assertEqual((repeated.counts.skipped, repeated.counts.collapsed), (1, 1))
+        self.assertEqual(repeated.holdings, plan.holdings)
+
+    def test_same_batch_compares_alias_against_refreshed_date(self):
         existing = self.holding()
         existing.update(account_id="synthetic-account", as_of="2026-10-01T00:00:00Z")
         existing["metadata"]["canonical_key"] = "synthetic:fund:alpha"
@@ -111,22 +116,19 @@ class StatementImportMergeTests(unittest.TestCase):
         alias["market_value"]["amount"] = 90
         portfolio = {"holdings": [existing]}
         imported = {"holdings": [newer, alias]}
-        before = copy.deepcopy((portfolio, imported))
-
-        diff = build_import_diff(portfolio, imported, collapse_canonical=True)
-        self.assertEqual((portfolio, imported), before)
-        self.assertEqual(diff["rows"][1]["changes"], [
+        plan = self.plan(portfolio, imported)
+        self.assertEqual(plan.position_observations, [(newer, existing), (alias, existing)])
+        self.assertEqual(plan.rows[1]["changes"], [
             {"field": "metadata.collapsed_from", "before": None, "after": ["source-alias"]},
         ])
-        merged, counts = merge_holdings(copy.deepcopy(portfolio), copy.deepcopy(imported), collapse_canonical=True)
-        self.assertEqual((counts.updated, counts.collapsed), (1, 1))
-        actual = merged["holdings"][0]
+        self.assertEqual((plan.counts.updated, plan.counts.collapsed), (1, 1))
+        actual = plan.holdings[0]
         self.assertEqual(actual["market_value"]["amount"], 130)
         self.assertEqual(actual["as_of"], "2026-10-10T00:00:00Z")
         for field in ("identifiers", "instrument_attributes", "extensions"):
             self.assertEqual(actual[field], existing[field])
 
-    def test_same_batch_preview_rechecks_account_candidates_after_id_refresh(self):
+    def test_same_batch_rechecks_account_candidates_after_id_refresh(self):
         for other_account, alias_account, expected_operation, expected_ids in (
             ("account-a", "account-a", "update", ["h", "other"]),
             ("account-b", "account-a", "create", ["h", "other", "source-alias"]),
@@ -145,19 +147,18 @@ class StatementImportMergeTests(unittest.TestCase):
                 refresh = {k: existing[k] for k in ("id", "asset_type_id", "label", "market_value", "as_of")}
                 refresh["account_id"] = "account-b"
                 imported = {"holdings": [refresh, alias]}
-                before = copy.deepcopy((portfolio, imported))
-                diff = build_import_diff(portfolio, imported, collapse_canonical=True)
-                self.assertEqual((portfolio, imported), before)
-                self.assertEqual([row["operation"] for row in diff["rows"]], ["update", expected_operation])
+                plan = self.plan(portfolio, imported)
+                self.assertEqual([row["operation"] for row in plan.rows], ["update", expected_operation])
                 if expected_operation == "update":
-                    self.assertEqual(diff["rows"][1]["collapsed_into_id"], "other")
+                    self.assertEqual(plan.rows[1]["collapsed_into_id"], "other")
+                    self.assertEqual(plan.position_observations[1], (alias, other))
                 else:
-                    self.assertNotIn("collapsed_into_id", diff["rows"][1])
-                merged, _ = merge_holdings(copy.deepcopy(portfolio), copy.deepcopy(imported), collapse_canonical=True)
-                self.assertEqual([h["id"] for h in merged["holdings"]], expected_ids)
-                self.assertEqual(merged["holdings"][0]["account_id"], "account-b")
+                    self.assertNotIn("collapsed_into_id", plan.rows[1])
+                    self.assertEqual(plan.position_observations[1], (alias, None))
+                self.assertEqual([h["id"] for h in plan.holdings], expected_ids)
+                self.assertEqual(plan.holdings[0]["account_id"], "account-b")
 
-    def test_same_batch_preview_leaves_incomplete_or_distinct_identity_separate(self):
+    def test_same_batch_leaves_incomplete_or_distinct_identity_separate(self):
         for field, value in (
             ("account_id", None), ("account_id", ""), ("account_id", "   "),
             ("account_id", "other-account"), ("metadata", {}),
@@ -176,14 +177,154 @@ class StatementImportMergeTests(unittest.TestCase):
                     else:
                         rows[changed_row][field] = value
                     imported = {"holdings": rows}
-                    diff = build_import_diff({"holdings": []}, imported, collapse_canonical=True)
-                    self.assertEqual(diff["summary"]["holdings"], {"create": 2, "update": 0, "noop": 0})
-                    merged, counts = merge_holdings({"holdings": []}, copy.deepcopy(imported), collapse_canonical=True)
-                    self.assertEqual([h["id"] for h in merged["holdings"]], ["h", "source-alias"])
-                    self.assertEqual(counts.collapsed, 0)
+                    plan = self.plan({"holdings": []}, imported)
+                    self.assertEqual([row["operation"] for row in plan.rows], ["create", "create"])
+                    self.assertEqual([h["id"] for h in plan.holdings], ["h", "source-alias"])
+                    self.assertEqual(plan.counts.collapsed, 0)
+
+    def test_preview_only_ignores_run_fields_in_holding_provenance(self):
+        existing = self.holding()
+        existing["extensions"]["custom"]["ingested_at"] = "before"
+        incoming = {
+            "id": existing["id"],
+            "provenance": {"import_run_id": "new-run"},
+            "extensions": {"custom": {"ingested_at": "after"}},
+        }
+        plan = self.plan({"holdings": [existing]}, {"holdings": [incoming]})
+        self.assertEqual(plan.holdings[0]["extensions"]["custom"]["ingested_at"], "after")
+        self.assertEqual(plan.rows[0]["changes"], [
+            {"field": "extensions.custom.ingested_at", "before": "before", "after": "after"},
+        ])
+
+    def test_ordered_aliases_and_run_scoped_reimport(self):
+        existing = self.holding()
+        existing.update(account_id="synthetic-account")
+        existing["metadata"]["canonical_key"] = "synthetic:fund:alpha"
+        first = {"id": "alias-a", "account_id": existing["account_id"], "metadata": {"canonical_key": "synthetic:fund:alpha"}}
+        second = dict(first, id="alias-b")
+        first["provenance"] = {"import_run_id": "first", "ingested_at": "2026-10-10T00:00:00Z"}
+        imported = {"holdings": [first, second, first]}
+        portfolio = {"holdings": [existing]}
+        holdings = portfolio["holdings"]
+        diff = build_import_diff(portfolio, imported, collapse_canonical=True)
+        self.assertEqual([row["operation"] for row in diff["rows"]], ["update", "update", "noop"])
+        self.assertEqual(diff["rows"][1]["changes"], [
+            {"field": "metadata.collapsed_from", "before": ["alias-a"], "after": ["alias-a", "alias-b"]},
+        ])
+        merged, counts = merge_holdings(portfolio, imported, collapse_canonical=True)
+        self.assertIs(merged, portfolio)
+        self.assertIs(merged["holdings"], holdings)
+        self.assertEqual([item["from_id"] for item in counts.collapses], ["alias-a", "alias-b", "alias-a"])
+        self.assertEqual(holdings[0]["metadata"]["collapsed_from"], ["alias-a", "alias-b"])
+
+        incoming = copy.deepcopy(first)
+        incoming["provenance"].update(import_run_id="repeat", ingested_at="2026-10-11T00:00:00Z")
+        diff = build_import_diff(merged, {"holdings": [incoming]}, collapse_canonical=True)
+        self.assertEqual(diff["rows"], [{"entity_type": "holding", "id": "alias-a", "operation": "noop", "changes": []}])
+        _, counts = merge_holdings(merged, {"holdings": [incoming]}, collapse_canonical=True)
+        self.assertEqual((counts.updated, counts.skipped, counts.collapsed), (0, 0, 1))
+        self.assertEqual(holdings[0]["metadata"]["collapsed_from"], ["alias-a", "alias-b"])
+        self.assertEqual(holdings[0]["provenance"]["import_run_id"], "repeat")
+
+        direct = copy.deepcopy(holdings[0])
+        direct["provenance"]["import_run_id"] = "next"
+        plan = self.plan(merged, {"holdings": [direct]})
+        self.assertEqual(plan.rows[0]["operation"], "noop")
+        self.assertEqual((plan.counts.skipped, plan.counts.collapsed), (1, 0))
+        self.assertEqual(plan.holdings[0]["provenance"]["import_run_id"], "repeat")
+
+    def test_padded_ids_match_without_renaming_stored_ids(self):
+        stored = [dict(self.holding(), id=" h "), dict(self.holding(), id="other")]
+        portfolio = {"holdings": stored}
+        imported = {"holdings": [
+            {"id": "h", "label": "First refresh"},
+            {"id": " other ", "label": "Second refresh"},
+        ]}
+
+        diff = build_import_diff(portfolio, imported)
+        self.assertEqual([row["id"] for row in diff["rows"]], ["h", "other"])
+        self.assertEqual([row["operation"] for row in diff["rows"]], ["update", "update"])
+        self.assertEqual([change["field"] for row in diff["rows"] for change in row["changes"]], ["label", "label"])
+
+        merged, counts = merge_holdings(portfolio, imported)
+        self.assertEqual((counts.inserted, counts.updated), (0, 2))
+        self.assertEqual([row["id"] for row in merged["holdings"]], [" h ", "other"])
+        self.assertEqual([row["label"] for row in merged["holdings"]], ["First refresh", "Second refresh"])
+        _, repeated = merge_holdings(merged, imported)
+        self.assertEqual((repeated.updated, repeated.skipped), (0, 2))
+
+    def test_duplicate_stored_ids_keep_write_slot_precedence(self):
+        first = dict(self.holding(), label="First")
+        last = dict(self.holding(), label="Last")
+        plan = self.plan({"holdings": [first, last]}, {"holdings": [{"id": "h", "label": "Refreshed"}]})
+        self.assertEqual(plan.rows[0]["changes"], [{"field": "label", "before": "Last", "after": "Refreshed"}])
+        self.assertEqual([row["label"] for row in plan.holdings], ["First", "Refreshed"])
+        self.assertEqual(plan.position_observations[0][1], last)
+
+    def test_missing_and_blank_ids_are_skipped_and_numeric_ids_still_match(self):
+        portfolio = {"holdings": [None, dict(self.holding(), id=0)]}
+        imported = {"holdings": [None, {}, {"id": None}, {"id": ""}, {"id": " "}, {"id": 0, "label": "Refreshed"}]}
+        plan = self.plan(portfolio, imported)
+        self.assertEqual((plan.counts.skipped, plan.counts.updated), (5, 1))
+        self.assertEqual([(row["id"], row["operation"]) for row in plan.rows], [("0", "update")])
+        self.assertIsNone(plan.holdings[0])
+        self.assertEqual(plan.holdings[1]["id"], 0)
+        self.assertEqual(plan.holdings[1]["label"], "Refreshed")
+
+    def test_padding_cannot_bypass_review_or_detach_a_new_review(self):
+        from klenodi.reviewed_imports import prepare_reviewed_import, retain_reviewed_import
+
+        stored = self.holding()
+        portfolio = {"holdings": [stored]}
+        provider = {"provider": "synthetic"}
+        review = {"version": 1, "decisions": [{
+            "id": "review",
+            "collection": "holdings",
+            "entity_id": "h",
+            "changes": {"market_value": {"amount": 121}},
+            "evidence": {"kind": "user_declaration", "source_ref": "synthetic-note"},
+        }]}
+        raw = {**provider, "holdings": [stored]}
+        effective, _, state = prepare_reviewed_import(portfolio, raw, review)
+        reviewed_portfolio, _ = merge_holdings(copy.deepcopy(portfolio), effective)
+        retain_reviewed_import(reviewed_portfolio, raw, state)
+
+        padded = {**provider, "holdings": [dict(stored, id=" h ")]}
+        new_review = copy.deepcopy(review)
+        new_review["decisions"][0]["entity_id"] = " h "
+        for base, document in ((reviewed_portfolio, None), (portfolio, new_review)):
+            with self.subTest(new_review=document is not None):
+                before = copy.deepcopy((base, padded))
+                with self.assertRaisesRegex(ValueError, "Changed ID bypasses a reviewed identity"):
+                    prepare_reviewed_import(base, padded, document)
+                self.assertEqual((base, padded), before)
+
+    def test_reviewed_identity_cannot_collapse_after_same_batch_account_change(self):
+        from klenodi.reviewed_imports import prepare_reviewed_import
+
+        stored = self.holding()
+        stored.update(account_id="account-a")
+        stored["metadata"]["canonical_key"] = "synthetic:fund:alpha"
+        moved = dict(stored, account_id="account-b")
+        alias = dict(moved, id="alias")
+        portfolio = {"holdings": [stored]}
+        imported = {"provider": "synthetic", "holdings": [moved, alias]}
+        before = copy.deepcopy((portfolio, imported))
+        for reviewed_id in ("h", "alias"):
+            with self.subTest(reviewed_id=reviewed_id):
+                review = {"version": 1, "decisions": [{
+                    "id": "review",
+                    "collection": "holdings",
+                    "entity_id": reviewed_id,
+                    "changes": {"market_value": {"amount": 121}},
+                    "evidence": {"kind": "user_declaration", "source_ref": "synthetic-note"},
+                }]}
+                with self.assertRaisesRegex(ValueError, "Canonical collapse changes a reviewed identity"):
+                    prepare_reviewed_import(portfolio, imported, review, collapse_canonical=True)
+                self.assertEqual((portfolio, imported), before)
 
     def test_cli_same_batch_collapse_preview_matches_write_and_repeated_import(self):
-        from rikdom.cli import main
+        from klenodi.cli import main
 
         first = self.holding()
         first.update(account_id="synthetic-account")
@@ -236,7 +377,7 @@ class StatementImportMergeTests(unittest.TestCase):
             self.assertEqual(source_path.read_text(), json.dumps(source))
 
     def test_statement_observations_are_persisted_and_reimport_is_noop(self):
-        from rikdom.plugins import merge_statement_observations
+        from klenodi.plugins import merge_statement_observations
 
         observation = {"id": "s", "provider": "test", "period_start": "2026-01-01", "period_end": "2026-01-31", "source": {"path": "synthetic.pdf", "sha256": "a" * 64, "page_count": 1}, "sections": [{"name": "Cash", "page": 1, "text": "Synthetic table"}]}
         portfolio = {"holdings": []}
@@ -253,7 +394,7 @@ class StatementImportMergeTests(unittest.TestCase):
         self.assertEqual(counts.skipped, 1)
 
     def test_preflight_blocks_duplicates_and_malformed_sources_without_crashing(self):
-        from rikdom.import_preflight import build_preflight_report
+        from klenodi.import_preflight import build_preflight_report
 
         observation = {"id": "s", "provider": "test", "period_start": "2026-01-01", "period_end": "2026-01-31", "source": {"path": "synthetic.pdf", "sha256": "a" * 64, "page_count": 1}}
         self.assertFalse(build_preflight_report({"holdings": []}, {"statement_observations": [observation, observation]})["ok"])
@@ -261,7 +402,7 @@ class StatementImportMergeTests(unittest.TestCase):
         self.assertFalse(build_preflight_report({"holdings": [], "statement_observations": [observation]}, {"statement_observations": [malformed]})["ok"])
 
     def test_conflicting_source_observation_fails_without_mutation(self):
-        from rikdom.plugins import merge_statement_observations
+        from klenodi.plugins import merge_statement_observations
 
         original = {"id": "s", "provider": "test", "period_start": "2026-01-01", "period_end": "2026-01-31", "source": {"path": "synthetic.pdf", "sha256": "a" * 64, "page_count": 1}}
         portfolio = {"holdings": [], "statement_observations": [original]}
@@ -273,7 +414,7 @@ class StatementImportMergeTests(unittest.TestCase):
         self.assertEqual(portfolio, before)
 
     def test_cli_persists_observation_only_import_and_reports_noop_on_repeat(self):
-        from rikdom.cli import main
+        from klenodi.cli import main
 
         observation = {"id": "s", "provider": "test", "period_start": "2026-01-01", "period_end": "2026-01-31", "source": {"path": "synthetic.pdf", "sha256": "a" * 64, "page_count": 1}}
         with tempfile.TemporaryDirectory() as temp:

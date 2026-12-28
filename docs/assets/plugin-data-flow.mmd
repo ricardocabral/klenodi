@@ -1,0 +1,35 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: Arial
+    fontSize: 17px
+    lineColor: '#526574'
+    primaryColor: '#f2f6f8'
+    primaryTextColor: '#18354a'
+    primaryBorderColor: '#859ba8'
+    edgeLabelBackground: '#f6f2e8'
+  flowchart:
+    htmlLabels: false
+    curve: rounded
+    nodeSpacing: 16
+    rankSpacing: 19
+    padding: 9
+    diagramPadding: 10
+---
+flowchart TB
+    S("Broker statement") --> I("Import plugin<br/>normalizes rows")
+    I --> V("Core validates<br/>and merges")
+    V --> P("Local portfolio<br/>records")
+    Q("Provider query") --> R("Connector returns<br/>raw data")
+    R -.-> N("Explicit<br/>normalization")
+    N --> F("Local price and<br/>FX series")
+    P --> C("Core calculates")
+    F --> E("Enrichment and<br/>core validate")
+    E --> C
+    C --> O("Output plugin<br/>renders results")
+    class P,C result
+    class N review
+
+    classDef result fill:#244963,color:#fff,stroke:#244963
+    classDef review fill:#fcf1e6,color:#62351f,stroke:#a96945

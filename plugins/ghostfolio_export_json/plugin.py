@@ -3,8 +3,8 @@ from __future__ import annotations
 import importlib.util
 from pathlib import Path
 
-from rikdom.import_normalization import with_import_diagnostics
-from rikdom.plugin_engine.hookspecs import hookimpl
+from klenodi.import_normalization import with_import_diagnostics
+from klenodi.plugin_engine.hookspecs import hookimpl
 
 
 def _load_importer_module():

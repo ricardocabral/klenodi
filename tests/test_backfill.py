@@ -9,9 +9,9 @@ from datetime import date
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from rikdom.backfill import backfill_cashflows, backfill_exposure
-from rikdom.cli import main
-from rikdom.storage import load_json
+from klenodi.backfill import backfill_cashflows, backfill_exposure
+from klenodi.cli import main
+from klenodi.storage import load_json
 
 
 FIXTURE = Path("tests/fixtures/portfolio.json")
@@ -88,7 +88,7 @@ class BackfillExposureTests(unittest.TestCase):
         self.assertIn("economic_exposure", new["holdings"][0])
 
     def test_round_trip_validates(self) -> None:
-        from rikdom.validate import validate_portfolio
+        from klenodi.validate import validate_portfolio
 
         portfolio = load_json(FIXTURE)
         new, _ = backfill_exposure(portfolio)

@@ -11,7 +11,7 @@ from functools import partial
 from pathlib import Path
 from typing import Any
 
-from rikdom.import_normalization import (
+from klenodi.import_normalization import (
     normalize_currency,
     normalize_datetime as _normalize_datetime,
     parse_decimal as _parse_decimal,

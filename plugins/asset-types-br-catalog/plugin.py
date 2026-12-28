@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from rikdom.plugin_engine.hookspecs import hookimpl
+from klenodi.plugin_engine.hookspecs import hookimpl
 
 BRAZIL_CNPJ_REGEX = r"^\d{14}$"
 BRAZIL_ISIN_REGEX = r"^BR[A-Z0-9]{9}\d$"

@@ -1,64 +1,28 @@
 # Plugin Architecture
 
-Rikdom's extensibility model is built on [Pluggy](https://pluggy.readthedocs.io/).
-This document explains the moving parts and why they are shaped the way they
-are. For field-level facts see the [plugin manifest](../reference/plugin-manifest.md)
-and [plugin hooks](../reference/plugin-hooks.md) references; for a guided walkthrough
-see [Author your first plugin](../tutorials/first-plugin.md).
+Klenodi uses [Pluggy](https://pluggy.readthedocs.io/) to extend how it reads
+statements, fetches market data, and presents results while keeping validation
+and calculations in core.
 
 ## What a plugin is
 
-A plugin is a Python class discovered from `plugins/<plugin-name>/plugin.json`
-and loaded into the Pluggy runtime. Rikdom resolves:
-
-- manifest: `plugins/<plugin-name>/plugin.json`
-- module file: `plugins/<plugin-name>/<module>.py`
-- class: `<class_name>` inside that module
-
-The runtime is built in:
-
-- `src/rikdom/plugin_engine/manifest.py`
-- `src/rikdom/plugin_engine/loader.py`
-- `src/rikdom/plugin_engine/runtime.py`
-- `src/rikdom/plugin_engine/hookspecs.py`
-- `src/rikdom/plugin_engine/pipeline.py`
-
-There is no subprocess-based plugin contract. The manifest schema rejects any
-field outside the Pluggy set, so a plugin must expose a Python class that
-registers `@hookimpl` methods.
+The loader reads `plugins/<plugin-name>/plugin.json` to find the module and
+Python class. The class registers its `@hookimpl` methods in-process. See the
+[manifest fields](../reference/plugin-manifest.md) and the
+[plugin engine](../../src/klenodi/plugin_engine/) implementation.
 
 ## Core and extension flow
 
-The engine supports bounded input, enrichment, output, and storage contracts.
-Investment decisions and application services belong to independent consumers;
-see [product scope and extension ownership](product-scope.md).
+![Import plugins normalize statements for core validation and merge into local records. Connector queries return provider data, which can be explicitly normalized into local price and FX inputs. Core uses validated inputs in calculations, and output plugins render results.](../assets/plugin-data-flow.png)
 
-```mermaid
-flowchart LR
-  F["Statement files"] --> SI["source/input plugin"]
-  SI --> V["Core validation, review and merge"]
-  AT["asset-type/catalog plugin"] --> V
-  V --> P["Local JSON / JSONL records"]
-  P --> C["Deterministic calculations"]
-  X["Optional provider query"] --> CON["external/connector plugin"]
-  CON --> RAW["Provider-native evidence"]
-  RAW -. "explicit normalization to local series" .-> CACHE["Local price / FX files"]
-  CACHE --> EN["enrichment plugin and host validation"]
-  EN --> C
-  C --> R["Results with provenance and limitations"]
-  P --> SS["state/storage mirror"]
-  R --> OUT["output plugin / report"]
-  P --> A["External scripts and LLMs"]
-  R --> A
-```
-
-These arrows describe data boundaries, not an automatically scheduled pipeline.
-Acquisition and normalization are explicit; plugins do not acquire permission
-from a diagram or manifest category. Accepted changes use validated write paths.
+Users explicitly request provider queries and normalization. Storage plugins can
+mirror local records. External tools can read records and calculation results
+with their provenance and limitations. See [product scope](product-scope.md) for
+where investment decisions and application services belong.
 
 ## Plugin categories and supported hooks
 
-`PhaseName` (`src/rikdom/plugin_engine/contracts.py`) defines the accepted category
+`PhaseName` (`src/klenodi/plugin_engine/contracts.py`) defines the accepted category
 vocabulary. The [hooks reference](../reference/plugin-hooks.md) defines actual
 runtime capabilities and stability; categories alone do not create hooks.
 
@@ -89,106 +53,57 @@ or shared calculation requirement and a versioned behavioral contract.
   `asset_type_catalog` (merged by `id`), `observability`, `audit_trail`.
 - `audit_trail` is a cross-cutting hook for auditable events.
 
-The `firstresult` boundary keeps imports and writes deterministic — exactly
-one plugin owns the result. The fan-out boundary is reserved for additive,
-side-effect-or-merge surfaces where having many plugins compose makes sense.
+One plugin owns each `firstresult` result. Fan-out lets plugins contribute to
+shared catalogs and runtime or audit events.
 
 ## External connectors
 
-An external connector keeps a service's operations, credentials, and transport
-inside its plugin. Core exposes `connector describe` and `connector query`,
-validates the versioned capability description, and dispatches one advertised
-operation with detached JSON parameters to the selected plugin. A provider can
-add operations without adding provider-specific CLI
-commands or dependencies to core. The two connector hooks are Experimental,
-additive extensions in plugin API `1.1`. Existing `1.0` plugins and Stable hook
-contracts remain unchanged.
+`connector describe` validates the plugin's capability description.
+`connector query` dispatches one advertised operation with detached JSON
+parameters. Both hooks are Experimental and were added in plugin API `1.1`.
+The [brapi plugin](../../plugins/brapi/README.md) uses REST. The contract can
+also accommodate MCP clients.
 
-REST APIs and MCP servers can fit this same boundary: a plugin owns its HTTP
-client or MCP client and returns a JSON dict. The
-[brapi plugin](../../plugins/brapi/README.md) is an example external data
-connector. No concrete MCP transport is implemented yet.
-
-Provider responses remain provider-native, including missing values, warnings,
-and error fields. Market quotes and declared dividends describe external market
-facts; they do not establish a user's holdings, balances, or received cash flows.
-An FII indicator with a `null` value is unknown, not zero. Queries therefore do
-not enter the statement import pipeline, change canonical files, or replace
-the existing FX provider.
-
-`external/connector` describes acquisition. The separate
-[enrichment contract](../reference/enrichment.md) validates normalized local
-price/FX series for historical lookup and calculation. A provider adapter can
-implement both boundaries while keeping country, service, HTTP endpoint, and
-MCP transport knowledge outside core. Raw connector JSON is not automatically
-converted into these inputs or canonical portfolio records.
-
-The host wraps query results with the connector contract version, plugin name
-and implementation/API versions, operation, and UTC retrieval time. Raw fields
-remain under `data`. This preserves acquisition evidence without treating an
-API response as a normalized financial record. Request parameters are not
-automatically echoed into artifacts; callers must keep credentials in the
-provider's designated credential channel. The envelope is documented in the
-[hook reference](../reference/plugin-hooks.md#connector-hooks).
+Core wraps the provider's raw `data` with the operation, connector and plugin
+versions, and UTC retrieval time. Provider warnings, errors, and unknown
+values such as `null` remain intact. Use the provider's designated credential
+channel. See the [connector hook reference](../reference/plugin-hooks.md#connector-hooks)
+for the request and response envelopes.
 
 ### Ownership of acquisition and financial meaning
 
-Provider plugins own supported markets/assets, acquisition costs and quotas,
-licenses, authentication, and coverage documentation. Core owns normalized-input
-validation and deterministic calculations over explicitly selected local data.
+Provider plugins own transport, authentication, coverage, quotas, costs, and
+licenses. The [enrichment contract](../reference/enrichment.md) validates
+explicitly selected local [price and FX series](../reference/market-series.md)
+for [historical valuation](../reference/historical-valuation.md). A plugin can
+implement both contracts. Holdings and received cash flows require portfolio
+evidence. See [reviewed market events](../reference/market-events.md) for how
+announcements are handled.
 
-Local [market series](../reference/market-series.md),
-[reviewed market events](../reference/market-events.md), and
-[historical valuation](../reference/historical-valuation.md) describe separate
-financial contracts. External announcements do not establish user receipts or
-entitlements. [Captured analysis](../how-to/capture-and-replay-analysis.md)
-preserves selected normalized inputs and results without re-running providers.
-
-Snapshot FX acquisition uses the same connector boundary: explicit
-`--fx-provider frankfurter` selects the provider plugin. Core
-`src/rikdom/fx.py` handles local history and FX locks without provider HTTP code.
-Importer re-execution and provider-cache acquisition remain adapter/tooling
-responsibilities, rather than prerequisites for calculation replay.
+Snapshots acquire FX when you select a connector with `--fx-provider`.
+Core handles local history and FX locks. [Saved analyses](../how-to/capture-and-replay-analysis.md)
+replay from their captured normalized inputs.
 
 ## Operational safety
 
-Plugin code is trusted Python loaded in-process with the user's filesystem,
-environment, network, and execution privileges. Importing a plugin can execute
-arbitrary code before any hook is called, including during `connector describe`.
-The offline descriptor and `readOnly` flag are author contracts, not access
-controls. No current manifest field or hook can restrain that code.
+Load plugins you trust. Plugin code runs with the user's privileges as soon as
+Python imports it, including during `connector describe`. The plugin author
+is responsible for honoring `readOnly`. Use a separate runner for enforced
+isolation.
 
-`connector query --plugin NAME` explicitly opts into the selected plugin's
-request; ordinary import/report workflows do not automatically call connectors.
-The host passes only the supplied operation/parameters, without loading or
-uploading portfolio contents. Plugins must implement minimum identifier/date
-requests, scoped authentication, and redacted diagnostics. REST versus MCP
-does not change the local Python trust boundary. Only install and load code
-you trust. Credential storage/revocation belongs to provider adapters and OS
-facilities; scheduling and enforced isolation belong to external orchestration
-or a separate runner. The core runtime does not promise support for untrusted
-plugins. Plugin authors are also responsible for:
-
-- Validating paths/options before file or DB writes.
-- Avoiding shell execution when a direct library call exists.
-- Returning actionable error messages for missing dependencies.
-- Emitting warnings for degraded/fallback modes.
+For explicit queries, the host passes the supplied operation and parameters.
+Plugin authors should request the minimum data, use scoped credentials, redact
+diagnostics, validate write paths and options, and surface missing dependencies
+or degraded results. Use library calls where available. Credential management
+belongs to the provider adapter or OS, and scheduling belongs to external tooling.
 
 ## Determinism contract
 
-Every Pluggy plugin that declares a v1 data hook must ship at least one
-contract-test fixture. The runner in
-`src/rikdom/plugin_engine/contract_runner.py` invokes each hook twice in fresh
-tmpdirs and asserts byte-identical canonical JSON. See
-[`reference/plugin-hooks.md`](../reference/plugin-hooks.md#contract-test-fixtures)
-for the fixture layout.
-
-The reasoning: normalized plugin output can flow into long-lived JSON state,
-where unexpected nondeterminism makes diffs unreviewable. Live connector data
-and host retrieval timestamps naturally change. Connector fixtures exercise
-offline descriptions and query results through the shared validator; they
-compare the raw data before the host adds acquisition time. This does not
-claim live market-data determinism or offline provider-cache replay.
+V1 data hooks require at least one [contract-test fixture](../reference/plugin-hooks.md#contract-test-fixtures).
+The runner invokes each hook twice in fresh temporary directories and compares
+canonical JSON byte for byte, so repeated imports produce reviewable diffs.
+Connector fixtures check offline descriptions and raw query results before the
+host adds acquisition time. Live provider data can change between queries.
 
 ## See also
 
@@ -200,22 +115,9 @@ claim live market-data determinism or offline provider-cache replay.
 
 ## Calculation and source boundaries
 
-Source plugins own file layouts, locale/date/timezone parsing, institutional account
-mapping, source-event interpretation, and identity evidence construction. They emit
-normalized facts without reading portfolio state. Core validates contracts, compares
-opaque identities/scopes, enforces ledger/reference integrity, persists provenance,
-and performs deterministic calculations. Output plugins own labels, language, layout,
-and grouping while consuming core valuation/trust results. User selections and
-preferences remain portfolio/policy data, not per-user branches in core.
-
-The optional Frankfurter connector illustrates provider isolation: HTTP operations
-live in `plugins/frankfurter`; core selects cached FX history and only acquires data
-through an explicitly injected provider. Import diagnostics, reconciliation and
-report generation keep acquisition disabled.
-
-The shared parsing primitives require explicit source conventions:
-`parse_decimal(..., decimal_separator=..., grouping_separator=...)` and
-`normalize_datetime(..., naive_timezone=..., date_formats=...)`. Source plugins
-remove their own currency decorations and choose ambiguous date ordering; core
-preflight validates normalized JSON numbers and timezone-aware ISO timestamps.
-The stable `source_input` hook signature is unchanged.
+Source plugins map accounts and events and emit normalized facts independently
+of portfolio state. They pass explicit decimal separators, date formats and
+timezones to `parse_decimal` and `normalize_datetime`. Core validates JSON
+numbers and timezone-aware timestamps, compares opaque identities and scopes,
+and preserves ledger integrity and provenance. Output plugins choose labels,
+language, layout, and grouping. Preferences live in portfolio and policy data.

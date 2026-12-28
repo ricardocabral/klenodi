@@ -12,8 +12,8 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from rikdom.cli import main
-from rikdom.plugin_engine.pipeline import run_output_pipeline
+from klenodi.cli import main
+from klenodi.plugin_engine.pipeline import run_output_pipeline
 
 
 ARTIFACTS = (
@@ -32,7 +32,7 @@ class ReportInputProtectionTests(unittest.TestCase):
         self.snapshots = self.inputs / 'snapshots.jsonl'
         self.output = self.root / 'output'
         self.reset_case()
-        disable_quarto = patch.dict(os.environ, {'RIKDOM_DISABLE_QUARTO': '1'})
+        disable_quarto = patch.dict(os.environ, {'KLENODI_DISABLE_QUARTO': '1'})
         disable_quarto.start()
         self.addCleanup(disable_quarto.stop)
 
@@ -187,6 +187,24 @@ class ReportInputProtectionTests(unittest.TestCase):
                 self.assertIn('overwrite', errors.getvalue().lower())
                 target.unlink()
 
+    def test_allocation_dashboard_cannot_replace_input_or_companion_json(self):
+        policy = self.inputs / 'policy.json'
+        shutil.copyfile('data-sample/portfolio-benchmark/policy.json', policy)
+        target = self.output / 'custom.html'
+        os.link(policy, target)
+        before = policy.read_bytes()
+        for path in (self.portfolio, self.snapshots, policy, target, self.output / 'allocation-drift.json'):
+            with self.subTest(path=path):
+                errors = io.StringIO()
+                with redirect_stderr(errors), redirect_stdout(io.StringIO()):
+                    status = main(['viz', '--plugin', 'allocation-drift-report',
+                                   '--portfolio', str(self.portfolio), '--snapshots', str(self.snapshots),
+                                   '--out', str(path)])
+                self.assertEqual(status, 1)
+                self.assertIn('overwrite', errors.getvalue().lower())
+                self.assertEqual(policy.read_bytes(), before)
+                self.assertEqual(list(self.output.iterdir()), [target])
+
     def test_supported_colocation_and_separate_output_keep_valid_evidence_unchanged(self):
         for colocated in (False, True):
             with self.subTest(colocated=colocated):
@@ -311,7 +329,7 @@ class ReportInputProtectionTests(unittest.TestCase):
         before = asset.read_bytes()
         error = None
         with patch.dict(os.environ):
-            os.environ.pop('RIKDOM_DISABLE_QUARTO', None)
+            os.environ.pop('KLENODI_DISABLE_QUARTO', None)
             try:
                 self.run_pipeline()
             except ValueError as exc:

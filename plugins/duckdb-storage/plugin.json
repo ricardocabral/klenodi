@@ -5,6 +5,6 @@
   "plugin_types": ["state/storage"],
   "module": "plugin",
   "class_name": "Plugin",
-  "description": "DuckDB mirror for rikdom canonical JSON"
+  "description": "DuckDB mirror for klenodi canonical JSON"
 }
 

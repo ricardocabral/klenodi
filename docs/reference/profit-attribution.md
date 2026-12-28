@@ -1,6 +1,6 @@
 # Profit attribution and period reconciliation
 
-`rikdom.profit_attribution.compute_profit_attribution(portfolio, performance,
+`klenodi.profit_attribution.compute_profit_attribution(portfolio, performance,
 basis=None, historical_fx=None)` calculates read-only evidence. `basis` and
 `historical_fx` are keyword-only. It does not fetch data or change the ledger.
 
@@ -148,7 +148,7 @@ the exact closing instant, without missing periods. The period equals the
 performance bookends. The reviewer must review no earlier than the period end,
 and the retrieval cutoff must cover the period and precede or equal review.
 `review.source` identifies the reviewed evidence; this declaration records user
-review, not independent attestation by Rikdom.
+review, not independent attestation by Klenodi.
 
 The cutoff is enforced against every supplied `ingested_at` and `created_at`
 on raw period events and their complete connected correction lineage. This
@@ -297,7 +297,7 @@ source, selected observation, superseded observations, declared coverage,
 retrieval cutoff and age policy. The actual selected and revision retrieval times
 must not exceed `basis.review.retrieved_before`, even when the resolver was
 configured with no cutoff or a later cutoff. Such late selection is rejected;
-Rikdom does not silently choose a different historical vintage. Nested source
+Klenodi does not silently choose a different historical vintage. Nested source
 retrieval timestamps in raw period history and its connected correction lineage
 are subject to the same cutoff. Strict JSON, finite-number and no-mutation rules
 apply to all published evidence.

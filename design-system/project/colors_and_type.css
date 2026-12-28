@@ -1,5 +1,5 @@
 /* =========================================================================
-   rikdom — design tokens
+   klenodi — design tokens
    ========================================================================= */
 
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;700&display=swap');
@@ -47,7 +47,7 @@
   /* ---------- Type families ---------- */
   --font-serif:  "Fraunces", "Iowan Old Style", Georgia, serif;
   --font-mono:   "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --font-sans:   "Fraunces", system-ui, sans-serif; /* no sans in rikdom; alias to serif */
+  --font-sans:   "Fraunces", system-ui, sans-serif; /* no sans in klenodi; alias to serif */
 
   /* ---------- Type scale (modest) ---------- */
   --step-0:  0.875rem;   /* 14px  small */

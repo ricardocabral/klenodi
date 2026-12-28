@@ -1,6 +1,6 @@
 # Performance Output Reference
 
-`rikdom performance` emits a single JSON object to stdout. This page
+`klenodi performance` emits a single JSON object to stdout. This page
 documents the field shape, bookend selection, and which event types feed
 the cashflow series. For the math behind the numbers, see
 [performance methodology](../explanation/performance-methodology.md). For
@@ -65,7 +65,7 @@ Either field is `null` if the input does not support a return:
 ## Residual growth bridge
 
 Portfolio output adds `growth_bridge`. Python consumers, including reports, use
-`performance_result_to_dict(compute_performance(...))` from `rikdom.performance`
+`performance_result_to_dict(compute_performance(...))` from `klenodi.performance`
 for the same JSON contract as the CLI. Existing fields retain their meanings and
 precision; optional benchmark fields retain their conditional legacy/historical
 shape. Account, bucket, and instrument rows do not gain portfolio growth bridges.
@@ -327,10 +327,12 @@ and a terminal valuation instead of snapshot bookends.
 `--historical-valuations CONFIG` opts into [explicit historical position replay](historical-valuation.md).
 The command uses the replay's snapshots in place of recorded snapshots and adds
 `valuation_replay` (full evidence) and `valuation_status` (`complete` or
-`unavailable`). Any unavailable requested valuation blocks the entire replay;
-returns, opening/closing values and contributions are null, without recorded
-snapshot fallback. Without replay, `valuation_status` is `recorded_unverified`;
-complete cashflow FX does not independently verify valuation FX.
+`unavailable`). Any unavailable requested valuation keeps the selected-period
+return, opening/closing values, and contributions null. Separate
+[calendar rows](calendar-performance.md) can use complete replayed valuations
+at their exact endpoints. Without replay, `valuation_status` is
+`recorded_unverified`; complete cashflow FX does not independently verify
+valuation FX.
 
 `profit_attribution` contains a period bridge and independently gated reviewed
 FIFO decomposition. `--profit-basis JSON` supplies the optional evidence;

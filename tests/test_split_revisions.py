@@ -7,10 +7,10 @@ import sys
 import tempfile
 import unittest
 
-from rikdom.activities import effective_activities, validate_activity_import
-from rikdom.market_events import apply_market_event, parse_market_events, preview_market_event
-from rikdom.plugins import merge_activities
-from rikdom.validate import validate_portfolio
+from klenodi.activities import effective_activities, validate_activity_import
+from klenodi.market_events import apply_market_event, parse_market_events, preview_market_event
+from klenodi.plugins import merge_activities
+from klenodi.validate import validate_portfolio
 from tests.test_market_events import AS_OF, document, portfolio, split_review
 
 
@@ -214,7 +214,7 @@ class SplitRevisionTests(unittest.TestCase):
             def invoke(payload, evidence):
                 source.write_text(json.dumps(payload))
                 reviewed.write_text(json.dumps(evidence))
-                result = subprocess.run([sys.executable, '-m', 'rikdom', 'market-events', 'apply',
+                result = subprocess.run([sys.executable, '-m', 'klenodi', 'market-events', 'apply',
                     '--input', str(source), '--review', str(reviewed), '--portfolio', str(target),
                     '--event', 'notice', '--as-of', AS_OF, '--write'], capture_output=True, text=True)
                 self.assertEqual(result.returncode, 0, result.stderr)

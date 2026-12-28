@@ -1,14 +1,14 @@
-# Rikdom Design System
+# Klenodi Design System
 
-> **rikdom** *(Norwegian, noun)* — "wealth", "riches". A portable, local-first wealth-portfolio schema and storage toolkit.
+> **[klenodi](https://ordnet.dk/ods/ordbog/Klenodi)** *(historical Danish, noun)* — a precious possession. A portable, local-first wealth-portfolio schema and storage toolkit.
 
-This is the design system and brand guide for **rikdom**, a CLI-first toolkit for durable, plain-text financial data. It gives designers and coding agents the foundations — type, color, voice, UI kits — needed to produce interfaces, landing pages, docs, and slides that feel unmistakably *rikdom*.
+This is the design system and brand guide for **klenodi**, a CLI-first toolkit for durable, plain-text financial data. It gives designers and coding agents the foundations — type, color, voice, UI kits — needed to produce interfaces, landing pages, docs, and slides that feel unmistakably *klenodi*.
 
 ---
 
-## What rikdom is
+## What klenodi is
 
-rikdom treats wealth data as **durable, long-lived information** — not a locked product database. Your portfolio lives in a folder you own, as plain JSON and JSONL files, independent of any broker app or SaaS dashboard.
+klenodi treats wealth data as **durable, long-lived information** — not a locked product database. Your portfolio lives in a folder you own, as plain JSON and JSONL files, independent of any broker app or SaaS dashboard.
 
 It solves:
 
@@ -29,35 +29,24 @@ It solves:
 
 ### Products / Surfaces in this system
 
-- **CLI** — the primary interface. Current commands include `rikdom workspace init`, `rikdom import-statement`, `rikdom snapshot`, and `rikdom viz`; see the [CLI reference](../../docs/reference/cli.md).
-- **Static reports** — `rikdom viz` generates a quickview dashboard and deep-dive report through an output plugin.
-- **Marketing / docs site** — a proposed surface for introducing the toolkit and hosting the handbook.
+- **CLI** — the primary interface. Current commands include `klenodi workspace init`, `klenodi import-statement`, `klenodi snapshot`, and `klenodi viz`; see the [CLI reference](../../docs/reference/cli.md).
+- **Static reports** — `klenodi viz` generates a quickview dashboard and deep-dive report through an output plugin.
+- **[Website](https://klenodi.com/)** — introduces the toolkit and hosts the handbook.
 
 The UI kits are design prototypes. Their illustrative `init`, `add`, and
 `dashboard` commands and simulated output are not the implemented CLI contract.
 
 ---
 
-## Sources
-
-No codebase, Figma, or other design resources were provided when this system was created. The system is derived from:
-
-- The written product description (paste prompt, April 2026).
-- The brief: *"warm, stable tone that reminds of Nordic or Norwegian minimalism and stability"*.
-
-If a codebase or Figma eventually exists, reattach them and we'll tighten everything against real source of truth (icons, actual component states, real copy from the CLI).
-
----
-
 ## Content Fundamentals
 
-rikdom's voice is **quiet, steady, and literal**. It sounds like a well-written man page crossed with a Nordic public-broadcasting announcement. It respects the reader's time and intelligence. It does not shout. It does not upsell. It does not use growth-copy tropes.
+klenodi's voice is **quiet, steady, and literal**. It sounds like a well-written man page crossed with a Nordic public-broadcasting announcement. It respects the reader's time and intelligence. It does not shout. It does not upsell. It does not use growth-copy tropes.
 
 ### Tone
 
 - **Calm, factual, slightly spare.** Short declarative sentences. The things we say are things we can prove.
 - **Durable, not trendy.** Copy should read fine in five years. Avoid slang, year-specific references, hype words ("revolutionize", "supercharge", "unleash").
-- **Honest about scope.** rikdom is a toolkit, not a product with promises. We say what it does, not what it will do for you.
+- **Honest about scope.** klenodi is a toolkit, not a product with promises. We say what it does, not what it will do for you.
 - **Warm, not cold.** Nordic minimalism is *stone and linen*, not *steel and chrome*. Copy should feel hand-finished, not clinical.
 
 ### Person & address
@@ -69,7 +58,7 @@ rikdom's voice is **quiet, steady, and literal**. It sounds like a well-written 
 ### Casing
 
 - **Sentence case everywhere.** Headings, buttons, labels, menu items — all sentence case.
-- **`rikdom` is always lowercase** in running text. Only capitalize at the start of a sentence if unavoidable — better to rewrite.
+- **`klenodi` is always lowercase** in running text. Only capitalize at the start of a sentence if unavoidable — better to rewrite.
 - Code identifiers stay in their native casing (`JSONL`, `snapshot.jsonl`, `addHolding`).
 
 ### Punctuation & numbers
@@ -88,7 +77,7 @@ rikdom's voice is **quiet, steady, and literal**. It sounds like a well-written 
 
 | Don't | Do |
 | --- | --- |
-| "🚀 Supercharge your portfolio with rikdom!" | "rikdom keeps your portfolio in a folder you own." |
+| "🚀 Supercharge your portfolio with klenodi!" | "klenodi keeps your portfolio in a folder you own." |
 | "Click here to get started on your wealth journey." | "Start with `make bootstrap`." |
 | "Our AI-powered dashboard reimagines asset tracking." | "Generate a static dashboard from your data." |
 | "Welcome back, investor! 👋" | "Welcome back." |
@@ -204,7 +193,7 @@ Never stock imagery of people pointing at laptops.
 
 - The CLI is where real work happens. Marketing pages should not oversell a GUI that isn't the point.
 - Narrow content columns. Generous margins. Pages anchored to the left, not centered, when the content is procedural (docs, changelogs).
-- A persistent `rikdom` wordmark top-left; minimal top-right nav (docs, github, handbook).
+- A persistent `klenodi` wordmark top-left; minimal top-right nav (docs, github, handbook).
 - Footers carry the **license**, the **schema version**, and the **commit hash** the site was built from. This is a data tool; we show the data about ourselves.
 
 ---
@@ -217,7 +206,7 @@ Never stock imagery of people pointing at laptops.
 - **Color:** `currentColor`. Icons inherit text color. Never colored icons, never brand-filled icons.
 - **Emoji:** Never used. Not in UI, not in docs.
 - **Unicode marks as glyphs:** Permitted for typographic flourishes: `§` for section, `¶` for paragraph, `†` / `‡` for footnotes, `✱` as a list bullet on marketing pages. Never as replacement for functional icons.
-- **Logo:** A wordmark, not a symbol. See `assets/logo.svg`. The wordmark uses Fraunces display in `Ink`. There is no app icon equivalent — the CLI doesn't need one. If a square mark is required (social preview, favicon), use `assets/mark.svg` — the letter `r` in Fraunces on `Paper`.
+- The wordmark in `assets/logo.svg` uses Fraunces display in `Ink`. For a square social preview or favicon, use `assets/mark.svg`, the letter `k` in Fraunces on `Paper`.
 
 ---
 

@@ -1,15 +1,15 @@
 # Plugin Compatibility and Stability
 
-This document explains the versioning and stability policy for the rikdom
+This document explains the versioning and stability policy for the klenodi
 plugin API. It complements the [plugin architecture](plugin-architecture.md)
 and the [plugin manifest reference](../reference/plugin-manifest.md).
 
 ## `api_version` semver policy
 
 Every plugin manifest declares an `api_version` field that pins the plugin
-against a specific rikdom plugin API contract. The field is required and
+against a specific klenodi plugin API contract. The field is required and
 validated by the bundled manifest schema at
-`src/rikdom/_resources/plugin.manifest.schema.json` (shipped as a package
+`src/klenodi/_resources/plugin.manifest.schema.json` (shipped as a package
 resource so it resolves in installed distributions too).
 
 - The runtime accepts `"1.0"`, `"1.1"` and `"1.2"`. API `"1.1"` adds the Experimental
@@ -33,7 +33,7 @@ resource so it resolves in installed distributions too).
 All eight API 1.0 hooks remain Stable. API 1.1 adds Experimental
 `connector_describe` and `connector_query` hooks. API 1.2 adds Experimental
 `enrichment` for normalized local series and host-derived lookups. The mapping mirrors the
-`HOOK_STABILITY` constant in `src/rikdom/plugin_engine/hookspecs.py`, which
+`HOOK_STABILITY` constant in `src/klenodi/plugin_engine/hookspecs.py`, which
 documentation and tooling can import directly.
 
 See the [plugin hooks reference](../reference/plugin-hooks.md) for the
@@ -62,21 +62,21 @@ Any removal or breaking change to a Stable surface follows this policy:
   major bump removes the surface.
 - Deprecations are surfaced through the `observability` hook (emitting a
   `plugin.deprecation` event at load time) and, where practical, called out
-  in `rikdom plugins list` output so operators notice before upgrading.
+  in `klenodi plugins list` output so operators notice before upgrading.
 - The deprecation note in release notes names the replacement and the
   earliest major version that may remove the old surface.
 
 ## Pluggy-only model
 
-All rikdom plugins are Pluggy plugins declaring `module` and `class_name` in
+All klenodi plugins are Pluggy plugins declaring `module` and `class_name` in
 `plugin.json`. There is no subprocess-based plugin contract: the manifest
 schema rejects any field outside the set defined in
-`src/rikdom/_resources/plugin.manifest.schema.json`, so a plugin must
+`src/klenodi/_resources/plugin.manifest.schema.json`, so a plugin must
 expose a Python class that registers `@hookimpl` methods.
 
-Use the SDK scaffold under `src/rikdom/_resources/template-plugin/`
-(exposed via `rikdom plugin init`), or `template-enrichment` selected with
-`rikdom plugin init NAME --type enrichment`, as a ready-to-copy starting point — see
+Use the SDK scaffold under `src/klenodi/_resources/template-plugin/`
+(exposed via `klenodi plugin init`), or `template-enrichment` selected with
+`klenodi plugin init NAME --type enrichment`, as a ready-to-copy starting point — see
 [author your first plugin](../tutorials/first-plugin.md).
 
 ## See also

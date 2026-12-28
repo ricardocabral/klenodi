@@ -1,10 +1,16 @@
 from __future__ import annotations
 
+import json
 import unittest
-from unittest import mock
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from textwrap import dedent
 
-from rikdom.plugin_engine.loader import discover_plugins
-from rikdom.plugin_engine.pipeline import (
+from klenodi.plugin_engine.catalog import sync_asset_type_catalog
+from klenodi.plugin_engine.contract_runner import discover_fixtures, run_case
+from klenodi.plugin_engine.errors import PluginTypeError
+from klenodi.plugin_engine.loader import discover_plugins
+from klenodi.plugin_engine.pipeline import (
     build_asset_type_catalog,
     build_asset_type_catalog_with_warnings,
 )
@@ -191,44 +197,198 @@ class AssetTypeCatalogPluginTests(unittest.TestCase):
                     )
 
 
-class AssetTypeCatalogDiscoveryResilienceTests(unittest.TestCase):
+class AssetTypeCatalogDispatchTests(unittest.TestCase):
+    def setUp(self) -> None:
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+
+    def write_plugin(self, name, code, **manifest_overrides) -> Path:
+        plugin_dir = self.root / name
+        plugin_dir.mkdir()
+        manifest = {
+            "name": name,
+            "version": "1.0.0",
+            "api_version": "1.0",
+            "plugin_types": ["asset-type/catalog"],
+            "module": "plugin",
+            "class_name": "Plugin",
+            **manifest_overrides,
+        }
+        (plugin_dir / "plugin.json").write_text(json.dumps(manifest), encoding="utf-8")
+        (plugin_dir / "plugin.py").write_text(
+            "from klenodi.plugin_engine.hookspecs import hookimpl\n" + dedent(code),
+            encoding="utf-8",
+        )
+        return plugin_dir
+
+    def test_contract_keeps_all_raw_entries_and_builder_merges_in_dispatch_order(self) -> None:
+        plugin = self.write_plugin("a-catalog", """
+            class Plugin:
+                @hookimpl(specname="asset_type_catalog", tryfirst=True)
+                def preferred(self, ctx):
+                    return [{"id": "shared", "label": "preferred"}, "not an entry", {"id": None}]
+
+                @hookimpl
+                def asset_type_catalog(self, ctx):
+                    return [{"id": " shared ", "label": "conventional"}, {"id": "conventional"}]
+
+                @hookimpl(specname="asset_type_catalog", trylast=True)
+                def fallback(self, ctx):
+                    return [{"id": "fallback"}, {"id": " "}, {}]
+            """)
+        self.write_plugin("z-catalog", """
+            class Plugin:
+                @hookimpl(specname="asset_type_catalog")
+                def entries(self, ctx):
+                    return [{"id": "shared", "label": "later plugin"}, {"id": "later"}]
+            """)
+        fixture_dir = plugin / "fixtures" / "catalog"
+        fixture_dir.mkdir(parents=True)
+        (fixture_dir / "case.json").write_text('{"hook": "asset_type_catalog"}', encoding="utf-8")
+        raw_entries = [
+            {"id": "shared", "label": "preferred"}, "not an entry", {"id": None},
+            {"id": " shared ", "label": "conventional"}, {"id": "conventional"},
+            {"id": "fallback"}, {"id": " "}, {},
+        ]
+        (fixture_dir / "expected.json").write_text(json.dumps(raw_entries), encoding="utf-8")
+        (case,) = discover_fixtures(self.root)
+        result = run_case(case, self.root, self.root)
+        if result.error:
+            raise result.error
+        self.assertEqual(result.payload, case.expected_payload)
+        self.assertEqual(build_asset_type_catalog_with_warnings(self.root), ([
+            {"id": "shared", "label": "preferred"},
+            {"id": "conventional"},
+            {"id": "fallback"},
+            {"id": "later"},
+        ], []))
+
+    def test_catalog_fixture_cannot_certify_a_hook_excluded_from_discovery(self) -> None:
+        plugin = self.write_plugin("only-source", """
+            class Plugin:
+                @hookimpl
+                def asset_type_catalog(self, ctx):
+                    return [{"id": "unexpected"}]
+            """, plugin_types=["source/input"])
+        fixture = plugin / "fixtures" / "catalog"
+        fixture.mkdir(parents=True)
+        (fixture / "case.json").write_text('{"hook": "asset_type_catalog"}', encoding="utf-8")
+        (fixture / "expected.json").write_text('[{"id":"unexpected"}]', encoding="utf-8")
+
+        (case,) = discover_fixtures(self.root)
+        self.assertIsInstance(run_case(case, self.root, self.root).error, PluginTypeError)
+        self.assertEqual(build_asset_type_catalog_with_warnings(self.root), ([], []))
+
+    def test_bad_neighbors_leave_valid_plugins_and_lists_available(self) -> None:
+        broken_manifest = self.root / "bad-manifest"
+        broken_manifest.mkdir()
+        (broken_manifest / "plugin.json").write_text("{", encoding="utf-8")
+        self.write_plugin("bad-load", "", module="missing")
+        self.write_plugin("bad-registration", """
+            class Plugin:
+                @hookimpl
+                def asset_type_catalog(self, ctx, unknown):
+                    return []
+            """)
+        self.write_plugin("empty", """
+            class Plugin:
+                @hookimpl
+                def asset_type_catalog(self, ctx):
+                    return []
+            """)
+        self.write_plugin("mixed", """
+            class Plugin:
+                @hookimpl
+                def asset_type_catalog(self, ctx):
+                    return {"id": "invalid-payload"}
+
+                @hookimpl(specname="asset_type_catalog")
+                def entries(self, ctx):
+                    return [{"id": "kept"}]
+            """)
+        self.write_plugin("null-result", """
+            class Plugin:
+                @hookimpl
+                def asset_type_catalog(self, ctx):
+                    return None
+            """)
+        self.write_plugin("throwing", """
+            class Plugin:
+                @hookimpl
+                def asset_type_catalog(self, ctx):
+                    raise RuntimeError("boom")
+            """)
+        self.write_plugin("undeclared", """
+            raise RuntimeError("undeclared plugin was loaded")
+            """, plugin_types=["source/input"])
+        self.write_plugin("untagged", """
+            class Plugin:
+                def asset_type_catalog(self, ctx):
+                    return [{"id": "helper"}]
+            """)
+        self.write_plugin("valid", """
+            class Plugin:
+                @hookimpl(specname="asset_type_catalog")
+                def entries(self, ctx):
+                    return [{"id": "valid"}]
+            """)
+
+        catalog, warnings = build_asset_type_catalog_with_warnings(self.root)
+
+        self.assertEqual(catalog, [{"id": "kept"}, {"id": "valid"}])
+        self.assertEqual(len(warnings), 7)
+        expected = [
+            "Skipping plugin directory 'bad-manifest': failed to load manifest",
+            "Skipping catalog plugin 'bad-load': failed to load",
+            "Skipping catalog plugin 'bad-registration': failed to load",
+            "Catalog plugin 'mixed': hook returned non-list payload",
+            "Skipping catalog plugin 'null-result': hook returned non-list payload",
+            "Skipping catalog plugin 'throwing': hook error (boom)",
+            "Skipping catalog plugin 'untagged': missing asset_type_catalog hook",
+        ]
+        for warning, prefix in zip(warnings, expected, strict=True):
+            self.assertTrue(warning.startswith(prefix), msg=warning)
+
     def test_discovery_failure_returns_warning_not_exception(self) -> None:
-        with mock.patch(
-            "rikdom.plugin_engine.pipeline.discover_plugins_with_warnings",
-            side_effect=RuntimeError("boom"),
-        ):
-            catalog, warnings = build_asset_type_catalog_with_warnings("plugins")
+        invalid_root = self.root / "not-a-directory"
+        invalid_root.touch()
+
+        catalog, warnings = build_asset_type_catalog_with_warnings(invalid_root)
 
         self.assertEqual(catalog, [])
-        self.assertTrue(
-            any("Asset type catalog discovery failed: boom" in w for w in warnings),
-            msg=f"warnings={warnings}",
-        )
+        self.assertEqual(len(warnings), 1)
+        self.assertTrue(warnings[0].startswith("Asset type catalog discovery failed:"))
 
-    def test_partial_discovery_warnings_propagate_and_valid_plugins_still_load(self) -> None:
-        from rikdom.plugin_engine.loader import discover_plugins_with_warnings
+    def test_sync_keeps_original_entries_and_counts_unique_nonblank_string_ids(self) -> None:
+        self.write_plugin("sync-catalog", """
+            class Plugin:
+                @hookimpl
+                def asset_type_catalog(self, ctx):
+                    return [
+                        {"id": "stock", "label": "plugin stock"},
+                        {"id": 8},
+                        {"id": "new", "label": "first"},
+                        {"id": " new ", "label": "second"},
+                    ]
+            """)
+        original = [{"id": " stock ", "label": "local stock"}, {"id": "stock"}, {"id": " "}, {"id": 7}, None]
+        existing = original.copy()
+        portfolio = {"asset_type_catalog": existing, "holdings": [{"id": "original"}]}
 
-        real_manifests, _ = discover_plugins_with_warnings("plugins")
-        self.assertTrue(real_manifests, "expected real plugins to be discoverable")
+        self.assertEqual(sync_asset_type_catalog(portfolio, self.root), ({"added": 1, "total": 2}, []))
+        self.assertEqual(sync_asset_type_catalog(portfolio, self.root), ({"added": 0, "total": 2}, []))
+        self.assertIs(portfolio["asset_type_catalog"], existing)
+        self.assertEqual(portfolio, {
+            "asset_type_catalog": [*original, {"id": "new", "label": "first"}],
+            "holdings": [{"id": "original"}],
+        })
 
-        def fake_discovery(plugins_dir, *, strict=False):
-            assert not strict
-            return list(real_manifests), [
-                "Skipping plugin directory 'bad-plugin': failed to load manifest (bad json)"
-            ]
-
-        with mock.patch(
-            "rikdom.plugin_engine.pipeline.discover_plugins_with_warnings",
-            side_effect=fake_discovery,
-        ):
-            catalog, warnings = build_asset_type_catalog_with_warnings("plugins")
-
-        ids = {item["id"] for item in catalog}
-        self.assertIn("acao", ids, msg="valid plugin entries should still be merged")
-        self.assertTrue(
-            any("Skipping plugin directory 'bad-plugin'" in w for w in warnings),
-            msg=f"warnings={warnings}",
-        )
+    def test_sync_initializes_missing_or_non_list_catalog(self) -> None:
+        for portfolio in ({}, {"asset_type_catalog": {}}, {"asset_type_catalog": None}):
+            with self.subTest(portfolio=portfolio):
+                self.assertEqual(sync_asset_type_catalog(portfolio, self.root), ({"added": 0, "total": 0}, []))
+                self.assertEqual(portfolio, {"asset_type_catalog": []})
 
 
 class BrEtfCatalogTests(unittest.TestCase):

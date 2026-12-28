@@ -1,18 +1,18 @@
 // Exercise financial output from Python through the actual offline controller.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const {chromium} = require(process.env.RIKDOM_PLAYWRIGHT_MODULE || 'playwright');
+const {chromium} = require(process.env.KLENODI_PLAYWRIGHT_MODULE || 'playwright');
 (async () => {
   const payload = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
-  payload.sections.performance.warnings.push('<img src=x onerror="window.RIKDOM_XSS=true"> audit warning');
+  payload.sections.performance.warnings.push('<img src=x onerror="window.KLENODI_XSS=true"> audit warning');
   const browser = await chromium.launch({headless:true});
   try {
     const page = await browser.newPage();
     await page.route('**/*', route => route.abort());
     await page.setContent('<div id="fallback-app"></div>');
-    await page.evaluate(data => {window.RIKDOM_REPORT_DATA = data;}, payload);
+    await page.evaluate(data => {window.KLENODI_REPORT_DATA = data;}, payload);
     await page.addScriptTag({path:'plugins/quarto-portfolio-report/templates/report-runtime.js'});
-    await page.evaluate(() => window.RIKDOM_REPORT.mountFallback());
+    await page.evaluate(() => window.KLENODI_REPORT.mountFallback());
     const section = page.locator('#performance-view');
     assert.match(await section.innerText(), /20\.8%/);
     assert.match(await section.innerText(), /modified_dietz|Modified Dietz/);
@@ -25,7 +25,7 @@ const {chromium} = require(process.env.RIKDOM_PLAYWRIGHT_MODULE || 'playwright')
     assert.match(await section.innerText(), /FIFO decomposition unavailable/);
     assert.match(await section.innerText(), /audit warning/);
     assert.equal(await section.locator('img').count(), 0);
-    assert.equal(await page.evaluate(() => window.RIKDOM_XSS), undefined);
+    assert.equal(await page.evaluate(() => window.KLENODI_XSS), undefined);
     await page.locator('#report-language').selectOption('pt');
     assert.match(await section.innerText(), /20,8%/);
     assert.match(await section.innerText(), /anualizad/i);

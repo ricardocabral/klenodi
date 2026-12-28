@@ -1,9 +1,9 @@
-# rikdom
+# klenodi
 
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/12618/badge)](https://www.bestpractices.dev/projects/12618)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/ricardocabral/rikdom/badge)](https://scorecard.dev/viewer/?uri=github.com/ricardocabral/rikdom)
-[![CI](https://github.com/ricardocabral/rikdom/actions/workflows/ci.yml/badge.svg)](https://github.com/ricardocabral/rikdom/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/ricardocabral/rikdom/actions/workflows/codeql.yml/badge.svg)](https://github.com/ricardocabral/rikdom/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/ricardocabral/klenodi/badge)](https://scorecard.dev/viewer/?uri=github.com/ricardocabral/klenodi)
+[![CI](https://github.com/ricardocabral/klenodi/actions/workflows/ci.yml/badge.svg)](https://github.com/ricardocabral/klenodi/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/ricardocabral/klenodi/actions/workflows/codeql.yml/badge.svg)](https://github.com/ricardocabral/klenodi/actions/workflows/codeql.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![Code style: ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
@@ -11,17 +11,24 @@
 
 Portable, local-first wealth portfolio schema + storage toolkit.
 
-`rikdom` is designed so your portfolio data can last for years as plain JSON files, independent of any broker app or SaaS dashboard.
+`klenodi` is designed so your portfolio data can last for years as plain JSON files, independent of any broker app or SaaS dashboard.
 
-## Why The Name "rikdom"
+See [which files work offline](docs/how-to/offline-portfolio-tracker.md) and try a synthetic portfolio.
 
-`rikdom` is a Norwegian word meaning "wealth" (or "riches").
-The name reflects the project goal: treat wealth data as durable, long-lived information, not a locked product database.
+## Why klenodi?
+
+[Klenodi](https://ordnet.dk/ods/ordbog/Klenodi) is an older Danish word for a
+precious possession. Your investment history is worth keeping, even when you
+change brokers, software or devices.
+
+Previously called **rikdom**. Existing portfolios work without a migration.
+See [upgrading to klenodi](docs/reference/cli.md#upgrading-from-rikdom) for
+command, plugin and file compatibility.
 
 ## Why Now
 
 With coding agents and LLMs, it is much easier to build your own asset management software and adapt it to your needs over time.
-`rikdom` focuses on the durable layer beneath that iteration: a solid foundation for storing and evolving financial data, plus a plugin system you can extend with coding agents and enrich with reusable open-source plugins.
+`klenodi` focuses on the durable layer beneath that iteration: a solid foundation for storing and evolving financial data, plus a plugin system you can extend with coding agents and enrich with reusable open-source plugins.
 
 ## What It Solves
 
@@ -30,7 +37,7 @@ With coding agents and LLMs, it is much easier to build your own asset managemen
 - Model recurring operations (monthly/yearly tasks) and keep an auditable "last done" history.
 - Extend asset types with country-specific classes, metadata, and typed instrument attributes.
 - Persist data in simple disk files (`JSON` + `JSONL`).
-- Archive or transfer data with checksum-verified [`rikdom-export`](docs/reference/export-format.md) bundles.
+- Archive or transfer data with [checksum-verified export bundles](docs/reference/export-format.md).
 - Generate static dashboard and deep-dive reports for allocation and progress over time.
 - Ingest provider statements through community plugins.
 - Query external market data through optional connector plugins, with provider
@@ -47,7 +54,7 @@ With coding agents and LLMs, it is much easier to build your own asset managemen
 
 Core owns durable portfolio facts, declared user policy, validation, and
 deterministic financial calculations. Local records and evidence-backed results
-give external LLMs a reference for reasoning about the user's portfolio; Rikdom
+give external LLMs a reference for reasoning about the user's portfolio; Klenodi
 does not run a model or turn its proposals into accepted facts automatically.
 
 Provider integrations, presentation, investment strategies, regional tax rules,
@@ -56,54 +63,34 @@ extension libraries or separate applications. They consume the same local
 contracts and evolve independently. See [product scope and extension
 ownership](docs/explanation/product-scope.md) for the boundary and opportunities.
 
-## How rikdom differs from Ghostfolio and Wealthfolio
+## How klenodi differs from Ghostfolio and Wealthfolio
 
-`rikdom` is not trying to be another full investment app.
+`klenodi` is not trying to be another full investment app.
 It is a schema + CLI + plugin foundation focused on durability, portability, and auditable local files.
 
 | Project                                                | Primary shape                                          | Storage model                                                      | Core focus                                                                        |
 | ------------------------------------------------------ | ------------------------------------------------------ | ------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
-| [rikdom](https://github.com/ricardocabral/rikdom)      | Python CLI toolkit + JSON schema + plugin engine       | Plain `JSON` + append-only `JSONL` in your repo/workspace          | Long-term, local-first data durability and machine-readable portfolio workflows   |
+| [klenodi](https://github.com/ricardocabral/klenodi)      | Python CLI toolkit + JSON schema + plugin engine       | Plain `JSON` + append-only `JSONL` in your repo/workspace          | Long-term, local-first data durability and machine-readable portfolio workflows   |
 | [Ghostfolio](https://github.com/ghostfolio/ghostfolio) | Full web app (Angular + NestJS) for portfolio tracking | Server stack (`PostgreSQL` + `Redis`) with optional cloud offering | Operational wealth dashboard with rich UI, analytics, and continuous app runtime  |
 | [Wealthfolio](https://github.com/afadil/wealthfolio)   | Desktop investment tracker (Tauri + React + Rust)      | Local `SQLite` database                                            | Beautiful local desktop experience with performance analytics and addon ecosystem |
 
 Practical difference:
 
-- Choose `rikdom` when you want open contracts and file-level control first.
+- Choose `klenodi` when you want open contracts and file-level control first.
 - Choose Ghostfolio/Wealthfolio when you want a ready-made end-user app experience first.
-- Combine them when needed: keep `rikdom` as your canonical data layer and export/sync to other tools via plugins.
+- Combine them when needed: keep `klenodi` as your canonical data layer and export/sync to other tools via plugins.
 
 ## Information Flow
 
-```mermaid
-flowchart TD
-  U["User input"] --> C["CLI commands"]
-  S["Provider statements"] --> P["Plugins"]
-  P --> C
+<img src="docs/assets/information-flow.png" width="444" alt="The Klenodi CLI validates imported statements and user input to build the event ledger, portfolio projections, and dashboard. Explicit connector queries return separate JSON results.">
 
-  D["External data services"] --> DC["Connector plugins"]
-  C -->|Explicit connector query| DC
-  DC --> Q["JSON with acquisition provenance"]
+[Mermaid source](docs/assets/information-flow.mmd) · [Full-size diagram](docs/assets/information-flow.png)
 
-  C --> V["Schema validation"]
-  V --> E["Event ledger activities"]
-  E --> T["Current state portfolio"]
-  E --> R["Projections"]
-  T --> R
+Connector results include the plugin identity and retrieval time. Klenodi does
+not automatically use those results in portfolio calculations.
 
-  R --> Z["Visualization dashboard"]
-  E --> L["LLM reasoning"]
-  R --> L
-  T --> L
-  Q -->|User or agent supplies external context| L
-
-  L --> A["Insights planning and next actions"]
-```
-
-Connector JSON gives users, scripts, and coding agents external evidence with
-the connector plugin identity and retrieval time. The LLM reasoning step represents
-analysis performed by an external agent; Rikdom does not invoke an LLM or feed
-query results into portfolio calculations automatically.
+Dotted arrows show data a user or agent can choose to share with an external
+LLM for analysis. Klenodi does not call an LLM itself.
 
 ## Repository Structure
 
@@ -112,7 +99,7 @@ query results into portfolio calculations automatically.
 - `data/portfolio_registry.json` optional multi-portfolio registry (`main`, `paper`, `retirement`, etc.)
 - `data/portfolios/<name>/` per-portfolio isolated data files when registry mode is used
 - `data-sample/` tracked starter templates for workspace bootstrapping (see [storage layout](docs/reference/storage-layout.md#tracked-starter-templates))
-- `src/rikdom/` Python package (CLI, validation, import pipeline, visualization)
+- `src/klenodi/` Python package (CLI, validation, import pipeline, visualization)
 - `docs/` schema, storage, plugin docs, and execution plans
 - `plugins/` local plugin implementations and manifests
 - `scripts/` helper automation scripts (e.g., GitHub issue publishing)
@@ -159,7 +146,7 @@ for the boundary between acquisition and planned normalized enrichment.
 
 ## Documentation
 
-Full documentation is organized along the [Diataxis](https://diataxis.fr/) framework at [`docs/index.md`](docs/index.md):
+Browse the [Klenodi documentation](docs/index.md).
 
 - **Tutorials** — [your first portfolio](docs/tutorials/first-portfolio.md), [author your first plugin](docs/tutorials/first-plugin.md).
 - **How-to guides** — [import a statement](docs/how-to/import-a-statement.md), [query external data](docs/how-to/query-external-data.md), [run a migration](docs/how-to/run-a-migration.md), [compute performance](docs/how-to/compute-performance.md), and more.
@@ -188,7 +175,7 @@ See [Contributing](CONTRIBUTING.md#testing-expectations) for testing guidance.
 | Asset type enrichment     | [`asset-types-br-catalog`](plugins/asset-types-br-catalog/README.md)   | Brazilian asset-type catalog for FIIs, public/private debt, BDRs, COEs, and special funds.                   |
 | Brazilian Personal bank aggregation | [`pluggy`](plugins/pluggy/README.md)                                  | Reads selected MeuPluggy connections, then imports saved investments, bank cash and available investment movements. |
 | External market data      | [`brapi`](plugins/brapi/README.md)                                  | Example external data connector.                                                                            |
-| Storage sync / analytics  | [`duckdb-storage`](plugins/duckdb-storage/README.md)                   | Mirrors rikdom canonical JSON data into DuckDB for local analytics workflows.                                |
+| Storage sync / analytics  | [`duckdb-storage`](plugins/duckdb-storage/README.md)                   | Mirrors klenodi canonical JSON data into DuckDB for local analytics workflows.                                |
 | Reporting / visualization | [`quarto-portfolio-report`](plugins/quarto-portfolio-report/README.md) | Renders portfolio graphics and reports through Quarto.                                                       |
 
 Plugin quick commands:
@@ -202,8 +189,8 @@ make storage-sync
 
 Portfolio view plugin (`quarto-portfolio-report`) preview:
 
-![Rikdom portfolio view plugin preview 1](docs/assets/portfolio-view-plugin-1.png)
-![Rikdom portfolio view plugin preview 2](docs/assets/portfolio-view-plugin-2.png)
+![Klenodi portfolio view plugin preview 1](docs/assets/portfolio-view-plugin-1.png)
+![Klenodi portfolio view plugin preview 2](docs/assets/portfolio-view-plugin-2.png)
 
 ## Trust, source boundaries, and manual corrections
 
@@ -218,7 +205,7 @@ Core calculations require an explicit reporting currency and consume normalized
 source facts. Plugins own provider operations, regional identifiers and catalog
 rules, parsing conventions, and report presentation. Cached FX is the default;
 acquisition requires an explicitly selected connector, for example
-`rikdom snapshot --fx-provider frankfurter`.
+`klenodi snapshot --fx-provider frankfurter`.
 
 ## AI Agent Skills
 
@@ -227,8 +214,8 @@ and the [read-only example](docs/how-to/read-portfolio-context-example.md). They
 how to identify inputs, scope an answer, preserve unknowns, and propose reviewed changes.
 
 - `.codex/SKILL.md`
-- `.codex/skills/rikdom-portfolio-analyst/SKILL.md`
-- `.codex/skills/rikdom-extensibility-engineer/SKILL.md`
+- `.codex/skills/klenodi-portfolio-analyst/SKILL.md`
+- `.codex/skills/klenodi-extensibility-engineer/SKILL.md`
 - `.claude/CLAUDE.md`
 
 These files guide coding agents to safely analyze and evolve your data model.

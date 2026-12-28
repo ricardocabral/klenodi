@@ -1,0 +1,8 @@
+{
+  "plugin": "allocation-drift-report",
+  "artifacts": [
+    {"type": "html_dashboard", "path": "out/allocation-drift.html"},
+    {"type": "json", "path": "out/allocation-drift.json"}
+  ],
+  "warnings": []
+}

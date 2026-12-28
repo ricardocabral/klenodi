@@ -3,7 +3,7 @@
 Stable identifiers for structured findings emitted by the aggregation
 pipeline. Codes are part of the public reporting contract: existing codes
 will not be renamed or repurposed without a deprecation cycle. New codes
-append to the registry in `src/rikdom/reconciliation/codes.py`.
+append to the registry in `src/klenodi/reconciliation/codes.py`.
 
 For the broader Calculation Trust design, see
 [calculation trust](../explanation/calculation-trust.md).
@@ -31,7 +31,7 @@ For the broader Calculation Trust design, see
 ## Programmatic access
 
 ```python
-from rikdom.reconciliation import ISSUE_CODES, Severity
+from klenodi.reconciliation import ISSUE_CODES, Severity
 
 for code, severity in ISSUE_CODES.items():
     print(code, severity.value)
@@ -42,7 +42,7 @@ mutate it raise `TypeError`.
 
 ## Adding a new code
 
-1. Append the code and its default `Severity` in `src/rikdom/reconciliation/codes.py`.
+1. Append the code and its default `Severity` in `src/klenodi/reconciliation/codes.py`.
 2. Add a row to the table above describing scope, meaning, and suggested fix.
 3. Emit the finding from the aggregation site using `record_finding(...)`.
 4. Add a test case in `tests/test_reconciliation_findings.py` asserting the

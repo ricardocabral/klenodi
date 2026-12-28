@@ -2,6 +2,10 @@
 
 Pluggy `source/input` plugin that imports activities from Interactive Brokers Flex XML statements.
 
+The [IBKR Flex XML guide](../../docs/how-to/import-ibkr-flex-xml.md) shows how
+to configure an Activity Flex Query, review a synthetic import, and check a
+repeat import locally.
+
 ## Expected Input
 
 - XML from IBKR Flex (`FlexQueryResponse` / `FlexStatement`)
@@ -19,7 +23,7 @@ Pluggy `source/input` plugin that imports activities from Interactive Brokers Fl
 ## CLI Example
 
 ```bash
-uv run rikdom import-statement \
+uv run klenodi import-statement \
   --plugin ibkr_flex_xml \
   --plugins-dir plugins \
   --input tests/fixtures/ibkr_flex_statement_sample.xml \

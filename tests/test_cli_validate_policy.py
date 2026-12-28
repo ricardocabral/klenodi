@@ -7,7 +7,7 @@ import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
 
-from rikdom.cli import main
+from klenodi.cli import main
 
 
 def _portfolio() -> dict:

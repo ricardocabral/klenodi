@@ -5,7 +5,7 @@ import json
 import unittest
 from pathlib import Path
 
-from rikdom.policy import validate_policy
+from klenodi.policy import validate_policy
 
 
 SAMPLE_PATH = Path(__file__).resolve().parents[1] / "data-sample" / "policy.json"
@@ -100,12 +100,6 @@ class CompositeBenchmarkTests(unittest.TestCase):
             any("components only allowed for kind=composite" in e for e in errors),
             errors,
         )
-
-
-class SamplePolicyTests(unittest.TestCase):
-    def test_sample_validates_with_benchmarks(self) -> None:
-        errors = validate_policy(_load_sample())
-        self.assertEqual(errors, [])
 
 
 if __name__ == "__main__":

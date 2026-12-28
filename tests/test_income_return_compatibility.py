@@ -1,7 +1,7 @@
 """Income source amount-basis changes preserve investor receipt calculations."""
 import unittest
 
-from rikdom.instrument_performance import compute_instrument_performance
+from klenodi.instrument_performance import compute_instrument_performance
 from tests.test_instrument_performance import _activity, _portfolio
 
 

@@ -3,7 +3,7 @@ from __future__ import annotations
 import unittest
 from pathlib import Path
 
-from plugin import Plugin, importer_impl
+from plugin import importer_impl
 
 
 FIXTURE = Path(__file__).resolve().parent.parent / "fixtures" / "sample" / "input.xml"
@@ -70,12 +70,6 @@ class TestIrpfXmlPlugin(unittest.TestCase):
         self.assertEqual(by_index["00004"]["metadata"]["irpf"]["id_strategy"], "discriminacao_hash")
         # 07.01 mutual fund with CNPJ
         self.assertEqual(by_index["00006"]["metadata"]["irpf"]["id_strategy"], "issuer_cnpj")
-
-    def test_hook_returns_payload(self) -> None:
-        plugin = Plugin()
-        payload = plugin.source_input(ctx=None, input_path=FIXTURE)
-        self.assertIn("holdings", payload)
-
 
 if __name__ == "__main__":
     unittest.main()

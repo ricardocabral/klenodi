@@ -13,7 +13,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from rikdom.cli import main
+from klenodi.cli import main
 
 
 def run_cli(args: list[str]) -> tuple[int, str, str]:
@@ -136,7 +136,7 @@ class AnalysisBundleTests(unittest.TestCase):
             "    raise AssertionError('Network forbidden during replay')\n"
             "socket.socket = denied\n"
             "socket.create_connection = denied\n"
-            "from rikdom.cli import main\n"
+            "from klenodi.cli import main\n"
             "sys.exit(main(sys.argv[1:]))\n"
         )
         process = subprocess.run(
@@ -149,6 +149,7 @@ class AnalysisBundleTests(unittest.TestCase):
                 str(self.bundle),
                 "--restore-dir",
                 str(restored),
+                "--include-trust",
             ],
             cwd=self.root,
             env=env,
@@ -160,6 +161,10 @@ class AnalysisBundleTests(unittest.TestCase):
         replayed = json.loads(process.stdout)
         self.assertEqual(replayed["status"], "reproduced")
         self.assertEqual(replayed["result"], captured)
+        evidence = replayed["recomputed_trust"]
+        self.assertEqual(evidence["fx_context"], run["parameters"]["fx_lock"])
+        self.assertEqual(evidence["holdings"][0]["base_amount"], 50)
+        self.assertEqual(evidence["holdings"][0]["fx_rate"], 5)
         self.assertEqual(
             json.loads((restored / "analysis/result.json").read_text()), captured
         )
@@ -171,13 +176,13 @@ class AnalysisBundleTests(unittest.TestCase):
         self.assertEqual(run_cli(["verify-export", "--bundle", str(self.bundle)])[0], 0)
 
     def test_capture_uses_actual_inputs_even_if_workspace_changes(self) -> None:
-        from rikdom.analysis_bundle import capture_aggregate_bundle
+        from klenodi.analysis_bundle import capture_aggregate_bundle
 
         def mutate_source(*args, **kwargs):
             self.portfolio.write_text('{"changed": true}')
             return capture_aggregate_bundle(*args, **kwargs)
 
-        with patch("rikdom.cli.capture_aggregate_bundle", side_effect=mutate_source):
+        with patch("klenodi.cli.capture_aggregate_bundle", side_effect=mutate_source):
             self.assertEqual(self.capture()[0], 0)
         code, stdout, stderr = self.replay()
         self.assertEqual((code, stderr), (0, ""))
@@ -268,10 +273,16 @@ class AnalysisBundleTests(unittest.TestCase):
             payloads["analysis/run.json"] = json.dumps(run).encode()
 
         self.rewrite(mutate)
-        code, _, stderr = self.replay()
-        self.assertEqual(code, 1)
-        self.assertIn("financial result does not match", stderr)
-        self.assertFalse((self.root / "restored").exists())
+        target = self.root / "restored"
+        for flags in ([], ["--include-trust"]):
+            with self.subTest(flags=flags):
+                code, out, stderr = run_cli([
+                    "replay-export", "--bundle", str(self.bundle),
+                    "--restore-dir", str(target), *flags,
+                ])
+                self.assertEqual((code, out), (1, ""))
+                self.assertIn("financial result does not match", stderr)
+                self.assertFalse(target.exists())
 
     def test_replay_rejects_incomplete_or_inconsistent_fx_evidence(self) -> None:
         for index, change in enumerate(
@@ -338,7 +349,7 @@ class AnalysisBundleTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("interrupted write", stderr)
         self.assertFalse((self.root / "restored").exists())
-        self.assertEqual(list(self.root.glob(".rikdom-restore-*")), [])
+        self.assertEqual(list(self.root.glob(".klenodi-restore-*")), [])
 
     def test_capture_preserves_partial_data_warnings_and_refuses_strict_failure(
         self,

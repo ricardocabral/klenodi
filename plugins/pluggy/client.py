@@ -12,7 +12,7 @@ from urllib.parse import quote, urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from uuid import UUID
 
-from rikdom.plugin_engine.errors import PluginEngineError
+from klenodi.plugin_engine.errors import PluginEngineError
 
 _BASE = "https://api.pluggy.ai"
 _CREDENTIALS = ("PLUGGY_CLIENT_ID", "PLUGGY_CLIENT_SECRET")

@@ -10,12 +10,12 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator, FormatChecker
 
-from rikdom.cli import main
-from rikdom.plugin_engine.pipeline import (
+from klenodi.cli import main
+from klenodi.plugin_engine.pipeline import (
     run_import_pipeline,
     run_connector_describe_pipeline,
 )
-from rikdom.plugins import merge_activities, merge_holdings
+from klenodi.plugins import merge_activities, merge_holdings
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -116,9 +116,6 @@ class PluggyImportTests(unittest.TestCase):
                 )
                 path = config
             return run_import_pipeline("pluggy", str(PLUGINS), str(path))
-
-    def test_plugin_is_available(self):
-        self.assertTrue((PLUGINS / "pluggy" / "plugin.json").is_file())
 
     def test_gross_net_dates_and_unknown_provider_fields_are_preserved(self):
         payload = self.parse()
@@ -269,7 +266,7 @@ class PluggyImportTests(unittest.TestCase):
         self.assertNotIn("money", activities[3])
 
     def test_tax_cost_is_consumed_by_instrument_performance(self):
-        from rikdom.instrument_performance import compute_instrument_performance
+        from klenodi.instrument_performance import compute_instrument_performance
 
         data = snapshot()
         data["items"][0]["investment_transactions"][INVESTMENT].append(

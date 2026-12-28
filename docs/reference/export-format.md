@@ -1,18 +1,18 @@
-# Rikdom Export Bundle Format
+# Klenodi Export Bundle Format
 
 A `rikdom-export` bundle is a ZIP file for archival and interchange. It
-stores canonical rikdom data files plus a checksum manifest that importers
+stores canonical klenodi data files plus a checksum manifest that importers
 verify before writing anything.
 
 ## Archival data bundles (v1)
 
-`rikdom export` continues to write format `1.0.0`. These bundles preserve data;
+`klenodi export` continues to write format `1.0.0`. These bundles preserve data;
 they do not claim to capture a calculation.
 
 ### Layout
 
 ```text
-rikdom-export.zip
+klenodi-export.zip
 ├── rikdom-export.json
 └── data/
     ├── portfolio.json
@@ -63,19 +63,19 @@ Example:
 Create a bundle:
 
 ```sh
-rikdom export --output out/rikdom-export.zip
+klenodi export --output out/klenodi-export.zip
 ```
 
 Verify a bundle without applying it:
 
 ```sh
-rikdom verify-export --bundle out/rikdom-export.zip
+klenodi verify-export --bundle out/klenodi-export.zip
 ```
 
 Import after checksum verification:
 
 ```sh
-rikdom import-export --bundle out/rikdom-export.zip
+klenodi import-export --bundle out/klenodi-export.zip
 ```
 
 Import supports workspace path options (`--data-dir`, `--portfolio-name`,
@@ -89,9 +89,9 @@ archive contract. Both formats remain supported. Capture the actual inputs and
 result of an aggregation:
 
 ```sh
-rikdom aggregate --data-dir data --bundle out/aggregate.zip
-rikdom verify-export --bundle out/aggregate.zip
-rikdom replay-export --bundle out/aggregate.zip --restore-dir restored-analysis
+klenodi aggregate --data-dir data --bundle out/aggregate.zip
+klenodi verify-export --bundle out/aggregate.zip
+klenodi replay-export --bundle out/aggregate.zip --restore-dir restored-analysis
 ```
 
 `--restore-dir` must not exist. Install the required runtime/dependencies before
@@ -116,7 +116,7 @@ Every v3 bundle requires portfolio, run, and result payloads. The run manifest h
 - `inputs.portfolio` and `result` path/SHA-256 references matching the payloads.
 - `parameters.strict`, the exact selected `fx_lock` (rates, dates, sources and
   valuation timestamp), and the FX diagnostics emitted during selection.
-- `environment`: Python version/implementation, installed Rikdom package version,
+- `environment`: Python version/implementation, installed Klenodi package version,
   a hash of installed core Python source, and dependency versions. This first
   slice requires an exact environment match. `plugins: []` explicitly records
   that no plugins participated in this calculation.
@@ -133,15 +133,23 @@ observations. Currency, dimension keys, warnings and errors must match; finite
 numbers must satisfy the fixed tolerances. Generation timestamps and ZIP/JSON
 byte identity are not financial equality requirements.
 
-Capture uses the calculation's in-memory portfolio and FX selection rather than
-rereading mutable workspace inputs. `aggregate` retains its compact JSON output
-by default. Optional `--include-trust` adds existing per-holding trust records,
-findings and selected FX context to stdout after compact capture. That `trust`
-object is not archived as part of `analysis/result.json` and is not emitted by
-replay; retain stdout separately when needed. This option changes neither the
-bundle/method version nor the recorded parameters or equality contract. Existing
-compact v3 results keep their shape; the exact-environment requirement still
-applies to older captures.
+Capture saves the in-memory portfolio and selected FX lock. The optional
+`aggregate --include-trust` flag prints per-holding records, findings and FX
+context to stdout. Only the compact result goes into `analysis/result.json`.
+
+For a local reader investigating a missing position, use
+`replay-export --include-trust` or call
+`klenodi.analysis_bundle.replay_export_bundle(bundle, restore_dir, include_trust=True)`.
+After a successful replay, the response includes `recomputed_trust.holdings`,
+`recomputed_trust.findings` and `recomputed_trust.fx_context` beside `result`.
+These diagnostics come from the same calculation that reproduced the compact
+result, even if capture omitted `--include-trust`. They have no separate archived
+hash or equality check. The archive, restored files and default response stay
+unchanged. The flag requires a v3 aggregate bundle and matching runtime. Bundles made before this option was introduced
+still need their original runtime, which cannot emit these diagnostics. A v2
+performance archive fails before restoration with CLI exit 1 or a Python
+`ExportBundleError`.
+
 A strict-quality calculation failure does not create a bundle. A successful
 non-strict calculation may exclude holdings or have missing FX; those warnings
 are preserved. `status: reproduced` means the captured result matched, including
@@ -209,7 +217,7 @@ See [capture and replay instructions](../how-to/capture-and-replay-analysis.md).
 
 ### Restore and reproduce a historical archive in one command
 
-`rikdom replay-export --bundle out/analysis.zip --restore-dir restored-analysis`
+`klenodi replay-export --bundle out/analysis.zip --restore-dir restored-analysis`
 accepts both v2 performance archives and v3 aggregate archives. For v2, it uses
 the existing performance run reader and calculation, checks exact canonical JSON
 result equality, and only then publishes the restored run. It does not convert

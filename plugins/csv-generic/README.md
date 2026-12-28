@@ -27,7 +27,7 @@ make import-sample
 Comando completo:
 
 ```bash
-uv run rikdom import-statement \
+uv run klenodi import-statement \
   --plugin csv-generic \
   --input data-sample/sample_statement.csv \
   --portfolio data-sample/portfolio.json
@@ -37,7 +37,7 @@ uv run rikdom import-statement \
 
 ```bash
 uv run python - <<'PY'
-from rikdom.plugin_engine.pipeline import run_import_pipeline
+from klenodi.plugin_engine.pipeline import run_import_pipeline
 
 payload = run_import_pipeline(
     plugin_name="csv-generic",

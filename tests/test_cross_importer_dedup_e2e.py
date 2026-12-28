@@ -9,7 +9,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-from rikdom.cli import main as rikdom_main
+from klenodi.cli import main as klenodi_main
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -156,7 +156,7 @@ class CrossImporterDedupE2ETests(unittest.TestCase):
         stdout = io.StringIO()
         stderr = io.StringIO()
         with redirect_stdout(stdout), redirect_stderr(stderr):
-            code = rikdom_main(argv)
+            code = klenodi_main(argv)
         self.assertEqual(code, 0, stderr.getvalue())
         return json.loads(stdout.getvalue())
 

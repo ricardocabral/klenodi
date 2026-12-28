@@ -1,6 +1,6 @@
 # define-policy
 
-Interview the user to produce `data/policy.json` — the Investment Policy Statement (IPS) for this Rikdom portfolio. The file covers investor profile, retirement assumptions, strategic allocation, glide path, rebalancing rules, constraints, and guardrails. Consumed by other agents (human or LLM) during rebalancing and health checks.
+Interview the user to produce `data/policy.json` — the Investment Policy Statement (IPS) for this Klenodi portfolio. The file covers investor profile, retirement assumptions, strategic allocation, glide path, rebalancing rules, constraints, and guardrails. Consumed by other agents (human or LLM) during rebalancing and health checks.
 
 ## Scope
 
@@ -8,7 +8,7 @@ You write only `data/policy.json`. Do not touch `data/portfolio.json`, do not pr
 
 ## Inputs
 
-1. Read `src/rikdom/_resources/policy.schema.json` — authoritative contract. Every field must validate.
+1. Read `src/klenodi/_resources/policy.schema.json` — authoritative contract. Every field must validate.
 2. Read `data-sample/policy.json` for a realistic example (BR-resident profile) to mirror when suggesting defaults.
 3. If `data/portfolio.json` exists, read it for defaults (base currency, country, accounts inferable from `holdings[].identifiers.provider_account_id`, AUM for sizing guardrails).
 4. If `data/policy.json` already exists, treat as update: reuse answers, reconfirm only stale ones.
@@ -41,7 +41,7 @@ Order — cover all sections but allow "use defaults for this section":
 uv run python - <<'PY'
 import json
 from pathlib import Path
-from rikdom.policy import validate_policy
+from klenodi.policy import validate_policy
 path = Path('data/policy.json')
 errors = validate_policy(json.loads(path.read_text()))
 if errors:

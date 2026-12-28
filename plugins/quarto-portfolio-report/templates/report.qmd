@@ -1,5 +1,5 @@
 ---
-title: "rikdom portfolio report"
+title: "klenodi portfolio report"
 page-layout: full
 format:
   html:
@@ -429,7 +429,7 @@ format:
 <div id="rk-app" class="rk-app"></div>
 
 <script>
-  window.RIKDOM_REPORT.mount((payload, locale) => {
+  window.KLENODI_REPORT.mount((payload, locale) => {
     const profile = payload.profile || {};
     const sections = payload.sections || {};
     const valuation = sections.current_valuation || {};
@@ -485,8 +485,8 @@ format:
       .sort((a, b) => b[1] - a[1]);
     const maxCurrencyShare = sections.presentation?.largest_currency_share ?? null;
 
-    const dateLabel = window.RIKDOM_REPORT.sourceDate;
-    const dateTimeLabel = window.RIKDOM_REPORT.sourceDateTime;
+    const dateLabel = window.KLENODI_REPORT.sourceDate;
+    const dateTimeLabel = window.KLENODI_REPORT.sourceDateTime;
 
     const formatMoney = (value, currency) => {
       const amount = Number(value || 0);
@@ -726,7 +726,7 @@ format:
     app.innerHTML = `
       <header class="rk-topbar">
         <div>
-          <div class="rk-brand"><span class="rk-wordmark">rikdom</span><span class="rk-brand-dot"></span></div>
+          <div class="rk-brand"><span class="rk-wordmark">klenodi</span><span class="rk-brand-dot"></span></div>
           <h1 data-source-text class="rk-title">${escapeHtml(portfolioName)}</h1>
           <div class="rk-subtitle">Static portfolio report · base ${escapeHtml(baseCurrency)}</div>
         </div>

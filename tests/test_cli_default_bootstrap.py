@@ -1,86 +1,49 @@
 from __future__ import annotations
 
+import io
 import os
+import shutil
 import tempfile
 import unittest
-from argparse import Namespace
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
-from rikdom.cli import (
-    DEFAULT_FX_HISTORY_PATH,
-    DEFAULT_PORTFOLIO_PATH,
-    DEFAULT_SNAPSHOTS_PATH,
-    SAMPLE_FX_HISTORY_PATH,
-    SAMPLE_PORTFOLIO_PATH,
-    SAMPLE_SNAPSHOTS_PATH,
-    _bootstrap_default_workspace,
-)
+from klenodi.cli import main
+
+
+SAMPLES = Path(__file__).resolve().parents[1] / "data-sample"
 
 
 class CliDefaultBootstrapTests(unittest.TestCase):
-    def test_bootstraps_missing_default_files_from_samples(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            cwd = Path.cwd()
-            os.chdir(tmp)
-            try:
-                Path(SAMPLE_PORTFOLIO_PATH).parent.mkdir(parents=True, exist_ok=True)
-                Path(SAMPLE_PORTFOLIO_PATH).write_text('{"profile": {"display_name": "Sample"}}\n', encoding="utf-8")
-                Path(SAMPLE_SNAPSHOTS_PATH).write_text('{"timestamp":"2026-01-01T00:00:00Z"}\n', encoding="utf-8")
-                Path(SAMPLE_FX_HISTORY_PATH).write_text(
-                    '{"as_of_date":"2026-01-01","base_currency":"BRL","quote_currency":"USD","rate_to_base":5.0}\n',
-                    encoding="utf-8",
-                )
+    def setUp(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.addCleanup(os.chdir, Path.cwd())
+        os.chdir(tmp.name)
+        Path("data-sample").mkdir()
+        for filename in ("portfolio.json", "snapshots.jsonl", "fx_rates.jsonl"):
+            shutil.copyfile(SAMPLES / filename, Path("data-sample") / filename)
 
-                args = Namespace(
-                    portfolio=DEFAULT_PORTFOLIO_PATH,
-                    snapshots=DEFAULT_SNAPSHOTS_PATH,
-                    fx_history=DEFAULT_FX_HISTORY_PATH,
-                )
-                _bootstrap_default_workspace(args)
+    def test_performance_bootstraps_missing_default_files_from_samples(self) -> None:
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            code = main(["performance"])
 
-                self.assertTrue(Path(DEFAULT_PORTFOLIO_PATH).exists())
-                self.assertTrue(Path(DEFAULT_SNAPSHOTS_PATH).exists())
-                self.assertTrue(Path(DEFAULT_FX_HISTORY_PATH).exists())
-                self.assertEqual(
-                    Path(DEFAULT_PORTFOLIO_PATH).read_text(encoding="utf-8"),
-                    Path(SAMPLE_PORTFOLIO_PATH).read_text(encoding="utf-8"),
-                )
-                self.assertEqual(
-                    Path(DEFAULT_SNAPSHOTS_PATH).read_text(encoding="utf-8"),
-                    Path(SAMPLE_SNAPSHOTS_PATH).read_text(encoding="utf-8"),
-                )
-                self.assertEqual(
-                    Path(DEFAULT_FX_HISTORY_PATH).read_text(encoding="utf-8"),
-                    Path(SAMPLE_FX_HISTORY_PATH).read_text(encoding="utf-8"),
-                )
-            finally:
-                os.chdir(cwd)
+        self.assertEqual(code, 0)
+        for filename in ("portfolio.json", "snapshots.jsonl", "fx_rates.jsonl"):
+            with self.subTest(filename=filename):
+                self.assertEqual((Path("data") / filename).read_bytes(), (SAMPLES / filename).read_bytes())
 
-    def test_does_not_bootstrap_custom_paths(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            cwd = Path.cwd()
-            os.chdir(tmp)
-            try:
-                Path(SAMPLE_PORTFOLIO_PATH).parent.mkdir(parents=True, exist_ok=True)
-                Path(SAMPLE_PORTFOLIO_PATH).write_text('{"profile": {"display_name": "Sample"}}\n', encoding="utf-8")
-                Path(SAMPLE_SNAPSHOTS_PATH).write_text('{"timestamp":"2026-01-01T00:00:00Z"}\n', encoding="utf-8")
-                Path(SAMPLE_FX_HISTORY_PATH).write_text(
-                    '{"as_of_date":"2026-01-01","base_currency":"BRL","quote_currency":"USD","rate_to_base":5.0}\n',
-                    encoding="utf-8",
-                )
+    def test_performance_does_not_seed_explicit_missing_inputs(self) -> None:
+        stderr = io.StringIO()
+        with redirect_stdout(io.StringIO()), redirect_stderr(stderr):
+            code = main([
+                "performance", "--portfolio", "custom/portfolio.json",
+                "--snapshots", "custom/snapshots.jsonl", "--fx-history", "custom/fx_rates.jsonl",
+            ])
 
-                args = Namespace(
-                    portfolio="custom/portfolio.json",
-                    snapshots="custom/snapshots.jsonl",
-                    fx_history="custom/fx_rates.jsonl",
-                )
-                _bootstrap_default_workspace(args)
-
-                self.assertFalse(Path("custom/portfolio.json").exists())
-                self.assertFalse(Path("custom/snapshots.jsonl").exists())
-                self.assertFalse(Path("custom/fx_rates.jsonl").exists())
-            finally:
-                os.chdir(cwd)
+        self.assertEqual(code, 1)
+        self.assertIn("custom/portfolio.json", stderr.getvalue())
+        self.assertFalse(Path("custom").exists())
 
 
 if __name__ == "__main__":

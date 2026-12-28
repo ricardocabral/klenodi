@@ -1,15 +1,15 @@
 ---
 name: define-policy
-description: Use when the user wants to create, fill, define, review, or update a Rikdom investment policy, IPS, objectives, target allocation, glide path, rebalancing rules, constraints, or guardrails.
+description: Use when the user wants to create, fill, define, review, or update a Klenodi investment policy, IPS, objectives, target allocation, glide path, rebalancing rules, constraints, or guardrails.
 ---
 
-# Skill: Define Rikdom Investment Policy
+# Skill: Define Klenodi Investment Policy
 
 Use this skill when the user wants to create, fill, define, review, or update `data/policy.json`, an Investment Policy Statement (IPS), objectives, target allocation, glide path, rebalancing rules, retirement assumptions, constraints, or guardrails.
 
 ## Purpose
 
-Interview the user and produce a valid `data/policy.json` for a Rikdom portfolio. The policy is prescriptive configuration consumed by humans or agents during portfolio health checks and rebalancing reviews.
+Interview the user and produce a valid `data/policy.json` for a Klenodi portfolio. The policy is prescriptive configuration consumed by humans or agents during portfolio health checks and rebalancing reviews.
 
 This skill does **not** provide regulated financial advice, execute trades, propose specific buy/sell orders, run imports, or edit `data/portfolio.json`.
 
@@ -17,7 +17,7 @@ This skill does **not** provide regulated financial advice, execute trades, prop
 
 - Write only `data/policy.json` and, if useful for resumability, `data/.policy-interview.md`.
 - Do not touch `data/portfolio.json`, snapshots, FX files, imports, plugins, or schema files.
-- Do not edit `src/rikdom/_resources/policy.schema.json`. If the user needs a field the schema does not support, place it under `extensions` when allowed and flag it in the final report.
+- Do not edit `src/klenodi/_resources/policy.schema.json`. If the user needs a field the schema does not support, place it under `extensions` when allowed and flag it in the final report.
 - Prefer local files only; do not fetch remote data to enrich assumptions.
 
 ## Required Context
@@ -25,9 +25,9 @@ This skill does **not** provide regulated financial advice, execute trades, prop
 Before asking detailed questions:
 
 1. Ask for the portfolio data path if unknown:
-   `What is your rikdom portfolio data path? You can send: (1) the data directory, (2) a full path to portfolio.json, or (3) workspace root + portfolio name.`
+   `What is your klenodi portfolio data path? You can send: (1) the data directory, (2) a full path to portfolio.json, or (3) workspace root + portfolio name.`
    If the user does not provide one, default to `data/` in the current workspace.
-2. Read `src/rikdom/_resources/policy.schema.json` as the authoritative schema.
+2. Read `src/klenodi/_resources/policy.schema.json` as the authoritative schema.
 3. Read `data-sample/policy.json` as a realistic example and source of schema-shaped defaults.
 4. If `<data-dir>/portfolio.json` exists, read it for defaults only: portfolio id/name, base currency, countries if present, account/provider hints, and rough AUM for guardrail sizing.
 5. If `<data-dir>/policy.json` exists, treat this as an update: reuse existing values as defaults and only reconfirm stale, missing, or user-flagged sections.
@@ -151,7 +151,7 @@ After every section:
 uv run python - <<'PY'
 import json
 from pathlib import Path
-from rikdom.policy import validate_policy
+from klenodi.policy import validate_policy
 path = Path('data/policy.json')
 errors = validate_policy(json.loads(path.read_text()))
 if errors:

@@ -9,7 +9,7 @@ From the repository root, pass a request file to `--request`. This example
 reads the request from standard input.
 
 ```bash
-uv run rikdom enrichment --plugin local-market-series --plugins-dir plugins \
+uv run klenodi enrichment --plugin local-market-series --plugins-dir plugins \
   --request /dev/stdin <<'JSON'
 {
   "contract_version": "1.0",

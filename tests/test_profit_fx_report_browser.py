@@ -8,8 +8,8 @@ import tempfile
 import unittest
 
 
-@unittest.skipUnless(os.environ.get('RIKDOM_PLAYWRIGHT_MODULE') and shutil.which('node'),
-                     'Set RIKDOM_PLAYWRIGHT_MODULE for focused browser QA')
+@unittest.skipUnless(os.environ.get('KLENODI_PLAYWRIGHT_MODULE') and shutil.which('node'),
+                     'Set KLENODI_PLAYWRIGHT_MODULE for focused browser QA')
 class ProfitFxReportBrowserTests(unittest.TestCase):
     def test_price_fx_cash_and_conversion_breakdown_in_both_report_modes(self):
         payload = {'profile': {'base_currency': 'BRL'}, 'sections': {

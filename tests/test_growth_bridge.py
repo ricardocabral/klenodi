@@ -7,10 +7,10 @@ from decimal import Decimal
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from rikdom import performance
-from rikdom.benchmarks import BenchmarkComparison
-from rikdom.historical_fx import HistoricalFx
-from rikdom.market_series import load_market_series
+from klenodi import performance
+from klenodi.benchmarks import BenchmarkComparison
+from klenodi.historical_fx import HistoricalFx
+from klenodi.market_series import load_market_series
 from tests.test_historical_fx import FIRST, fx_document
 
 START = '2026-01-01T00:00:00Z'

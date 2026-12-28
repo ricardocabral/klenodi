@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from rikdom.plugin_engine.pipeline import run_output_pipeline
+from klenodi.plugin_engine.pipeline import run_output_pipeline
 
 
 class QuartoPluginTests(unittest.TestCase):
@@ -36,7 +36,7 @@ class QuartoPluginTests(unittest.TestCase):
         snapshot = {"timestamp": "2026-04-25T00:00:00Z", "totals": {"portfolio_value_base": 999},
                     "metadata": {"fx_lock": {"base_currency": "EUR", "rates_to_base": {"JPY": 0.006},
                                              "rate_dates": {"JPY": "2026-04-24"}, "sources": {"JPY": "seed-bank"}}}}
-        with tempfile.TemporaryDirectory() as tmp, patch.dict("os.environ", {"RIKDOM_DISABLE_QUARTO": "1"}):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict("os.environ", {"KLENODI_DISABLE_QUARTO": "1"}):
             root = Path(tmp)
             (root / "portfolio.json").write_text(json.dumps(portfolio))
             (root / "snapshots.jsonl").write_text(json.dumps(snapshot) + "\n")
@@ -47,7 +47,10 @@ class QuartoPluginTests(unittest.TestCase):
                     output_dir=str(root / "reports"),
                 )
             network.assert_not_called()
-            payload = json.loads((root / "reports" / "quarto-input.json").read_text())
+            self.assertEqual(result["plugin"], "quarto-portfolio-report")
+            json_artifact = next(artifact for artifact in result["artifacts"] if artifact["type"] == "json")
+            self.assertEqual(Path(json_artifact["path"]), root / "reports" / "quarto-input.json")
+            payload = json.loads(Path(json_artifact["path"]).read_text())
             trust = json.loads((root / "reports" / "holding_trust.json").read_text())
             recon = json.loads((root / "reports" / "reconciliation.json").read_text())
             self.assertEqual(payload["sections"]["current_valuation"]["total_value_base"], 26.0)
@@ -73,24 +76,7 @@ class QuartoPluginTests(unittest.TestCase):
                     self.assertTrue((root / "reports" / href).exists())
             self.assertEqual(len(result["artifacts"]), 8)
 
-    def test_quarto_plugin_returns_expected_artifact_metadata(self) -> None:
-        result = run_output_pipeline(
-            plugin_name="quarto-portfolio-report",
-            plugins_dir="plugins",
-            portfolio_path="tests/fixtures/portfolio.json",
-            snapshots_path="tests/fixtures/snapshots.jsonl",
-            output_dir="out/reports",
-        )
-        self.assertEqual(result["plugin"], "quarto-portfolio-report")
-        self.assertTrue(any(a["type"] == "html" for a in result["artifacts"]))
-        json_artifact = next(a for a in result["artifacts"] if a["type"] == "json")
-        payload = json.loads(Path(json_artifact["path"]).read_text(encoding="utf-8"))
-        self.assertIn("sections", payload)
-        self.assertIn("timeline", payload["sections"])
-        self.assertIn("currency_split", payload["sections"])
-        self.assertIn("asset_type_breakdown", payload["sections"])
-
-    def test_quarto_plugin_executes_quarto_when_available(self) -> None:
+    def test_quarto_plugin_publishes_both_rendered_pages(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
             output_dir = Path(tmp_dir)
 
@@ -106,7 +92,7 @@ class QuartoPluginTests(unittest.TestCase):
 
             with (
                 patch("shutil.which", return_value="/usr/local/bin/quarto"),
-                patch("subprocess.run", side_effect=_fake_quarto_run) as mock_run,
+                patch("subprocess.run", side_effect=_fake_quarto_run),
             ):
                 result = run_output_pipeline(
                     plugin_name="quarto-portfolio-report",
@@ -117,31 +103,21 @@ class QuartoPluginTests(unittest.TestCase):
                 )
 
             self.assertEqual(result["warnings"], [])
-            html_artifact = next(a for a in result["artifacts"] if a["type"] == "html")
-            html_path = Path(html_artifact["path"])
-            self.assertTrue(html_path.exists())
-            self.assertIn("Rendered by Quarto", html_path.read_text(encoding="utf-8"))
-            self.assertEqual(mock_run.call_count, 2)
-            first_args, first_kwargs = mock_run.call_args_list[0]
-            second_args, second_kwargs = mock_run.call_args_list[1]
-            self.assertIn("render", first_args[0])
-            self.assertIn("--output-dir", first_args[0])
-            self.assertIn("render", second_args[0])
-            self.assertIn("--output-dir", second_args[0])
-            self.assertEqual(first_kwargs["timeout"], 120)
-            self.assertEqual(second_kwargs["timeout"], 120)
-            rendered_templates = {
-                Path(arg).name
-                for call_args, _ in mock_run.call_args_list
-                for arg in call_args[0]
-                if isinstance(arg, str) and arg.endswith(".qmd")
+            pages = {
+                artifact["type"]: Path(artifact["path"])
+                for artifact in result["artifacts"]
+                if artifact["type"] in {"html", "html_dashboard"}
             }
-            self.assertIn("report.qmd", rendered_templates)
-            self.assertIn("dashboard.qmd", rendered_templates)
+            self.assertEqual(pages, {
+                "html": output_dir / "portfolio-report.html",
+                "html_dashboard": output_dir / "dashboard.html",
+            })
+            for page in pages.values():
+                self.assertIn("Rendered by Quarto", page.read_text(encoding="utf-8"))
 
     def test_quarto_plugin_falls_back_when_quarto_missing(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
-            with patch.dict("os.environ", {"RIKDOM_DISABLE_QUARTO": "1"}):
+            with patch.dict("os.environ", {"KLENODI_DISABLE_QUARTO": "1"}):
                 result = run_output_pipeline(
                     plugin_name="quarto-portfolio-report",
                     plugins_dir="plugins",

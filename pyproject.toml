@@ -3,13 +3,13 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "rikdom"
+name = "klenodi"
 version = "0.2.0"
 description = "Portable long-term JSON portfolio schema and local storage toolkit"
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [
-  { name = "Rikdom Contributors" }
+  { name = "Klenodi Contributors" }
 ]
 license = { text = "MIT" }
 keywords = ["portfolio", "json-schema", "wealth", "finance", "local-first"]
@@ -31,7 +31,8 @@ schema = ["jsonschema>=4.0.0"]
 dev = ["ruff==0.14.14"]
 
 [project.scripts]
-rikdom = "rikdom.cli:main"
+klenodi = "klenodi.cli:main"
+rikdom = "klenodi.cli:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
@@ -41,7 +42,7 @@ include-package-data = true
 where = ["src"]
 
 [tool.setuptools.package-data]
-"rikdom._resources" = [
+"klenodi._resources" = [
   "portfolio.schema.json",
   "plugin-statement.schema.json",
   "plugin.manifest.schema.json",

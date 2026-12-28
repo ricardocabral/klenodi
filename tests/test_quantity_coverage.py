@@ -1,7 +1,7 @@
 import copy
 import unittest
 
-from rikdom.aggregate import aggregate_portfolio
+from klenodi.aggregate import aggregate_portfolio
 
 
 def portfolio():
@@ -90,7 +90,9 @@ class QuantityCoverageTests(unittest.TestCase):
         p["holdings"][0]["quantity"] = 3
         result = aggregate_portfolio(p, fx_rates_to_base={"JPY": .006})
         self.assertEqual(result.quantity_reconciliation[0]["status"], "mismatched")
-        self.assertIn("RECON_QTY_LEDGER_MISMATCH", [f.code for f in result.findings])
+        finding = next(f for f in result.findings if f.code == "RECON_QTY_LEDGER_MISMATCH")
+        self.assertEqual(finding.refs.get("holding_id"), "h")
+        self.assertEqual(finding.observed["holding_quantity"], 3)
 
     def test_empty_categories_or_pre_inception_movements_are_not_computable(self):
         for field, value in (("event_types", []), ("from", "2026-01-03")):

@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from rikdom.cli import main
+from klenodi.cli import main
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -42,7 +42,7 @@ class OnboardingWorkflowTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, \
                 patch('socket.socket.connect', side_effect=AssertionError('network forbidden')), \
                 patch('socket.create_connection', side_effect=AssertionError('network forbidden')), \
-                patch.dict(os.environ, {'RIKDOM_DISABLE_QUARTO': '1'}):
+                patch.dict(os.environ, {'KLENODI_DISABLE_QUARTO': '1'}):
             data, out = Path(tmp) / 'data', Path(tmp) / 'out'
             self.bootstrap(data, out)
 

@@ -16,7 +16,7 @@ from xml.etree.ElementTree import Element, ParseError
 from defusedxml import ElementTree as DefusedET
 from defusedxml.common import DefusedXmlException
 
-from rikdom.import_normalization import (
+from klenodi.import_normalization import (
     normalize_currency,
     normalize_datetime as _normalize_datetime,
     parse_decimal as _parse_decimal,

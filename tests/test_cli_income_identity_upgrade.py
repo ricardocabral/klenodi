@@ -9,7 +9,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from rikdom.cli import main
+from klenodi.cli import main
 
 
 class SourceIdentityUpgradeCliTests(unittest.TestCase):

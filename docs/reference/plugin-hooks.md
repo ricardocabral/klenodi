@@ -1,12 +1,12 @@
 # Plugin Hooks Reference
 
-Hook specs are defined in `src/rikdom/plugin_engine/hookspecs.py`. Stability
+Hook specs are defined in `src/klenodi/plugin_engine/hookspecs.py`. Stability
 tiers are in `HOOK_STABILITY` in the same module.
 
 ## Hookspec surface
 
 ```python
-class RikdomHookSpecs:
+class KlenodiHookSpecs:
     def source_input(self, ctx, input_path): ...
     def asset_type_catalog(self, ctx): ...
     def output(self, ctx, request): ...
@@ -67,10 +67,30 @@ contract](enrichment.md) for strict request/response shapes and the offline prov
 | `connector_query` | `dict` containing provider-native JSON |
 | `observability` / `audit_trail` | side-effect; return ignored |
 
+### `asset_type_catalog` precedence
+
+Declare `asset-type/catalog` in `plugin.json` and register a conventional method
+with `@hookimpl` or an alias with `@hookimpl(specname="asset_type_catalog")`.
+The engine uses every list returned by registered implementations in Pluggy
+order. Contract fixtures compare the combined entries in that order, including
+duplicates.
+
+During portfolio sync, existing entries keep their order and take precedence.
+Plugins are visited in directory name order, and the first entry for each unseen
+ID is appended. IDs are nonblank strings compared after trimming whitespace.
+Counts reflect distinct IDs, and running sync again with the same entries adds
+none.
+
+Malformed manifests, load failures, missing implementations, hook exceptions,
+and non-list results produce warnings. Other plugins can still supply entries,
+and a valid list from a plugin can contribute alongside a non-list result.
+An empty list is valid. Items without a nonblank string ID are skipped. The
+statement import CLI prints catalog warnings to stderr.
+
 ### `source_input` payload shape
 
 Consumed by `run_import_pipeline` and `cmd_import_statement` (see
-`src/rikdom/cli.py` and `plugins/csv-generic/` for the richest reference):
+`src/klenodi/cli.py` and `plugins/csv-generic/` for the richest reference):
 
 `provider` and `generated_at` are required, along with at least one of
 `holdings`, `activities`, `tax_lots`, or `statement_observations`.
@@ -122,8 +142,8 @@ does not provide a general-purpose remote tool executor. No concrete MCP
 transport is included yet.
 
 ```bash
-uv run rikdom connector describe --plugin '<connector>' --plugins-dir plugins
-uv run rikdom connector query --plugin '<connector>' --operation lookup \
+uv run klenodi connector describe --plugin '<connector>' --plugins-dir plugins
+uv run klenodi connector query --plugin '<connector>' --operation lookup \
   --params '{"ids":["example-1","example-2"]}' --plugins-dir plugins
 ```
 
@@ -188,7 +208,7 @@ plugins/<plugin-name>/fixtures/<case>/
 | `query_name` / `params` | query | Inputs for `state_storage_query`. |
 | `operation` / `params` | connector_query | Provider operation string and JSON object passed to `connector_query`. |
 | `request` | enrichment | Versioned enrichment request; local `source.path` resolves relative to the case directory. |
-| `env` | optional | Env vars set for the duration of the invocation (e.g. `RIKDOM_DISABLE_QUARTO=1`). |
+| `env` | optional | Env vars set for the duration of the invocation (e.g. `KLENODI_DISABLE_QUARTO=1`). |
 | `requires` | optional | Importable modules that must be available — case skipped if any is missing (e.g. `["duckdb"]`). |
 | `ignore_fields` | optional | Keys to strip *anywhere* in the payload tree before equality/determinism compare. `generated_at` is always stripped. |
 | `validate_schema` | optional | Canonical JSON Schema alias: `plugin-statement`, `portfolio`, or `snapshot`. |
@@ -249,5 +269,5 @@ New source code must specify parser separators/formats/timezones explicitly.
 
 Report plugins should consume `AggregateResult` and holding trust records rather
 than recalculate conversions or exclusions. `build_trust_reports` and
-`write_trust_reports` in `rikdom.reconciliation.reports` expose the same artifacts
+`write_trust_reports` in `klenodi.reconciliation.reports` expose the same artifacts
 used by the CLI. They do not acquire market data.

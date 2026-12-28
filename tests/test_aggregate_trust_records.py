@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import unittest
 
-from rikdom.aggregate import aggregate_portfolio
+from klenodi.aggregate import aggregate_portfolio
 
 
 def _catalog() -> list[dict]:

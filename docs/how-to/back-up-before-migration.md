@@ -1,6 +1,6 @@
 # Back up before a migration
 
-Migrations rewrite long-lived JSON state in place. Rikdom's automatic backup
+Migrations rewrite long-lived JSON state in place. Klenodi's automatic backup
 keeps you one `mv` away from the previous file. This guide covers the rules
 and how to roll back.
 
@@ -59,7 +59,7 @@ git commit -m "Ignore migration sibling backups"
 2. **Run the migration.** For example:
 
    ```bash
-   uv run rikdom migrate --portfolio data/portfolio.json
+   uv run klenodi migrate --portfolio data/portfolio.json
    ```
 
 3. **Review the diff.** Inspect exactly what the migration changed before

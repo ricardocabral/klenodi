@@ -50,7 +50,7 @@ def _portfolio(*activities):
 class InstrumentPerformanceTests(unittest.TestCase):
     def compute(self, portfolio, **kwargs):
         try:
-            module = importlib.import_module("rikdom.instrument_performance")
+            module = importlib.import_module("klenodi.instrument_performance")
         except ModuleNotFoundError:
             self.fail("The instrument return calculator has not been implemented")
         return module.compute_instrument_performance(portfolio, "h-fii", **kwargs)

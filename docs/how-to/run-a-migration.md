@@ -15,14 +15,14 @@ written. **Run dry-run before every in-place upgrade.**
 make migrate-dry-run
 
 # Preview against your workspace file
-uv run rikdom migrate --portfolio data/portfolio.json --dry-run
+uv run klenodi migrate --portfolio data/portfolio.json --dry-run
 ```
 
 For policy:
 
 ```bash
 make migrate-dry-run-policy
-uv run rikdom migrate-policy --policy data/policy.json --dry-run
+uv run klenodi migrate-policy --policy data/policy.json --dry-run
 ```
 
 ## Migrate in place
@@ -31,8 +31,8 @@ This writes a sibling backup before overwriting (see
 [Back up before a migration](back-up-before-migration.md)).
 
 ```bash
-uv run rikdom migrate --portfolio data/portfolio.json
-uv run rikdom migrate-policy --policy data/policy.json
+uv run klenodi migrate --portfolio data/portfolio.json
+uv run klenodi migrate-policy --policy data/policy.json
 ```
 
 ## Migrate to a different file
@@ -41,15 +41,15 @@ Useful for staging upgrades. The source file is not modified and no backup
 is written.
 
 ```bash
-uv run rikdom migrate --portfolio data/portfolio.json --output data/portfolio.next.json
-uv run rikdom migrate-policy --policy data/policy.json --output data/policy.next.json
+uv run klenodi migrate --portfolio data/portfolio.json --output data/portfolio.next.json
+uv run klenodi migrate-policy --policy data/policy.json --output data/policy.next.json
 ```
 
 ## Pin a specific target version
 
 ```bash
-uv run rikdom migrate --portfolio data/portfolio.json --to 1.1.0
-uv run rikdom migrate-policy --policy data/policy.json --to 0.2.0
+uv run klenodi migrate --portfolio data/portfolio.json --to 1.1.0
+uv run klenodi migrate-policy --policy data/policy.json --to 0.2.0
 ```
 
 ## Skip the backup sibling
@@ -57,8 +57,8 @@ uv run rikdom migrate-policy --policy data/policy.json --to 0.2.0
 Discouraged unless the file is under version control:
 
 ```bash
-uv run rikdom migrate --portfolio data/portfolio.json --no-backup
-uv run rikdom migrate-policy --policy data/policy.json --no-backup
+uv run klenodi migrate --portfolio data/portfolio.json --no-backup
+uv run klenodi migrate-policy --policy data/policy.json --no-backup
 ```
 
 ## See also

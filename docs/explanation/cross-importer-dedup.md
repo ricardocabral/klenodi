@@ -1,13 +1,13 @@
 # Cross-Importer Deduplication
 
 Different statement importers can describe the same position with different
-holding IDs. Rikdom preserves those source identities by default. Optional
+holding IDs. Klenodi preserves those source identities by default. Optional
 canonical-key matching can refresh an existing position when the source
 provides enough identity evidence.
 
 ## Default identity matching
 
-`merge_holdings` in `src/rikdom/plugins.py` first matches the holding's `id`:
+`merge_holdings` in `src/klenodi/plugins.py` first matches the holding's `id`:
 
 - An existing ID with unchanged content is skipped.
 - Changed, asserted source fields update the existing holding while preserving
@@ -30,7 +30,7 @@ incoming ID is new. A collapse requires all of the following:
 - Exactly one existing holding matches that key and account.
 
 Source plugins own canonical-key construction. Core reads the key as opaque
-text through `holding_canonical_key` in `src/rikdom/canonical_key.py`; it does
+text through `holding_canonical_key` in `src/klenodi/canonical_key.py`; it does
 not generate keys or interpret regional identifiers. A key alone identifies
 an instrument, not an account-scoped position. Missing account evidence,
 missing keys, and ambiguous candidates leave the incoming holding separate.
@@ -49,7 +49,7 @@ replace the key-and-account rule for holding collapse.
 Use the selected importer's supported input file:
 
 ```bash
-uv run rikdom import-statement \
+uv run klenodi import-statement \
   --portfolio data/portfolio.json \
   --plugin '<importer>' --input '<statement-file>' \
   --plugins-dir plugins --collapse-canonical --dry-run

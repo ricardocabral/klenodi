@@ -10,10 +10,10 @@ from datetime import datetime
 from pathlib import Path
 from unittest.mock import patch
 
-from rikdom.cli import main
-from rikdom.plugin_engine import pipeline
-from rikdom.plugin_engine.contract_runner import discover_fixtures, run_case
-from rikdom.plugin_engine.errors import PluginEngineError, PluginTypeError
+from klenodi.cli import main
+from klenodi.plugin_engine import pipeline
+from klenodi.plugin_engine.contract_runner import discover_fixtures, run_case
+from klenodi.plugin_engine.errors import PluginEngineError, PluginTypeError
 
 
 class ConnectorTests(unittest.TestCase):
@@ -38,7 +38,7 @@ class ConnectorTests(unittest.TestCase):
         }
         query = query or "return {'operation': operation, 'params': params, 'plugin': ctx.plugin_name}"
         (self.plugins / name / "plugin.py").write_text(
-            "from rikdom.plugin_engine.hookspecs import hookimpl\n"
+            "from klenodi.plugin_engine.hookspecs import hookimpl\n"
             "class Plugin:\n"
             "    @hookimpl\n"
             "    def connector_describe(self, ctx):\n"

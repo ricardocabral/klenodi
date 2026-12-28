@@ -1,8 +1,8 @@
 import copy
 import unittest
 
-from rikdom.import_preflight import build_preflight_report
-from rikdom.plugins import merge_import_diagnostics
+from klenodi.import_preflight import build_preflight_report
+from klenodi.plugins import merge_import_diagnostics
 
 
 def diagnostics(fingerprint="doc-a"):

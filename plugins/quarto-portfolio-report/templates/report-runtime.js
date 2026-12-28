@@ -3,7 +3,7 @@
  * only selects recorded rows, formats them and draws existing charts. */
 (() => {
   'use strict';
-  const payload = window.RIKDOM_REPORT_DATA || {};
+  const payload = window.KLENODI_REPORT_DATA || {};
   const escapeHtml = value => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   const copy = {
     'Language':'Idioma', 'Scope':'Escopo', 'All portfolio':'Carteira completa', 'Account':'Conta', 'Asset type':'Tipo de ativo', 'Currency':'Moeda',
@@ -40,7 +40,7 @@
   };
   const labels = {
     en: {
-      dates: 'Dates narrow recorded snapshots, contributions and income records only. Current valuation and allocation always describe current holdings.',
+      dates: 'Dates narrow snapshots, contributions, income, and payment dates in the dividend calendar when available. Valuation and allocation describe current holdings.',
       scoped: 'Historical breakdown and performance unavailable for this scope: snapshots lack asserted attribution. Unattributed income is excluded from dimension scopes.',
       artifacts: 'Trust artifact links retain the full portfolio context.',
       all: 'Recorded historical portfolio facts; valuation changes are not investment returns. Snapshot dates use the source calendar day and explicit offset, independent of browser timezone.',
@@ -56,7 +56,7 @@
       estimateNote: 'Scenario estimates are separate from announced and received income.', planDates: 'Planning rows retain their declared dates and periods. Date filters select payment dates; yield is unavailable when the declared period is not fully included. No automatic annualization.',
     },
     pt: {
-      dates: 'As datas limitam apenas avaliações históricas, aportes e registros de rendimentos. A avaliação e a alocação atuais sempre descrevem as posições atuais.',
+      dates: 'As datas filtram avaliações históricas, aportes, rendimentos e datas de pagamento no calendário de proventos, quando disponível. A avaliação e a alocação refletem as posições atuais.',
       scoped: 'Distribuição histórica e rentabilidade indisponíveis neste escopo: as avaliações não têm atribuição declarada. Rendimentos sem atribuição ficam fora dos escopos por dimensão.',
       artifacts: 'Os arquivos de verificação mantêm o contexto da carteira completa.',
       all: 'Fatos históricos registrados da carteira; variações de avaliação não são rentabilidade. As datas de avaliação usam o dia e o fuso declarados na origem, independentemente do fuso do navegador.',
@@ -127,7 +127,25 @@
       <section class="report-panel" id="contributions-view"><h2>${escapeHtml(l.contributions)}</h2>${table([l.date, l.source, l.kind, l.amount], contributions, l.contributions)}</section>
       ${performancePanel(sections)}
       <section class="report-panel" id="planning-view">${plan}</section>
+      ${dividendCalendarPanel(sections.dividend_calendar)}
       ${diagnostics.length ? `<details class="report-panel"><summary>${escapeHtml(l.original)}</summary><ul data-source-text>${diagnostics.map(row => `<li>${escapeHtml(row.activity_id || row.id || '')}: ${escapeHtml(row.message || JSON.stringify(row))}</li>`).join('')}</ul></details>` : ''}`;
+  }
+  function dividendCalendarPanel(calendar) {
+    if (!calendar) return '';
+    const label = (en, pt) => language === 'pt' ? pt : en;
+    const title = label('BrAPI dividend calendar', 'Calendário de proventos · BrAPI');
+    const note = label('Dates reported by BrAPI for the listed holdings. Confirm eligibility and actual payments against your statements.', 'Datas informadas pela BrAPI para as posições listadas. Confirme o direito aos proventos e os pagamentos pelos seus extratos.');
+    const incomplete = label('Some selected files were unreadable, unsupported, or contained provider warnings. Review the BrAPI responses.', 'Houve arquivos ilegíveis, sem suporte ou com avisos do provedor. Confira as respostas da BrAPI.');
+    const skipped = label('Entries without a verified payment date were omitted.', 'Registros sem data de pagamento verificada foram omitidos.');
+    const empty = label('No BrAPI dates available for the selected holdings and period.', 'Sem datas da BrAPI para as posições e o período selecionados.');
+    const rows = calendar.rows.map(row => [row.symbol, row.label, date(row.last_with_rights), date(row.ex_date),
+      date(row.payment_date) + (row.payment_deadline ? label(' (deadline)', ' (prazo)') : ''), sourceDateTime(row.retrieved_at)]
+      .map(escapeHtml));
+    const headers = [label('Ticker', 'Código'), labels[language].kind, label('Last day with rights', 'Data-com'), label('Ex-date', 'Data ex'), label('Payment date', 'Pagamento'), label('Retrieved (UTC)', 'Consulta (UTC)')];
+    return `<section class="report-panel" id="dividend-calendar"><h2>${escapeHtml(title)}</h2><p>${escapeHtml(note)}</p>
+      ${calendar.inputs_with_issues ? `<p>${escapeHtml(incomplete)}</p>` : ''}
+      ${calendar.unverified_rows ? `<p>${escapeHtml(skipped)}</p>` : ''}
+      ${rows.length ? table(headers, rows, title) : `<p>${escapeHtml(empty)}</p>`}</section>`;
   }
   function performancePanel(sections) {
     const p = sections.performance, context = sections.performance_context || {}, l = labels[language];
@@ -248,6 +266,8 @@
       announced:column('Announced','Anunciado'),cancelled:column('Cancelled','Cancelado'),matched:column('Matched','Conciliado'),partial:column('Partial','Parcial'),overpaid:column('Above announced','Acima do anunciado'),unlinked:column('Unlinked; coverage unknown','Sem vínculo; cobertura desconhecida'),
       dividend:column('Dividend','Dividendo'),interest:column('Interest','Juros'),total:column('Total','Total'),per_unit:column('Per unit','Por unidade'),manual:column('Manual','Manual'),file:column('File','Arquivo'),provider:column('Provider','Provedor'),declared_constant_cost:column('Declared constant cost','Custo constante declarado')};
     const reasonTranslations = {
+      linked_payment_correction_incompatible:'Uma correção alterou os dados do pagamento. Revise o vínculo com o anúncio antes de comparar os valores.',
+      linked_payment_basis_unavailable:'Falta o valor bruto ou líquido exigido pelo anúncio. Confira o pagamento e a retenção no extrato.',
       linked_payments_not_selected:'As datas selecionadas excluem pagamentos recebidos vinculados; os valores conciliados ficam indisponíveis sem recalcular o resumo original.',
       additional_payments_outside_period:'Há pagamentos revisados adicionais fora do período selecionado; esta comparação inclui apenas os pagamentos recebidos selecionados.',
       cost_basis_unavailable:'O custo declarado está indisponível.',
@@ -276,7 +296,17 @@
     const reason = row => !row.reason ? '—' : pt && Object.hasOwn(reasonTranslations, row.reason_code) ? text(reasonTranslations[row.reason_code]) : `<span data-source-text>${pt ? text(l.original) + ': ' : ''}${text(row.reason)}</span>`;
     const basis = column('Amount basis','Base do valor'), provenance = column('Source and date','Fonte e data'), details = column('Scope / details','Escopo / detalhes'), state = column('Status / reason','Situação / motivo');
     if (key === 'yield_on_cost') return table([l.source,details,column('Declared period','Período declarado'),column('Method / source','Método / fonte'),basis,column('Cost basis','Custo declarado'),l.income,column('Yield (not annualized)','Rendimento (sem anualização)'),state], rows.map(row => [text(row.id),text(scopeLabel(row)),`${text(date(row.period?.start))} – ${text(date(row.period?.end))}`,`${status(row.method)}<br>${source(row)}<br>${column('Income source system','Sistema de origem dos rendimentos')}: ${text(row.income_source_system)}<br>${column('Coverage','Cobertura')}: ${status(row.coverage)}`,status(row.amount_basis),text(money(row.cost_basis,row.currency)),`${text(money(row.received_amount,row.currency))}<br>${text((row.activity_ids || []).join(', '))}`,typeof row.ratio === 'number' ? text(new Intl.NumberFormat(locale(),{style:'percent',maximumFractionDigits:2}).format(row.ratio)) : text(l.unknown),`${status(row.status)}<br>${reason(row)}`]));
-    if (key === 'reconciliation') return table([l.source,l.date,details,basis,column('Announced','Anunciado'),l.income,column('Known subtotal / linked IDs','Subtotal conhecido / IDs vinculados'),state],rows.map(row => [text(row.announcement_id),text(date(row.payment_date)),text(scopeLabel(row)),status(row.amount_basis),text(money(row.expected_amount,row.currency)),text(money(row.received_amount,row.currency)),`${text(money(row.known_received_subtotal,row.currency))}<br>${text((row.activity_ids || []).join(', '))}`,`${status(row.status)}<br>${reason(row)}`]));
+    if (key === 'reconciliation') return table([
+      l.source, l.date, details, basis, column('Announced','Anunciado'), l.income,
+      column('Received minus expected','Recebido menos esperado'),
+      column('Known subtotal / linked IDs','Subtotal conhecido / IDs vinculados'), state,
+    ], rows.map(row => [
+      text(row.announcement_id), text(date(row.payment_date)), text(scopeLabel(row)), status(row.amount_basis),
+      text(money(row.expected_amount,row.currency)), text(money(row.received_amount,row.currency)),
+      text(money(row.received_minus_expected,row.currency)),
+      `${text(money(row.known_received_subtotal,row.currency))}<br>${text((row.activity_ids || []).join(', '))}`,
+      `${status(row.status)}<br>${reason(row)}`,
+    ]));
     return table([l.source,l.date,details,basis,column('Amount','Valor'),provenance,state], rows.map(row => [text(row.id),`${text(date(row.payment_date))}<br>${row.ex_date ? column('Ex-date','Data ex') + ': ' + text(date(row.ex_date)) + '<br>' : ''}${row.record_date ? column('Record date','Data de registro') + ': ' + text(date(row.record_date)) : ''}`,`${text(scopeLabel(row))}<br>${status(row.income_type)}<br>${key === 'estimates' ? text(row.scenario) + '<br>' + text(row.assumptions) : status(row.amount_kind) + (row.entitlement_quantity == null ? '' : '<br>' + text(new Intl.NumberFormat(locale()).format(row.entitlement_quantity)) + '<br>' + source({source:row.entitlement_source}))}`,status(row.amount_basis),text(money(key === 'estimates' ? row.estimated_amount : row.expected_amount,row.currency)),source(row),`${key === 'estimates' ? text(l.estimateNote) : status(row.status) + '<br>' + column('Revision','Revisão') + ' ' + text(row.revision)}<br>${reason(row)}`]));
   }
   const style = document.createElement('style');
@@ -294,9 +324,9 @@
       const focused = restoreFocus || document.activeElement?.id;
       document.documentElement.lang = locale();
       const pageName = host.id === 'fallback-app' ? t('Fallback Portfolio Report') : host.id === 'rk-app' ? (language === 'pt' ? 'Relatório da carteira' : 'Portfolio Report') : (language === 'pt' ? 'Visão resumida' : 'Portfolio quickview');
-      document.title = 'rikdom · ' + pageName;
+      document.title = 'klenodi · ' + pageName;
       const generatedTitle = document.querySelector('#title-block-header h1');
-      if (generatedTitle) generatedTitle.textContent = 'rikdom · ' + pageName;
+      if (generatedTitle) generatedTitle.textContent = 'klenodi · ' + pageName;
       const selected = (payload.report_views || []).find(view => `${view.dimension}:${view.value}` === scope);
       const invalid = start && end && start > end;
       const sections = {...(selected?.sections || payload.sections || {})};
@@ -304,6 +334,9 @@
       sections.timeline = (sections.timeline || []).filter(within);
       sections.income = {...sections.income, events: (sections.income?.events || []).filter(within)};
       sections.contributions = (sections.contributions || []).filter(within);
+      if (sections.dividend_calendar) {
+        sections.dividend_calendar = {...sections.dividend_calendar, rows: sections.dividend_calendar.rows.filter(row => within({date:row.payment_date}))};
+      }
       if (start || end) {
         sections.performance = null;
         sections.performance_context = {status:'unavailable_for_dates'};
@@ -312,7 +345,7 @@
         const planning = {...sections.income.planning};
         for (const key of ['announced', 'estimates', 'reconciliation']) planning[key] = (planning[key] || []).filter(row => within({date:row.payment_date}));
         const visibleIncome = new Set(sections.income.events.map(row => row.activity_id));
-        planning.reconciliation = planning.reconciliation.map(row => (row.activity_ids || []).every(id => visibleIncome.has(id)) ? row : {...row, received_amount:null, known_received_subtotal:null, status:'unavailable', reason_code:'linked_payments_not_selected', reason:'Selected dates exclude linked received payments; matching amounts are unavailable without recomputing the original summary.'});
+        planning.reconciliation = planning.reconciliation.map(row => (row.activity_ids || []).every(id => visibleIncome.has(id)) ? row : {...row, received_amount:null, received_minus_expected:null, known_received_subtotal:null, status:'unavailable', reason_code:'linked_payments_not_selected', reason:'Selected dates exclude linked received payments; matching amounts are unavailable without recomputing the original summary.'});
         planning.yield_on_cost = (planning.yield_on_cost || []).map(row => (!invalid && (!start || start <= row.period.start) && (!end || end >= row.period.end)) ? row : {...row, ratio:null, received_amount:null, status:'unavailable', reason_code:'cost_period_not_fully_selected', reason:'Selected dates do not include the entire declared cost-basis period; no partial-period yield substituted.'});
         sections.income.planning = planning;
       }
@@ -349,5 +382,5 @@
       host.innerHTML = `<h1>${t('Fallback Portfolio Report')}</h1><p>${t('Fallback mode; charts and detailed holdings table are unavailable.')}</p><details><summary>${t('Raw source text')}</summary><p data-source-text>${escapeHtml(host.dataset.reason)}</p></details><p><a href="${escapeHtml(host.dataset.sibling)}">${t(host.dataset.sibling === 'dashboard.html' ? 'Open dashboard quickview' : 'Open deep-dive report')}</a></p><section class="report-panel"><h2>${t('Current valuation')}</h2><p data-current-value>${escapeHtml(money(v.total_value_base, v.base_currency))}</p><h2>${t('Historical snapshot')}</h2><p>${history.length ? `${escapeHtml(money(history.at(-1).portfolio_value_base, v.base_currency))} · ${escapeHtml(date(history.at(-1).timestamp))}` : labels[language].unknown}</p><h2>${t('Data quality')}</h2><p>${t('History coverage')}: ${t(q.coverage?.status || 'unknown')}. ${t('Zero findings do not prove complete history.')}</p><p>${t('Quantity')}: ${Number(q.quantity?.matched || 0)} ${t('matched')}, ${Number(q.quantity?.mismatched || 0)} ${t('mismatched')}, ${Number(q.quantity?.not_computable || 0)} ${t('not computable')}.</p><p>${t('Excluded holdings')}: <span data-source-text>${escapeHtml((q.excluded_holding_ids || []).join(', ') || t('none'))}</span></p><p>${t('Raw source text')}</p><ul data-source-text>${(q.warnings || []).map(row => `<li>${escapeHtml(row)}</li>`).join('')}</ul><p>${(q.artifacts || []).map(row => `<a href="${escapeHtml(row.href)}">${escapeHtml(row.label)}</a>`).join(' · ')}</p></section>`;
     });
   }
-  window.RIKDOM_REPORT = {mount, mountFallback, sourceDate:date, sourceDateTime};
+  window.KLENODI_REPORT = {mount, mountFallback, sourceDate:date, sourceDateTime};
 })();

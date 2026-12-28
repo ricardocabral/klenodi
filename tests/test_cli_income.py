@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from rikdom.cli import main
+from klenodi.cli import main
 
 
 def ledger(**fields):

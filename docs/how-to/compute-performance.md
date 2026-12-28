@@ -6,6 +6,9 @@ output, see [performance output reference](../reference/performance-output.md).
 For the math behind the numbers, see
 [performance methodology](../explanation/performance-methodology.md).
 
+To see how the timing of contributions changes the results, follow the
+[reproducible TWR and MWR comparison](compare-twr-and-mwr.md).
+
 ## Default window
 
 ```bash
@@ -18,7 +21,7 @@ most recent.
 ## Custom window
 
 ```bash
-uv run rikdom performance \
+uv run klenodi performance \
   --portfolio data/portfolio.json \
   --snapshots data/snapshots.jsonl \
   --since 2026-01-01 \
@@ -37,7 +40,7 @@ Create a version 1 evidence file using the
 then run:
 
 ```bash
-uv run rikdom performance --portfolio data/portfolio.json \
+uv run klenodi performance --portfolio data/portfolio.json \
   --snapshots data/snapshots.jsonl --flow-valuations data/flow-valuations.json
 ```
 
@@ -56,7 +59,7 @@ Supply an explicit local [historical FX configuration](../reference/historical-f
 to convert each contribution or withdrawal at its activity date:
 
 ```bash
-uv run rikdom performance \
+uv run klenodi performance \
   --portfolio data-sample/performance-fx/portfolio.json \
   --snapshots data-sample/performance-fx/snapshots.jsonl \
   --historical-fx data-sample/performance-fx/historical-fx.json \
@@ -87,10 +90,10 @@ that snapshot valuations used historical prices or FX.
 ## Library use
 
 The CLI is a thin wrapper around pure functions in
-`src/rikdom/performance.py`:
+`src/klenodi/performance.py`:
 
 ```python
-from rikdom.performance import compute_performance
+from klenodi.performance import compute_performance
 
 result = compute_performance(
     snapshots,         # list of snapshot dicts
@@ -113,7 +116,7 @@ Use the dated activity ledger to include purchases, sales, distributions,
 amortizations, reported fees and taxes for one holding:
 
 ```bash
-uv run rikdom performance --data-dir data --by instrument --instrument AAAA11
+uv run klenodi performance --data-dir data --by instrument --instrument AAAA11
 ```
 
 `--instrument` accepts a ticker or a holding ID. When several active holdings
@@ -136,7 +139,7 @@ The default terminal value is the holding's market value at its actual
 `as_of` timestamp. To supply a separately calculated liquidation value:
 
 ```bash
-uv run rikdom performance --data-dir data --by instrument --instrument AAAA11 \
+uv run klenodi performance --data-dir data --by instrument --instrument AAAA11 \
   --until 2025-12-31 --terminal-value 1000.00
 ```
 

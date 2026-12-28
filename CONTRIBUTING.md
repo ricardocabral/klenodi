@@ -1,6 +1,6 @@
-# Contributing to rikdom
+# Contributing to klenodi
 
-Thanks for contributing to `rikdom`.
+Thanks for contributing to `klenodi`.
 
 This guide explains how to propose changes, set up a local environment, and submit high-quality pull requests.
 
@@ -51,7 +51,7 @@ uv sync --extra schema --extra dev
 Run a quick sanity check:
 
 ```bash
-uv run rikdom validate --portfolio tests/fixtures/portfolio.json
+uv run klenodi validate --portfolio tests/fixtures/portfolio.json
 ```
 
 Run a focused test module relevant to your change, for example:
@@ -96,7 +96,7 @@ PR checklist:
 - [ ] Change is scoped and self-contained.
 - [ ] Tests added/updated for new behavior.
 - [ ] `make lint` passes.
-- [ ] `uv run rikdom validate --portfolio tests/fixtures/portfolio.json` passes.
+- [ ] `uv run klenodi validate --portfolio tests/fixtures/portfolio.json` passes.
 - [ ] Focused tests pass locally and the pull request's full CI run passes.
 - [ ] Docs updated when behavior, schema, or CLI changes.
 - [ ] Added/updated fixtures are sanitized (no real PII or real statement exports).
@@ -138,12 +138,12 @@ Check the [plugin catalog](plugins/README.md#plugin-catalog) for an existing
 plugin that covers the provider, format, or capability. Use the
 [extension ownership guide](docs/explanation/product-scope.md#where-additional-value-belongs)
 to decide whether the work fits a bundled plugin or an independent extension
-that uses Rikdom's files or Python APIs.
+that uses Klenodi's files or Python APIs.
 
-- For statement imports, start with `rikdom plugin init NAME` and the
+- For statement imports, start with `klenodi plugin init NAME` and the
   [first plugin tutorial](docs/tutorials/first-plugin.md).
 - For normalized local price or FX series, start with
-  `rikdom plugin init NAME --type enrichment` and the
+  `klenodi plugin init NAME --type enrichment` and the
   [enrichment contract](docs/reference/enrichment.md#contract-fixtures-and-sdk).
 - For explicit read-only REST or MCP queries, use `external/connector` with API
   `1.1` or `1.2`. Keep transport, provider rules, and authentication in the
@@ -186,7 +186,7 @@ for the API version and stability of the hooks you use.
   include [history-coverage and unsupported-event diagnostics](docs/reference/import-diagnostics.md)
   in successful results. For connectors, mock external I/O in transport tests
   and keep contract cases independent of credentials and live services.
-- Check discovery with `uv run rikdom plugins list --plugins-dir plugins`.
+- Check discovery with `uv run klenodi plugins list --plugins-dir plugins`.
   Run the plugin through its normal entry point with synthetic inputs, then run
   `uv run python -m unittest tests.test_plugin_contracts -v` and any focused tests
   for the behavior you changed. The contract suite loads plugins through the

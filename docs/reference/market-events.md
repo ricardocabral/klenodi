@@ -1,6 +1,6 @@
 # Local market events
 
-`rikdom.market_events` reads independent version 1.0 JSON files containing
+`klenodi.market_events` reads independent version 1.0 JSON files containing
 announced distributions and splits. It provides deterministic lookup, read-only
 review previews, and an explicit apply function that returns a detached portfolio.
 It performs no network acquisition or persistence. Portfolio schema 2.0.0 is
@@ -47,7 +47,7 @@ in-memory values such as tuples are rejected. No malformed event is skipped.
 ## Lookup and knowledge cutoff
 
 ```python
-from rikdom.market_events import load_market_events
+from klenodi.market_events import load_market_events
 
 events = load_market_events("data-sample/market-events/us.json")
 selection = events.lookup(
@@ -219,7 +219,7 @@ correction, settlement, cash account movement, or available-cash balance.
 
 ```python
 import json
-from rikdom.market_events import preview_market_event, apply_market_event
+from klenodi.market_events import preview_market_event, apply_market_event
 
 with open("data-sample/market-events/portfolio.json") as handle:
     portfolio = json.load(handle)
@@ -283,16 +283,16 @@ The ledger carries the action/review provenance; this command does not append a
 separate import log, rebuild holdings/tax lots, or rewrite snapshots/prices.
 
 ```bash
-uv run rikdom market-events lookup --input data-sample/market-events/us.json \
+uv run klenodi market-events lookup --input data-sample/market-events/us.json \
   --event synthetic-us-split --as-of 2026-02-01T00:00:00Z
 
-uv run rikdom market-events preview --input data-sample/market-events/us.json \
+uv run klenodi market-events preview --input data-sample/market-events/us.json \
   --event synthetic-us-split --as-of 2026-02-01T00:00:00Z \
   --portfolio data-sample/market-events/portfolio.json \
   --review data-sample/market-events/split-review.json
 
 # Copy the synthetic portfolio to a scratch path before trying --write.
-uv run rikdom market-events apply --input data-sample/market-events/us.json \
+uv run klenodi market-events apply --input data-sample/market-events/us.json \
   --event synthetic-us-split --as-of 2026-02-01T00:00:00Z \
   --portfolio /tmp/reviewed-portfolio.json \
   --review data-sample/market-events/split-review.json --write

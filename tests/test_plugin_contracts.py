@@ -4,8 +4,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from rikdom.plugin_engine import contract_runner
-from rikdom.plugin_engine.contract_runner import (
+from klenodi.plugin_engine import contract_runner
+from klenodi.plugin_engine.contract_runner import (
     CaseResult,
     FixtureCase,
     HOOK_DISPATCH,
@@ -103,7 +103,7 @@ class PluginContractTests(unittest.TestCase):
                 f"Missing optional dependency for fixture {case.plugin_name}/"
                 f"{case.case_name}: {', '.join(missing)}"
             )
-        with tempfile.TemporaryDirectory(prefix="rikdom-contract-") as tmp1:
+        with tempfile.TemporaryDirectory(prefix="klenodi-contract-") as tmp1:
             first = run_case(case, PLUGINS_DIR, Path(tmp1))
             self._check_error_contract(case, first)
             if case.expected_error is not None:
@@ -115,7 +115,7 @@ class PluginContractTests(unittest.TestCase):
             # Determinism: rerun in a fresh tmpdir and compare normalized
             # canonical JSON bytes. Fixture cases may widen `ignore_fields`
             # to mask fields that legitimately vary (e.g. tmp-path echoes).
-            with tempfile.TemporaryDirectory(prefix="rikdom-contract-") as tmp2:
+            with tempfile.TemporaryDirectory(prefix="klenodi-contract-") as tmp2:
                 second = run_case(case, PLUGINS_DIR, Path(tmp2))
                 if second.error is not None:
                     raise AssertionError(

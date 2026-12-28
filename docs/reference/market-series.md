@@ -1,6 +1,6 @@
 # Local market series contract and replay
 
-`rikdom market-series` reads one user-supplied JSON file and prints a historical
+`klenodi market-series` reads one user-supplied JSON file and prints a historical
 price or FX lookup as stable JSON. It uses no network, keys, account, current
 clock, portfolio, or ledger. It never writes files. This bounded file/manual
 fallback also supplies the [normalized enrichment hook](enrichment.md) and
@@ -78,24 +78,24 @@ From a checkout with dependencies installed, these commands need no paid service
 or network. Repeat the first command to get the same JSON and provenance:
 
 ```bash
-uv run rikdom market-series --input data-sample/market-series.json \
+uv run klenodi market-series --input data-sample/market-series.json \
   --series example-price --as-of 2026-01-03T16:00:00Z --max-age-seconds 86400
 
 # Original vintage (100), before the correction was acquired:
-uv run rikdom market-series --input data-sample/market-series.json \
+uv run klenodi market-series --input data-sample/market-series.json \
   --series example-price --as-of 2026-01-03T16:00:00Z --max-age-seconds 86400 \
   --retrieved-before 2026-01-02T17:00:00Z
 
 # FX quote 5.25 BRL per USD, available at an age of one day:
-uv run rikdom market-series --input data-sample/market-series.json \
+uv run klenodi market-series --input data-sample/market-series.json \
   --series example-fx --as-of 2026-01-03T16:00:00Z --max-age-seconds 86400
 
 # Stale (172800 seconds old); retains the selected observation for inspection:
-uv run rikdom market-series --input data-sample/market-series.json \
+uv run klenodi market-series --input data-sample/market-series.json \
   --series example-price --as-of 2026-01-04T16:00:00Z --max-age-seconds 86400
 
 # Missing: no effective observation yet, with no future-price fallback:
-uv run rikdom market-series --input data-sample/market-series.json \
+uv run klenodi market-series --input data-sample/market-series.json \
   --series example-price --as-of 2026-01-01T00:00:00Z --max-age-seconds 86400
 ```
 
@@ -116,7 +116,7 @@ or implicit workspace sample files.
 ## Python recipe
 
 ```python
-from rikdom.market_series import load_market_series
+from klenodi.market_series import load_market_series
 
 store = load_market_series("data-sample/market-series.json")
 query = dict(as_of="2026-01-03T16:00:00Z", max_age_seconds=86400)

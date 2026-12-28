@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import unittest
 
-from rikdom.plugin_engine.pipeline import run_import_pipeline
+from klenodi.plugin_engine.pipeline import run_import_pipeline
 
 
 class GhostfolioExportJsonPluginTests(unittest.TestCase):

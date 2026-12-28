@@ -12,7 +12,7 @@ class HoldingInstrumentSchemaTests(unittest.TestCase):
     def validators(self):
         documents = {
             'canonical': Path('schema/portfolio.schema.json').read_text(),
-            'packaged': files('rikdom._resources').joinpath('portfolio.schema.json').read_text(),
+            'packaged': files('klenodi._resources').joinpath('portfolio.schema.json').read_text(),
         }
         for name, document in documents.items():
             schema = json.loads(document)

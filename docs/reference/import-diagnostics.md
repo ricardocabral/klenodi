@@ -46,6 +46,42 @@ Successful writes preserve evidence under
 document fingerprint. Full run diagnostics are also in `import_log.jsonl`.
 Generated reports can therefore show coverage without the original statement or log.
 
+## Position continuity
+
+The import preview and write response include
+`dry_run_diff.position_continuity`. Python callers receive the same fields
+from `klenodi.plugins.build_import_diff`. The version 1 object contains
+`scopes`, `unscoped_holding_ids`, and `findings`. This is an advisory comparison
+against the portfolio immediately before the import.
+
+A scope pairs the explicit holding `account_id` with the holding provenance
+source. For incoming rows without a provenance source, the statement provider
+supplies the source. The latest comparable incoming `as_of` timestamp in that
+scope appears as `statement_as_of`. An absent or offset-naive observation
+timestamp is unknown for this comparison. Missing account or source evidence
+puts the incoming ID in `unscoped_holding_ids`. Scopes describe rows seen in the
+statement and report `coverage: "unknown"`. Entirely absent accounts and
+activity-only statements supply no position scope for omission checks.
+
+| Finding code | Evidence |
+| --- | --- |
+| `position_not_listed` | The stored position lacks a matching incoming holding or an unresolved alias, and its source and account appear in the statement. If both observation times are known, the incoming scope must be newer. The holding and its valuation remain recorded. |
+| `position_identity_overlap` | An incoming row with no prior portfolio match shares an explicit instrument key with one other position in the same verified account. |
+| `position_identity_ambiguous` | An incoming row with no prior portfolio match shares an explicit instrument key with multiple candidates or at least one unverified account. Known different accounts are independent. |
+| `position_same_date_conflict` | Rows matched for merge assert different quantities or market values at the same offset-aware instant. The import applies the asserted refresh. |
+| `position_older_observation` | The matched incoming observation predates the existing observation. The import retains the newer position. |
+| `position_date_unknown` | A dated stored position has a matched incoming row with no comparable date. The import keeps its normal merge behavior. |
+| `position_instrument_changed` | The same holding ID carries different explicit instrument keys. Inspect both `previous_canonical_key` and `canonical_key` before writing. |
+| `position_account_changed` | A stable holding ID is bound to a different explicit account in the incoming row. Review the account binding. |
+
+A finding identifies the affected holding, source, account, and relevant
+observation timestamps when available. Overlap candidates may include other rows in this statement, even when the
+import groups them under a single ID. Overlap and ambiguity findings include
+`candidate_holding_ids` and the asserted `canonical_key`. Instrument keys
+come from normalized evidence. Closure, zero quantity and complete account
+coverage require independent evidence. The comparison itself changes no
+holdings or merge decisions.
+
 ## Durable reviewed enrichment
 
 `import-statement --review-file` stores mappings and coverage evidence separately
@@ -86,6 +122,14 @@ The same document occurrence must retain its ID/key. Another document with
 overlapping anonymous signatures in the same scope blocks before writing.
 This preserves legitimate identical executions without guessing whether an
 overlapping row describes an old execution or an additional one.
+
+When two exports can differ in account detail, the plugin may add an opaque
+`unscoped_signature` to an anonymous row with a known account. Its value is
+the signature the plugin would emit without that account. Matching this value
+against a different scope’s primary anonymous signature blocks an ambiguous
+import in either order. Two known accounts remain distinct even when their
+fallback signatures match. Re-export with consistent account detail before
+retrying. Core never interprets the account or generates a fallback signature.
 
 ## Reviewed recovery
 

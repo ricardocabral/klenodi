@@ -1,0 +1,21 @@
+{
+  "schema_version": "0.3.0",
+  "schema_uri": "https://example.org/rikdom/schema/policy.schema.json",
+  "identity": {
+    "portfolio_id": "synthetic-fx-example",
+    "owner_kind": "other",
+    "policy_base_currency": "BRL"
+  },
+  "investor_profile": {"risk_tolerance": "moderate"},
+  "strategic_allocation": {
+    "dimensions": ["asset_class"],
+    "targets": [
+      {"dimension": "asset_class", "bucket": "stocks", "weight_pct": 100, "benchmark_id": "demo-usd"}
+    ]
+  },
+  "benchmarks": [
+    {"id": "demo-usd", "kind": "index", "label": "Synthetic USD index", "currency": "USD", "index_code": "DEMO"}
+  ],
+  "rebalancing_policy": {"method": "calendar"},
+  "review_policy": {"cadence": {"frequency": "yearly"}}
+}

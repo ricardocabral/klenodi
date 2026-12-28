@@ -6,8 +6,8 @@ import subprocess
 import sys
 import unittest
 
-from rikdom.aggregate import aggregate_portfolio
-from rikdom.storage import load_json
+from klenodi.aggregate import aggregate_portfolio
+from klenodi.storage import load_json
 
 
 class AggregateTests(unittest.TestCase):
@@ -607,7 +607,7 @@ class StrategicBucketTotalsTests(unittest.TestCase):
         script = """
 import json
 import sys
-from rikdom.aggregate import aggregate_portfolio, compute_strategic_bucket_totals
+from klenodi.aggregate import aggregate_portfolio, compute_strategic_bucket_totals
 data = json.load(sys.stdin)
 result = aggregate_portfolio(data['portfolio'])
 print(json.dumps(compute_strategic_bucket_totals(result, data['policy'])))
@@ -637,7 +637,7 @@ print(json.dumps(compute_strategic_bucket_totals(result, data['policy'])))
                     })
 
     def test_reduces_aggregate_to_policy_targets(self) -> None:
-        from rikdom.aggregate import (
+        from klenodi.aggregate import (
             AggregateResult,
             compute_strategic_bucket_totals,
         )
@@ -667,7 +667,7 @@ print(json.dumps(compute_strategic_bucket_totals(result, data['policy'])))
         self.assertEqual(out["__unallocated__"], 120.0)
 
     def test_returns_empty_without_policy(self) -> None:
-        from rikdom.aggregate import (
+        from klenodi.aggregate import (
             AggregateResult,
             compute_strategic_bucket_totals,
         )

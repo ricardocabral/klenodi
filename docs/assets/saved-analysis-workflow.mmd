@@ -1,0 +1,28 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: Arial
+    fontSize: 17px
+    lineColor: '#526574'
+    primaryColor: '#f2f6f8'
+    primaryTextColor: '#18354a'
+    primaryBorderColor: '#859ba8'
+    edgeLabelBackground: '#f6f2e8'
+  flowchart:
+    htmlLabels: false
+    curve: rounded
+    nodeSpacing: 16
+    rankSpacing: 19
+    padding: 9
+    diagramPadding: 10
+---
+flowchart TB
+    C("Capture inputs and result") --> E("Export a ZIP archive")
+    E --> V("Verify archive")
+    V --> R("Restore saved run")
+    R --> P("Replay and compare")
+    E --> X("replay-export<br/>Restore and compare")
+    class P,X result
+
+    classDef result fill:#244963,color:#fff,stroke:#244963

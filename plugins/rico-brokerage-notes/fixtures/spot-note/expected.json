@@ -1,0 +1,162 @@
+{
+  "provider": "rico-brokerage-notes",
+  "generated_at": "2026-06-23T03:00:00Z",
+  "statement_observations": [
+    {
+      "id": "rico-brokerage-notes-f29a53792d8ef1eb5a9446071c214fbe24076706d057b6881fe35a79bfc83ff4",
+      "provider": "rico-brokerage-notes",
+      "period_start": "2026-06-23",
+      "period_end": "2026-06-23",
+      "currency": "BRL",
+      "source": {
+        "path": "[redacted]",
+        "sha256": "59e1228af55801563a8626947b24cf4fa2491edacfe18454965d79d62e1a2fc2",
+        "page_count": 1
+      },
+      "sections": [
+        {
+          "name": "Negócios realizados",
+          "page": 1,
+          "text": "",
+          "rows": [
+            {
+              "source_ref": "page:1:line:14",
+              "side": "buy",
+              "market": "spot",
+              "reported_security": "SOL NASCENTE SIMULADA PN",
+              "quantity": 125,
+              "unit_price": {
+                "amount": 3.104,
+                "currency": "BRL"
+              },
+              "gross_value": {
+                "amount": 388.0,
+                "currency": "BRL"
+              },
+              "debit_credit": "D",
+              "remarks": "#"
+            },
+            {
+              "source_ref": "page:1:line:15",
+              "side": "sell",
+              "market": "spot",
+              "reported_security": "FUNDO FICTÍCIO CAFÉ CI",
+              "quantity": 18,
+              "unit_price": {
+                "amount": 36.17,
+                "currency": "BRL"
+              },
+              "gross_value": {
+                "amount": 651.06,
+                "currency": "BRL"
+              },
+              "debit_credit": "C",
+              "remarks": "D#"
+            }
+          ]
+        },
+        {
+          "name": "Resumo Financeiro",
+          "page": 1,
+          "text": "",
+          "rows": [
+            {
+              "source_ref": "page:1:line:18",
+              "field": "clearing_gross_trade_balance",
+              "money": {
+                "amount": 263.06,
+                "currency": "BRL"
+              },
+              "debit_credit": "C"
+            },
+            {
+              "source_ref": "page:1:line:19",
+              "field": "settlement_fee",
+              "money": {
+                "amount": 0.2,
+                "currency": "BRL"
+              },
+              "debit_credit": "D"
+            },
+            {
+              "source_ref": "page:1:line:20",
+              "field": "registration_fee",
+              "money": {
+                "amount": 0.04,
+                "currency": "BRL"
+              },
+              "debit_credit": "D"
+            },
+            {
+              "source_ref": "page:1:line:22",
+              "field": "exchange_fee",
+              "money": {
+                "amount": 0.04,
+                "currency": "BRL"
+              },
+              "debit_credit": "D"
+            },
+            {
+              "source_ref": "page:1:line:24",
+              "field": "execution_fee",
+              "money": {
+                "amount": 0.91,
+                "currency": "BRL"
+              }
+            },
+            {
+              "source_ref": "page:1:line:25",
+              "field": "taxes",
+              "money": {
+                "amount": 0.0,
+                "currency": "BRL"
+              }
+            },
+            {
+              "source_ref": "page:1:line:26",
+              "field": "operational_costs_total",
+              "money": {
+                "amount": 0.91,
+                "currency": "BRL"
+              },
+              "debit_credit": "D"
+            },
+            {
+              "source_ref": "page:1:line:27",
+              "field": "note_net_settlement",
+              "money": {
+                "amount": 261.87,
+                "currency": "BRL"
+              },
+              "debit_credit": "C",
+              "reported_settlement_date": "2026-06-25"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "layout_profile": "bovespa-sinacor-single-page-v1",
+        "reported_trade_date": "2026-06-23"
+      }
+    }
+  ],
+  "metadata": {
+    "rikdom_import_diagnostics": {
+      "version": 1,
+      "history_coverage": [
+        {
+          "scope": "rico-brokerage-notes-f29a53792d8ef1eb5a9446071c214fbe24076706d057b6881fe35a79bfc83ff4",
+          "status": "partial",
+          "from": "2026-06-23",
+          "through": "2026-06-23",
+          "event_types": [],
+          "reasons": [
+            "brokerage_note_observations_only"
+          ]
+        }
+      ],
+      "unsupported_events": [],
+      "document_fingerprint": "59e1228af55801563a8626947b24cf4fa2491edacfe18454965d79d62e1a2fc2"
+    }
+  }
+}
