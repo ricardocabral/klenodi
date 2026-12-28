@@ -25,7 +25,7 @@ values are not sent. The `output` hook sends nothing.
 The fixtures hold synthetic evidence, so the report runs without a key:
 
 ```bash
-uv run rikdom viz --plugin assetfeed-attention --plugins-dir plugins \
+uv run klenodi viz --plugin assetfeed-attention --plugins-dir plugins \
   --portfolio plugins/assetfeed-attention/fixtures/report/portfolio.json \
   --snapshots plugins/assetfeed-attention/fixtures/report/snapshots.jsonl \
   --out out/assetfeed-attention.html
@@ -62,12 +62,12 @@ pair (`EUR-USD`). Check that a ticker refers to your listing before mapping it.
 
 ```bash
 export ASSETFEED_API_KEY="your-own-key"
-uv run rikdom connector query --plugin assetfeed-attention --plugins-dir plugins \
+uv run klenodi connector query --plugin assetfeed-attention --plugins-dir plugins \
   --operation attention --params '{"portfolio":"data/portfolio.json"}' \
   > data/assetfeed-evidence.new.json \
   && mv data/assetfeed-evidence.new.json data/assetfeed-evidence.json
 
-uv run rikdom viz --plugin assetfeed-attention --plugins-dir plugins \
+uv run klenodi viz --plugin assetfeed-attention --plugins-dir plugins \
   --portfolio data/portfolio.json --snapshots data/snapshots.jsonl \
   --out out/assetfeed-attention.html
 ```
@@ -75,10 +75,13 @@ uv run rikdom viz --plugin assetfeed-attention --plugins-dir plugins \
 Writing to a temporary name first keeps your last good evidence when a fetch
 fails. `viz` writes `assetfeed-attention.html` and `assetfeed-attention.json` to
 the folder of `--out`, and copies the page to `--out`. It refuses an `--out` that
-is the portfolio, snapshots, FX history, evidence file or JSON report, or a hard
-link to the generated page. It also refuses to run when the generated page and
-JSON report are one file. Nothing is written in those cases.
+is a directory, or is the portfolio, snapshots, FX history, registry, evidence
+file or JSON report, or a hard link to the generated page. It also refuses to
+run when the generated page and JSON report are one file. Nothing is written in those cases.
 `--snapshots` is required by the command, but this plugin does not read it.
+Options of other reports (`--policy`, `--historical-fx`, `--flow-valuations`,
+`--historical-valuations`, `--profit-basis`, `--benchmarks-dir`, `--since`,
+`--until`) are refused.
 
 The key is sent only as the `X-Api-Token` header to
 `https://api.assetfeed.com`. Redirects are refused and responses are limited to
@@ -108,7 +111,8 @@ index. A run looks up at most `max_assets` assets (10 by default).
 - A missing value is shown as "no data", never as zero.
 - A series with a repeated, invalid or future date, with days spread over more
   than 7, or with any day more than 8 days before the request (7 days plus the
-  publication delay) is rejected as a whole.
+  publication delay) is rejected as a whole. The evidence records the UTC day of
+  the request in `requested_on`, and `viz` checks against that same day.
 
 The figures describe how much an asset is discussed. They are not a forecast and
 do not change holdings, quantities or valuations.
@@ -118,7 +122,7 @@ do not change holdings, quantities or valuations.
 Fixtures and tests are offline and use mocked responses.
 
 ```bash
-uv run rikdom plugins list --plugins-dir plugins
+uv run klenodi plugins list --plugins-dir plugins
 uv run python -m unittest tests.test_plugin_contracts -v
 uv run python -m unittest tests.test_assetfeed_attention -v
 ```

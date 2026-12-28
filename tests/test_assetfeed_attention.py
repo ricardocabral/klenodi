@@ -15,10 +15,10 @@ from unittest.mock import patch
 from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, urlsplit
 
-from rikdom.cli import main
-from rikdom.plugin_engine.contracts import OutputRequest, PluginContext
-from rikdom.plugin_engine.manifest import load_manifest
-from rikdom.plugin_engine.runtime import load_plugin_instance
+from klenodi.cli import main
+from klenodi.plugin_engine.contracts import OutputRequest, PluginContext
+from klenodi.plugin_engine.manifest import load_manifest
+from klenodi.plugin_engine.runtime import load_plugin_instance
 
 _ROOT = Path(__file__).resolve().parents[1]
 _PLUGINS = _ROOT / "plugins"
@@ -296,8 +296,8 @@ class ConnectorTests(Base):
     def test_saved_evidence_is_held_to_the_window_of_its_own_request(self) -> None:
         data, _ = self.fetch(make_portfolio({"h1": AAPL}), answers())
         # Seven days that fit a request made today, but not one made a week later.
-        later = datetime.now(timezone.utc) + timedelta(days=7)
-        self.save(data, retrieved_at=later.isoformat())
+        data["requested_on"] = day(-7)
+        self.save(data)
         with self.assertRaisesRegex(AssetfeedError, "no usable observations"):
             self.render()
 
@@ -438,7 +438,7 @@ class OutputTests(Base):
             self.evidence.write_text(content, encoding="utf-8")
             with self.assertRaises(AssetfeedError):
                 self.render()
-        self.save({"status": "ok", "assets": [], "warnings": []})
+        self.save({"status": "ok", "requested_on": day(0), "assets": [], "warnings": []})
         with self.assertRaisesRegex(AssetfeedError, "no usable observations"):
             self.render()
         self.assertEqual(self.html(), before)
@@ -540,6 +540,60 @@ class CliTests(Base):
         os.link(page, report)
         self.assert_refused_and_preserved(self.out / "page.html", page, report)
         self.assertFalse((self.out / "page.html").exists())
+
+    def test_fetch_that_crosses_utc_midnight_still_renders(self) -> None:
+        self.write_portfolio(make_portfolio({"h1": AAPL}))
+        # The requests are made today and the result is stamped after midnight UTC.
+        class NextDay(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return datetime.now(tz) + timedelta(days=1)
+
+        oldest_allowed = series([10] * 7, [day(age) for age in range(8, 1, -1)])
+        with patch("klenodi.plugin_engine.pipeline.datetime", NextDay):
+            code, stdout, err = self.query(answers(mentions=oldest_allowed, index=oldest_allowed))
+        self.assertEqual(code, 0, err)
+        self.assertEqual(json.loads(stdout)["data"]["status"], "ok")
+        self.evidence.write_text(stdout, encoding="utf-8")
+        code, _, err = self.viz(self.out / "page.html")
+        self.assertEqual(code, 0, err)
+        row = self.report()["holdings"][0]
+        self.assertEqual((row["status"], row["mentions_total"]), ("ok", 70))
+
+    def test_out_that_is_a_directory_is_refused_before_any_write(self) -> None:
+        self.save_fresh_evidence()
+        target = self.root / "site"
+        target.mkdir()
+        # The copy would land here, on another name of the portfolio.
+        os.link(self.portfolio, target / "assetfeed-attention.html")
+        before = self.portfolio.read_bytes()
+        code, _, err = self.viz(target)
+        self.assertEqual(code, 1, err)
+        self.assertIn("is a directory", err)
+        self.assertEqual(self.portfolio.read_bytes(), before)
+        self.assertFalse((self.root / "assetfeed-attention.json").exists())
+
+    def test_options_this_report_does_not_read_are_refused(self) -> None:
+        self.save_fresh_evidence()
+        chosen = self.root / "chosen.json"
+        for flag in (
+            "--policy", "--historical-fx", "--flow-valuations", "--historical-valuations",
+            "--profit-basis", "--benchmarks-dir", "--since", "--until",
+        ):
+            chosen.write_text("{}", encoding="utf-8")
+            code, _, err = self.viz(chosen, flag, str(chosen))
+            self.assertEqual(code, 1, flag)
+            self.assertIn(flag, err)
+            self.assertEqual(chosen.read_text("utf-8"), "{}", flag)
+            self.assertFalse((self.root / "assetfeed-attention.json").exists(), flag)
+
+    def test_out_cannot_replace_the_registry(self) -> None:
+        self.save_fresh_evidence()
+        registry = self.root / "registry.json"
+        registry.write_text("{}", encoding="utf-8")
+        code, _, err = self.viz(registry, "--registry", str(registry))
+        self.assertEqual(code, 1, err)
+        self.assertEqual(registry.read_text("utf-8"), "{}")
 
 
 class DocumentationTests(unittest.TestCase):

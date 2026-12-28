@@ -945,7 +945,10 @@ def cmd_viz(args: argparse.Namespace) -> int:
     if plugin_name == 'assetfeed-attention':
         # viz copies the HTML to --out after rendering, so the plugin checks that
         # path against the original inputs before it writes anything.
-        report_options.update(dashboard_path=args.out, source_inputs=[args.snapshots, args.fx_history])
+        report_options.update(
+            dashboard_path=args.out,
+            source_inputs=[args.snapshots, args.fx_history, args.registry],
+        )
     try:
         if plugin_name == 'quarto-portfolio-report':
             protect_report_inputs(

@@ -1,6 +1,6 @@
 """AssetFeed attention: a connector that fetches evidence and an offline report.
 
-Provider data stays outside Rikdom's portfolio model.
+Provider data stays outside Klenodi's portfolio model.
 """
 
 from __future__ import annotations
@@ -17,9 +17,9 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-from rikdom.plugin_engine.errors import PluginEngineError
-from rikdom.plugin_engine.hookspecs import hookimpl
-from rikdom.storage import load_json
+from klenodi.plugin_engine.errors import PluginEngineError
+from klenodi.plugin_engine.hookspecs import hookimpl
+from klenodi.storage import load_json
 
 PLUGIN_NAME = "assetfeed-attention"
 ENDPOINT = "https://api.assetfeed.com/api/v2/get_chart_data"
@@ -48,6 +48,11 @@ _IDENTIFIER = re.compile(r"[A-Za-z0-9._-]{1,64}")
 _ENTRY_KEYS = {"class", "identifier"}
 _SETTING_KEYS = {"evidence", "max_assets", "holdings"}
 _ISO_DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
+# viz options naming inputs or choices that this report never reads.
+_UNUSED_OPTIONS = (
+    "benchmarks_dir", "flow_valuations", "historical_fx", "historical_valuations",
+    "policy", "profit_basis", "since", "until",
+)
 # A refusal about one asset; any other failure says the whole run will not work.
 _ASSET_STATUSES = (400, 404, 422)
 
@@ -176,7 +181,7 @@ def _chart(key: str, asset_class: str, identifier: str, kind: str) -> dict:
     )
     request = Request(
         f"{ENDPOINT}?{query}",
-        headers={"Accept": "application/json", "User-Agent": f"rikdom-{PLUGIN_NAME}/0.1.0"},
+        headers={"Accept": "application/json", "User-Agent": f"klenodi-{PLUGIN_NAME}/0.1.0"},
     )
     request.add_unredirected_header("X-Api-Token", key)
     try:
@@ -311,6 +316,9 @@ def _fetch(assets: list[tuple[str, str]], limit: int, key: str) -> dict:
         warnings.append(f"{gaps} series are missing; see the gap field of each asset.")
     return {
         "status": "degraded" if gaps else "ok",
+        # The day the series were checked against; the saved result can be
+        # stamped after midnight UTC.
+        "requested_on": today.isoformat(),
         "window_days": WINDOW_DAYS,
         "requests_sent": sent,
         "assets": results,
@@ -333,8 +341,9 @@ def _load_evidence(path: Path) -> tuple[str, dict, dict]:
         ):
             raise ValueError
         retrieved_at = document["retrievedAt"]
-        reference = datetime.fromisoformat(retrieved_at).astimezone(timezone.utc).date()
+        datetime.fromisoformat(retrieved_at)
         data = document["data"]
+        reference = date.fromisoformat(data["requested_on"])
         assets = {}
         for item in data["assets"]:
             metrics = {}
@@ -412,6 +421,9 @@ def _protect(inputs: list, html_path: Path, json_path: Path, dashboard: str | No
         raise AssetfeedError(f"{HTML_NAME} and {JSON_NAME} are the same file")
     if dashboard:
         out = Path(dashboard)
+        # viz would copy the page into a directory, onto a name not checked here.
+        if out.is_dir():
+            raise AssetfeedError(f"--out is a directory; give it a file name: {dashboard}")
         if _same_file(out, json_path):
             raise AssetfeedError(f"--out is the same file as {JSON_NAME}")
         # viz skips the copy when both paths resolve alike; a hard link does not.
@@ -507,6 +519,10 @@ class Plugin:
 
     @hookimpl
     def output(self, ctx, request):
+        unused = [name for name in _UNUSED_OPTIONS if name in request.options]
+        if unused:
+            flags = ", ".join("--" + name.replace("_", "-") for name in unused)
+            raise AssetfeedError(f"This report does not use {flags}; run viz without it")
         portfolio = load_json(request.portfolio_path)
         _, mapping, evidence = _settings(portfolio)
         if evidence is None:

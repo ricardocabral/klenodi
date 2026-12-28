@@ -10,6 +10,7 @@
   "data": {
     "status": "degraded",
     "window_days": 7,
+    "requested_on": "2026-12-22",
     "requests_sent": 4,
     "assets": [
       {
