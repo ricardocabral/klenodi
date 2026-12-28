@@ -40,6 +40,7 @@ choose an export from Ghostfolio, Wealthfolio, Portfolio Performance, or Sharesi
 
 ### External queries (`external/connector`)
 
+- [assetfeed-attention](assetfeed-attention/README.md) queries AssetFeed daily mentions and sentiment index for mapped holdings; needs your own API key.
 - [brapi](brapi/README.md) queries Brazilian market data through the BrAPI REST API.
 - [frankfurter](frankfurter/README.md) queries dated exchange rates from Frankfurter.
 - [pluggy](pluggy/README.md) acquires investment and bank account data from MeuPluggy.
@@ -56,6 +57,7 @@ choose an export from Ghostfolio, Wealthfolio, Portfolio Performance, or Sharesi
 ### Reports (`output`)
 
 - [allocation-drift-report](allocation-drift-report/README.md) compares observed weights with the selected policy. [Worked example](../docs/how-to/portfolio-rebalancing-example.md) · [Guia de rebalanceamento](../docs/how-to/rebalanceamento-de-carteira.md).
+- [assetfeed-attention](assetfeed-attention/README.md) renders saved AssetFeed mentions and sentiment-index evidence per holding, offline.
 - [quarto-portfolio-report](quarto-portfolio-report/README.md) renders a portfolio report with Quarto, with an optional offline calendar of BrAPI payment dates.
 
 ### Storage mirrors (`state/storage`)
@@ -151,6 +153,6 @@ generic `income` stays outside those totals.
 | [wealthfolio_activity_csv](wealthfolio_activity_csv/README.md) | Explicit amount is net; quantity × price fallback has unknown basis | Generic income is not reclassified as dividends; attached tax/fee evidence is preserved. |
 | [wealthfolio_export_json](wealthfolio_export_json/README.md) | Explicit amount/net_amount is net; quantity × price fallback has unknown basis | Generic income is not reclassified as dividends; attached tax/fee evidence is preserved. |
 
-The other first-party plugins (`allocation-drift-report`, `asset-types-br-catalog`, `brapi`,
+The other first-party plugins (`allocation-drift-report`, `asset-types-br-catalog`, `assetfeed-attention`, `brapi`,
 `duckdb-storage`, `frankfurter`, `quarto-portfolio-report`) provide catalogs,
 external queries, storage or output. They do not import posted source income.
