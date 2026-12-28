@@ -2,7 +2,7 @@
 
 Shows, next to each holding you map, how much people discussed the asset and the
 latest AssetFeed sentiment index. Data comes from the AssetFeed market data API
-(<https://assetfeed.com/market-data/api>).
+(<https://assetfeed.com/market-data/api?utm_source=github&utm_medium=pr&utm_campaign=integrations&utm_content=klenodi>).
 
 It works in two steps:
 
@@ -125,4 +125,4 @@ uv run python -m unittest tests.test_assetfeed_attention -v
 
 ## Provider reference
 
-- [AssetFeed market data API](https://assetfeed.com/market-data/api)
+- [AssetFeed market data API](https://assetfeed.com/market-data/api?utm_source=github&utm_medium=pr&utm_campaign=integrations&utm_content=klenodi)
