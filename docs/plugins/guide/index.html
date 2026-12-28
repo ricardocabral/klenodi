@@ -83,6 +83,7 @@
 <p>See the <a href="/docs/how-to/migrate-a-portfolio/">portfolio migration guide</a> to choose an export from Ghostfolio, Wealthfolio, Portfolio Performance, or Sharesight.</p>
 <h3 id="external-queries-externalconnector">External queries (<code>external/connector</code>)</h3>
 <ul>
+<li><a href="/plugins/assetfeed-attention/">assetfeed-attention</a> queries AssetFeed daily mentions and sentiment index for mapped holdings; needs your own API key.</li>
 <li><a href="/plugins/brapi/">brapi</a> queries Brazilian market data through the BrAPI REST API.</li>
 <li><a href="/plugins/frankfurter/">frankfurter</a> queries dated exchange rates from Frankfurter.</li>
 <li><a href="/plugins/pluggy/">pluggy</a> acquires investment and bank account data from MeuPluggy.</li>
@@ -99,6 +100,7 @@
 <h3 id="reports-output">Reports (<code>output</code>)</h3>
 <ul>
 <li><a href="/plugins/allocation-drift-report/">allocation-drift-report</a> compares observed weights with the selected policy. <a href="/docs/how-to/portfolio-rebalancing-example/">Worked example</a> · <a href="/docs/how-to/rebalanceamento-de-carteira/">Guia de rebalanceamento</a>.</li>
+<li><a href="/plugins/assetfeed-attention/">assetfeed-attention</a> renders saved AssetFeed mentions and sentiment-index evidence per holding, offline.</li>
 <li><a href="/plugins/quarto-portfolio-report/">quarto-portfolio-report</a> renders a portfolio report with Quarto, with an optional offline calendar of BrAPI payment dates.</li>
 </ul>
 <h3 id="storage-mirrors-statestorage">Storage mirrors (<code>state/storage</code>)</h3>
@@ -233,7 +235,7 @@ uv run klenodi connector query --plugin &#39;&lt;connector&gt;&#39; --operation 
 </tr>
 </tbody>
 </table>
-<p>The other first-party plugins (<code>allocation-drift-report</code>, <code>asset-types-br-catalog</code>, <code>brapi</code>, <code>duckdb-storage</code>, <code>frankfurter</code>, <code>quarto-portfolio-report</code>) provide catalogs, external queries, storage or output. They do not import posted source income.</p>
+<p>The other first-party plugins (<code>allocation-drift-report</code>, <code>asset-types-br-catalog</code>, <code>assetfeed-attention</code>, <code>brapi</code>, <code>duckdb-storage</code>, <code>frankfurter</code>, <code>quarto-portfolio-report</code>) provide catalogs, external queries, storage or output. They do not import posted source income.</p>
 </article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
 const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
 function toggle(open){

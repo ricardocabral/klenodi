@@ -33,6 +33,11 @@ CATALOG_COPY = {
         "Checks allocation against policy targets and bands using dated exchange rates. Flags gaps in coverage.",
         "HTML · JSON",
     ),
+    "assetfeed-attention": (
+        "AssetFeed Attention",
+        "Fetches daily mention counts and sentiment for mapped holdings and renders saved results offline.",
+        "REST API · HTML · JSON",
+    ),
     "asset-types-br-catalog": (
         "Brazilian Asset Types",
         "Defines Brazilian stocks, FIIs, BDRs, funds, and public and private debt instruments.",
@@ -162,6 +167,7 @@ SEARCH_TERMS = {
         for slug in NOTE_ISSUERS
     },
     "allocation-drift-report": "rebalanceamento de carteira portfolio rebalancing target allocation weights ranges FX coverage câmbio faixas",
+    "assetfeed-attention": "daily mentions sentiment index social attention market data menções sentimento",
     "normalized-statement-json": "position continuity statement reconciliation import preview schema validated reviewed conciliação de posições",
     "fidelity": "Fidelity CSV export transaction activity history offline dividend",
     "vanguard": "Vanguard investment statement offline transactions",

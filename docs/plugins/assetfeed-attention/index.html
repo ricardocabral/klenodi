@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>AssetFeed Attention plugin · Klenodi</title>
+<meta name="description" content="Shows, next to each holding you map, how much people discussed the asset and the latest AssetFeed sentiment index. Data comes from the AssetFeed market data API…">
+<link rel="canonical" href="https://klenodi.com/plugins/assetfeed-attention/">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+<link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="/favicon.ico">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<meta property="og:site_name" content="Klenodi">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://klenodi.com/plugins/assetfeed-attention/">
+<meta property="og:title" content="AssetFeed Attention plugin · Klenodi">
+<meta property="og:description" content="Shows, next to each holding you map, how much people discussed the asset and the latest AssetFeed sentiment index. Data comes from the AssetFeed market data API…">
+<meta property="og:image" content="https://klenodi.com/assets/social.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Klenodi — Your portfolio in plain files. A sailboat crosses a fjord at sunset.">
+<meta property="og:image" content="https://klenodi.com/assets/klenodi-512.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="Klenodi's faceted K logo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AssetFeed Attention plugin · Klenodi">
+<meta name="twitter:description" content="Shows, next to each holding you map, how much people discussed the asset and the latest AssetFeed sentiment index. Data comes from the AssetFeed market data API…">
+<meta name="twitter:image" content="https://klenodi.com/assets/social.png">
+<meta name="twitter:image:alt" content="Klenodi — Your portfolio in plain files. A sailboat crosses a fjord at sunset.">
+
+<link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css"></head>
+<body><a class="skip" href="#content">Skip to content</a><header>
+  <a href="/" class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M3 18 24 5v54L3 46ZM29 5l21 12-21 12ZM29 35l21 12-21 12ZM34 32l23-13v26Z"></path></svg>klenodi</a>
+  <nav aria-label="Resources" id="resources"><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" aria-current="true" href="/plugins/">Plugins</a></nav>
+  <a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="resources"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</header>
+<main id="content"><div class="read">
+<div class="kd-plugin-sidebar">
+
+<p class="kd-plugin-sidebar-heading">Plugin manifest</p>
+<dl>
+  <dt>Plugin ID</dt><dd><code>assetfeed-attention</code></dd>
+  <dt>Plugin version</dt><dd><code>0.1.0</code></dd>
+  <dt>API version</dt><dd><code>1.1</code></dd>
+  <dt>Capabilities</dt><dd><code>external/connector</code><br><code>output</code></dd>
+</dl>
+  <nav aria-label="Plugin documentation">
+    <p class="kd-plugin-sidebar-heading">Plugin documentation</p>
+    <ul role="list"><li><a href="/plugins/">Plugin directory</a></li><li><a href="/plugins/guide/">Plugin quickstart</a></li><li><a href="/docs/reference/plugin-manifest/">Plugin manifest</a></li><li><a href="/docs/reference/plugin-hooks/">Plugin hooks</a></li></ul>
+  </nav>
+</div>
+<article class="prose"><h1 id="assetfeed-attention">assetfeed-attention</h1><details class="toc"><summary>On this page</summary><ol><li><a href="#what-is-sent-to-assetfeed">What is sent to AssetFeed</a></li><li><a href="#try-it-offline">Try it offline</a></li><li><a href="#map-your-holdings">Map your holdings</a></li><li><a href="#fetch-and-render">Fetch and render</a></li><li><a href="#requests-and-failures">Requests and failures</a></li><li><a href="#what-the-numbers-mean">What the numbers mean</a></li><li><a href="#verification">Verification</a></li><li><a href="#provider-reference">Provider reference</a></li></ol></details>
+<p>Shows, next to each holding you map, how much people discussed the asset and the latest AssetFeed sentiment index. Data comes from the AssetFeed market data API (<a href="https://assetfeed.com/market-data/api?utm_source=github&amp;utm_medium=pr&amp;utm_campaign=integrations&amp;utm_content=klenodi">https://assetfeed.com/market-data/api?utm_source=github&amp;utm_medium=pr&amp;utm_campaign=integrations&amp;utm_content=klenodi</a>).</p>
+<p>It works in two steps:</p>
+<ol type="1">
+<li>The <code>attention</code> connector operation (<code>external/connector</code>) makes the requests and prints the evidence as JSON.</li>
+<li>The <code>output</code> hook renders that saved file. It needs no key and no network.</li>
+</ol>
+<p>It is optional. It never writes to portfolio or snapshot files.</p>
+<h2 id="what-is-sent-to-assetfeed">What is sent to AssetFeed</h2>
+<p>Running the <code>attention</code> connector sends the asset class and the provider identifier of each mapped holding it looks up (at most <code>max_assets</code>) to AssetFeed, in requests authenticated with your API key. AssetFeed can therefore tell which account asked about which assets. Holding ids, labels, quantities and values are not sent. The <code>output</code> hook sends nothing.</p>
+<h2 id="try-it-offline">Try it offline</h2>
+<p>The fixtures hold synthetic evidence, so the report runs without a key:</p>
+<pre class="bash"><code>uv run klenodi viz --plugin assetfeed-attention --plugins-dir plugins \
+  --portfolio plugins/assetfeed-attention/fixtures/report/portfolio.json \
+  --snapshots plugins/assetfeed-attention/fixtures/report/snapshots.jsonl \
+  --out out/assetfeed-attention.html</code></pre>
+<h2 id="map-your-holdings">Map your holdings</h2>
+<p>Add this to <code>portfolio.json</code>. It contains no secrets.</p>
+<pre class="json"><code>{
+  &quot;extensions&quot;: {
+    &quot;rikdom_assetfeed&quot;: {
+      &quot;evidence&quot;: &quot;assetfeed-evidence.json&quot;,
+      &quot;max_assets&quot;: 10,
+      &quot;holdings&quot;: {
+        &quot;h-apple&quot;: {&quot;class&quot;: &quot;stock&quot;, &quot;identifier&quot;: &quot;AAPL&quot;},
+        &quot;h-btc&quot;: {&quot;class&quot;: &quot;crypto&quot;, &quot;identifier&quot;: &quot;bitcoin&quot;}
+      }
+    }
+  }
+}</code></pre>
+<p><code>evidence</code> is the saved connector result, relative to the portfolio folder.</p>
+<p>Only mapped holdings are looked up. Nothing is guessed from a ticker, because the same ticker can belong to different listings. <code>class</code> is <code>crypto</code>, <code>stock</code>, <code>etf</code>, <code>forex</code> or <code>commodity</code>. <code>identifier</code> is what AssetFeed uses: a coin or commodity slug (<code>bitcoin</code>, <code>gold</code>), a stock or ETF ticker (<code>AAPL</code>), or a forex pair (<code>EUR-USD</code>). Check that a ticker refers to your listing before mapping it.</p>
+<h2 id="fetch-and-render">Fetch and render</h2>
+<pre class="bash"><code>export ASSETFEED_API_KEY=&quot;your-own-key&quot;
+uv run klenodi connector query --plugin assetfeed-attention --plugins-dir plugins \
+  --operation attention --params &#39;{&quot;portfolio&quot;:&quot;data/portfolio.json&quot;}&#39; \
+  &gt; data/assetfeed-evidence.new.json \
+  &amp;&amp; mv data/assetfeed-evidence.new.json data/assetfeed-evidence.json
+
+uv run klenodi viz --plugin assetfeed-attention --plugins-dir plugins \
+  --portfolio data/portfolio.json --snapshots data/snapshots.jsonl \
+  --out out/assetfeed-attention.html</code></pre>
+<p>Writing to a temporary name first keeps your last good evidence when a fetch fails. <code>viz</code> writes <code>assetfeed-attention.html</code> and <code>assetfeed-attention.json</code> to the folder of <code>--out</code>, and copies the page to <code>--out</code>. It refuses an <code>--out</code> that is a directory, or is the portfolio, snapshots, FX history, registry, evidence file or JSON report, or a hard link to the generated page. It also refuses to run when the generated page and JSON report are one file. Nothing is written in those cases. <code>--snapshots</code> is required by the command, but this plugin does not read it. Options of other reports (<code>--policy</code>, <code>--historical-fx</code>, <code>--flow-valuations</code>, <code>--historical-valuations</code>, <code>--profit-basis</code>, <code>--benchmarks-dir</code>, <code>--since</code>, <code>--until</code>) are refused.</p>
+<p>The key is sent only as the <code>X-Api-Token</code> header to <code>https://api.assetfeed.com</code>. Redirects are refused and responses are limited to 1 MB.</p>
+<h2 id="requests-and-failures">Requests and failures</h2>
+<p>Each mapped asset needs two requests, one for mentions and one for the sentiment index. A run looks up at most <code>max_assets</code> assets (10 by default).</p>
+<ul>
+<li>If one of the two series is unavailable, the other is kept and the gap is recorded.</li>
+<li>A rejected key, quota refusal, server or network error stops the run. If nothing usable arrived before it, the command fails and prints no evidence. Otherwise the evidence has <code>"status": "degraded"</code>, and <code>viz</code> says so in the terminal, the HTML and the JSON.</li>
+</ul>
+<h2 id="what-the-numbers-mean">What the numbers mean</h2>
+<ul>
+<li>Each request asks for 7 days. The data is daily, by UTC day, and arrives with a delay: the newest day is often the day before yesterday. The report shows the dates that actually arrived.</li>
+<li>Mentions are the sum over the days that have a value. The row shows the first and last day and the number of days.</li>
+<li>The index is the latest day that has a value, from 0 (very bearish) to 100 (very bullish).</li>
+<li>A missing value is shown as "no data", never as zero.</li>
+<li>A series with a repeated, invalid or future date, with days spread over more than 7, or with any day more than 8 days before the request (7 days plus the publication delay) is rejected as a whole. The evidence records the UTC day of the request in <code>requested_on</code>, and <code>viz</code> checks against that same day.</li>
+</ul>
+<p>The figures describe how much an asset is discussed. They are not a forecast and do not change holdings, quantities or valuations.</p>
+<h2 id="verification">Verification</h2>
+<p>Fixtures and tests are offline and use mocked responses.</p>
+<pre class="bash"><code>uv run klenodi plugins list --plugins-dir plugins
+uv run python -m unittest tests.test_plugin_contracts -v
+uv run python -m unittest tests.test_assetfeed_attention -v</code></pre>
+<h2 id="provider-reference">Provider reference</h2>
+<ul>
+<li><a href="https://assetfeed.com/market-data/api?utm_source=github&amp;utm_medium=pr&amp;utm_campaign=integrations&amp;utm_content=klenodi">AssetFeed market data API</a></li>
+</ul>
+</article></div></main><footer><a data-doc="license" href="https://github.com/ricardocabral/klenodi/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a><a data-doc="docs" href="/docs/">Handbook</a><a data-doc="plugins" href="/plugins/">Plugins</a><a data-doc="source" href="https://github.com/ricardocabral/klenodi" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer><script>
+const menu=document.querySelector('.menu'), nav=document.querySelector('#resources')
+function toggle(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
+  if(open)nav.querySelector('a').focus()
+}
+menu.onclick=()=>toggle(!nav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}})
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))toggle(false)})
+</script></body></html>
