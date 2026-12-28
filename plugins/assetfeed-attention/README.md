@@ -12,6 +12,14 @@ It works in two steps:
 
 It is optional. It never writes to portfolio or snapshot files.
 
+## What is sent to AssetFeed
+
+Running the `attention` connector sends the asset class and the provider
+identifier of each mapped holding it looks up (at most `max_assets`) to
+AssetFeed, in requests authenticated with your API key. AssetFeed can therefore
+tell which account asked about which assets. Holding ids, labels, quantities and
+values are not sent. The `output` hook sends nothing.
+
 ## Try it offline
 
 The fixtures hold synthetic evidence, so the report runs without a key:
@@ -67,7 +75,9 @@ uv run rikdom viz --plugin assetfeed-attention --plugins-dir plugins \
 Writing to a temporary name first keeps your last good evidence when a fetch
 fails. `viz` writes `assetfeed-attention.html` and `assetfeed-attention.json` to
 the folder of `--out`, and copies the page to `--out`. It refuses an `--out` that
-is the portfolio, snapshots, FX history, evidence file or JSON report.
+is the portfolio, snapshots, FX history, evidence file or JSON report, or a hard
+link to the generated page. It also refuses to run when the generated page and
+JSON report are one file. Nothing is written in those cases.
 `--snapshots` is required by the command, but this plugin does not read it.
 
 The key is sent only as the `X-Api-Token` header to
@@ -97,7 +107,8 @@ index. A run looks up at most `max_assets` assets (10 by default).
   (very bullish).
 - A missing value is shown as "no data", never as zero.
 - A series with a repeated, invalid or future date, with days spread over more
-  than 7, or with a newest day more than 9 days old is rejected as a whole.
+  than 7, or with any day more than 8 days before the request (7 days plus the
+  publication delay) is rejected as a whole.
 
 The figures describe how much an asset is discussed. They are not a forecast and
 do not change holdings, quantities or valuations.

@@ -30,9 +30,10 @@ WINDOW_DAYS = 7
 DEFAULT_MAX_ASSETS = 10
 OPERATION = "attention"
 KINDS = ("mentions", "index")
-# The provider publishes late, so the newest day is often two days old. A series
-# whose newest day is older than this is treated as stale.
-STALE_AFTER_DAYS = 9
+# The provider publishes late: the newest day can be two days before the request.
+# The requested days end there, so nothing older than the window plus this lag
+# belongs to the answer.
+PUBLICATION_LAG_DAYS = 2
 MAX_BODY_BYTES = 1_000_000
 # Far above any daily count, and still exact for every JSON reader.
 MAX_DAILY_MENTIONS = 2**53
@@ -209,6 +210,7 @@ def _chart(key: str, asset_class: str, identifier: str, kind: str) -> dict:
 def _observations(series: object, kind: str, reference: date) -> list[tuple[str, int | float]]:
     """Return the dated values of one daily series, or reject the whole series.
 
+    reference is the day of the request, which fixes the days that may be counted.
     A null value is a missing day. Anything else that is off means the total or
     the latest value could be wrong, so nothing is taken from the series.
     """
@@ -244,10 +246,12 @@ def _observations(series: object, kind: str, reference: date) -> list[tuple[str,
     if not found:
         return []
     found.sort()
-    newest = found[-1][0]
-    if newest < reference - timedelta(days=STALE_AFTER_DAYS):
-        raise AssetfeedError(f"the newest day, {newest}, is stale", fatal=False)
-    if found[0][0] < newest - timedelta(days=WINDOW_DAYS - 1):
+    oldest, newest = found[0][0], found[-1][0]
+    if oldest < reference - timedelta(days=WINDOW_DAYS - 1 + PUBLICATION_LAG_DAYS):
+        raise AssetfeedError(
+            f"the series has a day outside the requested window, {oldest}", fatal=False
+        )
+    if oldest < newest - timedelta(days=WINDOW_DAYS - 1):
         raise AssetfeedError(
             f"the series covers more than the requested {WINDOW_DAYS} days", fatal=False
         )
@@ -396,10 +400,20 @@ def _same_file(first: Path, second: Path) -> bool:
         return False
 
 
-def _protect(inputs: list, targets: list) -> None:
-    for target in targets:
+def _protect(inputs: list, html_path: Path, json_path: Path, dashboard: str | None) -> None:
+    """Refuse, before anything is written, paths that would destroy another file."""
+    for target in filter(None, (html_path, json_path, dashboard)):
         if any(_same_file(Path(target), Path(source)) for source in inputs):
             raise AssetfeedError(f"The report would overwrite an input file: {target}")
+    if _same_file(html_path, json_path):
+        raise AssetfeedError(f"{HTML_NAME} and {JSON_NAME} are the same file")
+    if dashboard:
+        out = Path(dashboard)
+        if _same_file(out, json_path):
+            raise AssetfeedError(f"--out is the same file as {JSON_NAME}")
+        # viz skips the copy when both paths resolve alike; a hard link does not.
+        if out.resolve() != html_path.resolve() and _same_file(out, html_path):
+            raise AssetfeedError(f"--out is the same file as {HTML_NAME} under another name")
 
 
 def _number(value: float | int) -> str:
@@ -500,9 +514,7 @@ class Plugin:
         inputs = [request.portfolio_path, request.snapshots_path, evidence_path]
         inputs.extend(request.options.get("source_inputs", []))
         dashboard = request.options.get("dashboard_path")
-        _protect(inputs, [html_path, json_path, *([dashboard] if dashboard else [])])
-        if dashboard and _same_file(Path(dashboard), json_path):
-            raise AssetfeedError("--out must not be the JSON report")
+        _protect(inputs, html_path, json_path, dashboard)
 
         retrieved_at, saved, evidence_state = _load_evidence(evidence_path)
         rows = [_row(h, mapping.get(str(h.get("id"))), saved) for h in _holdings(portfolio)]

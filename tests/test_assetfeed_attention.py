@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import re
 import sys
 import tempfile
@@ -264,8 +265,8 @@ class ConnectorTests(Base):
     def test_bad_daily_observations_reject_the_series(self) -> None:
         cases = {
             "repeats": series([1, 1], [day(3), day(3)]),
-            "more than the requested": series([1, 1], [day(20), day(2)]),
-            "stale": series([1], [day(30)]),
+            "more than the requested": series([1, 1], [day(8), day(0)]),
+            "outside the requested window": series([1], [day(9)]),
             "invalid date": series([1], ["2026-13-45"]),
             "future date": series([1], [day(-1)]),
             "out of range": series([-4]),
@@ -278,14 +279,36 @@ class ConnectorTests(Base):
             self.assertEqual(metric["series"], [], reason)
             self.assertIn(reason, metric["gap"])
 
+    def test_days_before_the_requested_window_are_never_counted(self) -> None:
+        for ages in ((15, 9), (9, 2), (30,)):
+            points = series([100] * len(ages), [day(age) for age in ages])
+            data, _ = self.fetch(
+                make_portfolio({"h1": AAPL, "h2": BITCOIN}),
+                answers(mentions=points) | answers(BITCOIN),
+            )
+            metric = data["assets"][0]["mentions"]
+            self.assertEqual(metric["series"], [], ages)
+            self.assertIn("outside the requested window", metric["gap"])
+            self.save(data)
+            self.render()
+            self.assertIsNone(self.report()["holdings"][0]["mentions_total"], ages)
+
+    def test_saved_evidence_is_held_to_the_window_of_its_own_request(self) -> None:
+        data, _ = self.fetch(make_portfolio({"h1": AAPL}), answers())
+        # Seven days that fit a request made today, but not one made a week later.
+        later = datetime.now(timezone.utc) + timedelta(days=7)
+        self.save(data, retrieved_at=later.isoformat())
+        with self.assertRaisesRegex(AssetfeedError, "no usable observations"):
+            self.render()
+
     def test_null_is_a_missing_day_and_late_data_is_accepted(self) -> None:
-        points = series([5, None, 0, None, 3], [day(age) for age in (9, 8, 7, 6, 5)])
+        points = series([5, None, 0, None, 3], [day(age) for age in (8, 7, 6, 5, 4)])
         data, _ = self.fetch(make_portfolio({"h1": AAPL}), answers(mentions=points))
         self.save(data)
         self.render()
         row = self.report()["holdings"][0]
         self.assertEqual((row["mentions_total"], row["mentions_days"]), (8, 3))
-        self.assertEqual((row["period_start"], row["period_end"]), (day(9), day(5)))
+        self.assertEqual((row["period_start"], row["period_end"]), (day(8), day(4)))
 
     def test_rejected_key_on_first_request_fails_without_evidence(self) -> None:
         self.write_portfolio(make_portfolio({"h1": AAPL, "h2": BITCOIN}))
@@ -485,6 +508,38 @@ class CliTests(Base):
             self.assertIn("Visualize failed", err)
             self.assertEqual(target.read_bytes() if target.exists() else None, before)
             self.assertFalse(self.out.exists())
+
+
+    def save_fresh_evidence(self) -> None:
+        data, _ = self.fetch(make_portfolio({"h1": AAPL}), answers())
+        self.save(data)
+        self.out.mkdir()
+
+    def assert_refused_and_preserved(self, target, *kept) -> None:
+        before = {path: path.read_bytes() for path in kept}
+        code, _, err = self.viz(target)
+        self.assertEqual(code, 1, err)
+        self.assertIn("same file", err)
+        self.assertEqual({path: path.read_bytes() for path in kept}, before)
+
+    def test_out_hard_linked_to_the_generated_page_keeps_the_report(self) -> None:
+        self.save_fresh_evidence()
+        page = self.out / "assetfeed-attention.html"
+        report = self.out / "assetfeed-attention.json"
+        page.write_text("old page", encoding="utf-8")
+        report.write_text("old report", encoding="utf-8")
+        target = self.out / "latest.html"
+        os.link(page, target)
+        self.assert_refused_and_preserved(target, page, report, target)
+
+    def test_page_and_json_report_on_one_file_are_refused(self) -> None:
+        self.save_fresh_evidence()
+        page = self.out / "assetfeed-attention.html"
+        report = self.out / "assetfeed-attention.json"
+        page.write_text("old page", encoding="utf-8")
+        os.link(page, report)
+        self.assert_refused_and_preserved(self.out / "page.html", page, report)
+        self.assertFalse((self.out / "page.html").exists())
 
 
 class DocumentationTests(unittest.TestCase):
