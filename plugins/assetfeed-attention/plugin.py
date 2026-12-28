@@ -23,7 +23,10 @@ from rikdom.storage import load_json
 
 PLUGIN_NAME = "assetfeed-attention"
 ENDPOINT = "https://api.assetfeed.com/api/v2/get_chart_data"
-DOCS_URL = "https://assetfeed.com/market-data/api"
+DOCS_URL = (
+    "https://assetfeed.com/market-data/api"
+    "?utm_source=github&utm_medium=pr&utm_campaign=integrations&utm_content=klenodi"
+)
 KEY_ENVIRONMENT = "ASSETFEED_API_KEY"
 EXTENSION = "rikdom_assetfeed"
 WINDOW_DAYS = 7
@@ -465,7 +468,7 @@ def _page(rows: list[dict], retrieved_at: str, warnings: list[str]) -> str:
         "<table><thead><tr><th>Holding</th><th>AssetFeed asset</th>"
         f"<th>Mentions, up to {WINDOW_DAYS} days (UTC)</th><th>Sentiment index, latest day</th>"
         f"<th>Note</th></tr></thead><tbody>{''.join(body)}</tbody></table>"
-        f'<p><small>Source: <a href="{DOCS_URL}">{DOCS_URL}</a>. '
+        f'<p><small>Source: <a href="{escape(DOCS_URL)}">{escape(DOCS_URL)}</a>. '
         f"Data retrieved {escape(retrieved_at)}.</small></p></body></html>\n"
     )
 
